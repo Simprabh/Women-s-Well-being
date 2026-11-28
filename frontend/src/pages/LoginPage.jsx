@@ -1,7 +1,7 @@
 import React from "react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Shield, Eye, EyeOff, Sparkles } from "lucide-react";
+import { Shield, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 export default function LoginPage() {
@@ -9,7 +9,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState("");
-  const { login, loginAsDemo } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -18,8 +18,12 @@ export default function LoginPage() {
       setError("Please enter a valid email and a password (6+ characters).");
       return;
     }
-    await login({ email });
-    navigate("/dashboard");
+    try {
+  await login({ email, password });
+  navigate("/dashboard");
+} catch (err) {
+  setError(err.message);
+}
   };
 
   const handleDemo = async () => {
@@ -91,17 +95,6 @@ export default function LoginPage() {
             Sign In
           </button>
         </form>
-
-        <div className="mt-4">
-          <button
-            type="button"
-            onClick={handleDemo}
-            className="w-full py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 font-semibold text-sm inline-flex items-center justify-center gap-2 transition"
-          >
-            <Sparkles className="w-4 h-4" />
-            Quick Demo Sign-In (Review Dashboard)
-          </button>
-        </div>
 
         <p className="mt-6 text-center text-sm text-slate-600">
           Don't have an account?{" "}

@@ -1,75 +1,112 @@
-import React from "react";
-import { createContext, useContext, useState, useEffect } from "react";
+
+import React, { createContext, useContext, useState, useEffect } from "react";
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+  updateProfile,
+} from "firebase/auth";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { auth, db } from "../firebase/config";
 
 const AuthContext = createContext(null);
-const STORAGE_KEY = "hershield_demo_user";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // Check whether a user is already signed in.
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      setUser(JSON.parse(saved));
-    }
-    setLoading(false);
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      if (firebaseUser) {
+        setUser({
+          uid: firebaseUser.uid,
+          name: firebaseUser.displayName || firebaseUser.email.split("@")[0],
+          email: firebaseUser.email,
+          safetyStatus: "Safe",
+        });
+      } else {
+        setUser(null);
+      }
+
+      setLoading(false);
+    });
+
+    return unsubscribe;
   }, []);
 
-  // Phase 1 Mock Login (Phase 2 will use Firebase Authentication)
-  const login = async ({ email }) => {
-    const demoUser = {
-      uid: "demo-user-001",
-      name: email.split("@")[0].replace(/[^a-zA-Z ]/g, " ") || "Maya Lin",
+  // Register a new Firebase user.
+  const register = async ({ name, email, password }) => {
+    const result = await createUserWithEmailAndPassword(
+      auth,
       email,
-      safetyStatus: "Safe",
-      lastCheckIn: new Date().toISOString(),
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(demoUser));
-    setUser(demoUser);
-    return demoUser;
-  };
+      password
+    );
 
-  // Phase 1 Mock Registration (Phase 2 will use Firebase Authentication)
-  const register = async ({ name, email }) => {
-    const newUser = {
-      uid: "demo-user-" + Date.now(),
+    await updateProfile(result.user, {
+      displayName: name,
+    });
+
+    await setDoc(doc(db, "users", result.user.uid), {
       name,
       email,
       safetyStatus: "Safe",
-      lastCheckIn: new Date().toISOString(),
+      createdAt: serverTimestamp(),
+    });
+
+    const newUser = {
+      uid: result.user.uid,
+      name,
+      email,
+      safetyStatus: "Safe",
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(newUser));
+
     setUser(newUser);
     return newUser;
   };
 
-  const loginAsDemo = () =>
-    login({ email: "maya.lin@hershield.demo" }).then(() => {
-      const updated = {
-        uid: "demo-user-001",
-        name: "Maya Lin",
-        email: "maya.lin@hershield.demo",
-        safetyStatus: "Safe",
-        lastCheckIn: new Date().toISOString(),
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-      setUser(updated);
-    });
+  // Sign in an existing Firebase user.
+  const login = async ({ email, password }) => {
+    const result = await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
 
-  const updateSafetyStatus = (status) => {
-    if (!user) return;
-    const updated = {
-      ...user,
-      safetyStatus: status,
-      lastCheckIn: new Date().toISOString(),
+    const signedInUser = {
+      uid: result.user.uid,
+      name: result.user.displayName || email.split("@")[0],
+      email: result.user.email,
+      safetyStatus: "Safe",
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    setUser(updated);
+
+    setUser(signedInUser);
+    return signedInUser;
   };
 
-  const logout = () => {
-    localStorage.removeItem(STORAGE_KEY);
+  // Update the user's safety status in Firestore.
+  const updateSafetyStatus = async (status) => {
+    if (!auth.currentUser) return;
+
+    await setDoc(
+      doc(db, "users", auth.currentUser.uid),
+      {
+        safetyStatus: status,
+        lastCheckIn: serverTimestamp(),
+      },
+      { merge: true }
+    );
+
+    setUser((currentUser) => ({
+      ...currentUser,
+      safetyStatus: status,
+    }));
+  };
+
+  // Sign out.
+  const logout = async () => {
+    await signOut(auth);
     setUser(null);
   };
 
@@ -80,7 +117,6 @@ export function AuthProvider({ children }) {
         loading,
         login,
         register,
-        loginAsDemo,
         updateSafetyStatus,
         logout,
       }}

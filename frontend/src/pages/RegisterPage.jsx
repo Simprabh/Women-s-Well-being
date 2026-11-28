@@ -24,8 +24,12 @@ export default function RegisterPage() {
       setError("Passwords do not match.");
       return;
     }
-    await register({ name, email });
-    navigate("/dashboard");
+    try {
+  await register({ name, email, password });
+  navigate("/dashboard");
+} catch (err) {
+  setError(err.message);
+}
   };
 
   return (

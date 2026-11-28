@@ -1,57 +1,106 @@
-const CONTACTS_KEY = "hershield_demo_contacts";
 
-const DEFAULT_CONTACTS = [
-  {
-    id: "c-1",
-    name: "Elena Vance",
-    relationship: "Sister",
-    phoneNote: "+1 (555) 010-2480 (Demo Only)",
-    email: "elena.demo@example.com",
-    isPrimary: true,
-  },
-  {
-    id: "c-2",
-    name: "Dr. Priya Nair",
-    relationship: "Trusted Mentor",
-    phoneNote: "+1 (555) 019-8832 (Demo Only)",
-    email: "priya.demo@example.com",
-    isPrimary: false,
-  },
-];
+import {
+  collection,
+  doc,
+  getDocs,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  writeBatch,
+} from "firebase/firestore";
 
-// Phase 1 Local Storage Service (Phase 2 will connect to Firebase Firestore)
+import { db } from "../firebase/config";
+
+// Each user's contacts are stored in their own Firestore collection.
+const getContactsCollection = (userId) =>
+  collection(db, "users", userId, "contacts");
+
 export const contactsService = {
-  getAll() {
-    const raw = localStorage.getItem(CONTACTS_KEY);
-    if (!raw) {
-      localStorage.setItem(CONTACTS_KEY, JSON.stringify(DEFAULT_CONTACTS));
-      return DEFAULT_CONTACTS;
-    }
-    return JSON.parse(raw);
-  },
+  // Get all contacts belonging to one user.
+  async getAll(userId) {
+    const snapshot = await getDocs(getContactsCollection(userId));
 
-  add(contact) {
-    const current = this.getAll();
-    const newContact = { ...contact, id: "c-" + Date.now() };
-    const updated = newContact.isPrimary
-      ? current.map((c) => ({ ...c, isPrimary: false })).concat(newContact)
-      : [...current, newContact];
-    localStorage.setItem(CONTACTS_KEY, JSON.stringify(updated));
-    return updated;
-  },
-
-  remove(id) {
-    const updated = this.getAll().filter((c) => c.id !== id);
-    localStorage.setItem(CONTACTS_KEY, JSON.stringify(updated));
-    return updated;
-  },
-
-  setPrimary(id) {
-    const updated = this.getAll().map((c) => ({
-      ...c,
-      isPrimary: c.id === id,
+    return snapshot.docs.map((document) => ({
+      id: document.id,
+      ...document.data(),
     }));
-    localStorage.setItem(CONTACTS_KEY, JSON.stringify(updated));
-    return updated;
+  },
+
+  // Add a new contact.
+  async add(userId, contact) {
+    const contacts = await this.getAll(userId);
+    const batch = writeBatch(db);
+
+    // If this contact is primary, remove primary status from others.
+    if (contact.isPrimary) {
+      contacts.forEach((existingContact) => {
+        batch.update(
+          doc(db, "users", userId, "contacts", existingContact.id),
+          { isPrimary: false }
+        );
+      });
+    }
+
+    const newContactRef = doc(getContactsCollection(userId));
+
+    batch.set(newContactRef, {
+      ...contact,
+      createdAt: new Date(),
+    });
+
+    await batch.commit();
+
+    return this.getAll(userId);
+  },
+
+  // Update an existing contact.
+  async update(userId, id, contact) {
+    const contacts = await this.getAll(userId);
+    const batch = writeBatch(db);
+
+    if (contact.isPrimary) {
+      contacts.forEach((existingContact) => {
+        batch.update(
+          doc(db, "users", userId, "contacts", existingContact.id),
+          { isPrimary: existingContact.id === id }
+        );
+      });
+    }
+
+    batch.set(
+      doc(db, "users", userId, "contacts", id),
+      contact,
+      { merge: true }
+    );
+
+    await batch.commit();
+
+    return this.getAll(userId);
+  },
+
+  // Delete a contact.
+  async remove(userId, id) {
+    await deleteDoc(
+      doc(db, "users", userId, "contacts", id)
+    );
+
+    return this.getAll(userId);
+  },
+
+  // Make one contact the primary contact.
+  async setPrimary(userId, id) {
+    const contacts = await this.getAll(userId);
+    const batch = writeBatch(db);
+
+    contacts.forEach((contact) => {
+      batch.update(
+        doc(db, "users", userId, "contacts", contact.id),
+        { isPrimary: contact.id === id }
+      );
+    });
+
+    await batch.commit();
+
+    return this.getAll(userId);
   },
 };
