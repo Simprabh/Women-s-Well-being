@@ -2,266 +2,264 @@
 
 ## 1. Project Overview
 
-HerShield AI is a web-based women's safety, knowledge and well-being platform developed as part of an MSc Data Science project.
+HerShield AI is a web-based women's safety, awareness, and well-being platform developed as part of an MSc Data Science project.
 
-The application aims to provide women with a central place to access safety information, educational resources, trusted contacts and AI-assisted safety guidance.
+The purpose of the application is to provide women with a central platform for safety information, trusted contact management, educational resources, and AI-assisted safety guidance.
 
-The platform combines a React-based frontend with Firebase Authentication and Cloud Firestore to support user registration, login and secure storage of user-specific information.
-
-**Important:** The SOS feature is currently a demonstration only. It does not make real emergency calls, send SMS or emails, notify trusted contacts, or share live location.
+The application combines a React frontend with Firebase Authentication and Cloud Firestore to provide user registration, login, and secure storage of individual user profiles and trusted contacts.
 
 ## 2. Project Objectives
 
-- Develop a user-friendly women's safety and well-being platform.
+- Develop a user-friendly women's safety platform.
 - Provide AI-assisted safety guidance.
 - Allow users to manage trusted emergency contacts.
+- Demonstrate an SOS interaction safely.
 - Provide educational and awareness resources.
-- Offer women's health information.
-- Implement user registration and authentication.
-- Store user information securely using Firebase.
-- Apply user-based database access rules.
-- Demonstrate and evaluate the application's functionality.
+- Introduce secure user authentication and data storage.
+- Apply access-control rules to protect users' information.
 
 ## 3. Application Modules
 
-The application contains nine main modules:
+The application is organised into nine main modules:
 
 | Module | Description |
 |---|---|
 | Home Page | Introduction to HerShield AI and its purpose. |
 | Dashboard | Central area for accessing application features. |
-| AI Safety Assistant | AI-assisted safety information and guidance. |
-| Trusted Contacts Network | Add, edit, delete and manage trusted contacts. |
-| SOS Demonstration | Simulated emergency alert and confirmation process. |
+| AI Safety Assistant | Interface for AI-assisted safety guidance. |
+| Trusted Contacts Network | Add, edit, delete, and manage trusted contacts. |
+| SOS Demonstration | Simulated emergency interaction with confirmation. |
 | Safety Resources | Safety information and useful resources. |
 | Education & Awareness | Educational content and awareness information. |
 | Women's Health Hub | Women's health and well-being information. |
-| Registration & Login | User account creation and authentication. |
+| Registration & Login | User registration and authentication using Firebase. |
 
-## 4. Technologies Used
+## 4. Technology Stack
 
-### Frontend
+**Frontend**
 - React.js
-- Vite
 - JavaScript
-- HTML
-- CSS
+- Vite
+- HTML and CSS
 - React Router
 
-### Backend and Database Services
+**Backend and Database Services**
 - Firebase Authentication
 - Cloud Firestore
-- Firebase Security Rules
 
-### Development Tools
+**Development Tools**
 - Visual Studio Code
-- Node.js
-- npm
 - Git and GitHub
+- npm and Node.js
+- Firebase Console
+- diagrams.net
 
-## 5. Firebase Integration
+## 5. System Architecture
 
-Firebase is used for authentication and database storage.
+The application follows a frontend and cloud-services architecture.
 
-### Firebase Authentication
-- User registration using email and password.
-- User login and logout.
-- Authentication state management.
-- User-specific identification through Firebase UID.
+1. Users interact with the application through the React frontend.
+2. React components manage the different application modules.
+3. Firebase Authentication handles registration and login.
+4. Cloud Firestore stores user profiles and trusted contacts.
+5. Firestore Security Rules restrict access to each user's own data.
 
-### Cloud Firestore
+### Architecture Diagram
 
-The database stores user profiles and trusted contacts.
+**Editable diagram:** [HerShield AI System Architecture](HerShield_AI_System_Architecture_Updated.drawio)
 
-The main database structure is:
+**PNG version:** [View System Architecture](HerShield_AI_System_Architecture_Updated.png)
+
+## 6. Firebase Authentication and Database
+
+Firebase Authentication is used for email and password registration and login.
+
+Cloud Firestore is used to store:
+
+- User profile information.
+- Trusted contact information.
+- Safety status information.
+- Contact creation timestamps.
+
+Each user's data is stored under their individual user ID.
+
+### Firestore Structure
 
 ```text
 users
-  |
-  |-- user_1_uid
-  |     |
-  |     |-- name
-  |     |-- email
-  |     |-- safetyStatus
-  |     |
-  |     |-- contacts
-  |           |-- contact_1
-  |           |-- contact_2
-  |
-  |-- user_2_uid
-        |
-        |-- name
-        |-- email
-        |-- safetyStatus
-        |
-        |-- contacts
-              |-- contact_1
+ ├── userId_1
+ │    ├── name
+ │    ├── email
+ │    └── contacts
+ │         ├── contactId_1
+ │         └── contactId_2
+ │
+ └── userId_2
+      ├── name
+      ├── email
+      └── contacts
+           └── contactId_1
 ```
 
-Each user's trusted contacts are stored in their own subcollection.
+## 7. Security Implementation
 
-### Firestore Security
+Firestore Security Rules have been implemented to restrict access to personal user data.
 
-Firestore Security Rules restrict access to a user's own profile and contacts.
+Current security measures include:
 
-The rules check that:
-- A user is authenticated.
-- The authenticated user's UID matches the requested user ID.
-- Users cannot access another user's protected profile or contacts through these rules.
+- Users can access only their own profile.
+- Users can read and manage only their own trusted contacts.
+- Contact creation requires valid mandatory fields.
+- Contact fields are checked for permitted data types and length limits.
+- Unexpected contact fields are rejected.
+- Contact creation timestamps cannot be changed during updates.
+- Unauthenticated and unauthorised access is restricted.
 
-## 6. Security Testing
+These rules provide application-level access control. They do not replace a complete security audit or professional privacy review.
 
-The following tests have been completed:
+## 8. Testing and Evaluation
 
-| Test | Result |
-|---|---|
-| User registration | Successful |
-| Firebase login | Successful |
-| User profile creation | Successful |
-| Add trusted contact | Successful |
-| Set primary contact | Successful |
-| Contact persistence after refresh | Successful |
-| Separate accounts and contact records | Successful |
-| User 2 viewing their own contacts | Successful |
-| User 2 attempting to read User 1's contact through Rules Playground | Access denied as expected |
+Testing has been conducted using two separate fictional test accounts.
 
-**Remaining work:** Cross-user create, update and delete rule simulations have not yet been completed. These tests and a broader security review are still required.
+### Functional Testing
 
-## 7. Installation and Setup
+- User registration.
+- User login.
+- User profile creation in Firestore.
+- Loading trusted contacts.
+- Adding a trusted contact.
+- Updating the primary contact.
+- Deleting a trusted contact.
+- Persistence of contact information after refreshing the application.
 
-### Requirements
+### Security Testing
+
+The following cross-user access attempts were tested using Firestore Rules Playground:
+
+| Test | Expected Result | Result |
+|---|---|---|
+| User 2 reads User 1's contact | Denied | Passed |
+| User 2 creates a contact under User 1 | Denied | Passed |
+| User 2 updates User 1's contact | Denied | Passed |
+| User 2 deletes User 1's contact | Denied | Passed |
+| Create contact without a name | Denied | Passed |
+| Create contact with an unexpected field | Denied | Passed |
+| Create contact with an incorrect data type | Denied | Passed |
+
+Additional frontend testing confirmed that the application prevents submitting a contact form without a name.
+
+The tests demonstrate that the implemented access-control rules reject the tested unauthorised operations. They are not a complete penetration test or independent security audit.
+
+## 9. SOS Safety Demonstration
+
+The SOS feature is implemented as a demonstration.
+
+It includes:
+- A visible SOS button.
+- A confirmation step.
+- Confirm Demo and Cancel options.
+- A demonstration success message.
+
+**Important safety limitation:** The SOS feature does not place real emergency calls, send SMS or emails, notify trusted contacts, or share live location.
+
+It must not be used as a replacement for emergency services. In Germany, call 112 in an immediate emergency.
+
+## 10. Privacy and Data Protection
+
+The project uses fictional test accounts and contact information during development.
+
+Real sensitive contact information should not be used until the application has undergone appropriate privacy, security, and data-protection reviews.
+
+The application does not currently claim to provide a fully production-ready emergency response service.
+
+## 11. Project Documentation
+
+The following project documents are available in this repository:
+
+1. [Updated Project Progress Report](HerShield_AI_Project_Progress_Report_Updated.docx)
+2. [Editable System Architecture Diagram](HerShield_AI_System_Architecture_Updated.drawio)
+3. [System Architecture PNG](HerShield_AI_System_Architecture_Updated.png)
+
+## 12. Running the Project Locally
+
+### Prerequisites
 
 - Node.js
 - npm
 - Visual Studio Code
-- A Firebase account
+- A Firebase project
 
-### Step 1: Clone the repository
+### Installation
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/Simprabh/Women-s-Well-being.git
 ```
 
-### Step 2: Open the project
+Move into the project directory:
 
 ```bash
-cd Women-s-Well-being
+cd Women-s-Well-being/frontend
 ```
 
-### Step 3: Switch to the project branch
-
-```bash
-git switch HerShield-AI-Web-App
-```
-
-### Step 4: Open the frontend folder
-
-```bash
-cd frontend
-```
-
-### Step 5: Install dependencies
+Install dependencies:
 
 ```bash
 npm install
 ```
 
-### Step 6: Configure Firebase
-
-Create or configure the Firebase web application and ensure the frontend Firebase configuration file is available at:
+Configure the Firebase web application settings in:
 
 ```text
 frontend/src/firebase/config.js
 ```
 
-Use your own Firebase project's web configuration.
+Do not commit private credentials, service-account keys, or secret API keys.
 
-Do not place Firebase Admin service-account credentials, private keys or secret API keys in the frontend.
-
-### Step 7: Start the application
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-Open the local address displayed by Vite, usually:
+Open the local URL displayed in the terminal, usually:
 
 ```text
-http://localhost:5173/
+http://localhost:5173
 ```
 
-## 8. Project Structure
+## 13. Current Project Status
 
-```text
-HerShield_AI/
-|
-|-- frontend/
-|   |
-|   |-- src/
-|   |   |
-|   |   |-- components/
-|   |   |-- context/
-|   |   |-- firebase/
-|   |   |-- pages/
-|   |   |-- services/
-|   |   |
-|   |   |-- App.jsx
-|   |   |-- main.jsx
-|   |   |-- index.css
-|   |
-|   |-- package.json
-|   |-- .env.example
-|
-|-- .gitignore
-|-- README.md
-```
-
-## 9. Current Development Status
-
-### Completed
-- React and Vite frontend setup.
-- Main application pages and navigation.
-- Dashboard and application modules.
-- SOS demonstration interface.
-- Firebase project setup.
-- Email and password authentication.
+**Implemented and tested**
+- React frontend structure and application navigation.
+- Firebase email/password authentication.
 - Firestore user profile storage.
-- Firestore trusted contacts integration.
-- User-specific database structure.
-- Initial Firestore security rules.
-- Two-user account and data separation testing.
-- Initial cross-user read-denial simulation.
+- Firestore trusted contact management.
+- Primary contact management.
+- Owner-based Firestore access rules.
+- Two-account data isolation tests.
+- Simulated SOS interaction.
+- Updated project documentation and architecture diagrams.
 
-### Future Improvements
-- Complete cross-user create, update and delete security tests.
-- Review and strengthen Firestore validation rules.
-- Conduct a broader privacy and security assessment.
-- Further develop and test the AI Safety Assistant.
-- Improve accessibility and mobile responsiveness.
-- Add more educational and safety resources.
-- Consider opt-in location features only after appropriate privacy and security reviews.
-- Prepare the application for deployment after testing.
+**Further development opportunities**
+- Complete AI Safety Assistant integration and evaluation.
+- Improve form validation and error handling.
+- Add password recovery.
+- Conduct broader security and privacy testing.
+- Improve accessibility and responsive design.
+- Deploy the application for wider evaluation.
 
-## 10. Safety and Privacy Notice
+## 14. Conclusion
 
-HerShield AI is an educational and demonstration project. It should not be treated as a replacement for official emergency services or professional medical advice.
+HerShield AI demonstrates how modern web technologies and cloud-based services can be combined to develop a women's safety and well-being platform.
 
-The SOS feature is simulated and does not contact emergency services or trusted contacts.
+The project has implemented user authentication, individual data storage, trusted contact management, and Firestore security rules. Functional and security tests have been conducted using separate fictional user accounts.
 
-Users facing immediate danger should contact their local emergency services. In Germany, the emergency number is **112**.
+The project provides a foundation for further development, evaluation, and improvement of AI-assisted safety applications.
 
-Only fictional test data should be used during development and testing. Real sensitive contact information should not be entered until appropriate privacy and security reviews have been completed.
+---
 
-## 11. GitHub Repository
-
-**Repository:** https://github.com/Simprabh/Women-s-Well-being
-
-**Development Branch:** `HerShield-AI-Web-App`
-
-## 12. Academic Project
-
-Developed as part of an MSc Data Science programme.
-
-**Project Name:** HerShield AI – Women's Safety and Well-being Platform
-
-**Project Focus:** Web Application Development, AI-Assisted Safety Guidance, Firebase Authentication, Cloud Database Integration and Security Evaluation.
+**Project:** HerShield AI – Women's Safety and Well-being Platform  
+**Repository:** [Women-s-well-being](https://github.com/Simprabh/Women-s-Well-being)  
+**Development branch:** `HerShield-AI-Web-App`
