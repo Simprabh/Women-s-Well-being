@@ -1,0 +1,56 @@
+# Specification: Women's Safety and Well-Being App (Vishwas, Claude branch)
+
+Status: draft v0.1. Prompts given to Claude are stored in section 9 and evolve into this specification.
+
+## 1. Purpose
+A mobile-friendly web app that helps women stay safe and look after their well-being. Societal value: quick access to help in an emergency, plus reliable information on self-defence, education, health and support.
+
+## 2. Users
+- Women who want fast emergency help and trustworthy information.
+- Their emergency contacts (receive alerts).
+
+## 3. Technology
+- Front end: React with Vite, Tailwind CSS (mobile first).
+- Back end: Firebase Authentication, Firestore (EU region), Firebase Hosting.
+- AI Assistant: Cloud Function that calls the Claude API. The API key is never stored in the front end or in this public repository.
+- Developer tool: Claude Code, started only in my own working folder.
+
+## 4. Modules (same six for the whole team)
+1. **Emergency SOS:** one large button; sends a prefilled message with a map link to the saved emergency contacts; user can add, edit and delete contacts.
+2. **Self-defence:** short guides and tips, grouped by situation.
+3. **Education:** courses and articles on rights, safety and awareness; progress per user.
+4. **Women's Health:** general health information articles; no diagnosis.
+5. **Support (violence against women):** list of helplines and organisations by country and category.
+6. **AI Assistant:** chat that answers questions about the topics above.
+
+## 5. AI Assistant safety rules
+- No medical or legal diagnosis; say clearly that it is not a professional.
+- Always show emergency and helpline numbers when a user describes danger.
+- Keep answers short and in simple language.
+- Do not store more personal data than needed.
+
+## 6. Data (Firestore collections)
+users, emergency_contacts, sos_alerts, courses, user_courses (junction), support_resources, ai_chats.
+Reference values: alert status, support category.
+
+## 7. Non-functional requirements
+- Works on a phone screen first.
+- Privacy: minimal data, EU region, no secrets in the repository.
+- Login required for SOS contacts and AI chat.
+
+## 8. Evaluation checklist (per module)
+- Correct: does it work as described?
+- Complete: does it match this specification?
+- Safe: no personal data in prompts; AI answers follow section 5.
+- Reproducible: same prompt gives a similar result.
+- Efficient: prompts and tokens used (logged in the table below).
+
+## 9. Prompt and token log
+| No. | Module | Prompt summary | Tokens or usage | Result and fixes |
+|-----|--------|----------------|-----------------|------------------|
+| 1 | | | | |
+
+## 10. Open questions
+- Which design is assigned to me by the instructor?
+- Is React required, or is plain HTML, CSS and JavaScript acceptable?
+- Which modules must be working in the prototype?
