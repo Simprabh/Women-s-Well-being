@@ -273,7 +273,7 @@ Database integrations, live authentication and AI services are not yet operation
 The following documentation will be maintained throughout development: (I will upload them momentarily as I work through the project)
 
 - DEVELOPMENT_LOG.md
-- PROMPT_HISTORY.md
+- SPECIFICATIONS (PROMPT_HISTORY).md
 - AI_EVALUATION.md
 - SYSTEM_ARCHITECTURE.md
 - DATA_PIPELINE.md
