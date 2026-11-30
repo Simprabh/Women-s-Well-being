@@ -1,3 +1,4 @@
+
 import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
@@ -15,6 +16,7 @@ import SafetyResourcesPage from "./pages/SafetyResourcesPage";
 import EducationPage from "./pages/EducationPage";
 import WomensHealthPage from "./pages/WomensHealthPage";
 import AiAssistantPage from "./pages/AiAssistantPage";
+import LocationSharingPage from "./pages/LocationSharingPage";
 
 export default function App() {
   return (
@@ -23,6 +25,7 @@ export default function App() {
         <div className="min-h-screen flex flex-col bg-slate-50">
           <SafetyBanner />
           <Navbar />
+
           <main className="flex-1">
             <Routes>
               <Route path="/" element={<HomePage />} />
@@ -42,6 +45,7 @@ export default function App() {
                   </ProtectedRoute>
                 }
               />
+
               <Route
                 path="/contacts"
                 element={
@@ -50,8 +54,19 @@ export default function App() {
                   </ProtectedRoute>
                 }
               />
+
+              {/* Location Sharing */}
+              <Route
+                path="/location"
+                element={
+                  <ProtectedRoute>
+                    <LocationSharingPage />
+                  </ProtectedRoute>
+                }
+              />
             </Routes>
           </main>
+
           <Footer />
         </div>
       </BrowserRouter>

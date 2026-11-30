@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Shield } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -34,9 +35,19 @@ export default function Footer() {
             </Link>
           </div>
         </div>
-        <div className="mt-8 pt-6 border-t border-navy-800 text-xs text-slate-400 flex flex-col sm:flex-row justify-between gap-2">
-          <p>Phase 1 Frontend Preview — Mock local data only (no database connected yet).</p>
-          <p>Informational use only. Not a substitute for emergency services or medical care.</p>
+
+        <div className="mt-8 pt-6 border-t border-navy-800 text-xs text-slate-400 flex flex-col sm:flex-row justify-between gap-3">
+          <p>
+            HerShield AI — Safety, Education & Empowerment Platform.
+            Firebase Authentication and Firestore support user accounts
+            and trusted contacts.
+          </p>
+
+          <p>
+            Informational use only. SOS is a demonstration feature.
+            Location is displayed locally and is not shared with contacts.
+            Not a substitute for emergency services or medical care.
+          </p>
         </div>
       </div>
     </footer>
