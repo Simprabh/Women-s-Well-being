@@ -10,8 +10,9 @@ A mobile-friendly web app that helps women stay safe and look after their well-b
 - Their emergency contacts (receive alerts).
 
 ## 3. Technology
-- Front end: React with Vite, Tailwind CSS (mobile first).
-- Back end: Firebase Authentication, Firestore (EU region), Firebase Hosting.
+- Front end: plain HTML, CSS and JavaScript with no build step (mobile first), kept in one folder.
+- Storage for the first prototype: emergency contacts are saved in the browser's local storage.
+- Back end (later, not part of the first prototype): Firebase Authentication, Firestore (EU region), Firebase Hosting.
 - AI Assistant: Cloud Function that calls the Claude API. The API key is never stored in the front end or in this public repository.
 - Developer tool: Claude Code, started only in my own working folder.
 
@@ -36,7 +37,7 @@ Reference values: alert status, support category.
 ## 7. Non-functional requirements
 - Works on a phone screen first.
 - Privacy: minimal data, EU region, no secrets in the repository.
-- Login required for SOS contacts and AI chat.
+- Login required for SOS contacts and AI chat. Login comes later: the first prototype has no login and keeps SOS contacts only in the browser's local storage.
 
 ## 8. Evaluation checklist (per module)
 - Correct: does it work as described?
@@ -50,7 +51,7 @@ Reference values: alert status, support category.
 |-----|--------|----------------|-----------------|------------------|
 | 1 | | | | |
 
-## 10. Open questions
-- Which design is assigned to me by the instructor?
-- Is React required, or is plain HTML, CSS and JavaScript acceptable?
-- Which modules must be working in the prototype?
+## 10. Open questions (answered)
+- Which design is assigned to me by the instructor? **Answered:** my own design is allowed.
+- Is React required, or is plain HTML, CSS and JavaScript acceptable? **Answered:** any technology is allowed.
+- Which modules must be working in the prototype? **Answered:** any scope is allowed. Current scope: Emergency SOS with contacts first.

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Emergency SOS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Emergency SOS</h1>
+
+    <section aria-labelledby="form-title">
+      <h2 id="form-title">Add contact</h2>
+      <form id="contact-form" novalidate>
+        <label for="name">Name</label>
+        <input id="name" type="text" autocomplete="off" maxlength="60">
+
+        <label for="phone">Phone number with country code</label>
+        <input id="phone" type="tel" autocomplete="off" placeholder="+49 170 1234567" maxlength="30">
+
+        <p id="error" class="error" role="alert"></p>
+
+        <button id="save" type="submit" class="primary">Add contact</button>
+        <button id="cancel" type="button" hidden>Cancel</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="list-title">
+      <h2 id="list-title">Emergency contacts</h2>
+      <p id="empty">No contacts yet.</p>
+      <ul id="contact-list"></ul>
+      <p class="note">Contacts are saved only in this browser. Clearing browser data deletes them.</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

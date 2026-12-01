@@ -1,0 +1,117 @@
+/* Mobile first: the base styles are for a phone screen. */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #1f1f1f;
+  background: #f6f5f7;
+}
+
+main {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+h1 {
+  font-size: 1.6rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+  margin-top: 0;
+}
+
+section {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+label {
+  display: block;
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+
+input,
+button {
+  font: inherit;
+  min-height: 48px; /* large enough to tap */
+  border-radius: 8px;
+}
+
+input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #767676;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  border: 1px solid #767676;
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
+}
+
+button.primary {
+  background: #9b1c31;
+  border-color: #9b1c31;
+  color: #fff;
+}
+
+form button {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.error {
+  color: #b00020;
+  margin: 0.5rem 0 0;
+}
+
+.error:empty {
+  display: none;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #ddd;
+  overflow-wrap: anywhere;
+}
+
+li strong,
+li span {
+  display: block;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.actions button {
+  flex: 1;
+}
+
+.note {
+  font-size: 0.9rem;
+  color: #555;
+}
