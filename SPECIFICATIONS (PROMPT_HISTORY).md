@@ -82,4 +82,414 @@ Technical requirements:
 •	Preserve the approved architecture for subsequent development days.
 At the end, provide a concise summary of the files created, features implemented, tests performed and remaining limitations.
 Implement the Day 1 frontend now and display the website in the preview.
+## Prompt 3
+We have completed Day 1 of the SafeStride project.
+Proceed to Day 2: Relational Database Design.
+Preserve all existing frontend features, layouts and application files.
+For this stage, focus only on identifying and designing the relational database entities for PostgreSQL through Supabase.
+Our previously identified entities include:
+1. User Profiles
+2. Emergency Contacts
+3. SOS Events
+4. SOS Notifications
+5. PCOS Logs
+6. GBV Statistics
+7. AI Usage
+8. AI Evaluation
+9. ETL Logs
+Review these proposed entities against the existing SafeStride application requirements.
+For each entity, explain:
+- Its purpose.
+- The information it will store.
+- Why it is necessary.
+- How it relates to other entities.
+Identify any missing or unnecessary entities and justify your recommendations.
+Remember that public educational resources will be stored in Firebase Firestore, while private user information and structured relational data will be stored in PostgreSQL.
+Supabase Authentication will manage user credentials. Do not store passwords in the user profile table.
+Do not store sensitive AI conversations, precise locations or survivor safety plans by default.
+Do not connect to Supabase or Firestore yet.
+Do not modify the frontend, create database tables or implement SQL scripts yet.
+Present the proposed entities for my review and approval before proceeding.
+## Prompt 4
+Thank you for the proposed relational database design.
+I approve the following 10 PostgreSQL entities:
+1. user_profiles
+2. emergency_contacts
+3. sos_events
+4. sos_notifications
+5. pcos_logs
+6. gbv_statistics
+7. ai_usage
+8. ai_evaluations
+9. etl_logs
+10. verified_sources
+Do not include user_learning_progress because it is outside the original project scope.
+Keep GBV helplines and public educational resources in Firebase Firestore.
+Before proceeding, make the following corrections:
+1. Remove unnecessary free-text notes from SOS events and PCOS logs to reduce privacy risks.
+2. Ensure SOS notifications can only reference emergency contacts belonging to the same user who initiated the SOS event.
+3. Establish a one-to-many relationship between ai_usage and ai_evaluations.
+4. Include accuracy and completeness in the AI evaluation criteria.
+5. Explain how total token consumption will be calculated and reconciled with API-reported token usage.
+6. Include processing duration and successfully loaded records in etl_logs.
+7. Prevent duplicate GBV statistical records and retain sufficient information about their definitions, measurement units and sources.
+8. Maintain demonstration mode for SOS functionality.
+9. Use fictional data for prototype testing.
+10. Do not store passwords, sensitive AI conversations, precise locations or survivor safety plans in the application tables by default.
+For each of the 10 approved entities, provide a detailed table containing:
+- Attribute name
+- PostgreSQL data type
+- Primary key or foreign key
+- Whether NULL values are allowed
+- Default value, where applicable
+- Constraints
+- Description of the attribute
+Also explain:
+- Why each data type was selected.
+- The relationships between the tables.
+- The cardinality of each relationship.
+- Appropriate foreign key deletion rules.
+- How data integrity will be maintained.
+- How user ownership and privacy will be protected.
+Use UUID identifiers where appropriate and maintain compatibility with Supabase Authentication.
+Clearly distinguish the Supabase-managed auth.users table from our 10 application tables.
+Do not create SQL scripts, implement database connections or modify the frontend yet.
+Present the detailed database structure for my review and approval before proceeding to the Entity Relationship Diagram and normalization.
+## Prompt 5
+Thank you for the detailed PostgreSQL database structure.
+I approve the general design of the 10 proposed application tables, subject to the following corrections:
+1. Remove default health measurements such as zero pain, zero fatigue, seven hours of sleep and steady mood. Distinguish missing measurements from actual recorded values.
+2. Distinguish unavailable AI token measurements and estimated costs from actual zero values.
+3. Calculate estimated API costs using the applicable model-specific pricing for each billable token category. Do not assume cached tokens are additional to prompt tokens. Explain how API-reported usage will be reconciled without double counting.
+4. Do not automatically assign a source verification date unless the source has actually been verified.
+5. Ensure GBV statistical values recorded as percentages cannot exceed 100. Do not assume demographic categories when the source does not provide them.
+6. Ensure that demonstration SOS events cannot generate real notification delivery statuses during prototype development.
+7. Include an appropriate running status for ETL processes and ensure that successful completion is recorded only after processing has finished. Ensure ETL record counts are logically consistent.
+8. Review the repeated indicator names, definitions and measurement units in gbv_statistics for potential normalization issues.
+9. Review the duplicated user_id in sos_notifications. Explain the normalization implications and justify its use for enforcing same-user ownership.
+10. Do not describe AI telemetry as fully anonymous simply because user_id has been removed. Address potential privacy risks in topic categories, timestamps and evaluation notes.
+11. Ensure updated_at fields are maintained when records are modified.
+12. Clarify that Supabase manages session and refresh token records separately within its authentication system.
+After addressing these corrections, proceed with the following Day 2 activities:
+A. Entity Relationship Diagram
+Create a detailed ERD showing:
+- All approved application tables.
+- Table attributes.
+- Primary keys.
+- Foreign keys.
+- Composite keys and constraints where applicable.
+- One-to-one relationships.
+- One-to-many relationships.
+- Many-to-many relationships resolved through associative tables.
+- Optional and mandatory relationships.
+- Supabase-managed auth.users as an external authentication entity.
+Provide the ERD using Mermaid syntax.
+B. Database Normalization
+Demonstrate the normalization process using fictional SafeStride data.
+Explain:
+- Unnormalized Form (UNF).
+- First Normal Form (1NF).
+- Second Normal Form (2NF).
+- Third Normal Form (3NF).
+Provide practical examples using SafeStride tables and identify the relevant functional dependencies.
+Explain how normalization reduces:
+- Data redundancy.
+- Insertion anomalies.
+- Update anomalies.
+- Deletion anomalies.
+Evaluate whether the proposed tables satisfy 3NF. Do not claim that every table satisfies 3NF without demonstrating the relevant dependencies.
+If additional tables are necessary for normalization, explain and justify them before adding them.
+Do not create SQL scripts, connect databases or modify the frontend yet.
+Present the corrected database design, detailed ERD and normalization analysis for my review and approval.
+## Prompt 6
+Thank you for the corrected database design and normalization analysis.
+I approve the expansion from 10 to 12 PostgreSQL application tables:
+1. user_profiles
+2. emergency_contacts
+3. sos_events
+4. sos_notifications
+5. pcos_logs
+6. verified_sources
+7. etl_logs
+8. gbv_statistics
+9. gbv_indicators
+10. ai_model_pricing
+11. ai_usage
+12. ai_evaluations
+Supabase Authentication remains separate from these 12 application tables. Public educational resources and GBV helplines remain in Firebase Firestore.
+Before finalizing the database design, address the following corrections:
+1. Ensure consistency between model_id and pricing_id in ai_usage. Explain how redundancy and inconsistent model references will be prevented.
+2. Composite foreign keys do not automatically make ownership attributes immutable. Explain and establish appropriate restrictions to prevent unauthorized ownership changes.
+3. Preserve historical AI pricing records. When model prices change, create a new pricing record rather than overwriting historical rates. Ensure previous cost estimates remain valid.
+4. Correct the ETL count constraints to accommodate failed or interrupted processes that may stop before validating all extracted records.
+5. Reassess the normalization of ai_usage. Generated columns prevent inconsistent calculations but do not automatically establish compliance with 3NF. Clearly document any intentional denormalization.
+6. Maintain all previously approved privacy, security, data integrity and demonstration-mode requirements.
+7. Do not introduce additional tables or application features without my approval.
+After addressing these corrections, complete the following activities:
+ACTIVITY A: FINAL DATABASE DESIGN
+Present the final structure of all 12 PostgreSQL tables.
+Include:
+- Table names and purposes.
+- Attributes and PostgreSQL data types.
+- Primary keys and foreign keys.
+- Unique constraints and composite keys.
+- Default values and nullable attributes.
+- Check constraints.
+- Foreign key deletion and update rules.
+- User ownership restrictions.
+- Required indexes.
+- Required database triggers.
+- Proposed Row-Level Security policies.
+ACTIVITY B: FINAL ENTITY RELATIONSHIP DIAGRAM
+Generate the complete ERD using Mermaid syntax.
+The ERD must include:
+- All 12 PostgreSQL application tables.
+- Supabase-managed auth.users as an external entity.
+- All attributes and their data types.
+- Primary and foreign keys.
+- Relationship names.
+- Relationship cardinalities.
+- Optional and mandatory relationships.
+- Associative tables resolving many-to-many relationships.
+Provide the complete raw Mermaid source code inside a fenced code block so that I can copy it into GitHub and convert it into an editable Draw.io diagram.
+Document any composite constraints that cannot be fully represented in Mermaid separately.
+ACTIVITY C: COMPLETE DATA DICTIONARY
+Generate a comprehensive data dictionary for all 12 application tables.
+For every attribute, include:
+- Attribute name.
+- Description.
+- PostgreSQL data type.
+- Primary key or foreign key.
+- Whether NULL is permitted.
+- Default value.
+- Constraints.
+- Fictional example value.
+- Data sensitivity classification.
+Use the following data sensitivity classifications:
+- Public.
+- Internal.
+- Confidential.
+- Highly sensitive.
+Clearly distinguish fictional example values from actual user information, verified statistical data and measured AI costs.
+ACTIVITY D: FINAL NORMALIZATION ASSESSMENT
+Provide a final normalization assessment for all 12 tables.
+For each table, identify:
+- Candidate keys.
+- Relevant functional dependencies.
+- Compliance with 1NF.
+- Compliance with 2NF.
+- Compliance with 3NF.
+- Any intentional denormalization and its justification.
+Do not claim full 3NF compliance where transitive or partial dependencies remain.
+ACTIVITY E: DATABASE DESIGN VALIDATION
+Review the complete proposed design for:
+- Missing foreign keys.
+- Inconsistent data types.
+- Incorrect cardinalities.
+- Duplicate records.
+- Invalid default values.
+- Data integrity risks.
+- Privacy and security risks.
+- Normalization issues.
+- Compatibility with PostgreSQL and Supabase.
+Identify any remaining limitations or assumptions requiring human approval.
+IMPORTANT RESTRICTIONS:
+- Preserve the existing SafeStride frontend and application files.
+- Do not connect to Supabase or Firebase Firestore.
+- Do not execute SQL or create database tables.
+- Do not generate SQL migration scripts yet.
+- Do not introduce real personal or health information.
+- Do not invent actual API pricing, token consumption or cost measurements.
+- Maintain demonstration mode for SOS functionality.
+Present the complete final database design, raw Mermaid ERD, data dictionary, normalization assessment and validation results for my review and approval before proceeding to SQL implementation.
+## Prompt 7
+I approve the finalized 12-table SafeStride database design, data dictionary and normalization assessment, subject to the following implementation corrections:
+1. Prevent overlapping effective pricing periods for the same AI model and ensure pricing records correspond to the time of the AI request.
+2. Prevent changes to GBV indicator measurement units that would invalidate existing statistical observations.
+3. Ensure ETL runs marked as successful have processed all extracted records and loaded all valid records.
+4. Automatically maintain consistency between calculated token totals, API-reported token totals and token reconciliation status. Preserve NULL when measurements are unavailable.
+5. Clearly distinguish fictional prototype data from verified real-world information. Fictional statistics must not be presented as actual GBV statistics or used as verified AI grounding.
+6. Restrict public access to approved public information. Do not expose confidential or unnecessary internal metadata through public database queries.
+7. Avoid redundant indexes already created automatically by primary key and unique constraints.
+8. Preserve all previously approved constraints, ownership restrictions, privacy requirements and demonstration-mode restrictions.
+Proceed with Day 2 SQL implementation preparation.
+ACTIVITY A: DATABASE SCHEMA
+Create a file named schema.sql containing the complete PostgreSQL DDL script for all 12 approved application tables.
+Include:
+- CREATE TABLE statements.
+- Primary keys.
+- Foreign keys.
+- Composite foreign keys.
+- Unique constraints.
+- Check constraints.
+- Appropriate default values.
+- Generated columns.
+- Required indexes.
+- Database functions and triggers.
+- Foreign key deletion and update rules.
+Create tables in the correct dependency order.
+Maintain compatibility with PostgreSQL 15+ and Supabase Authentication.
+Do not create or modify Supabase-managed auth tables.
+ACTIVITY B: ROW-LEVEL SECURITY
+Create a separate file named security_policies.sql.
+Include:
+- Row-Level Security activation for all 12 application tables.
+- Appropriate SELECT, INSERT, UPDATE and DELETE policies.
+- User ownership restrictions.
+- Public reference data access restrictions.
+- Backend-only operational table access.
+- Appropriate grants and revocations.
+- Protection against unauthorized access to sensitive information.
+Explain the distinction between database permissions, RLS policies and service_role access.
+Never expose the Supabase service role key in frontend code.
+ACTIVITY C: FICTIONAL SAMPLE DATA
+Create a file named seed_data.sql containing fictional test data for the approved database tables.
+Requirements:
+- Use consistent UUID identifiers.
+- Maintain valid foreign key relationships.
+- Include multiple users and emergency contacts.
+- Include demonstration SOS events and simulated notifications.
+- Include fictional PCOS symptom records.
+- Include fictional GBV indicators and statistics.
+- Include fictional AI pricing, token usage and evaluation records.
+- Include successful, partial and failed ETL examples.
+Clearly label all fictional records.
+Do not insert passwords or directly create Supabase authentication users.
+Explain how test authentication users must be created before inserting dependent user profile records.
+Keep fictional public statistics and fictional pricing isolated from real production data.
+ACTIVITY D: IT505 SQL SHOWCASE
+Create a file named showcase_queries.sql demonstrating:
+- SELECT
+- WHERE
+- ORDER BY
+- DISTINCT
+- INNER JOIN
+- LEFT JOIN
+- GROUP BY
+- HAVING
+- COUNT
+- SUM
+- AVG
+- MIN and MAX
+- Subqueries
+- Common Table Expressions
+- INSERT
+- UPDATE
+- DELETE
+Use practical SafeStride examples.
+Explain the business purpose of every query.
+Keep destructive demonstration queries commented out or safely contained within transactions that are rolled back.
+ACTIVITY E: DATABASE TESTING PLAN
+Create a file named DATABASE_TESTING.md.
+Include test cases for:
+- Primary key uniqueness.
+- Foreign key integrity.
+- Duplicate prevention.
+- Invalid PCOS measurements.
+- Invalid GBV percentage values.
+- Cross-user SOS notification restrictions.
+- Demonstration-mode enforcement.
+- ETL count consistency.
+- Historical AI pricing protection.
+- Token reconciliation.
+- Row-Level Security.
+- Unauthorized access attempts.
+- Account deletion behaviour.
+For each test, specify the test objective, input, expected result and actual result.
+Mark actual results as Not Yet Tested because no database has been connected or scripts executed.
+ACTIVITY F: FINAL ERD
+Provide the complete raw Mermaid ERD source code in a fenced code block.
+Include all 12 application tables, their attributes, primary keys, foreign keys and relationships, plus the external Supabase auth.users entity.
+IMPORTANT RESTRICTIONS:
+- Do not connect to Supabase or Firestore.
+- Do not execute SQL scripts.
+- Do not create live database tables.
+- Do not modify the existing frontend.
+- Do not install unnecessary dependencies.
+- Do not introduce additional application tables.
+- Do not use real personal or health information.
+- Do not invent actual API usage measurements or current model pricing.
+- Do not claim that unexecuted SQL scripts or security policies have passed testing.
+Place the database-related files in an organized database directory.
+Report all files created or modified and explain the purpose of each file.
+Present the generated scripts and testing plan for human review before proceeding to Day 3 database integration.
+## Prompt 8
+I have completed a human review of the following five generated database files:
+1. database/schema.sql
+2. database/security_policies.sql
+3. database/seed_data.sql
+4. database/showcase_queries.sql
+5. database/DATABASE_TESTING.md
+The overall database design is approved, subject to the following corrections.
+Modify the existing files rather than recreating the entire database design. Preserve all previously approved functionality and the 12-table structure.
+A. SCHEMA.SQL CORRECTIONS
+1. Prevent real AI requests from referencing fictional AI pricing records.
+2. Introduce an explicit synthetic-data classification in ai_usage to distinguish fictional telemetry from actual API measurements.
+3. Ensure estimated AI costs can be calculated and validated using the applicable historical pricing record and billable token categories.
+4. Preserve NULL when token measurements are unavailable. Do not automatically interpret missing thinking or cached token measurements as zero without documented provider-specific justification.
+5. Restrict SOS location labels to approved fictional demonstration labels.
+6. Enforce synthetic-only PCOS records during prototype testing rather than relying solely on a default value.
+7. Wrap schema installation in an appropriate transaction to prevent partial installation following an error.
+B. SECURITY_POLICIES.SQL CORRECTIONS
+1. Restrict GRANT and REVOKE statements to SafeStride-specific tables, functions and other required objects. Do not modify permissions for unrelated public schema objects.
+2. Correct the gbv_indicators RLS policy so that it does not produce permission errors when referencing restricted columns in gbv_statistics.
+3. Ensure public GBV statistics are visible only when they are non-synthetic and their associated sources are verified and non-synthetic.
+4. Ensure statistics become inaccessible to public users if their source loses verified status.
+5. Prevent ordinary users from modifying system-managed synthetic-data classifications.
+6. Clarify that deleting a user profile does not automatically delete the Supabase authentication account.
+7. Document that service_role bypasses RLS and that backend operations must independently validate user identity and ownership.
+8. Do not describe permissive policies using false as permanent deny overrides. Explain how PostgreSQL combines permissive and restrictive policies.
 
+9. Apply least-privilege permissions to any security helper functions. If SECURITY DEFINER functions are necessary, use a fixed safe search_path, schema-qualified references and appropriate execution permissions.
+C. SEED_DATA.SQL CORRECTIONS
+1. Replace assumptions about fixed Supabase authentication UUIDs with a clearly documented mechanism for using the actual UUIDs of two test accounts created through Supabase Auth.
+2. Maintain consistent foreign key relationships throughout the seed script.
+3. Mark all fictional AI usage records explicitly as synthetic.
+4. Preserve the existing fictional AI cost values of 0.000143 and 0.000104 USD, which are correct when rounded to six decimal places.
+5. Make the seed script safely rerunnable or provide a safe and clearly documented development-only reset procedure.
+6. Explain that partial and failed ETL records are simulated monitoring examples and do not necessarily correspond to actual imported datasets.
+7. Restrict fictional seed data to an approved development or testing environment.
+D. SHOWCASE_QUERIES.SQL CORRECTIONS
+1. Replace hardcoded authentication UUID assumptions with the actual test account ID mechanism.
+2. Add synthetic-data filters to both the main query and correlated subquery in Query 7.
+3. Correct Query 8 so its implementation matches its stated business purpose, including the percentage validation condition, or revise its description accurately.
+4. Separate fictional AI telemetry from actual AI usage and cost reporting.
+5. Include counts of requests with unavailable token or cost measurements in AI aggregate reports.
+6. Clearly identify queries requiring privileged backend access.
+7. Use the actual inserted contact ID for subsequent UPDATE and DELETE demonstrations.
+8. Preserve transaction rollback protection for all data modification demonstrations.
+9. Provide expected results based on the fictional seed data. Clearly label them as predicted results, not executed results.
+E. DATABASE_TESTING.MD CORRECTIONS
+1. Expand DB-T01 to cover primary key uniqueness across all 12 tables.
+2. Expand DB-T03 to cover duplicate contact priorities, duplicate daily PCOS logs and duplicate GBV statistics with NULL demographic values.
+3. Expand DB-T05 to include a valid non-percentage measurement greater than 100.
+4. Expand DB-T10 to cover matched, mismatched, unavailable and partially missing token measurements.
+5. Expand DB-T11 to test authorized and unauthorized SELECT, INSERT, UPDATE and DELETE operations using two authenticated test users.
+6. Expand DB-T12 to test access to verified, unverified and synthetic public reference data, restricted columns and backend-only tables.
+7. Complete DB-T13 with expected account deletion behaviour. Use the Supabase Auth Admin API rather than directly deleting auth.users records.
+8. Explain that removing a user identifier from AI telemetry does not guarantee complete anonymity.
+9. Add tests for synthetic-data isolation, system-managed classification protection, fictional pricing isolation and public source verification changes.
+10. For every test, include the objective, prerequisites, input, execution role, expected result and actual result.
+11. Keep every actual result marked Not Yet Tested.
+F. DOCUMENTATION CONSISTENCY
+Ensure that any modified attributes, constraints, relationships and security rules are reflected consistently in the final database design, data dictionary and normalization assessment.
+Provide the complete raw Mermaid ERD source code in a fenced code block, including all 12 application tables and the external Supabase auth.users entity.
+IMPORTANT RESTRICTIONS:
+- Modify only the necessary database-related files.
+- Do not introduce additional application tables.
+- Do not modify the frontend.
+- Do not connect to Supabase or Firestore.
+- Do not execute SQL scripts.
+- Do not install unnecessary dependencies.
+- Do not use real personal or health information.
+- Do not invent actual API measurements or pricing.
+- Maintain demonstration mode for SOS functionality.
+- Do not claim that database tests have passed.
+After completing the corrections, provide a concise change report showing:
+- File modified.
+- Issue identified.
+- Correction implemented.
+- Reason for the correction.
+- Remaining limitations.
+- Any changes to database attributes.
+Present the corrected files for final human approval before Day 3.

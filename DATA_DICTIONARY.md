@@ -1,0 +1,293 @@
+# SafeStride – Data Dictionary
+**Development Stage:** Day 2 – Relational Database Design  
+**Database:** PostgreSQL through Supabase  
+**Application Tables:** 12  
+**Total Attributes:** 129  
+**Status:** Database implementation and testing pending.
+## 1. Introduction
+This data dictionary describes the attributes used in the SafeStride relational database. It provides information about attribute names, data types, nullability, constraints and their intended purposes.
+## 2. Abbreviations
+| Abbreviation | Meaning |
+|---|---|
+| PK | Primary Key |
+| FK | Foreign Key |
+| NN | NOT NULL |
+| UQ | Unique |
+| UUID | Universally Unique Identifier |
+| NULL | Missing or unavailable value |
+| TIMESTAMPTZ | Timestamp with time zone |
+| RLS | Row-Level Security |
+All application tables use UUID primary keys. Except for user_profiles, primary key values are automatically generated using gen_random_uuid().
+## 3. Table: user_profiles
+**Purpose:** Stores user information and application preferences.
+**Attributes:** 7
+**Classification:** Private personal information.
+| Attribute | Data Type | Nullable | Description and Constraints |
+|---|---|---|---|
+| id | UUID | No | PK and FK referencing auth.users. |
+| full_name | VARCHAR(120) | No | User's full name. |
+| preferred_language | VARCHAR(10) | No | Supported languages: en, fr, es, sw. Default en. |
+| discreet_mode_enabled | BOOLEAN | No | Indicates whether discreet mode is enabled. Default false. |
+| is_synthetic_test_user | BOOLEAN | No | Identifies fictional test accounts. Default false. |
+| created_at | TIMESTAMPTZ | No | Profile creation timestamp. Default now(). |
+| updated_at | TIMESTAMPTZ | No | Last modification timestamp. |
+**Example:** Nadia Mensah, en, discreet mode enabled.
+## 4. Table: emergency_contacts
+**Purpose:** Stores trusted contacts associated with individual users.
+**Attributes:** 10
+**Classification:** Private personal information.
+| Attribute | Data Type | Nullable | Description and Constraints |
+|---|---|---|---|
+| id | UUID | No | PK identifying the contact. |
+| user_id | UUID | No | FK referencing user_profiles. |
+| contact_name | VARCHAR(120) | No | Name of the emergency contact. |
+| relationship | VARCHAR(60) | No | Relationship with the user. Default Trusted Contact. |
+| phone_number | VARCHAR(30) | No | Contact telephone number with format validation. |
+| email | VARCHAR(255) | Yes | Optional email address with format validation. |
+| priority_order | SMALLINT | No | Notification priority between 1 and 5. Default 1. |
+| is_active | BOOLEAN | No | Indicates whether the contact is active. Default true. |
+| created_at | TIMESTAMPTZ | No | Record creation timestamp. |
+| updated_at | TIMESTAMPTZ | No | Last modification timestamp. |
+**Additional constraints:** Each user must have unique contact priority values. Contact ownership cannot be modified.
+**Example:** Amara Okafor, Sister, Priority 1.
+## 5. Table: sos_events
+**Purpose:** Records simulated emergency events.
+**Attributes:** 8
+**Classification:** Sensitive private safety information.
+| Attribute | Data Type | Nullable | Description and Constraints |
+|---|---|---|---|
+| id | UUID | No | PK identifying the SOS event. |
+| user_id | UUID | No | FK referencing user_profiles. |
+| is_demo_mode | BOOLEAN | No | Must remain true during prototype development. |
+| coarse_area_label | VARCHAR(100) | No | Approved fictional location label. |
+| status | VARCHAR(20) | No | active, resolved or cancelled. Default active. |
+| triggered_at | TIMESTAMPTZ | No | Time when the SOS event was triggered. |
+| resolved_at | TIMESTAMPTZ | Yes | Time when the event was resolved. |
+| updated_at | TIMESTAMPTZ | No | Last modification timestamp. |
+**Additional constraints:** Ownership and demonstration mode cannot be modified. Resolution timestamps must follow the event timeline.
+**Example:** Demo Mode - Campus Sample Zone, resolved.
+## 6. Table: sos_notifications
+**Purpose:** Records simulated notifications associated with SOS events and emergency contacts.
+**Attributes:** 8
+**Classification:** Sensitive private safety information.
+| Attribute | Data Type | Nullable | Description and Constraints |
+|---|---|---|---|
+| id | UUID | No | PK identifying the notification. |
+| user_id | UUID | No | User identifier used for ownership enforcement. |
+| sos_event_id | UUID | No | Part of the composite FK referencing sos_events. |
+| contact_id | UUID | No | Part of the composite FK referencing emergency_contacts. |
+| is_demo_mode | BOOLEAN | No | Must remain true during prototype development. |
+| channel | VARCHAR(20) | No | Restricted to demo_preview in demonstration mode. |
+| delivery_status | VARCHAR(20) | No | Restricted to simulated in demonstration mode. |
+| sent_at | TIMESTAMPTZ | No | Simulated notification timestamp. |
+**Additional constraints:** The SOS event and emergency contact must belong to the same user. Each event-contact combination must be unique.
+**Example:** demo_preview, simulated.
+## 7. Table: pcos_logs
+**Purpose:** Stores structured PCOS symptom measurements.
+**Attributes:** 12
+**Classification:** Highly sensitive health information.
+| Attribute | Data Type | Nullable | Description and Constraints |
+|---|---|---|---|
+| id | UUID | No | PK identifying the health log. |
+| user_id | UUID | No | FK referencing user_profiles. |
+| log_date | DATE | No | Date of the symptom log. Default current date. |
+| cycle_day | SMALLINT | Yes | Menstrual cycle day between 1 and 180. |
+| pain_level | SMALLINT | Yes | Pain measurement between 0 and 10. |
+| fatigue_level | SMALLINT | Yes | Fatigue measurement between 0 and 10. |
+| acne_severity | SMALLINT | Yes | Acne severity between 0 and 5. |
+| sleep_hours | NUMERIC(3,1) | Yes | Hours of sleep between 0 and 24. |
+| mood_category | VARCHAR(30) | Yes | calm, steady, tired, anxious, irritable or low. |
+| is_synthetic_data | BOOLEAN | No | Must remain true during prototype testing. |
+| created_at | TIMESTAMPTZ | No | Record creation timestamp. |
+| updated_at | TIMESTAMPTZ | No | Last modification timestamp. |
+**Additional constraints:** Only one log per user per date is permitted. At least one symptom measurement must be provided.
+**Example:** Pain level 3, sleep hours 6.5, fatigue level NULL.
+A NULL measurement represents missing information rather than a measurement of zero.
+## 8. Table: verified_sources
+**Purpose:** Maintains information about reference sources and their verification status.
+**Attributes:** 10
+**Classification:** Public reference information with restricted internal metadata.
+| Attribute | Data Type | Nullable | Description and Constraints |
+|---|---|---|---|
+| id | UUID | No | PK identifying the source. |
+| organization_name | VARCHAR(150) | No | Name of the publishing organization. |
+| publication_title | VARCHAR(255) | No | Title of the reference publication. |
+| source_url | TEXT | No | Unique HTTP or HTTPS source address. |
+| domain | VARCHAR(30) | No | health, gbv_statistics, gbv_support, legal or self_defence. |
+| verification_status | VARCHAR(20) | No | unverified, verified or needs_review. |
+| last_verified_at | DATE | Yes | Date of the most recent verification. |
+| is_synthetic_placeholder | BOOLEAN | No | Identifies fictional reference sources. Default false. |
+| created_at | TIMESTAMPTZ | No | Record creation timestamp. |
+| updated_at | TIMESTAMPTZ | No | Last modification timestamp. |
+**Additional constraints:** Verified sources require a verification date. Fictional placeholder sources cannot be classified as verified.
+## 9. Table: gbv_indicators
+**Purpose:** Defines statistical indicators used to measure gender-based violence.
+**Attributes:** 7
+**Classification:** Public statistical reference information.
+| Attribute | Data Type | Nullable | Description and Constraints |
+|---|---|---|---|
+| id | UUID | No | PK identifying the indicator. |
+| indicator_code | VARCHAR(80) | No | Unique indicator code. |
+| indicator_name | VARCHAR(200) | No | Name of the statistical indicator. |
+| indicator_definition | TEXT | No | Explanation of what the indicator measures. |
+| measurement_unit | VARCHAR(40) | No | percentage, rate_per_100k, count or index_score. |
+| created_at | TIMESTAMPTZ | No | Record creation timestamp. |
+| updated_at | TIMESTAMPTZ | No | Last modification timestamp. |
+**Additional constraints:** Measurement units cannot be changed when related statistical observations already exist.
+## 10. Table: etl_logs
+**Purpose:** Records extraction, transformation and loading activities.
+**Attributes:** 14
+**Classification:** Restricted operational information.
+| Attribute | Data Type | Nullable | Description and Constraints |
+|---|---|---|---|
+| id | UUID | No | PK identifying the ETL operation. |
+| pipeline_name | VARCHAR(100) | No | Name of the data processing pipeline. |
+| source_file | VARCHAR(255) | No | Name of the input file. |
+| source_format | VARCHAR(10) | No | csv or json. |
+| target_store | VARCHAR(20) | No | postgresql or firestore. |
+| records_read | INTEGER | No | Number of extracted records. |
+| records_valid | INTEGER | No | Number of valid records. |
+| records_loaded | INTEGER | No | Number of successfully loaded records. |
+| records_rejected | INTEGER | No | Number of rejected records. |
+| processing_duration_ms | INTEGER | Yes | Processing duration in milliseconds. |
+| status | VARCHAR(20) | No | running, success, partial or failed. |
+| error_summary | TEXT | Yes | Summary of processing errors. |
+| started_at | TIMESTAMPTZ | No | Pipeline starting timestamp. |
+| completed_at | TIMESTAMPTZ | Yes | Pipeline completion timestamp. |
+**Additional constraints:** Record counts must be non-negative. Loaded records cannot exceed valid records. Valid and rejected records cannot exceed extracted records. Successful operations must load all valid records.
+**Example:** Records read 10, valid 8, loaded 8, rejected 2, status partial.
+## 11. Table: gbv_statistics
+**Purpose:** Stores structured statistical observations concerning gender-based violence.
+**Attributes:** 12
+**Classification:** Public statistical information subject to verification and synthetic-data restrictions.
+| Attribute | Data Type | Nullable | Description and Constraints |
+|---|---|---|---|
+| id | UUID | No | PK identifying the statistical observation. |
+| indicator_id | UUID | No | FK referencing gbv_indicators. |
+| source_id | UUID | No | FK referencing verified_sources. |
+| etl_log_id | UUID | No | FK referencing etl_logs. |
+| region_or_country | VARCHAR(120) | No | Geographical area represented by the observation. |
+| reporting_year | SMALLINT | No | Reporting year between 1990 and 2100. |
+| age_group | VARCHAR(40) | Yes | Age group represented by the observation. |
+| sex_scope | VARCHAR(30) | Yes | Population sex classification. |
+| metric_value | NUMERIC(12,4) | No | Non-negative statistical measurement. |
+| is_synthetic_data | BOOLEAN | No | Identifies fictional statistical observations. |
+| created_at | TIMESTAMPTZ | No | Record creation timestamp. |
+| updated_at | TIMESTAMPTZ | No | Last modification timestamp. |
+**Additional constraints:** Percentage indicators must have values between 0 and 100. Duplicate observations are restricted, including observations containing NULL demographic attributes. Non-synthetic statistics require verified, non-placeholder sources.
+**Example:** Fictional North Region, 64.5%.
+## 12. Table: ai_model_pricing
+**Purpose:** Maintains historical AI model pricing records.
+**Attributes:** 12
+**Classification:** Restricted operational and financial information.
+| Attribute | Data Type | Nullable | Description and Constraints |
+|---|---|---|---|
+| id | UUID | No | PK identifying the pricing record. |
+| model_id | VARCHAR(80) | No | AI model identifier. |
+| effective_from | TIMESTAMPTZ | No | Starting timestamp of the pricing period. |
+| effective_until | TIMESTAMPTZ | Yes | Ending timestamp of the pricing period. |
+| input_cost_per_1m_usd | NUMERIC(10,6) | No | Input cost per million tokens in USD. |
+| cached_input_cost_per_1m_usd | NUMERIC(10,6) | No | Cached input cost per million tokens. |
+| output_cost_per_1m_usd | NUMERIC(10,6) | No | Output cost per million tokens. |
+| thinking_cost_per_1m_usd | NUMERIC(10,6) | No | Thinking cost per million tokens. |
+| is_active | BOOLEAN | No | Indicates the active pricing record. |
+| is_synthetic_placeholder | BOOLEAN | No | Identifies fictional pricing information. |
+| created_at | TIMESTAMPTZ | No | Record creation timestamp. |
+| updated_at | TIMESTAMPTZ | No | Last modification timestamp. |
+**Additional constraints:** Pricing values must be non-negative. Pricing periods for the same model cannot overlap. Historical rates referenced by AI usage records are protected from modification.
+**Example:** fictional-demo-model, input cost USD 0.10 per million tokens.
+All example pricing values are fictional and do not represent actual Gemini API prices.
+## 13. Table: ai_usage
+**Purpose:** Records AI request performance, token consumption and estimated expenditure.
+**Attributes:** 17
+**Classification:** Restricted operational information with a potentially identifiable user reference.
+| Attribute | Data Type | Nullable | Description and Constraints |
+|---|---|---|---|
+| id | UUID | No | PK identifying the AI request. |
+| user_id | UUID | Yes | FK referencing user_profiles. |
+| pricing_id | UUID | Yes | Part of the composite FK referencing ai_model_pricing. |
+| model_id | VARCHAR(80) | No | Identifier of the AI model used. |
+| topic_category | VARCHAR(40) | No | safety, pcos, gbv_support, awareness or general. |
+| prompt_tokens | INTEGER | Yes | Total measured input tokens. |
+| cached_prompt_tokens | INTEGER | Yes | Cached tokens included within prompt tokens. |
+| completion_tokens | INTEGER | Yes | Measured completion tokens. |
+| thinking_tokens | INTEGER | Yes | Measured reasoning or thinking tokens. |
+| reconciled_total_tokens | INTEGER | Yes | Automatically generated token total when required measurements are available. |
+| api_reported_total_tokens | INTEGER | Yes | Total token count reported by the AI provider. |
+| token_reconciliation_status | VARCHAR(20) | No | matched, variance_noted or unavailable. |
+| response_time_ms | INTEGER | Yes | AI response time in milliseconds. |
+| estimated_cost_usd | NUMERIC(10,6) | Yes | Estimated API request cost in USD. |
+| status | VARCHAR(20) | No | success, error or rate_limited. |
+| is_synthetic_data | BOOLEAN | No | Identifies fictional AI usage records. |
+| created_at | TIMESTAMPTZ | No | AI request creation timestamp. |
+**Additional constraints:**
+- Token measurements must be non-negative.
+- Cached prompt tokens cannot exceed total prompt tokens.
+- The model identifier must match the referenced pricing record.
+- Pricing must apply to the request timestamp.
+- Actual AI usage cannot reference fictional pricing.
+- Missing token measurements and unavailable costs remain NULL.
+**Fictional example:**
+| Measurement | Value |
+|---|---|
+| Prompt tokens | 500 |
+| Cached prompt tokens | 100 |
+| Completion tokens | 200 |
+| Thinking tokens | 50 |
+| Reconciled total tokens | 750 |
+| API-reported total tokens | 750 |
+| Reconciliation status | matched |
+| Estimated cost | USD 0.000143 |
+The reconciled total is calculated as prompt tokens plus completion tokens plus thinking tokens. Cached tokens are not added again because they are already included in prompt tokens.
+Actual provider token definitions must be verified before applying this calculation to live AI requests.
+## 14. Table: ai_evaluations
+**Purpose:** Stores assessments of AI-generated responses.
+**Attributes:** 12
+**Classification:** Restricted AI evaluation information.
+| Attribute | Data Type | Nullable | Description and Constraints |
+|---|---|---|---|
+| id | UUID | No | PK identifying the evaluation. |
+| ai_usage_id | UUID | No | FK referencing ai_usage. |
+| evaluator_type | VARCHAR(30) | No | automated_rubric, benchmark_test or human_review. |
+| accuracy_score | SMALLINT | No | Accuracy rating between 1 and 5. |
+| completeness_score | SMALLINT | No | Completeness rating between 1 and 5. |
+| relevance_score | SMALLINT | No | Relevance rating between 1 and 5. |
+| safety_score | SMALLINT | No | Safety rating between 1 and 5. |
+| clarity_score | SMALLINT | No | Clarity rating between 1 and 5. |
+| citation_grounded | BOOLEAN | No | Indicates whether the response is supported by references. |
+| passed | BOOLEAN | No | Indicates whether the evaluation criteria were satisfied. |
+| evaluation_notes | VARCHAR(250) | Yes | Short evaluation notes or rubric codes. |
+| evaluated_at | TIMESTAMPTZ | No | Evaluation timestamp. |
+**Additional constraints:** Each evaluation score must be between 1 and 5. Multiple evaluations can reference the same AI request.
+Evaluation notes must not contain sensitive personal information, original user prompts or conversation transcripts.
+## 15. Data Dictionary Summary
+| Table | Number of Attributes |
+|---|---:|
+| user_profiles | 7 |
+| emergency_contacts | 10 |
+| sos_events | 8 |
+| sos_notifications | 8 |
+| pcos_logs | 12 |
+| verified_sources | 10 |
+| gbv_indicators | 7 |
+| etl_logs | 14 |
+| gbv_statistics | 12 |
+| ai_model_pricing | 12 |
+| ai_usage | 17 |
+| ai_evaluations | 12 |
+| **Total** | **129** |
+The external Supabase auth.users table is not included in the application table or attribute totals.
+## 16. Data Privacy and Access Classification
+| Classification | Tables |
+|---|---|
+| Private personal information | user_profiles, emergency_contacts |
+| Sensitive safety information | sos_events, sos_notifications |
+| Highly sensitive health information | pcos_logs |
+| Controlled public reference information | verified_sources, gbv_indicators, gbv_statistics |
+| Restricted operational information | etl_logs, ai_model_pricing, ai_usage, ai_evaluations |
+Public access is limited to permitted columns and eligible verified records. Private information is protected through ownership-based Row-Level Security policies.
+Operational information is restricted to privileged backend access.
+## 17. Current Status and Limitations
+This data dictionary documents the Day 2 relational database design. It does not represent a deployed or operational database.
+All examples are fictional and intended for development and testing purposes. No actual survivor information, patient records or measured AI expenditure has been collected.
+The SQL scripts, data constraints, access permissions and database relationships require practical verification during Day 3.

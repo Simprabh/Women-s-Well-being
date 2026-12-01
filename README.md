@@ -67,25 +67,26 @@ flowchart TD
 # Database Technologies
 
 ### PostgreSQL - Relational Database
+The relational database design consists of the following 12 application tables:
 
-PostgreSQL will serve as the primary database for SafeStride. It will store structured data in tables consisting of rows and columns.
+| Table | Purpose |
+|---|---|
+| user_profiles | Stores user profile information and preferences. |
+| emergency_contacts | Stores trusted emergency contacts. |
+| sos_events | Stores demonstration SOS events. |
+| sos_notifications | Stores simulated emergency notifications. |
+| pcos_logs | Stores fictional PCOS symptom records during prototype testing. |
+| verified_sources | Stores source references and verification information. |
+| gbv_indicators | Stores statistical indicator definitions and measurement units. |
+| gbv_statistics | Stores structured GBV statistical observations. |
+| etl_logs | Stores data processing and integration records. |
+| ai_model_pricing | Stores historical AI model pricing information. |
+| ai_usage | Stores AI token consumption, response times and estimated costs. |
+| ai_evaluations | Stores AI output evaluation results. |
 
-Primary keys and foreign keys will establish relationships between tables and maintain data integrity.
-
-Proposed data includes:
-
-- User profiles
-- Emergency contacts
-- SOS events
-- SOS notifications
-- PCOS symptom records
-- GBV statistical datasets
-- AI usage records
-- AI evaluation results
-- ETL processing logs
+Supabase manages user authentication separately through its auth.users table. Passwords will not be stored in the application tables.
 
 PostgreSQL will also support SQL queries, data analysis, transactions and database security.
-
 ### Firebase Firestore - NoSQL Database
 
 Firestore will serve as a complementary database for public educational resources.
@@ -103,17 +104,59 @@ Proposed data includes:
 
 Using multiple database technologies within one application is known as polyglot persistence.
 
-# Proposed Database Relationships
+# Database Relationships
 
 | Entity 1 | Entity 2 | Relationship |
 |---|---|---|
-| Users | Emergency Contacts | One-to-Many |
-| Users | SOS Events | One-to-Many |
-| Users | PCOS Logs | One-to-Many |
+| Supabase auth.users | User Profiles | One-to-One (optional profile) |
+| User Profiles | Emergency Contacts | One-to-Many |
+| User Profiles | SOS Events | One-to-Many |
+| User Profiles | PCOS Logs | One-to-Many |
+| User Profiles | AI Usage | One-to-Many |
 | SOS Events | SOS Notifications | One-to-Many |
 | Emergency Contacts | SOS Notifications | One-to-Many |
+| Verified Sources | GBV Statistics | One-to-Many |
+| GBV Indicators | GBV Statistics | One-to-Many |
+| ETL Logs | GBV Statistics | One-to-Many |
+| AI Model Pricing | AI Usage | One-to-Many |
+| AI Usage | AI Evaluations | One-to-Many |
 
-The detailed database schema, entity relationship diagram, data dictionary and normalization process will be developed during Day 2.
+The relational database design consists of 12 application tables, 129 attributes and 12 relationships, including the relationship with the external Supabase authentication table.
+
+The detailed database structure, attributes, constraints and relationships are documented in DATABASE_DESIGN.md and DATA_DICTIONARY.md.
+
+## Entity Relationship Diagram (ERD)
+
+An Entity Relationship Diagram was developed during Day 2 to illustrate the database tables, primary keys, foreign keys and relationships.
+
+## Database Normalization
+
+The database was designed using the principles of:
+
+- Unnormalized Form (UNF).
+- First Normal Form (1NF).
+- Second Normal Form (2NF).
+- Third Normal Form (3NF).
+
+Ten application tables were assessed as satisfying Third Normal Form. Controlled denormalization was retained in sos_notifications and ai_usage to support ownership validation, data integrity and consistent AI monitoring.
+
+The normalization process and its practical examples are documented in DATABASE_NORMALIZATION.md.
+
+## SQL Implementation
+
+The following database files were prepared during Day 2:
+
+| File | Purpose |
+|---|---|
+| database/schema.sql | Defines the 12 application tables, relationships, constraints, indexes, functions and triggers. |
+| database/security_policies.sql | Defines Row-Level Security policies and database access permissions. |
+| database/seed_data.sql | Provides 30 fictional test records across the application tables. |
+| database/showcase_queries.sql | Provides nine practical SQL demonstrations. |
+| database/DATABASE_TESTING.md | Provides 17 planned database test cases. |
+
+The SQL demonstrations include CRUD operations, joins, aggregate functions, subqueries, Common Table Expressions and transactions.
+
+The generated scripts have undergone human review and corrective prompting but have not yet been executed against a live PostgreSQL database.
 
 # Input and Output Data
 
@@ -205,6 +248,29 @@ The project will investigate ways to reduce unnecessary AI token consumption thr
 - Monitoring input and output token consumption.
 
 Actual token usage and cost savings will be recorded when measurable API usage data becomes available.
+## AI-Assisted Development Evaluation
+
+During Day 2, I submitted six additional prompts to Google AI Studio to develop, review and improve the relational database design.
+
+| Prompt | Execution Time |
+|---|---:|
+| Prompt 3 | 35 seconds |
+| Prompt 4 | 77 seconds |
+| Prompt 5 | 75 seconds |
+| Prompt 6 | 105 seconds |
+| Prompt 7 | 133 seconds |
+| Prompt 8 | 348 seconds |
+| Total | 773 seconds |
+
+The total reported execution time for Day 2 was 12 minutes and 53 seconds.
+
+Human review identified weaknesses in database normalization, data integrity, security, privacy, AI cost calculations and database testing. Corrective prompts were submitted to address these weaknesses.
+
+To reduce unnecessary prompting, I consolidated the corrections identified across the five generated database files into one final corrective prompt.
+
+Actual token consumption and API expenditure were not available. Therefore, numerical claims about token savings and cost reduction cannot yet be made.
+
+The detailed prompt evaluations are documented in AI_EVALUATION.md, while the original prompts are recorded in SPECIFICATIONS (PROMPT_HISTORY).md.
 
 # Data Privacy and Security
 
@@ -236,7 +302,7 @@ The development and testing stages will use fictional or appropriately anonymize
 
 # Current Development Status
 
-### Completed
+## Day 1 – Completed
 
 - Initial system planning.
 - Frontend architecture.
@@ -247,6 +313,40 @@ The development and testing stages will use fictional or appropriately anonymize
 - Initial AI output review and corrective prompting.
 - GitHub repository integration.
 - Successful upload to the Timothy branch.
+
+## Day 2 – Completed
+
+- Identification of relational database entities.
+- Design of 12 PostgreSQL application tables.
+- Identification of 129 database attributes.
+- Definition of primary and foreign keys.
+- Definition of database relationships and cardinalities.
+- Development of the Entity Relationship Diagram.
+- Database normalization assessment.
+- Preparation of the database design documentation.
+- Preparation of the data dictionary.
+- Generation of PostgreSQL schema scripts.
+- Preparation of Row-Level Security policies.
+- Preparation of 30 fictional test records.
+- Preparation of nine SQL demonstrations.
+- Preparation of 17 database test cases.
+- Human review and correction of AI-generated database files.
+- Documentation of AI agentic output evaluation.
+
+## Planned
+
+- Supabase PostgreSQL database connection.
+- Execution and validation of database scripts.
+- Live user authentication.
+- Testing database CRUD operations.
+- Testing Row-Level Security policies.
+- Emergency contacts and SOS database functionality.
+- Firebase Firestore integration.
+- ETL implementation.
+- PCOS data analysis.
+- Live AI assistant integration.
+- AI performance and token usage measurement.
+- Comprehensive security and functionality testing.
 
 ### Planned
 
@@ -266,18 +366,32 @@ SafeStride is currently an academic prototype under development.
 
 The emergency SOS interface does not currently contact emergency services or send live emergency notifications.
 
-Database integrations, live authentication and AI services are not yet operational. A comprehensive security audit has not yet been completed.
+Database integrations, live authentication and AI services are not yet operational.
+
+Although the relational database design and SQL scripts have been prepared and reviewed, they have not been executed against a live PostgreSQL database.
+
+All 17 planned database test cases remain unexecuted.
+
+Fictional health records, GBV statistics, AI pricing and AI usage records are intended for prototype testing only and must not be presented as real information.
+
+Actual AI token consumption and financial expenditure have not yet been measured.
+
+A comprehensive security audit has not yet been completed.
 
 # Project Documentation
 
-The following documentation will be maintained throughout development: (I will upload them momentarily as I work through the project)
+The following documentation will be maintained throughout development:
 
-- DEVELOPMENT_LOG.md
-- SPECIFICATIONS (PROMPT_HISTORY).md
-- AI_EVALUATION.md
-- SYSTEM_ARCHITECTURE.md
-- DATA_PIPELINE.md
-- DATABASE_DESIGN.md
-- DATA_DICTIONARY.md
+| Document | Purpose |
+|---|---|
+| DEVELOPMENT_LOG.md | Records daily development activities, achievements and limitations. |
+| SPECIFICATIONS (PROMPT_HISTORY).md | Records the original prompts submitted to Google AI Studio. |
+| AI_EVALUATION.md | Documents AI-generated outputs, strengths, weaknesses and human interventions. |
+| SYSTEM_ARCHITECTURE.md | Explains the proposed application architecture. |
+| DATA_PIPELINE.md | Explains how data moves through the application. |
+| DATABASE_DESIGN.md | Documents the relational database structure and relationships. |
+| DATA_DICTIONARY.md | Describes database attributes, data types and constraints. |
+| DATABASE_NORMALIZATION.md | Explains the database normalization process. |
+| database/DATABASE_TESTING.md | Documents planned database tests and expected results. |
 
-
+The database implementation files are organized within the database directory.
