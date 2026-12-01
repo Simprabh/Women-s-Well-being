@@ -49,7 +49,11 @@ Reference values: alert status, support category.
 ## 9. Prompt and token log
 | No. | Module | Prompt summary | Tokens or usage | Result and fixes |
 |-----|--------|----------------|-----------------|------------------|
-| 1 | | | | |
+|  1  |    SOS | Read the spec and discuss options, no code | Included in the total below | Options compared, good questions asked |
+| 2 | SOS | Change to plain HTML, CSS and JavaScript, update the spec | Included in the total below | Faster, no build step, spec updated |
+| 3 | SOS step 1 | Build contacts: add, edit, delete, local storage | Total: 2.3k input, 13.1k output tokens, about $0.32 (Sonnet 5.5) | 12 automated checks passed, manual test passed |
+
+Model changed from Opus to Sonnet to save usage. 96% of input tokens came from cache.
 
 ## 10. Open questions (answered)
 - Which design is assigned to me by the instructor? **Answered:** my own design is allowed.
