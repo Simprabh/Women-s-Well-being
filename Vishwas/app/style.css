@@ -89,14 +89,37 @@ form button,
 }
 
 #sos button.sos {
-  min-height: 8rem;
-  font-size: 2.5rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  background: #9b1c31;
-  border-color: #9b1c31;
+  display: block;
+  width: min(14rem, 70vw);
+  height: min(14rem, 70vw); /* a circle, easy to hit with a thumb */
+  min-height: 0;
+  margin: 0.5rem auto;
+  border-radius: 50%;
+  background: #b3001b;
+  border: 6px solid #7a0012;
   color: #fff;
-  border-radius: 16px;
+  font-size: 3rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  box-shadow: 0 6px 16px rgba(179, 0, 27, 0.4);
+}
+
+#sos button.sos:active {
+  transform: scale(0.97);
+}
+
+.sos-note {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 1rem;
+  border: 2px solid #8a1c00;
+  border-radius: 8px;
+  background: #fff1ee;
+  color: #5c1300;
+  font-weight: 600;
+}
+
+.sos-note:empty {
+  display: none;
 }
 
 .big {
@@ -138,7 +161,7 @@ textarea {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom));
   background: #1f1f1f;
 }
 
@@ -148,11 +171,12 @@ textarea {
   justify-content: center;
   max-width: 32rem;
   margin: 0 auto;
-  min-height: 56px;
+  min-height: 48px;
   border-radius: 8px;
-  background: #fff;
-  color: #9b1c31;
-  font-size: 1.25rem;
+  background: transparent;
+  border: 2px solid #fff;
+  color: #fff;
+  font-size: 1.1rem;
   font-weight: 700;
   text-decoration: none;
 }
