@@ -30,6 +30,62 @@ export interface ProfileUpdateInput {
   discreet_mode_enabled: boolean;
 }
 
+export type CoarseAreaLabel =
+  | 'Demo Mode - Omitted'
+  | 'Demo Mode - Campus Sample Zone'
+  | 'Demo Mode - Residential Sample Zone'
+  | 'Demo Mode - Transit Sample Zone';
+
+export type SosEventStatus = 'active' | 'resolved' | 'cancelled';
+
+export interface EmergencyContact {
+  id: string;
+  user_id: string;
+  contact_name: string;
+  relationship: string;
+  phone_number: string;
+  email: string | null;
+  priority_order: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EmergencyContactInput {
+  contact_name: string;
+  relationship: string;
+  phone_number: string;
+  email: string | null;
+  priority_order: number;
+  is_active: boolean;
+}
+
+export interface SosNotificationRecord {
+  id: string;
+  user_id: string;
+  sos_event_id: string;
+  contact_id: string;
+  is_demo_mode: true;
+  channel: 'demo_preview';
+  delivery_status: 'simulated';
+  sent_at: string;
+  contact_name?: string;
+  relationship?: string;
+  priority_order?: number;
+}
+
+export interface SosEventRecord {
+  id: string;
+  user_id: string;
+  is_demo_mode: true;
+  coarse_area_label: CoarseAreaLabel;
+  status: SosEventStatus;
+  triggered_at: string;
+  resolved_at: string | null;
+  updated_at: string;
+  notifications: SosNotificationRecord[];
+}
+
 export interface SourceReference {
   id: string;
   organization: string;

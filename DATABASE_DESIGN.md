@@ -111,3 +111,194 @@ The relational database design and SQL scripts have been prepared and reviewed. 
 The synthetic-data classifications cannot independently determine whether submitted information is genuinely fictional. Therefore, prototype testing must use approved fictional accounts and records.
 Database constraints, security policies, historical pricing protection, cost calculations and repeatable seed execution require practical verification during Day 3.
 All database test results remain pending. The database is not yet approved for production deployment.
+# Day 4 – Database Design Enhancements
+
+**Date:** December 2, 2026
+
+## 1. Overview
+
+During Day 4, the existing relational database design was extended to support persistent emergency contact management and atomic Demonstration Mode SOS transactions.
+
+The original database structure was preserved.
+
+| Database Component | Before Day 4 | After Day 4 |
+|---|---:|---:|
+| Application tables | 12 | 12 |
+| Database attributes | 129 | 129 |
+| Database relationships | 12 | 12 |
+| Tables with Row-Level Security | 12 | 12 |
+| Security policies | 26 | 26 |
+
+## 2. Database Migration
+
+The following SQL migration was introduced:
+
+`database/migrations/001_day4_atomic_sos_and_guards.sql`
+
+The migration was manually reviewed, approved and successfully executed in Supabase on December 2, 2026.
+
+| Database Component | Type | Purpose |
+|---|---|---|
+| fn_trigger_demo_sos | PostgreSQL function | Creates SOS events and simulated notifications within one transaction. |
+| fn_enforce_sos_status_transition | Trigger function | Enforces valid SOS lifecycle transitions and timestamp protection. |
+| uq_sos_events_one_active_per_user | Unique partial index | Prevents multiple active SOS events for the same user. |
+| trg_sos_events_status_transition | Database trigger | Executes lifecycle integrity checks before SOS records are updated. |
+
+The new unique partial index replaced the previous non-unique active SOS index.
+
+## 3. Emergency Contact Management
+
+The existing emergency_contacts table supports the four fundamental CRUD operations.
+
+| Operation | SQL Operation | Application Functionality |
+|---|---|---|
+| Create | INSERT | Add an emergency contact |
+| Read | SELECT | Retrieve existing emergency contacts |
+| Update | UPDATE | Modify contact information or active status |
+| Delete | DELETE | Remove an emergency contact |
+
+Each authenticated user can manage a maximum of five emergency contacts through unique priority positions ranging from 1 to 5.
+
+The existing foreign key relationship between user_profiles and emergency_contacts ensures that every emergency contact belongs to an existing user profile.
+
+## 4. Atomic SOS Transaction Design
+
+The fn_trigger_demo_sos function implements atomic SOS creation using PostgreSQL.
+
+The function performs the following operations:
+
+1. Retrieves the authenticated user identity.
+2. Validates the demonstration area label.
+3. Acquires a transaction-level advisory lock.
+4. Checks whether the user already has an active SOS event.
+5. Creates a new demonstration SOS event.
+6. Retrieves active emergency contacts belonging to the authenticated user.
+7. Creates simulated notification records for those contacts.
+8. Returns the SOS event identifier, timestamp and number of notifications created.
+
+If any operation fails, the transaction is rolled back and incomplete SOS records are not retained.
+
+The application backend uses this function through a Remote Procedure Call (RPC).
+
+The function operates using SECURITY INVOKER, meaning that it executes using the permissions of the authenticated database role.
+
+## 5. SOS Lifecycle Design
+
+The SOS lifecycle consists of three possible statuses.
+
+| Status | Description |
+|---|---|
+| active | An SOS event has been initiated and remains open. |
+| resolved | An active SOS event has been marked as resolved. |
+| cancelled | An active SOS event has been cancelled. |
+
+The following lifecycle transitions are permitted:
+
+| Initial Status | New Status | Permitted |
+|---|---|---|
+| active | resolved | Yes |
+| active | cancelled | Yes |
+| resolved | active | No |
+| cancelled | active | No |
+| resolved | cancelled | No |
+| cancelled | resolved | No |
+
+Resolved and cancelled events are terminal states.
+
+The lifecycle trigger prevents completed SOS events from being reactivated and protects their historical timestamps.
+
+## 6. Database Integrity Enhancements
+
+| Integrity Control | Implementation |
+|---|---|
+| Entity integrity | Existing primary keys uniquely identify database records. |
+| Referential integrity | Existing foreign keys and composite foreign keys maintain valid relationships. |
+| Domain integrity | Existing constraints restrict permitted attribute values. |
+| Uniqueness | The unique partial index prevents multiple active SOS events per user. |
+| Lifecycle integrity | The database trigger prevents invalid status transitions. |
+| Temporal integrity | The trigger protects original and completed SOS timestamps. |
+| Transaction integrity | Atomic SOS creation prevents incomplete event and notification records. |
+| Ownership integrity | Existing Row-Level Security and composite foreign keys restrict access and relationships. |
+
+## 7. Cascading Deletion
+
+The existing relationship between emergency_contacts and sos_notifications uses ON DELETE CASCADE.
+
+During Day 4 testing, I deleted a temporary fictional emergency contact and verified that its associated simulated notification was automatically removed.
+
+The related SOS event remained stored in PostgreSQL.
+
+| Nadia's Records | Before Deletion | After Deletion |
+|---|---:|---:|
+| Emergency contacts | 3 | 2 |
+| SOS events | 3 | 3 |
+| SOS notifications | 7 | 6 |
+
+This design maintains referential integrity by preventing notification records from referencing deleted emergency contacts.
+
+However, it also means that deleting an emergency contact removes their associated historical notification records. This is a documented design trade-off.
+
+## 8. ACID Properties
+
+The Day 4 implementation demonstrates the application of ACID principles in relational database management.
+
+| Property | Implementation in SafeStride |
+|---|---|
+| Atomicity | SOS events and simulated notifications are created within one transaction. |
+| Consistency | Database constraints, foreign keys, indexes and triggers maintain valid records. |
+| Isolation | Transaction-level advisory locks and unique indexes support concurrent operation control. |
+| Durability | Committed database records remain available for subsequent retrieval. |
+
+Atomicity was practically verified by simulating a notification insertion failure.
+
+| Database Component | Before Failure | After Rollback |
+|---|---:|---:|
+| SOS events | 4 | 4 |
+| SOS notifications | 7 | 7 |
+
+The failed transaction did not retain an incomplete SOS event.
+
+The original database INSERT permission was also successfully restored.
+
+Sequential duplicate prevention and persistent record retrieval were tested. Simultaneous concurrency and database crash-recovery testing remain outstanding.
+
+## 9. Database Security Considerations
+
+The existing Row-Level Security architecture was preserved during Day 4.
+
+The implemented security controls include:
+
+- Authentication requirements for emergency contact and SOS operations.
+- User-specific database access.
+- Server-side input validation.
+- Database-level ownership restrictions.
+- Anonymous RPC execution restrictions.
+- Demonstration Mode enforcement.
+- Protection against invalid SOS lifecycle transitions.
+- Protection of historical SOS timestamps.
+
+Application-level user isolation and database-level RLS read isolation were successfully tested using two fictional user accounts.
+
+However, direct PostgREST permissions still permit authenticated users to perform certain operations on their own SOS records outside the atomic RPC function.
+
+Further permission restrictions and comprehensive security testing are scheduled for Day 7.
+
+## 10. Database Normalization and ERD
+
+The Day 4 migration did not introduce additional database tables, attributes or relationships.
+
+Therefore, the existing Entity Relationship Diagram, data dictionary and database normalization assessment remain applicable.
+
+The database continues to consist of 12 application tables, 129 attributes and 12 relationships.
+
+The controlled denormalization previously documented in sos_notifications and ai_usage remains unchanged.
+
+## 11. Conclusion
+
+The Day 4 database enhancements strengthened the existing relational database design through atomic transactions, unique partial indexing, lifecycle triggers and timestamp protection.
+
+Practical testing demonstrated emergency contact CRUD operations, persistent database storage, cascading deletion, Row-Level Security read isolation and atomic transaction rollback.
+
+The existing relational database architecture was preserved without introducing unnecessary tables or attributes.
+
+The database design is approved for continued academic development within Demonstration Mode. Comprehensive security and concurrency testing remain necessary before any production deployment.

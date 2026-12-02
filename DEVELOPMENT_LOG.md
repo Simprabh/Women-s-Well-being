@@ -656,3 +656,398 @@ The planned activities include:
 - AI-assisted implementation evaluation and project documentation.
 
 The Emergency SOS module will remain in Demonstration Mode, without dispatching real emergency notifications or storing precise GPS coordinates.
+---
+
+# Day 4 – Emergency Contact Management and Atomic SOS Integration
+
+**Date:** December 2, 2026  
+**Development Tool:** Google AI Studio  
+**Database:** PostgreSQL via Supabase  
+**Development Status:** Completed within the planned Day 4 scope
+
+## 1. Day 4 Objectives
+
+The main objective of Day 4 was to implement emergency contact management and Demonstration Mode SOS functionality using the PostgreSQL database established during Days 2 and 3.
+
+I focused on connecting the existing SOS interface to PostgreSQL, implementing CRUD operations, maintaining data integrity, enforcing user-level security and ensuring that SOS events and their associated simulated notifications were created within a single database transaction.
+
+## 2. AI-Assisted Development
+
+I submitted three prompts to Google AI Studio during Day 4.
+
+| Prompt | Purpose | Execution Time |
+|---|---|---:|
+| Prompt 10 | Emergency contact management and SOS implementation | 282 seconds |
+| Prompt 11 | Human evaluation corrections, atomicity and database integrity | 120 seconds |
+| Prompt 12 | Final application integration status update | 67 seconds |
+| Total | | 469 seconds |
+
+The total AI execution time was 7 minutes and 49 seconds. The average execution time was approximately 156.33 seconds per prompt.
+
+Exact token consumption and API expenditure were unavailable and were therefore not estimated.
+
+## 3. Emergency Contact Management
+
+I replaced the original placeholder emergency contacts with persistent records retrieved from PostgreSQL.
+
+The implemented functionality includes:
+
+- Creating emergency contacts.
+- Retrieving existing emergency contacts.
+- Updating contact information.
+- Activating and deactivating contacts.
+- Deleting emergency contacts.
+- Managing a maximum of five contact slots per user.
+- Assigning unique priority positions.
+- Validating contact information.
+- Displaying confirmation and error messages.
+- Retrieving stored information after refreshing the application.
+
+All manual testing was conducted using fictional emergency contact information.
+
+## 4. Demonstration Mode SOS Implementation
+
+I implemented the SOS functionality using the existing sos_events and sos_notifications database tables.
+
+When an authenticated user presses the SOS DEMO button, the system creates an SOS event and generates simulated notification records for active emergency contacts.
+
+Inactive contacts are excluded from notification generation.
+
+The application also allows users to resolve or cancel active SOS events and retrieve their historical SOS records.
+
+The functionality remains strictly in Demonstration Mode. No real emergency alerts, SMS messages, emails or GPS coordinates are generated or collected.
+
+## 5. Human Evaluation and AI Corrections
+
+During my evaluation of Prompt 10, I identified that the initial implementation included a non-atomic fallback that created SOS events and notifications through separate database requests.
+
+This introduced the possibility of incomplete database records if the application failed between the two requests.
+
+I also identified areas requiring improvement in database timestamp protection, NULL value validation, duplicate event prevention and direct database access permissions.
+
+I submitted Prompt 11 to correct these issues.
+
+The AI agent removed the non-atomic fallback, strengthened the proposed SQL migration and introduced HTTP 503 error handling when the required PostgreSQL function is unavailable.
+
+I manually reviewed the updated SQL migration before approving its execution.
+
+## 6. PostgreSQL Migration
+
+I reviewed and executed the following migration in Supabase SQL Editor:
+
+`database/migrations/001_day4_atomic_sos_and_guards.sql`
+
+The migration introduced the following database components:
+
+| Component | Purpose |
+|---|---|
+| fn_trigger_demo_sos | Creates SOS events and simulated notifications within one database transaction |
+| fn_enforce_sos_status_transition | Enforces valid SOS lifecycle transitions and timestamp protection |
+| uq_sos_events_one_active_per_user | Prevents multiple active SOS events for the same user |
+| trg_sos_events_status_transition | Executes lifecycle integrity checks when SOS records are updated |
+
+Before executing the migration, I checked for existing duplicate active SOS events.
+
+The migration was successfully executed on December 2, 2026.
+
+I subsequently verified the existence of both PostgreSQL functions, the unique index and the lifecycle trigger through SQL queries.
+
+## 7. Database Schema and Relationships
+
+The migration strengthened the existing database without introducing additional tables, attributes or relationships.
+
+| Database Component | Total |
+|---|---:|
+| PostgreSQL tables | 12 |
+| Attributes | 129 |
+| Relationships | 12 |
+| Row-Level Security policies | 26 |
+| New PostgreSQL functions | 2 |
+| New lifecycle trigger | 1 |
+| New unique partial index | 1 |
+
+The new unique partial index replaced the previous non-unique active SOS index.
+
+The main database tables used during Day 4 were user_profiles, emergency_contacts, sos_events and sos_notifications.
+
+The existing primary keys, foreign keys, composite foreign keys and Row-Level Security policies were preserved.
+
+## 8. Backend API Implementation
+
+The AI agent implemented seven authenticated backend API endpoints.
+
+| HTTP Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /api/contacts | Retrieve emergency contacts |
+| POST | /api/contacts | Create an emergency contact |
+| PATCH | /api/contacts/:id | Update an emergency contact |
+| DELETE | /api/contacts/:id | Delete an emergency contact |
+| GET | /api/sos/events | Retrieve SOS event history |
+| POST | /api/sos/trigger | Create a demonstration SOS event |
+| PATCH | /api/sos/events/:id | Resolve or cancel an SOS event |
+
+The backend uses the existing Supabase authentication middleware and user-scoped database client.
+
+The SOS trigger endpoint exclusively uses the fn_trigger_demo_sos PostgreSQL function to create SOS events and their associated simulated notifications.
+
+## 9. Input and Output Data
+
+| Functionality | Input Data | Output Data |
+|---|---|---|
+| Contact creation | Name, relationship, phone number, email, priority and active status | New contact record and confirmation message |
+| Contact retrieval | Authenticated user identity | Emergency contact list |
+| Contact update | Contact ID and updated information | Updated contact record |
+| Contact deletion | Contact ID | Deletion confirmation and updated contact list |
+| SOS triggering | Authenticated user identity, SOS request, demonstration area label and active contacts | SOS event ID, timestamp, status and simulated notifications |
+| SOS resolution | SOS event ID and requested status | Resolved event and resolution timestamp |
+| SOS cancellation | SOS event ID and requested status | Cancelled event and completion timestamp |
+| SOS history | Authenticated user identity | Historical SOS events and associated notifications |
+
+User identity is derived from the verified authentication token rather than trusting a user ID supplied by the frontend.
+
+## 10. Application Data Pipeline
+
+The Day 4 application data pipeline follows the existing three-tier architecture.
+
+```mermaid
+flowchart TD
+    A[Authenticated User] --> B[React Frontend]
+    B --> C[Node.js and Express Backend]
+    C --> D[Authentication and Data Validation]
+    D --> E[PostgreSQL via Supabase]
+    E --> F[Database Processing]
+    F --> G[Backend API Response]
+    G --> H[Updated Application Interface]
+```
+
+For SOS creation, the backend invokes a PostgreSQL Remote Procedure Call that processes the SOS event and simulated notifications within one transaction.
+
+```mermaid
+flowchart TD
+    A[User Presses SOS DEMO] --> B[Verify Authentication]
+    B --> C[Validate Demonstration Request]
+    C --> D[Call fn_trigger_demo_sos]
+    D --> E[Acquire Transaction Lock]
+    E --> F[Check Existing Active SOS]
+    F --> G[Insert SOS Event]
+    G --> H[Insert Simulated Notifications]
+    H --> I{Transaction Successful?}
+    I -->|Yes| J[Commit All Records]
+    I -->|No| K[Roll Back All Records]
+    J --> L[Display Confirmation]
+    K --> M[Display Error Message]
+```
+
+## 11. Emergency Contact CRUD Testing
+
+I used the fictional Nadia test account to perform manual emergency contact testing.
+
+I initially retrieved two existing emergency contacts, Amara Okafor and Priya Nair.
+
+I created a third fictional contact named Sarah Test and assigned the contact to priority position 3.
+
+I subsequently updated the contact name to Sarah Updated and changed the relationship to Trusted Friend.
+
+I deactivated the contact and refreshed the application to verify that the updated information remained stored.
+
+I later reactivated and deleted the temporary contact.
+
+| Test | Actual Result | Status |
+|---|---|---|
+| Retrieve existing contacts | Two existing contacts displayed | Passed |
+| Create contact | Third contact successfully added | Passed |
+| Update contact | Name and relationship updated | Passed |
+| Deactivate contact | Active contact count reduced to two | Passed |
+| Data persistence | Updated information retained after refresh | Passed |
+| Reactivate contact | Active contact count increased to three | Passed |
+| Delete contact | Temporary contact removed | Passed |
+
+All four CRUD operations were successfully demonstrated.
+
+## 12. SOS Functional Testing
+
+I performed two new SOS demonstrations using Nadia's fictional account.
+
+During the first demonstration, Sarah was inactive. The system created one SOS event and two simulated notifications for Amara and Priya.
+
+I verified the corresponding PostgreSQL records and subsequently marked the SOS event as resolved.
+
+During the second demonstration, Sarah was reactivated. The system created another SOS event with three simulated notifications. I subsequently cancelled the event.
+
+| Test | Actual Result | Status |
+|---|---|---|
+| SOS event creation | Active demonstration event created | Passed |
+| Active contact notification generation | Two notifications initially created | Passed |
+| Inactive contact exclusion | Sarah excluded from first SOS | Passed |
+| PostgreSQL record verification | Event and associated notifications confirmed | Passed |
+| SOS resolution | Event marked as resolved | Passed |
+| Reactivated contact inclusion | Three notifications generated during second SOS | Passed |
+| SOS cancellation | Event marked as cancelled | Passed |
+| SOS history retrieval | Three historical events displayed | Passed |
+
+All notification records were generated in Demonstration Mode using the demo_preview channel and simulated delivery status.
+
+## 13. Cascading Deletion Testing
+
+I tested the ON DELETE CASCADE relationship between emergency_contacts and sos_notifications.
+
+Before deleting Sarah, Nadia's SOS history contained seven simulated notification records across three SOS events.
+
+After deleting Sarah, the associated notification was automatically removed, while all three SOS events remained available.
+
+| Parameter | Before Deletion | After Deletion |
+|---|---:|---:|
+| Nadia's emergency contacts | 3 | 2 |
+| Nadia's SOS events | 3 | 3 |
+| Notifications in cancelled event | 3 | 2 |
+| Nadia's total notifications | 7 | 6 |
+
+The test demonstrated that PostgreSQL maintains referential integrity through cascading deletion.
+
+However, this design also means that deleting an emergency contact removes their associated historical notification records. This is a documented database design trade-off.
+
+## 14. Security and Row-Level Security Testing
+
+I signed into the fictional Claire test account to verify that emergency contacts and SOS records were separated between users.
+
+Claire's account displayed only Lucie Bernard and the existing seeded active SOS event.
+
+I also simulated Nadia's authenticated database role in Supabase SQL Editor and retrieved records from the three Day 4 tables.
+
+| Database Table | Total Records | Nadia's Visible Records |
+|---|---:|---:|
+| emergency_contacts | 3 | 2 |
+| sos_events | 4 | 3 |
+| sos_notifications | 7 | 6 |
+
+The results confirmed that the tested Row-Level Security read policies restricted access to records belonging to the authenticated user.
+
+I also tested unauthorized execution of the SOS function using the anonymous database role.
+
+PostgreSQL returned error 42501, confirming that anonymous execution was denied.
+
+Comprehensive cross-user write testing and direct PostgREST access hardening remain outstanding.
+
+## 15. Database Integrity Testing
+
+I performed additional SQL tests to verify the database integrity controls introduced during Day 4.
+
+| Test | Expected Result | Actual Result | Status |
+|---|---|---|---|
+| RPC without authenticated identity | Authentication rejected | Error 42501 | Passed |
+| Duplicate active SOS | Second active SOS rejected | Error 23505 | Passed |
+| Reactivation of resolved SOS | Invalid transition rejected | Error 23514 | Passed |
+| Modification of triggered_at | Timestamp modification rejected | Error 23514 | Passed |
+| Modification of completed resolved_at | Timestamp modification rejected | Error 23514 | Passed |
+| Anonymous RPC execution | Permission denied | Error 42501 | Passed |
+
+The duplicate SOS test verified sequential duplicate prevention. Simultaneous multi-request concurrency testing remains scheduled for Day 7.
+
+## 16. ACID and Atomic Transaction Testing
+
+I implemented and tested atomic SOS creation using the fn_trigger_demo_sos PostgreSQL function.
+
+To simulate a transaction failure, I temporarily revoked the authenticated role's INSERT permission on sos_notifications within a database transaction.
+
+I attempted to trigger an SOS using Nadia's authenticated identity.
+
+PostgreSQL successfully reached the notification insertion stage but returned error 42501 because the required INSERT permission was unavailable.
+
+The transaction was rolled back.
+
+I subsequently verified the database record counts and confirmed that the original INSERT permission had been restored.
+
+| Verification | Expected Result | Actual Result |
+|---|---|---|
+| Total SOS events | 4 | 4 |
+| Total simulated notifications | 7 | 7 |
+| Original INSERT permission restored | True | True |
+| Incomplete SOS event retained | No | No |
+
+This test demonstrated the Atomicity property of ACID by confirming that a failed notification insertion did not leave an incomplete SOS event in the database.
+
+## 17. Final Database Record Counts
+
+Following the completion of Day 4 testing, I verified the record counts of the three main Day 4 database tables.
+
+| Database Table | Day 3 | Day 4 |
+|---|---:|---:|
+| emergency_contacts | 3 | 3 |
+| sos_events | 2 | 4 |
+| sos_notifications | 3 | 7 |
+| Total | 8 | 14 |
+
+The temporary emergency contact was deleted after testing.
+
+Based on the previous total of 30 records and the six additional retained records, the expected database total is now 36 records across 12 tables, assuming the remaining tables are unchanged.
+
+## 18. Final Application Integration Update
+
+After completing the database tests, I submitted Prompt 12 to remove outdated migration approval messages from the application.
+
+The AI agent updated the dashboard, sidebar, SOS interface, health endpoint and migration header.
+
+I manually refreshed the application and verified that the sidebar displayed:
+
+**Day 4: Contacts & Demo SOS Active**
+
+The dashboard also displayed:
+
+**Day 4 Integration Status — Demonstration Mode Active**
+
+The health endpoint was updated to distinguish manually verified deployment information from runtime health checks.
+
+The public health endpoint does not execute a live authenticated SOS transaction.
+
+## 19. Build and Technical Verification
+
+Google AI Studio reported the following technical results during Day 4:
+
+| Technical Check | AI-Reported Result |
+|---|---|
+| TypeScript compilation | Passed |
+| Production build | Passed |
+| Application availability | HTTP 200 |
+| Health endpoint availability | HTTP 200 |
+| Unauthenticated API requests | HTTP 401 |
+| Invalid authentication tokens | HTTP 401 |
+| Service role credential usage | None detected |
+| Device geolocation usage | None detected |
+
+These technical results were reported by the AI agent and were not independently reproduced through local build commands during this development session.
+
+The manual application and PostgreSQL tests were conducted separately.
+
+Intermittent console errors were observed during application testing. Their causes were not independently investigated or permanently resolved.
+
+## 20. Known Limitations and Outstanding Tasks
+
+The following limitations remain:
+
+- Emergency SOS operates exclusively in Demonstration Mode.
+- Direct PostgREST permissions allow authenticated users to perform certain operations on their own SOS records outside the atomic RPC function.
+- Simultaneous concurrency testing remains outstanding.
+- Comprehensive cross-user write and security testing remains outstanding.
+- Contact deletion removes associated historical notification records.
+- Additional validation, maximum capacity and zero-active-contact scenarios require further testing.
+- Pre-migration HTTP 503 behaviour was not independently tested.
+- Exact AI token consumption and expenditure remain unavailable.
+- Firebase Firestore, PCOS persistence, Gemini integration and external ETL pipelines remain scheduled for subsequent development days.
+
+The remaining advanced security and database testing tasks will be addressed during Day 7.
+
+## 21. Day 4 Outcome
+
+Day 4 successfully established persistent emergency contact management and atomic Demonstration Mode SOS functionality using PostgreSQL.
+
+I demonstrated CRUD operations, data persistence, relational database relationships, cascading deletion, Row-Level Security read isolation, database constraints, transaction rollback and lifecycle integrity.
+
+I also evaluated the AI-generated implementation, identified technical limitations, requested corrections and manually verified the resulting database functionality.
+
+The existing database architecture was preserved, and no additional database tables were required.
+
+Day 4 implementation and planned manual testing were completed within the defined development scope.
+
+The final documentation and GitHub synchronization are being completed before proceeding to Day 5.
+
+The next development stage will focus on Firebase Firestore integration and external data processing through the ETL pipeline.

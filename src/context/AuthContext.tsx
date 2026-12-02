@@ -48,6 +48,7 @@ interface AuthContextValue {
   updateProfile: (
     input: ProfileUpdateInput
   ) => Promise<{ ok: boolean; message: string; profile?: UserProfile }>;
+  handleSessionExpired: () => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -628,6 +629,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const handleSessionExpired = useCallback(async () => {
+    setSession(null);
+    setUser(null);
+    setProfile(null);
+    setSessionExpiredMessage('Your session has expired. Please sign in again.');
+    if (supabase) {
+      try {
+        await supabase.auth.signOut({ scope: 'local' });
+      } catch {
+        // Ignore local revoke errors
+      }
+    }
+  }, []);
+
   const clearSessionExpiredMessage = useCallback(() => {
     setSessionExpiredMessage(null);
   }, []);
@@ -658,6 +673,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         completePasswordReset,
         refreshProfile,
         updateProfile,
+        handleSessionExpired,
         signOut,
       }}
     >

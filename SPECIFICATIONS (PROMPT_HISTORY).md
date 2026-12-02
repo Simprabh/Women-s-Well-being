@@ -607,3 +607,213 @@ After completing the implementation, provide a structured report containing:
 Clearly distinguish between implemented functionality, successful tests and functionality that has not yet been tested.
 Do not claim that the live Supabase connection or authentication works unless it has actually been tested.
 Preserve the existing SafeStride design, project name, architecture and database structure.
+## Prompt 10
+Day 4 – Emergency SOS and Emergency Contact Management
+1. Objective
+Implement functional emergency contact management and database-connected Emergency SOS functionality in SafeStride using the existing Supabase PostgreSQL database and authentication system implemented during Day 3.
+Retain the existing application design, navigation, authentication, profile management and security architecture.
+2. Existing Database Structure
+Use the following existing PostgreSQL tables:
+•	public.user_profiles
+•	public.emergency_contacts
+•	public.sos_events
+•	public.sos_notifications
+Review the existing schema.sql and security_policies.sql files before implementation.
+Do not create additional tables or modify the existing database schema, constraints or security policies without requesting approval.
+3. Emergency Contact Management
+Replace the existing hardcoded placeholder contacts with records retrieved from PostgreSQL for the authenticated user.
+Implement the following CRUD operations:
+•	Create an emergency contact.
+•	Retrieve existing emergency contacts.
+•	Update an emergency contact.
+•	Delete an emergency contact.
+Use the existing attributes defined in emergency_contacts, including contact_name, relationship, phone_number, email, priority_order and is_active.
+Enforce the existing maximum of five contact slots and unique priority positions per user.
+Validate required fields, phone number format, optional email addresses and priority positions.
+Allow users to activate or deactivate contacts.
+Display appropriate loading, success, empty-state and error messages.
+Require confirmation before deleting a contact. Explain that deleting a contact also removes its associated simulated notification records under the existing cascading deletion rules.
+Remove the Restore Samples functionality. Do not automatically insert fictional contacts when a user opens the page.
+Use only fictional contact information during development and testing.
+4. Emergency SOS Functionality
+Connect the existing SOS demonstration button to PostgreSQL.
+When an authenticated user activates the SOS button:
+1.	Verify the authenticated user identity.
+2.	Retrieve the user's active emergency contacts.
+3.	Create a record in public.sos_events.
+4.	Create one simulated notification record in public.sos_notifications for each active contact.
+5.	Display the resulting SOS event status and simulated notification summary.
+Use a database transaction or an equivalent verified atomic mechanism so that the SOS event and associated notification records are created together.
+Do not assume that separate Supabase API requests constitute a database transaction. If an additional PostgreSQL function or database migration is required to achieve atomicity, provide the proposed SQL separately for human review and approval before execution.
+Prevent accidental duplicate SOS submissions caused by repeated clicks or concurrent requests. Do not claim that frontend button disabling alone guarantees database-level duplicate prevention.
+If no active emergency contacts exist, display a clear warning explaining that no simulated contact notifications can be generated.
+5. Demonstration Mode Restrictions
+The SOS functionality must remain strictly in Demonstration Mode.
+Use the following values:
+•	is_demo_mode = true
+•	channel = 'demo_preview'
+•	delivery_status = 'simulated'
+Use only the coarse_area_label values permitted by the existing database constraints. Default to 'Demo Mode - Omitted'.
+Do not request device location permissions, retrieve precise GPS coordinates, store personal location data, send SMS messages, send emails or contact emergency services.
+Do not introduce external emergency dispatch integrations.
+Retain the existing visible demonstration-mode warning.
+Never display a message suggesting that real emergency assistance has been requested or dispatched.
+6. SOS Event Management
+Implement retrieval of the authenticated user's SOS event history.
+Display the event timestamp, status, permitted demonstration area label and associated simulated notifications.
+Allow active SOS events to be resolved or cancelled.
+Use the existing permitted status values:
+•	active
+•	resolved
+•	cancelled
+When an event is resolved or cancelled, populate resolved_at with an appropriate timestamp.
+Prevent invalid status transitions through the application and explain whether additional database enforcement would be required.
+Ensure the user cannot access or modify another user's SOS records.
+7. Backend and Security Requirements
+Reuse the existing Day 3 authentication middleware and Supabase client architecture.
+Implement authenticated backend endpoints for emergency contact management and SOS operations.
+Derive the user identity from the verified authentication token rather than trusting a user_id supplied by the frontend.
+Use the authenticated user's JWT when accessing PostgreSQL so that existing Row-Level Security policies remain effective.
+Do not introduce a service_role key or privileged database credentials to bypass existing security policies.
+Respect the existing composite foreign keys, ownership restrictions, demonstration-mode constraints and column permissions.
+Do not attempt to update sos_notifications through authenticated client operations because the existing security policies do not permit notification updates.
+Avoid logging authentication tokens, contact information or other private user data.
+8. Frontend Requirements
+Retain the existing SafeStride Emergency SOS interface and visual identity.
+Replace placeholder information with authenticated database records.
+Provide accessible contact management forms and clear validation messages.
+Display loading states during database operations and prevent repeated submissions while requests are processing.
+Ensure that contact records and SOS event history remain available after refreshing the application.
+Preserve the existing Sign Out, Quick Exit and discreet mode functionality.
+Update outdated Day 3 status descriptions only where necessary to reflect the implemented Day 4 functionality.
+9. Testing Requirements
+Perform available build, TypeScript and application-level checks.
+Prepare a manual testing plan covering:
+•	Contact creation, retrieval, update and deletion.
+•	Invalid contact details and duplicate priority positions.
+•	Maximum contact capacity.
+•	Active and inactive contact handling.
+•	SOS event creation.
+•	Simulated notification creation.
+•	SOS resolution and cancellation.
+•	Repeated SOS submissions.
+•	Data persistence after refresh.
+•	Cross-user access prevention.
+•	Unauthenticated API access.
+•	Demonstration-mode restrictions.
+•	Database operation failure and partial-write prevention.
+Do not modify or delete existing seeded test records during automated testing.
+Do not claim that live database tests have passed unless they were actually executed and their results are available.
+10. Scope Restrictions
+Do not implement Firebase Firestore, Gemini API integration, PCOS database persistence or external ETL pipelines during this stage.
+Do not rewrite unrelated application modules.
+Do not execute database migrations or change existing security policies without human approval.
+Do not modify the existing seed_data.sql or historical database design documentation.
+11. Implementation Report
+After completing the implementation, provide a structured report containing:
+1.	Summary of the implemented functionality.
+2.	Files created and modified.
+3.	Backend API endpoints.
+4.	Database tables and relationships used.
+5.	Input data and output data.
+6.	Emergency contact and SOS data pipelines.
+7.	Transaction and duplicate-prevention approach.
+8.	Security and privacy controls.
+9.	Validation and error-handling mechanisms.
+10.	Actual build and testing results.
+11.	Outstanding manual tests.
+12.	Any required SQL migrations or database changes awaiting approval.
+13.	Known limitations.
+14.	Token consumption and estimated expenditure, only if actual measurements are available.
+Clearly distinguish implemented functionality, proposed functionality and functionality requiring manual verification.
+## Prompt 11
+Day 4 – Human Evaluation Corrections and SOS Transaction Integrity
+The Day 4 implementation has been provisionally approved following human evaluation. However, the proposed SQL migration and backend implementation require the following corrections before final approval.
+1. Atomic SOS Transaction
+Remove the non-atomic fallback from the SOS backend implementation.
+The POST /api/sos/trigger endpoint must use the fn_trigger_demo_sos PostgreSQL RPC function exclusively when creating SOS events and simulated notifications.
+If the function is unavailable, return an appropriate HTTP 503 response explaining that the required database migration has not been installed.
+Do not create an SOS event through separate database requests or rely on compensating deletion.
+2. SQL Migration Corrections
+Update database/migrations/001_day4_atomic_sos_and_guards.sql with the following improvements:
+•	Explicitly reject NULL values for p_coarse_area_label.
+•	Retain the four permitted demonstration area labels.
+•	Include a pre-migration check for duplicate active SOS events per user. If duplicates exist, abort the migration with a clear error without modifying or deleting existing records.
+•	Retain the unique partial index enforcing a maximum of one active SOS event per user.
+•	Retain the advisory transaction lock and atomic insertion of SOS events and simulated notifications.
+•	Preserve the existing SECURITY INVOKER architecture unless an alternative security design is separately proposed and approved.
+3. SOS Lifecycle Integrity
+Strengthen the SOS status transition trigger to ensure that:
+•	Active events can transition only to resolved or cancelled.
+•	Resolved and cancelled events cannot be reactivated or switched to another status.
+•	The original triggered_at timestamp cannot be modified.
+•	The resolved_at timestamp cannot be modified after an event has been completed.
+•	The existing ownership and demonstration-mode restrictions remain enforced.
+Ensure these improvements remain compatible with the existing database constraints and seeded fictional records.
+4. Security Boundary
+Review the existing authenticated INSERT, UPDATE and DELETE permissions on sos_events and sos_notifications.
+Explain whether authenticated users can bypass the atomic RPC function by making direct PostgREST requests.
+Propose a secure solution if necessary, but do not silently revoke permissions, introduce SECURITY DEFINER functions or modify existing RLS policies without human approval.
+Clearly distinguish application-level enforcement from database-level enforcement.
+Do not introduce a service_role key or privileged credentials into the application.
+5. Error Handling and User Interface
+Ensure that:
+•	Duplicate active SOS attempts return a clear HTTP 409 response.
+•	Missing database migration errors return HTTP 503.
+•	Failed transactions do not display a successful SOS confirmation.
+•	The SOS interface remains strictly in Demonstration Mode.
+•	Existing contacts and SOS history remain accessible when the migration has not yet been installed.
+•	Dashboard and health endpoint descriptions do not claim that atomic SOS functionality is operational before migration installation.
+6. Testing
+Perform available TypeScript, build and backend checks.
+Prepare additional manual tests covering:
+•	Atomic transaction success.
+•	Transaction rollback when notification insertion fails.
+•	Duplicate active SOS prevention.
+•	Invalid status transitions.
+•	Modification of protected timestamps.
+•	Missing RPC function handling.
+•	Unauthorized RPC execution.
+•	Direct PostgREST access limitations.
+Do not execute the migration or modify existing live database records.
+7. Scope Restrictions
+Do not create additional database tables.
+Do not modify existing table attributes, seed records, authentication functionality or unrelated application modules.
+Do not implement Firestore, Gemini integration, PCOS persistence or external ETL pipelines.
+Retain the existing SafeStride visual design.
+8. Final Implementation Report
+Provide a structured report containing:
+1.	Corrections implemented.
+2.	Files modified.
+3.	Updated transaction architecture.
+4.	Database security and permission assessment.
+5.	Remaining direct database access limitations.
+6.	Build and testing results.
+7.	Outstanding manual tests.
+8.	Known limitations.
+9.	Any additional changes requiring human approval.
+10.	Token consumption and estimated expenditure, only if actual measurements are available.
+Clearly distinguish implemented corrections from proposed changes and unverified functionality.
+The updated SQL migration must remain unexecuted until human review and approval.
+## Prompt 12
+Day 4 – Final Integration Status Update
+The Day 4 SQL migration has been manually reviewed, approved, executed and verified in Supabase.
+The following database components have been successfully installed:
+•	fn_trigger_demo_sos
+•	fn_enforce_sos_status_transition
+•	uq_sos_events_one_active_per_user
+•	trg_sos_events_status_transition
+Manual testing has successfully verified emergency contact CRUD, contact activation and deactivation, data persistence, demonstration SOS creation, simulated notifications, SOS resolution and cancellation, cascading deletion, RLS read isolation, sequential duplicate prevention, timestamp protection, unauthorized RPC rejection and atomic transaction rollback under a simulated notification insertion failure.
+Update the application as follows:
+1.	Remove outdated Migration Pending and Awaiting Approval messages from the dashboard, sidebar and SOS interface.
+2.	Update the health endpoint and integration status descriptions to reflect the installed Day 4 migration. Distinguish the verified deployment status from runtime health checks.
+3.	Retain the existing HTTP 503 handling if the RPC becomes unavailable.
+4.	Clearly state that SOS functionality remains strictly in Demonstration Mode.
+5.	Update the migration file header to indicate that it was reviewed, approved and executed on December 2, 2026. Do not modify its executable SQL.
+6.	Preserve all existing functionality, authentication, security policies and database records.
+7.	Do not implement Day 5 or Day 6 features.
+8.	Do not execute SQL or modify database records.
+9.	Perform TypeScript and build checks.
+Provide a concise implementation report identifying the modified files, testing results and remaining limitations.
+Do not claim that simultaneous concurrency testing, comprehensive security testing or direct PostgREST access hardening has been completed.
+Report token consumption and expenditure only if actual measurements are available.

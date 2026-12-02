@@ -4,6 +4,8 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import healthRouter from './src/server/routes/health.js';
 import profileRouter from './src/server/routes/profile.js';
+import contactsRouter from './src/server/routes/contacts.js';
+import sosRouter from './src/server/routes/sos.js';
 
 dotenv.config();
 
@@ -21,6 +23,8 @@ async function startServer() {
   // API routes
   app.use('/api/health', healthRouter);
   app.use('/api/profile', profileRouter);
+  app.use('/api/contacts', contactsRouter);
+  app.use('/api/sos', sosRouter);
 
   if (isProduction) {
     const distPath = path.resolve(__dirname, 'dist');

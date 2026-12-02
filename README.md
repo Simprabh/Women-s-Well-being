@@ -16,7 +16,7 @@ As part of my individual contribution to the group project, I am developing a we
 
 | Feature | Description |
 |---|---|
-| Emergency SOS | Allows users to initiate emergency alerts and share their location with trusted contacts when implemented. |
+| Emergency SOS | Allows authenticated users to manage emergency contacts, create demonstration SOS events, generate simulated notifications and retrieve SOS history. |
 | Self-Defence | Provides educational resources on personal safety and self-defence. |
 | Education and Awareness | Provides information about women's safety, rights and well-being. |
 | Women's Health | Provides PCOS educational information and personal symptom tracking. |
@@ -69,7 +69,7 @@ flowchart TD
 
 PostgreSQL serves as the primary relational database for SafeStride and is hosted through Supabase.
 
-The database was designed during Day 2 and successfully installed and connected to the application during Day 3.
+The database was designed during Day 2, successfully installed and connected to the application during Day 3, and extended with additional database integrity controls during Day 4.
 
 | Database Component | Result |
 |---|---:|
@@ -78,7 +78,10 @@ The database was designed during Day 2 and successfully installed and connected 
 | Database relationships | 12 |
 | Tables with Row-Level Security | 12 |
 | Security policies | 26 |
-| Fictional records | 30 |
+| Initial fictional records | 30 |
+| Expected current records | 36 |
+
+The expected current record count assumes that the remaining database tables are unchanged following Day 4 testing.
 
 The database contains the following tables:
 
@@ -97,9 +100,24 @@ The database contains the following tables:
 
 Primary keys, foreign keys, database constraints and Row-Level Security are used to maintain data integrity and protect private information.
 
-PostgreSQL currently supports user profile creation, retrieval, updating, data persistence and initial SQL analysis.
+PostgreSQL currently supports user profile management, emergency contact CRUD operations, demonstration SOS events, simulated notifications, historical SOS records, data persistence and SQL analysis.
 
-The remaining application modules will be connected to their respective database tables during subsequent development days.
+#### Day 4 Database Migration
+
+The following database components were introduced during Day 4:
+
+| Database Component | Purpose |
+|---|---|
+| fn_trigger_demo_sos | Creates SOS events and simulated notifications within one database transaction. |
+| fn_enforce_sos_status_transition | Enforces valid SOS lifecycle transitions and timestamp protection. |
+| uq_sos_events_one_active_per_user | Prevents multiple active SOS events for the same user. |
+| trg_sos_events_status_transition | Applies lifecycle integrity checks during SOS record updates. |
+
+The migration was manually reviewed, approved, executed and verified in Supabase on December 2, 2026.
+
+The migration did not introduce additional tables, attributes, relationships or Row-Level Security policies.
+
+The remaining application modules will be connected to their respective databases during subsequent development days.
 ### Firebase Firestore - NoSQL Database
 
 Firestore will serve as a complementary database for public educational resources.
@@ -180,33 +198,94 @@ The normalization process and its practical examples are documented in DATABASE_
 
 ## SQL Implementation
 
-The following database files were prepared during Day 2:
+## SQL Implementation
+
+The following database files were prepared during Days 2, 3 and 4:
 
 | File | Purpose |
 |---|---|
 | database/schema.sql | Defines the 12 application tables, relationships, constraints, indexes, functions and triggers. |
 | database/security_policies.sql | Defines Row-Level Security policies and database access permissions. |
-| database/seed_data.sql | Provides 30 fictional test records across the application tables. |
+| database/seed_data.sql | Provides 30 initial fictional test records across the application tables. |
 | database/showcase_queries.sql | Provides nine practical SQL demonstrations. |
-| database/DATABASE_TESTING.md | Provides 17 planned database test cases. |
+| database/DATABASE_TESTING.md | Documents planned database tests and practical testing results. |
+| database/install_database.sql | Combines the database schema and security policies into a single installation transaction. |
+| database/migrations/001_day4_atomic_sos_and_guards.sql | Implements atomic SOS transactions, duplicate prevention, lifecycle integrity and timestamp protection. |
 
 The SQL demonstrations include CRUD operations, joins, aggregate functions, subqueries, Common Table Expressions and transactions.
 
-The generated scripts have undergone human review and corrective prompting but have not yet been executed against a live PostgreSQL database.
+The database installation and fictional sample data scripts were successfully executed in Supabase during Day 3.
+
+The Day 4 SQL migration was successfully executed and verified during Day 4.
+
+## Database Testing
+
+Manual application and PostgreSQL testing were conducted using fictional test accounts and emergency contacts.
+
+| Test | Result |
+|---|---|
+| Emergency contact CRUD | Passed |
+| Contact activation and deactivation | Passed |
+| Data persistence | Passed |
+| Demonstration SOS creation | Passed |
+| Simulated notification generation | Passed |
+| Inactive contact exclusion | Passed |
+| SOS resolution and cancellation | Passed |
+| SOS history retrieval | Passed |
+| Cascading deletion | Passed |
+| Application-level user isolation | Passed |
+| Database-level RLS read isolation | Passed |
+| Sequential duplicate SOS prevention | Passed |
+| Invalid status transition prevention | Passed |
+| Historical timestamp protection | Passed |
+| Unauthorized RPC execution rejection | Passed |
+| Atomic transaction rollback | Passed |
+
+## ACID Properties
+
+SafeStride demonstrates relational database transaction management through the ACID principles.
+
+| ACID Property | Application in SafeStride |
+|---|---|
+| Atomicity | SOS events and their associated simulated notifications are created within one transaction. |
+| Consistency | Primary keys, foreign keys, constraints, unique indexes and lifecycle triggers maintain valid database records. |
+| Isolation | PostgreSQL transactions, advisory transaction locks and unique indexes support concurrent operation control. |
+| Durability | Committed records are stored persistently in PostgreSQL and can be retrieved after refreshing the application. |
+
+Atomicity was practically verified during Day 4 by simulating a notification insertion failure.
+
+| Verification | Actual Result |
+|---|---|
+| SOS events before failure | 4 |
+| SOS events after rollback | 4 |
+| Simulated notifications before failure | 7 |
+| Simulated notifications after rollback | 7 |
+| Original INSERT permission restored | True |
+
+The failed transaction did not retain an incomplete SOS event.
+
+Simultaneous concurrency testing, comprehensive security testing and database crash-recovery testing have not yet been conducted.
 
 # Input and Output Data
 
 | Module | Input Data | Output Data |
 |---|---|---|
 | Registration | Name, email and password | Account creation confirmation |
-| Login | Email and password | Authentication result |
-| Emergency SOS | SOS request and optional location | Alert and notification status |
-| Emergency Contacts | Name, phone number and relationship | Saved emergency contacts |
+| Login | Email and password | Authentication result and authenticated session |
+| User Profile | Name, preferred language and discreet mode preference | Updated user profile |
+| Emergency Contacts | Name, phone number, relationship, optional email, priority and active status | Saved emergency contacts and confirmation messages |
+| Emergency SOS | Authenticated SOS request and demonstration area label | SOS event ID, timestamp, status and simulated notifications |
+| SOS Resolution and Cancellation | SOS event ID and requested status | Updated event status and completion timestamp |
+| SOS History | Authenticated user identity | Historical SOS events and associated notifications |
 | Self-Defence | Selected safety topic | Educational resources |
-| PCOS Health | Symptoms and health records | Health summaries and trends |
-| GBV Support | Location or support category | Relevant support resources |
-| AI Assistant | User question | AI-generated response |
-| AI Monitoring | Token usage and response time | Performance and cost reports |
+| PCOS Health | Fictional symptoms and health measurements | Planned health summaries and trends |
+| GBV Support | Support category or relevant region | Planned relevant support resources |
+| AI Assistant | User question | Planned AI-generated response |
+| AI Monitoring | Token usage and response time | Planned performance and cost reports |
+
+The authentication, user profile, emergency contact and Demonstration Mode SOS data flows are currently operational.
+
+The remaining database integrations are scheduled for subsequent development days.
 
 # ETL Workflow
 
@@ -286,23 +365,34 @@ The project will investigate ways to reduce unnecessary AI token consumption thr
 Actual token usage and cost savings will be recorded when measurable API usage data becomes available.
 ## AI-Assisted Development Evaluation
 
-During Day 2, I submitted six additional prompts to Google AI Studio to develop, review and improve the relational database design.
+Google AI Studio has been used to support application planning, frontend development, relational database design, authentication, emergency contact management and atomic SOS integration.
 
-| Prompt | Execution Time |
-|---|---:|
-| Prompt 3 | 35 seconds |
-| Prompt 4 | 77 seconds |
-| Prompt 5 | 75 seconds |
-| Prompt 6 | 105 seconds |
-| Prompt 7 | 133 seconds |
-| Prompt 8 | 348 seconds |
-| Total | 773 seconds |
+| Development Day | Number of Prompts | Execution Time |
+|---|---:|---:|
+| Day 1 | 2 | 263 seconds |
+| Day 2 | 6 | 773 seconds |
+| Day 3 | 1 | 358 seconds |
+| Day 4 | 3 | 469 seconds |
+| **Total** | **12** | **1,863 seconds** |
 
-The total reported execution time for Day 2 was 12 minutes and 53 seconds.
+The cumulative reported AI execution time across the first four development days was 31 minutes and 3 seconds.
 
-Human review identified weaknesses in database normalization, data integrity, security, privacy, AI cost calculations and database testing. Corrective prompts were submitted to address these weaknesses.
+### Day 4 AI Evaluation
 
-To reduce unnecessary prompting, I consolidated the corrections identified across the five generated database files into one final corrective prompt.
+| Prompt | Purpose | Execution Time | Overall Decision |
+|---|---|---:|---|
+| Prompt 10 | Emergency contact and SOS implementation | 282 seconds | Approved with corrections |
+| Prompt 11 | Atomicity, security and database integrity corrections | 120 seconds | Approved following manual testing |
+| Prompt 12 | Final application integration status update | 67 seconds | Approved following visual verification |
+| Total | | 469 seconds | |
+
+Human review identified weaknesses in database normalization, data integrity, security, privacy, AI cost calculations, transaction atomicity and database testing.
+
+Corrective prompts were submitted to address these weaknesses.
+
+To reduce unnecessary AI interactions, I consolidated multiple identified corrections into individual corrective prompts rather than submitting separate prompts for each issue.
+
+The corrected outputs were evaluated through human review, manual application testing and practical PostgreSQL testing.
 
 Actual token consumption and API expenditure were not available. Therefore, numerical claims about token savings and cost reduction cannot yet be made.
 
@@ -323,18 +413,20 @@ SafeStride will handle potentially sensitive personal information. The proposed 
 
 The development and testing stages will use fictional or appropriately anonymized data.
 
-# Development Roadmap
+## Development Roadmap
 
-| Day | Development Activity |
-|---|---|
-| Day 1 | System planning, frontend development and documentation |
-| Day 2 | Database schema, ERD, normalization and SQL scripts |
-| Day 3 | Supabase PostgreSQL integration and authentication |
-| Day 4 | Emergency contacts and SOS database functionality |
-| Day 5 | Firebase Firestore integration and ETL workflow |
-| Day 6 | PCOS data analysis and Gemini AI integration |
-| Day 7 | Database testing, AI evaluation, security and token optimization |
-| Day 8 | Final integration, documentation and presentation |
+| Day | Development Activities | Status |
+|---|---|---|
+| Day 1 | Project planning, system architecture, frontend development and documentation | Completed |
+| Day 2 | Relational database design, ERD, normalization and SQL scripts | Completed |
+| Day 3 | Supabase PostgreSQL integration, email authentication and user profile management | Completed |
+| Day 4 | Emergency contact CRUD, atomic SOS transactions, simulated notifications and database integrity testing | Completed |
+| Day 5 | Firebase Firestore integration, external data collection and ETL pipeline | Planned |
+| Day 6 | PCOS data management and Gemini AI integration | Planned |
+| Day 7 | Comprehensive testing, AI evaluation, security improvements and token optimization | Planned |
+| Day 8 | Final system integration, documentation and presentation | Planned |
+
+**Overall development progress: 50% (4 of 8 planned development days completed).**
 
 # Current Development Status
 
@@ -389,16 +481,26 @@ The development and testing stages will use fictional or appropriately anonymize
 - Execution of four selected SQL showcase queries.
 - AI agentic output evaluation.
 
+### Day 4 – Emergency SOS and Contact Management
+
+SafeStride allows authenticated users to manage up to five emergency contacts through PostgreSQL.
+
+The implemented functionality includes:
+
+- Creating, retrieving, updating and deleting emergency contacts.
+- Activating and deactivating emergency contacts.
+- Assigning unique contact priority positions.
+- Creating demonstration SOS events.
+- Generating simulated notifications for active emergency contacts.
+- Resolving and cancelling active SOS events.
+- Retrieving historical SOS events and associated notifications.
+- Preventing multiple active SOS events for the same user.
+- Protecting historical SOS timestamps.
+
+SOS events and their associated simulated notifications are created within a single PostgreSQL transaction using the fn_trigger_demo_sos function.
+
+**Safety Notice:** SafeStride currently operates strictly in Demonstration Mode. No actual emergency alerts, SMS messages or emails are sent, and no GPS coordinates are collected.
 ## Planned
-
-### Day 4 – Emergency SOS and Emergency Contacts
-
-- Emergency contact CRUD operations.
-- Emergency contact ownership validation.
-- SOS event creation and management.
-- Simulated emergency notifications.
-- SOS event status management.
-
 ### Day 5 – Firebase Firestore and ETL
 
 - Firebase Firestore integration.
@@ -435,41 +537,25 @@ The development and testing stages will use fictional or appropriately anonymize
 
 SafeStride is currently an academic prototype under development.
 
-Although Supabase authentication and PostgreSQL integration are operational, the application is not yet ready for production deployment.
+Although Supabase authentication, PostgreSQL integration, emergency contact management and atomic SOS functionality are operational, the application is not yet ready for production deployment.
 
-The Emergency SOS module remains in Demonstration Mode and does not contact emergency services or dispatch real emergency notifications.
+The Emergency SOS module operates exclusively in Demonstration Mode. It does not contact emergency services, dispatch real SMS messages or emails, or collect GPS coordinates.
 
-The emergency contact and SOS application interfaces have not yet been connected to their respective PostgreSQL tables.
+Direct PostgREST permissions still allow authenticated users to perform certain operations on their own SOS records outside the atomic SOS function.
 
-Firebase Firestore, Gemini AI and live ETL pipelines have not yet been integrated.
+Simultaneous concurrency testing, comprehensive cross-user write testing and additional security hardening remain outstanding.
 
-PCOS records, GBV statistical observations and AI monitoring records currently consist of fictional demonstration data.
+Deleting emergency contacts removes their associated historical notification records through cascading deletion.
 
-Actual AI token consumption and financial expenditure have not yet been measured.
+Additional contact validation, maximum contact capacity and zero-active-contact scenarios require further testing.
 
-Initial database security tests have been successful. However, comprehensive database integrity, authentication and security testing remains incomplete.
-
-The Quick Exit functionality does not erase browser history or router logs.
-
-SafeStride is not intended to replace emergency services, healthcare professionals or qualified support organizations.
-
-# Project Limitations
-
-SafeStride is currently an academic prototype under development.
-
-Although Supabase authentication and PostgreSQL integration are operational, the application is not yet ready for production deployment.
-
-The Emergency SOS module remains in Demonstration Mode and does not contact emergency services or dispatch real emergency notifications.
-
-The emergency contact and SOS application interfaces have not yet been connected to their respective PostgreSQL tables.
+The public health endpoint does not execute a live authenticated SOS transaction.
 
 Firebase Firestore, Gemini AI and live ETL pipelines have not yet been integrated.
 
 PCOS records, GBV statistical observations and AI monitoring records currently consist of fictional demonstration data.
 
 Actual AI token consumption and financial expenditure have not yet been measured.
-
-Initial database security tests have been successful. However, comprehensive database integrity, authentication and security testing remains incomplete.
 
 The Quick Exit functionality does not erase browser history or router logs.
 

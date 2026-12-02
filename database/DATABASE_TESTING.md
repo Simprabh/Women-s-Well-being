@@ -153,3 +153,215 @@ Practical testing demonstrated database connectivity, user authentication, profi
 However, these results do not represent a comprehensive database security audit or production readiness assessment.
 
 The database and application are approved for continued development, with outstanding testing activities scheduled for subsequent development days.
+# Day 4 – Emergency Contact and SOS Database Testing
+
+**Testing Date:** December 2, 2026  
+**Database:** PostgreSQL via Supabase  
+**Testing Environment:** SafeStride Development Prototype  
+**Testing Mode:** Demonstration Mode
+
+## 1. Testing Objectives
+
+The objective of Day 4 testing was to verify emergency contact management, SOS functionality, database integrity, user isolation and atomic transaction processing.
+
+All emergency contact and SOS testing was conducted using fictional information.
+
+## 2. Database Migration Verification
+
+Before conducting functional testing, I manually executed the approved Day 4 SQL migration in Supabase.
+
+| Verification | Result |
+|---|---|
+| SQL migration execution | Passed |
+| fn_trigger_demo_sos installation | Passed |
+| fn_enforce_sos_status_transition installation | Passed |
+| Unique partial index installation | Passed |
+| SOS lifecycle trigger installation | Passed |
+
+## 3. Practical Test Results
+
+| Test ID | Test Description | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| D4-T01 | Retrieve existing emergency contacts | Display Nadia's existing contacts | Two contacts displayed | Passed |
+| D4-T02 | Create emergency contact | Insert a new contact | Sarah added as the third contact | Passed |
+| D4-T03 | Update emergency contact | Save modified contact information | Name and relationship updated | Passed |
+| D4-T04 | Deactivate emergency contact | Exclude contact from active contacts | Active contact count reduced to two | Passed |
+| D4-T05 | Verify data persistence | Retain changes after refreshing | Updated information retained | Passed |
+| D4-T06 | Trigger demonstration SOS | Create event and notifications for active contacts | One event and two notifications created | Passed |
+| D4-T07 | Verify SOS records using SQL | Retrieve matching event and notification records | Two associated notification records confirmed | Passed |
+| D4-T08 | Resolve active SOS | Update status to resolved | Event successfully resolved | Passed |
+| D4-T09 | Reactivate emergency contact | Include contact in active contact list | Three active contacts available | Passed |
+| D4-T10 | Trigger and cancel second SOS | Create event with three notifications and cancel it | Event created and successfully cancelled | Passed |
+| D4-T11 | Retrieve SOS history | Display previous SOS events | Three events and seven notifications displayed | Passed |
+| D4-T12 | Delete temporary emergency contact | Remove contact and associated notification | Contact and one notification removed | Passed |
+| D4-T13 | Verify database record counts | Confirm expected final records | Three contacts, four events and seven notifications | Passed |
+| D4-T14 | Application-level user isolation | Claire cannot view Nadia's records | Claire's own contact and SOS event displayed | Passed |
+| D4-T15 | Database-level RLS read isolation | Nadia retrieves only her own records | Two contacts, three events and six notifications | Passed |
+| D4-T16 | Prevent duplicate active SOS | Reject another active event for Claire | PostgreSQL error 23505 | Passed |
+| D4-T17 | Prevent invalid SOS status transition | Reject reactivation of a resolved event | PostgreSQL error 23514 | Passed |
+| D4-T18 | Protect original SOS timestamp | Reject modification of triggered_at | PostgreSQL error 23514 | Passed |
+| D4-T19 | Protect completed SOS timestamp | Reject modification of resolved_at | PostgreSQL error 23514 | Passed |
+| D4-T20 | Prevent anonymous RPC execution | Deny unauthorized function execution | PostgreSQL error 42501 | Passed |
+| D4-T21 | Verify atomic transaction rollback | Prevent incomplete SOS records after failure | Record counts unchanged and permissions restored | Passed |
+
+## 4. Emergency Contact CRUD Verification
+
+| CRUD Operation | SQL Operation | Result |
+|---|---|---|
+| Create | INSERT | Passed |
+| Read | SELECT | Passed |
+| Update | UPDATE | Passed |
+| Delete | DELETE | Passed |
+
+The temporary fictional emergency contact was deleted after testing.
+
+The original fictional emergency contacts were preserved.
+
+## 5. Cascading Deletion Verification
+
+I tested the ON DELETE CASCADE relationship between emergency_contacts and sos_notifications.
+
+| Nadia's Records | Before Deletion | After Deletion |
+|---|---:|---:|
+| Emergency contacts | 3 | 2 |
+| SOS events | 3 | 3 |
+| SOS notifications | 7 | 6 |
+
+The associated notification was automatically deleted when the temporary emergency contact was removed.
+
+The related SOS event remained available.
+
+This test demonstrated referential integrity and cascading deletion. However, it also demonstrated that deleting an emergency contact removes their associated historical notification records.
+
+## 6. Row-Level Security Verification
+
+I tested application-level user isolation using the fictional Nadia and Claire accounts.
+
+I also simulated Nadia's authenticated database role in Supabase SQL Editor to verify database-level read restrictions.
+
+| Database Table | Total Records | Nadia's Accessible Records |
+|---|---:|---:|
+| emergency_contacts | 3 | 2 |
+| sos_events | 4 | 3 |
+| sos_notifications | 7 | 6 |
+
+The results confirmed that Nadia could retrieve only her own records through the tested database queries.
+
+Comprehensive cross-user INSERT, UPDATE and DELETE testing for the Day 4 tables remains outstanding.
+
+## 7. Database Error Verification
+
+| PostgreSQL Error Code | Description | Observed During |
+|---|---|---|
+| 23505 | Unique violation | Duplicate active SOS prevention |
+| 23514 | Check violation | Invalid SOS status transition |
+| 23514 | Check violation | Modification of original SOS timestamp |
+| 23514 | Check violation | Modification of completed SOS timestamp |
+| 42501 | Insufficient privilege | Anonymous RPC execution |
+| 42501 | Insufficient privilege | Simulated notification insertion failure |
+
+The initial duplicate SOS test returned an authentication error because the test account identifier was not correctly established before switching database roles.
+
+I corrected the testing procedure and repeated the test. PostgreSQL subsequently returned the expected duplicate active SOS error.
+
+## 8. Atomic Transaction Rollback Testing
+
+### Test Objective
+
+To verify that an SOS event and its associated simulated notifications are created within a single atomic transaction.
+
+### Testing Procedure
+
+1. Started a PostgreSQL transaction.
+2. Temporarily revoked INSERT permission on sos_notifications from the authenticated role.
+3. Established Nadia's authenticated database identity.
+4. Executed the fn_trigger_demo_sos function.
+5. Observed the notification insertion failure.
+6. Rolled back the transaction.
+7. Verified the database record counts.
+8. Verified that the original INSERT permission was restored.
+
+### Expected Result
+
+The failed notification insertion should prevent the incomplete SOS event from being retained in PostgreSQL.
+
+### Actual Result
+
+PostgreSQL returned error 42501 when the function attempted to insert simulated notification records.
+
+Following the rollback, I verified the following results:
+
+| Verification | Expected Result | Actual Result | Status |
+|---|---|---|---|
+| Total SOS events | 4 | 4 | Passed |
+| Total SOS notifications | 7 | 7 | Passed |
+| Incomplete SOS event retained | No | No | Passed |
+| Original INSERT permission restored | True | True | Passed |
+
+This test demonstrated the Atomicity property of ACID.
+
+## 9. Final Database Record Counts
+
+| Database Table | Day 3 Records | Day 4 Records | Change |
+|---|---:|---:|---:|
+| emergency_contacts | 3 | 3 | 0 |
+| sos_events | 2 | 4 | +2 |
+| sos_notifications | 3 | 7 | +4 |
+| Total | 8 | 14 | +6 |
+
+The final counts were verified after completing the Day 4 manual tests.
+
+The expected total across all 12 application tables is 36 records, assuming that the remaining tables are unchanged.
+
+## 10. AI-Reported Technical Testing
+
+Google AI Studio reported the following technical testing results:
+
+| Technical Test | Reported Result |
+|---|---|
+| TypeScript compilation | Passed |
+| Production build | Passed |
+| Application availability | HTTP 200 |
+| Health endpoint availability | HTTP 200 |
+| Unauthenticated API requests | HTTP 401 |
+| Invalid authentication tokens | HTTP 401 |
+
+These results were reported by the AI agent and were not independently reproduced through local build commands during Day 4.
+
+## 11. Outstanding Testing
+
+The following tests remain outstanding:
+
+| Test | Status |
+|---|---|
+| Simultaneous SOS requests from multiple sessions | Pending |
+| Direct duplicate insertion against the unique partial index | Pending |
+| Comprehensive cross-user write restrictions | Pending |
+| Direct PostgREST access hardening | Pending |
+| Emergency contact maximum capacity enforcement | Pending |
+| Duplicate contact priority validation | Pending |
+| Comprehensive invalid contact input testing | Pending |
+| SOS creation with zero active emergency contacts | Pending |
+| Live HTTP 503 response when the RPC is unavailable | Pending |
+| Database crash-recovery testing | Not conducted |
+| Comprehensive security testing | Pending |
+
+The outstanding security and database integrity tests will be reviewed during Day 7.
+
+## 12. Day 4 Testing Summary
+
+| Testing Indicator | Result |
+|---|---:|
+| Database migration verification checks | 5 |
+| Numbered manual test cases | 21 |
+| Manual test cases passed | 21 |
+| Manual test cases failed after corrections | 0 |
+| Pass rate for executed manual test cases | 100% |
+
+The pass rate applies only to the 21 executed manual test cases and does not represent complete application or database testing coverage.
+
+Day 4 testing successfully demonstrated emergency contact CRUD operations, persistent database storage, relational integrity, cascading deletion, Row-Level Security read isolation, SOS lifecycle integrity and atomic transaction rollback.
+
+The original planned database testing cases remain subject to their individual verification requirements. Successful Day 4 testing does not automatically establish that every previously planned database test has passed.
+
+The implementation is approved for continued development within the academic demonstration environment rather than production deployment.

@@ -26,7 +26,8 @@ const MODULES: {
   {
     id: 'sos',
     title: 'Emergency SOS (Demonstration Mode)',
-    subtitle: 'Simulated emergency trigger preview and fictional placeholder contacts.',
+    subtitle:
+      'PostgreSQL emergency contacts and atomic simulated SOS history (no real alerts or GPS).',
     icon: ShieldAlert,
     emergency: true,
   },
@@ -95,10 +96,11 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
         </button>
       </div>
 
-      <NoticeBanner title="Day 3 Integration Status">
-        Supabase email authentication and your private PostgreSQL profile are active.
-        Emergency SOS remains in Demonstration Mode; Firestore educational catalogs,
-        PCOS persistence, and Gemini AI endpoints are scheduled for Days 4–6.
+      <NoticeBanner title="Day 4 Integration Status — Demonstration Mode Active">
+        Supabase email authentication, PostgreSQL user profiles, emergency contact CRUD,
+        and atomic Demonstration Mode SOS events and notifications are active (no real
+        alerts sent and no GPS collected). Firebase Firestore educational catalogs, PCOS
+        persistence, and Gemini AI endpoints remain scheduled for Days 5–6.
       </NoticeBanner>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

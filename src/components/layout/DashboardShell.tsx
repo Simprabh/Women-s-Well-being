@@ -194,11 +194,11 @@ export function DashboardShell({
 
             <div className="mt-4 pt-4 border-t border-[#EFEBF9] px-2 space-y-2">
               <p className="text-xs font-medium text-[#475569]">
-                Day 3: Auth &amp; Profile Active
+                Day 4: Contacts &amp; Demo SOS Active
               </p>
               <p className="text-xs text-[#64748B] leading-relaxed">
-                Supabase Auth and PostgreSQL profile RLS are active. SOS Demo, Firestore,
-                and Gemini integrations proceed in Days 4–6.
+                Auth, profiles, emergency contacts, and atomic Demonstration Mode SOS history
+                are active (no real alerts sent). Firestore &amp; Gemini proceed in Days 5–6.
               </p>
             </div>
           </div>

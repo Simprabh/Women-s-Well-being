@@ -188,3 +188,187 @@ The emergency SOS feature will remain in demonstration mode until real notificat
 | ETL pipeline | Pending |
 | Comprehensive security testing | Pending |
 The current architecture represents the proposed design of SafeStride. Database connections, authentication and external service integrations will be implemented during the remaining development days.
+# Day 4 – Emergency Contact and SOS System Architecture
+
+**Date:** December 2, 2026
+
+## 1. Architecture Overview
+
+During Day 4, I extended the existing three-tier system architecture to support persistent emergency contact management and atomic Demonstration Mode SOS functionality.
+
+The original technology stack and system architecture were preserved.
+
+| Architecture Layer | Technology | Day 4 Functionality |
+|---|---|---|
+| Presentation layer | React and TypeScript | Emergency contact management, SOS interface and historical event display |
+| Application layer | Node.js and Express | Authentication, input validation, API endpoints and database requests |
+| Data layer | PostgreSQL via Supabase | Contact storage, SOS events, simulated notifications and transaction processing |
+| Authentication service | Supabase Auth | User identity verification and session management |
+
+## 2. Emergency Contact Architecture
+
+Emergency contact management follows the existing three-tier architecture.
+
+The frontend collects contact information and sends authenticated requests to the backend.
+
+The backend verifies the user's identity, validates the submitted information and performs the appropriate PostgreSQL operation.
+
+PostgreSQL applies database constraints and Row-Level Security policies before returning the requested result.
+
+```mermaid
+flowchart TD
+    A[Authenticated User] --> B[React Emergency Contact Interface]
+    B --> C[Express API]
+    C --> D[Authentication Middleware]
+    D --> E[Input Validation]
+    E --> F[(PostgreSQL Emergency Contacts)]
+    F --> G[Database Constraints and RLS]
+    G --> H[API Response]
+    H --> I[Updated Contact Interface]
+```
+
+## 3. Atomic SOS Architecture
+
+The SOS functionality uses a PostgreSQL Remote Procedure Call to create an SOS event and its associated simulated notifications within one database transaction.
+
+```mermaid
+flowchart TD
+    A[Authenticated User] --> B[SOS DEMO Button]
+    B --> C[Express SOS Endpoint]
+    C --> D[Authentication Middleware]
+    D --> E[Request Validation]
+    E --> F[PostgreSQL RPC]
+    F --> G[Transaction-Level Advisory Lock]
+    G --> H{Existing Active SOS?}
+    H -->|Yes| I[Reject Duplicate Request]
+    H -->|No| J[Create SOS Event]
+    J --> K[Retrieve Active Emergency Contacts]
+    K --> L[Create Simulated Notifications]
+    L --> M{Transaction Successful?}
+    M -->|Yes| N[Commit Transaction]
+    M -->|No| O[Roll Back Transaction]
+    N --> P[Return Event ID and Notification Count]
+    P --> Q[Update SOS Interface]
+    I --> R[Display Error Message]
+    O --> R
+```
+
+The application does not create SOS events and notifications through separate database requests.
+
+The atomic function ensures that if notification insertion fails, the associated SOS event is not retained.
+
+## 4. Backend API Architecture
+
+The following authenticated API endpoints were implemented during Day 4:
+
+| HTTP Method | API Endpoint | Functionality |
+|---|---|---|
+| GET | /api/contacts | Retrieves emergency contacts |
+| POST | /api/contacts | Creates an emergency contact |
+| PATCH | /api/contacts/:id | Updates an emergency contact |
+| DELETE | /api/contacts/:id | Deletes an emergency contact |
+| GET | /api/sos/events | Retrieves SOS event history |
+| POST | /api/sos/trigger | Creates an atomic demonstration SOS event |
+| PATCH | /api/sos/events/:id | Resolves or cancels an SOS event |
+
+All seven endpoints require authentication.
+
+The backend uses the verified user's authentication token to perform user-specific database operations.
+
+## 5. SOS Lifecycle Architecture
+
+The SOS lifecycle is managed through the application interface, backend API and PostgreSQL database trigger.
+
+```mermaid
+flowchart TD
+    A[Create Demonstration SOS] --> B[Active SOS Event]
+    B --> C[Mark as Resolved]
+    B --> D[Cancel SOS]
+    C --> E[Resolved Event]
+    D --> F[Cancelled Event]
+    E --> G[SOS History]
+    F --> G
+```
+
+Resolved and cancelled SOS events are terminal states.
+
+The PostgreSQL lifecycle trigger prevents invalid status transitions and protects historical timestamps.
+
+## 6. Database Components
+
+The following PostgreSQL components support the Day 4 architecture:
+
+| Component | Architectural Role |
+|---|---|
+| emergency_contacts | Stores user-specific emergency contact information |
+| sos_events | Stores demonstration SOS events and their lifecycle status |
+| sos_notifications | Stores simulated notifications associated with SOS events |
+| fn_trigger_demo_sos | Processes atomic SOS creation |
+| fn_enforce_sos_status_transition | Enforces lifecycle integrity and timestamp protection |
+| uq_sos_events_one_active_per_user | Prevents multiple active SOS events per user |
+| trg_sos_events_status_transition | Applies lifecycle checks during database updates |
+
+The existing database tables, attributes and relationships were preserved.
+
+## 7. Authentication and Security Architecture
+
+The Day 4 architecture maintains the existing Supabase authentication and PostgreSQL security controls.
+
+The implemented security measures include:
+
+- Authentication middleware for protected API endpoints.
+- User identity verification through authentication tokens.
+- Server-side input validation.
+- User-scoped database requests.
+- PostgreSQL Row-Level Security.
+- Foreign key and composite foreign key ownership restrictions.
+- Anonymous RPC execution restrictions.
+- Database-level lifecycle and timestamp protection.
+
+The backend does not require a Supabase service role credential for emergency contact and SOS operations.
+
+Direct PostgREST permissions still permit certain authenticated operations outside the atomic RPC function. Further database access hardening is scheduled for Day 7.
+
+## 8. Error Handling
+
+| Scenario | System Behaviour |
+|---|---|
+| Missing or invalid authentication | Rejects the request with HTTP 401 |
+| Invalid contact information | Rejects the submitted information |
+| Existing active SOS event | Rejects duplicate SOS creation |
+| Required PostgreSQL RPC unavailable | Returns HTTP 503 |
+| Failed notification insertion | Rolls back the SOS transaction |
+| Invalid SOS lifecycle transition | Rejects the database update |
+| Unauthorized database access | Applies database permission and RLS restrictions |
+
+The HTTP 503 behaviour was implemented but was not independently tested against a database with the RPC function missing.
+
+## 9. Demonstration Mode Architecture
+
+The emergency SOS functionality operates exclusively in Demonstration Mode.
+
+The system generates database notification records rather than dispatching actual emergency communications.
+
+| Component | Current Implementation |
+|---|---|
+| Emergency alerts | Simulated only |
+| Notification channel | demo_preview |
+| Notification delivery status | simulated |
+| GPS collection | Not implemented |
+| SMS delivery | Not implemented |
+| Email delivery | Not implemented |
+| Emergency service integration | Not implemented |
+
+This approach allows the project to demonstrate relational database functionality without generating real emergency alerts or collecting unnecessary sensitive location information.
+
+## 10. Architecture Verification and Conclusion
+
+The Day 4 architecture was evaluated through manual application testing and practical PostgreSQL testing.
+
+The testing demonstrated emergency contact CRUD operations, persistent database storage, simulated notification generation, SOS lifecycle management, cascading deletion, user-level read isolation and atomic transaction rollback.
+
+The original three-tier architecture remains unchanged.
+
+Firebase Firestore integration, external ETL processing, PCOS data management and Gemini AI integration remain scheduled for subsequent development days.
+
+The current architecture is suitable for continued academic development within Demonstration Mode. Comprehensive security and simultaneous concurrency testing remain outstanding before any production deployment.
