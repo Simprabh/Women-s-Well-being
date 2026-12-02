@@ -10,6 +10,35 @@
   <main>
     <h1>Emergency SOS</h1>
 
+    <section aria-labelledby="sos-title">
+      <h2 id="sos-title">Send SOS</h2>
+      <button id="sos-button" type="button" class="sos">SOS</button>
+
+      <div id="sos-progress" hidden>
+        <p id="sos-status" class="big" role="status" aria-live="assertive"></p>
+        <button id="sos-cancel" type="button">Cancel</button>
+      </div>
+
+      <div id="sos-ready" hidden>
+        <p id="sos-result" role="status"></p>
+        <p class="to">To: <span id="sos-to"></span></p>
+        <pre id="sos-preview"></pre>
+        <a id="sos-open" class="button primary" href="#">Open message</a>
+        <button id="sos-copy" type="button">Copy message</button>
+        <p id="sos-copy-note" role="status"></p>
+        <button id="sos-done" type="button">Done</button>
+      </div>
+
+      <p id="sos-note" class="error" role="alert"></p>
+    </section>
+
+    <section aria-labelledby="message-title">
+      <h2 id="message-title">Your message</h2>
+      <label for="message">Text sent to your contacts</label>
+      <textarea id="message" rows="3" maxlength="300"></textarea>
+      <p class="note">A map link to your location is added automatically. It is saved only in this browser.</p>
+    </section>
+
     <section aria-labelledby="form-title">
       <h2 id="form-title">Add contact</h2>
       <form id="contact-form" novalidate>
@@ -33,6 +62,11 @@
       <p class="note">Contacts are saved only in this browser. Clearing browser data deletes them.</p>
     </section>
   </main>
+
+  <!-- Always visible, on every screen state. -->
+  <div class="call-bar">
+    <a class="call-112" href="tel:112">Call 112 (emergency)</a>
+  </div>
 
   <script src="app.js"></script>
 </body>

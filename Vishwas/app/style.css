@@ -15,6 +15,7 @@ main {
   max-width: 32rem;
   margin: 0 auto;
   padding: 1rem;
+  padding-bottom: 6.5rem; /* room for the fixed Call 112 bar */
 }
 
 h1 {
@@ -40,13 +41,16 @@ label {
 }
 
 input,
-button {
+textarea,
+button,
+.button {
   font: inherit;
   min-height: 48px; /* large enough to tap */
   border-radius: 8px;
 }
 
-input {
+input,
+textarea {
   width: 100%;
   padding: 0.5rem 0.75rem;
   border: 1px solid #767676;
@@ -60,15 +64,97 @@ button {
   cursor: pointer;
 }
 
-button.primary {
+button.primary,
+.button.primary {
   background: #9b1c31;
   border-color: #9b1c31;
   color: #fff;
 }
 
-form button {
+form button,
+#sos button,
+#sos .button {
   width: 100%;
   margin-top: 0.5rem;
+}
+
+/* Links that look like buttons */
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  border: 1px solid #767676;
+  text-decoration: none;
+}
+
+#sos button.sos {
+  min-height: 8rem;
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  background: #9b1c31;
+  border-color: #9b1c31;
+  color: #fff;
+  border-radius: 16px;
+}
+
+.big {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0.5rem 0;
+}
+
+.to {
+  margin-bottom: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  background: #f6f5f7;
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin: 0.5rem 0;
+}
+
+textarea {
+  resize: vertical;
+}
+
+#sos-copy-note {
+  margin: 0.5rem 0 0;
+  color: #555;
+}
+
+#sos-copy-note:empty {
+  display: none;
+}
+
+.call-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  background: #1f1f1f;
+}
+
+.call-112 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 32rem;
+  margin: 0 auto;
+  min-height: 56px;
+  border-radius: 8px;
+  background: #fff;
+  color: #9b1c31;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
 }
 
 [hidden] {

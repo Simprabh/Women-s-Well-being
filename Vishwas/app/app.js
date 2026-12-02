@@ -1,6 +1,8 @@
 'use strict';
 
 // Step 1: emergency contacts, saved in the browser's local storage.
+// Step 2 (further down): SOS button, countdown, location, SMS link.
+let sosState = 'idle'; // idle | countdown | locating | ready
 
 const STORAGE_KEY = 'sos.contacts';
 
@@ -127,6 +129,8 @@ function render() {
     item.append(name, phone, actions);
     list.append(item);
   }
+  // Keep a message that is ready to send in step with the contact list.
+  if (typeof sosState !== 'undefined' && sosState === 'ready') showReady();
 }
 
 form.addEventListener('submit', (event) => {
@@ -160,3 +164,210 @@ render();
 if (!storageReadable) {
   errorText.textContent = 'Saved contacts could not be read. Nothing has been changed.';
 }
+
+// ---------------------------------------------------------------------------
+// Step 2: SOS
+// A web page cannot send a text message by itself. It prepares the message and
+// the user taps "Open message", then presses Send in the Messages app.
+// ---------------------------------------------------------------------------
+
+const MESSAGE_KEY = 'sos.message';
+const DEFAULT_MESSAGE = 'I need help. Please call me or come to me now.';
+const COUNTDOWN_SECONDS = 3;
+const LOCATION_WAIT_MS = 5000;
+
+const sosButton = document.getElementById('sos-button');
+const sosProgress = document.getElementById('sos-progress');
+const sosStatus = document.getElementById('sos-status');
+const sosCancel = document.getElementById('sos-cancel');
+const sosReady = document.getElementById('sos-ready');
+const sosResult = document.getElementById('sos-result');
+const sosTo = document.getElementById('sos-to');
+const sosPreview = document.getElementById('sos-preview');
+const sosOpen = document.getElementById('sos-open');
+const sosCopy = document.getElementById('sos-copy');
+const sosCopyNote = document.getElementById('sos-copy-note');
+const sosDone = document.getElementById('sos-done');
+const sosNote = document.getElementById('sos-note');
+const messageInput = document.getElementById('message');
+
+let sosRun = 0; // changes on every start and cancel, so old timers are ignored
+let countdownTimer = null;
+let locationTimer = null;
+let foundCoords = null; // { latitude, longitude, accuracy } or null
+let locationProblem = ''; // why there is no location, if so
+let finalMessage = '';
+
+// --- Editable message -------------------------------------------------------
+
+function loadMessage() {
+  try {
+    return localStorage.getItem(MESSAGE_KEY) || DEFAULT_MESSAGE;
+  } catch {
+    return DEFAULT_MESSAGE;
+  }
+}
+
+messageInput.value = loadMessage();
+
+messageInput.addEventListener('input', () => {
+  try {
+    localStorage.setItem(MESSAGE_KEY, messageInput.value);
+  } catch {
+    // Not saved, but the text still works for this visit.
+  }
+  if (sosState === 'ready') showReady(); // keep the preview current
+});
+
+// --- Flow -------------------------------------------------------------------
+
+function showPanel(which) {
+  sosButton.hidden = which !== 'idle';
+  sosProgress.hidden = which !== 'progress';
+  sosReady.hidden = which !== 'ready';
+}
+
+function stopTimers() {
+  clearInterval(countdownTimer);
+  clearTimeout(locationTimer);
+  countdownTimer = null;
+  locationTimer = null;
+}
+
+function resetSos() {
+  sosRun++;
+  stopTimers();
+  sosState = 'idle';
+  sosCopyNote.textContent = '';
+  showPanel('idle');
+}
+
+function startSos() {
+  if (sosState !== 'idle') return;
+  sosNote.textContent = '';
+  if (contacts.length === 0) {
+    sosNote.textContent = 'Add at least one emergency contact below first. In an emergency, call 112 now.';
+    return;
+  }
+
+  const run = ++sosRun;
+  sosState = 'countdown';
+  showPanel('progress');
+  sosCancel.focus();
+
+  let remaining = COUNTDOWN_SECONDS;
+  sosStatus.textContent = `Sending SOS in ${remaining}…`;
+  countdownTimer = setInterval(() => {
+    if (run !== sosRun) return;
+    remaining--;
+    if (remaining > 0) {
+      sosStatus.textContent = `Sending SOS in ${remaining}…`;
+    } else {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+      findLocation(run);
+    }
+  }, 1000);
+}
+
+function findLocation(run) {
+  sosState = 'locating';
+  sosStatus.textContent = 'Finding your location… (up to 5 seconds)';
+
+  let finished = false;
+  const finish = (coords, problem) => {
+    if (finished || run !== sosRun) return;
+    finished = true;
+    clearTimeout(locationTimer);
+    locationTimer = null;
+    foundCoords = coords;
+    locationProblem = problem;
+    sosState = 'ready';
+    showReady();
+    sosOpen.focus();
+  };
+
+  // Our own timer, so we never wait longer than 5 seconds, whatever the phone does.
+  locationTimer = setTimeout(() => finish(null, 'Finding your location took too long.'), LOCATION_WAIT_MS);
+
+  if (!('geolocation' in navigator)) {
+    finish(null, 'This browser cannot find your location.');
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    (position) => finish(position.coords, ''),
+    (error) => finish(null, error.code === 1
+      ? 'Location is not allowed for this page.'
+      : 'Your location could not be found.'),
+    { enableHighAccuracy: true, timeout: LOCATION_WAIT_MS, maximumAge: 10000 },
+  );
+}
+
+// --- Message and SMS link ---------------------------------------------------
+
+function buildMessage() {
+  const text = messageInput.value.trim() || DEFAULT_MESSAGE;
+  if (!foundCoords) return `${text}\nMy location is not available.`;
+  const { latitude, longitude } = foundCoords;
+  return `${text}\nMy location: https://www.google.com/maps?q=${latitude.toFixed(6)},${longitude.toFixed(6)}`;
+}
+
+function showReady() {
+  if (contacts.length === 0) {
+    resetSos();
+    sosNote.textContent = 'All contacts were deleted, so the SOS was stopped.';
+    return;
+  }
+  finalMessage = buildMessage();
+
+  if (foundCoords) {
+    const metres = Math.round(foundCoords.accuracy || 0);
+    sosResult.textContent = metres
+      ? `Location found (accurate to about ${metres} m). It is included below.`
+      : 'Location found. It is included below.';
+  } else {
+    sosResult.textContent = `${locationProblem} The message is ready without your location.`;
+  }
+
+  sosTo.textContent = contacts.map((c) => c.name).join(', ');
+  sosPreview.textContent = finalMessage;
+
+  // iPhone format: sms:number1,number2&body=text
+  const numbers = contacts.map((c) => c.phone).join(',');
+  sosOpen.href = `sms:${numbers}&body=${encodeURIComponent(finalMessage)}`;
+  showPanel('ready');
+}
+
+async function copyMessage() {
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(finalMessage);
+    copied = true;
+  } catch {
+    // Older settings: select a temporary text box and use the old copy command.
+    const box = document.createElement('textarea');
+    box.value = finalMessage;
+    box.style.position = 'fixed';
+    box.style.opacity = '0';
+    document.body.append(box);
+    box.focus();
+    box.select();
+    try {
+      copied = document.execCommand('copy');
+    } catch {
+      copied = false;
+    }
+    box.remove();
+  }
+  sosCopyNote.textContent = copied
+    ? 'Message copied. Paste it into any chat app.'
+    : 'Could not copy. Press and hold the message above to copy it.';
+}
+
+sosButton.addEventListener('click', startSos);
+sosCancel.addEventListener('click', () => {
+  resetSos();
+  sosNote.textContent = 'SOS cancelled. Nothing was sent.';
+});
+sosCopy.addEventListener('click', copyMessage);
+sosDone.addEventListener('click', resetSos);
