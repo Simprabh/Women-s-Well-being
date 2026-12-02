@@ -1,0 +1,11 @@
+body { font-family: Arial, sans-serif; margin: 0; background: #fff5f7; }
+header { background: #b3123f; color: white; text-align: center; padding: 1rem; }
+main { max-width: 480px; margin: auto; padding: 1rem; text-align: center; }
+.sos-big { display: block; background: #d90429; color: white; font-size: 2rem;
+  padding: 2rem; border-radius: 1rem; text-decoration: none; margin: 1rem 0; width: 100%;
+  border: 0; box-sizing: border-box; cursor: pointer; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.cards a { background: white; padding: 1.2rem; border-radius: .8rem;
+  text-decoration: none; color: #333; box-shadow: 0 1px 4px #0002; }
+input { padding: .5rem; margin: .2rem; }
+li { margin: .4rem 0; }
