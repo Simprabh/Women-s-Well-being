@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Assistant</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    #chat { background: white; border-radius: .8rem; padding: 1rem; height: 340px;
+      overflow-y: auto; text-align: left; box-shadow: 0 1px 4px #0002; }
+    .msg { margin: .5rem 0; padding: .6rem .8rem; border-radius: .8rem; max-width: 85%; }
+    .bot { background: #ffe3ea; }
+    .me { background: #eee; margin-left: auto; }
+    #row { display: flex; gap: .5rem; margin-top: .8rem; }
+    #q { flex: 1; padding: .7rem; }
+    #send { background: #b3123f; color: white; border: 0; border-radius: .5rem; padding: 0 1rem; cursor: pointer; }
+    .chips button { margin: .2rem; padding: .4rem .7rem; border: 1px solid #b3123f;
+      background: white; color: #b3123f; border-radius: 1rem; cursor: pointer; }
+    .note { font-size: .85rem; color: #555; }
+  </style>
+</head>
+<body>
+  <header><h1>AI Assistant</h1></header>
+  <main>
+    <div id="chat"></div>
+    <div id="row">
+      <input id="q" placeholder="Type your question...">
+      <button id="send">Send</button>
+    </div>
+    <div class="chips">
+      <button>I feel unsafe</button>
+      <button>I am being followed</button>
+      <button>Helpline numbers</button>
+      <button>What is harassment?</button>
+      <button>Online safety</button>
+      <button>Period pain</button>
+    </div>
+    <p class="note">This assistant gives general guidance only. In an emergency, call your
+    local emergency number (112 in India and Germany).</p>
+    <p><a href="index.html">← Home</a></p>
+  </main>
+  <script>
+    var chat = document.getElementById("chat");
+    var input = document.getElementById("q");
+
+    var answers = [
+      { keys: ["followed", "following", "stalk"],
+        reply: "Stay calm. Move to a busy, well-lit place such as a shop or station, call someone and stay on the line, and call emergency services (112) if you feel in danger. Do not go straight home if they are still behind you." },
+      { keys: ["unsafe", "scared", "afraid", "danger", "help me", "attack"],
+        reply: "If you are in immediate danger, call 112 now. You can also use the SOS page to send your location to your trusted contacts. Move toward people and light if you can." },
+      { keys: ["helpline", "number", "hotline", "call"],
+        reply: "Emergency: 112. India: women helpline 1091 and 181. Germany: police 110 and the violence against women helpline 116 016. See the Support page for the full list." },
+      { keys: ["harass", "abuse", "violence", "assault"],
+        reply: "Harassment and abuse include unwanted touching, threats, stalking, constant control, humiliation, and unwanted messages. It is never your fault. Save evidence such as screenshots and dates, tell someone you trust, and contact a helpline or the police. See the Support page." },
+      { keys: ["online", "password", "digital", "cyber", "privacy"],
+        reply: "Use strong, different passwords and turn on two-step verification. Do not share your live location publicly. If someone harasses you online, take screenshots, block and report them, and keep the evidence." },
+      { keys: ["period", "cramp", "menstrual", "cycle"],
+        reply: "Mild cramps often ease with rest, warmth, and gentle movement. See a doctor if your pain is severe, your bleeding is very heavy, your periods stop, or something suddenly changes. The Women's Health page has a cycle estimator." },
+      { keys: ["self defence", "self-defence", "defend", "grabbed"],
+        reply: "Make noise, aim for sensitive areas such as the eyes, nose, throat, or groin, and run toward people. Your goal is to get away, not to win a fight. See the Self-Defence page for more tips." },
+      { keys: ["right", "law", "police", "report"],
+        reply: "You have the right to be safe and to report an offence. You can go to the police or call a helpline for guidance. Laws vary by country, so see the Education page and your local authorities." },
+      { keys: ["hello", "hi", "hey"],
+        reply: "Hello! I can help with safety tips, helplines, harassment, online safety, and health questions. What would you like to know?" }
+    ];
+
+    var fallback = "I am not sure about that. Try asking about feeling unsafe, being followed, helpline numbers, harassment, online safety, or health. If you are in danger, call 112.";
+
+    function add(text, who) {
+      var d = document.createElement("div");
+      d.className = "msg " + who;
+      d.textContent = text;
+      chat.appendChild(d);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function respond(text) {
+      var t = text.toLowerCase();
+      for (var i = 0; i < answers.length; i++) {
+        for (var j = 0; j < answers[i].keys.length; j++) {
+          if (t.indexOf(answers[i].keys[j]) !== -1) { return answers[i].reply; }
+        }
+      }
+      return fallback;
+    }
+
+    function ask(text) {
+      text = text.trim();
+      if (!text) { return; }
+      add(text, "me");
+      setTimeout(function () { add(respond(text), "bot"); }, 300);
+      input.value = "";
+    }
+
+    document.getElementById("send").onclick = function () { ask(input.value); };
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") { ask(input.value); } });
+    document.querySelectorAll(".chips button").forEach(function (b) {
+      b.onclick = function () { ask(b.textContent); };
+    });
+
+    add("Hi, I am your safety assistant. Ask me a question or tap one of the options below.", "bot");
+  </script>
+</body>
+</html>
