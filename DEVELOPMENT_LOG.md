@@ -349,3 +349,310 @@ The planned activities include:
 - Connecting the application to the PostgreSQL database.
 - Recording actual test results and correcting implementation issues.
 The main objective of Day 3 will be to move from database design to practical implementation and verification.
+---
+
+# Day 3 – Supabase Integration, Authentication and Database Testing
+
+## 1. Objectives
+
+The main objective of Day 3 was to connect SafeStride to a live PostgreSQL database through Supabase, implement email authentication, establish secure communication between the application and the database, and conduct initial database functionality and security testing.
+
+## 2. Supabase Project Configuration
+
+I created a Supabase organization and project named SafeStride using the free subscription plan. The database was hosted in the West European region in Ireland.
+
+I configured the project to support database access through the Supabase Data API while maintaining Row-Level Security and restricted database permissions. The project was established for development and academic demonstration purposes.
+
+## 3. Database Schema and Security Installation
+
+I combined the previously generated `schema.sql` and `security_policies.sql` files into a new file named `install_database.sql`.
+
+The combined script was organized within a single database transaction to ensure that the database structure and security policies were installed together.
+
+I executed the script through the Supabase SQL Editor and received a successful execution result.
+
+The installation was subsequently verified through SQL queries.
+
+| Database Component | Actual Result |
+|---|---:|
+| PostgreSQL tables created | 12 |
+| Tables with Row-Level Security enabled | 12 |
+| Security policies installed | 26 |
+| Database installation | Successful |
+
+All twelve tables were successfully created, and Row-Level Security was confirmed to be enabled on each table.
+
+## 4. AI-Assisted Application Integration
+
+I submitted Prompt 9 to Google AI Studio to implement Supabase integration, email authentication and user profile management.
+
+The AI agent completed the implementation in 5 minutes and 58 seconds.
+
+| Metric | Result |
+|---|---|
+| Prompt number | 9 |
+| Execution time | 358 seconds |
+| New source files reported | 5 |
+| New dependencies installed | 1 |
+| TypeScript validation | Passed |
+| Production build | Passed |
+| Dependency audit | No vulnerabilities reported |
+
+The TypeScript, build and dependency audit results were reported by Google AI Studio. These checks were not independently repeated in my local development environment.
+
+Actual input tokens, output tokens and financial expenditure were not available.
+
+## 5. Application and Database Connectivity
+
+The AI agent installed the `@supabase/supabase-js` dependency and implemented the necessary frontend and backend components for database communication.
+
+The following source files were created:
+
+- `src/lib/supabaseClient.ts`
+- `src/context/AuthContext.tsx`
+- `src/server/lib/supabaseServer.ts`
+- `src/server/middleware/requireAuth.ts`
+- `src/server/routes/profile.ts`
+
+I configured the Supabase project URL and publishable API key through the Google AI Studio Secrets interface using the following environment variables:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+
+The application was designed to use authenticated user sessions and user-scoped database requests instead of relying on the Supabase service role key for ordinary user operations.
+
+The Supabase authentication redirect URLs were also configured to support email confirmation and password recovery.
+
+## 6. Email Authentication Implementation
+
+The authentication system was connected to Supabase Auth.
+
+The implemented functionality included:
+
+- Email registration.
+- Email confirmation.
+- Email and password login.
+- Password recovery.
+- Session management.
+- Sign-out functionality.
+- Protected application routes.
+- Automatic user profile initialization.
+- Quick Exit session management.
+
+Public educational pages remained accessible without authentication, while private workspace functionality required an authenticated session.
+
+Passwords were managed by Supabase Auth rather than being stored in the application's `user_profiles` table.
+
+## 7. Fictional Test Account Creation
+
+I manually created two fictional authentication accounts through the Supabase Authentication dashboard.
+
+| Test User | Email Address |
+|---|---|
+| Nadia Mensah | nadia.test@example.test |
+| Claire Moreau | claire.test@example.test |
+
+These accounts were created for development and database testing purposes. Their authentication identifiers were used to establish the relationships between Supabase Auth and the PostgreSQL database.
+
+## 8. Fictional Dataset Installation
+
+I executed the previously generated `seed_data.sql` file to populate the PostgreSQL database with fictional records.
+
+The installation was verified by counting the records in each table.
+
+| Table | Records |
+|---|---:|
+| user_profiles | 2 |
+| emergency_contacts | 3 |
+| sos_events | 2 |
+| sos_notifications | 3 |
+| pcos_logs | 3 |
+| verified_sources | 1 |
+| gbv_indicators | 2 |
+| etl_logs | 3 |
+| gbv_statistics | 3 |
+| ai_model_pricing | 2 |
+| ai_usage | 3 |
+| ai_evaluations | 3 |
+| **Total** | **30** |
+
+The installed dataset consisted of fictional user profiles, emergency contacts, simulated SOS events, synthetic health records, fictional statistical observations and simulated AI monitoring records.
+
+No real emergency notifications were dispatched, and the AI monitoring records did not represent actual Gemini API usage.
+
+## 9. User Profile Management and Data Persistence
+
+I successfully logged into SafeStride using the fictional Nadia Mensah account.
+
+The application retrieved the corresponding user profile from PostgreSQL and displayed the information within the dashboard and profile settings interface.
+
+I subsequently modified the following profile attributes:
+
+| Attribute | Original Value | Updated Value |
+|---|---|---|
+| Full name | Nadia Mensah (Synthetic Test User) | Nadia Mensah (Updated Test User) |
+| Preferred language | English | French |
+| Discreet mode | Disabled | Enabled |
+
+The updated values were verified directly through the Supabase SQL Editor.
+
+I also reopened the application and confirmed that the updated profile information remained available. This demonstrated successful data persistence between the application and PostgreSQL.
+
+The preferred language setting was successfully stored, although full application translation was not tested.
+
+## 10. Session Management and Quick Exit Testing
+
+I tested authentication and session management using both fictional accounts.
+
+After signing out of Nadia's account, I logged into Claire's account and confirmed that the application displayed Claire's corresponding profile information.
+
+I also tested the Quick Exit functionality. The application displayed a neutral screen within the Google AI Studio preview environment. Refreshing the application subsequently returned me to the public homepage.
+
+The Quick Exit interface correctly communicated that the functionality could not erase browser history or router logs.
+
+## 11. Initial Database Security Testing
+
+I conducted seven initial database security tests using simulated authenticated and anonymous PostgreSQL roles.
+
+| Security Test | Expected Result | Actual Result |
+|---|---|---|
+| Authenticated user reads own profile | Allowed | Passed |
+| Authenticated user reads another user's profile | Blocked | Passed |
+| Authenticated user updates another user's profile | Blocked | Passed |
+| Authenticated user deletes another user's profile | Blocked | Passed |
+| User modifies the system-managed synthetic test attribute | Blocked | Passed |
+| Authenticated user accesses internal AI usage records | Blocked | Passed |
+| Anonymous user accesses private profiles | Blocked | Passed |
+
+The unauthorized profile operations returned no accessible or affected records, while restricted column and table operations produced permission-denied errors.
+
+These results provided initial evidence that Row-Level Security and column-level permissions were functioning as intended.
+
+Comprehensive security testing across all twelve tables remains scheduled for Day 7.
+
+## 12. Registration and Email Confirmation Testing
+
+I tested the registration functionality directly through the SafeStride application using a temporary account with an accessible email address.
+
+The application displayed the expected registration confirmation message, and the confirmation email was successfully received.
+
+After confirming the email address, I successfully logged into the application.
+
+I subsequently verified that a corresponding user profile had been automatically created in PostgreSQL.
+
+The database correctly applied the default values for the newly registered account.
+
+| Attribute | Actual Value |
+|---|---|
+| discreet_mode_enabled | false |
+| is_synthetic_test_user | false |
+
+This demonstrated successful communication between the registration interface, Supabase Auth and the PostgreSQL database.
+
+The temporary account was used exclusively for authentication testing.
+
+## 13. Password Recovery and Account Deletion
+
+I tested the password recovery functionality and successfully received a password recovery email.
+
+However, successful authentication using a newly reset password was not explicitly verified.
+
+Following the registration tests, I deleted the temporary authentication account through the Supabase Authentication dashboard.
+
+I then queried the `user_profiles` table and confirmed that the associated profile had been automatically removed through the `ON DELETE CASCADE` relationship.
+
+Only the two original fictional user profiles remained in the database.
+
+## 14. CRUD Operations Testing
+
+The database integration demonstrated the four fundamental CRUD operations.
+
+| Operation | Implementation | Result |
+|---|---|---|
+| Create | Automatic profile creation following registration and authentication | Passed |
+| Read | Retrieval of existing user profiles | Passed |
+| Update | Modification and persistence of profile preferences | Passed |
+| Delete | Automatic profile deletion following authentication account deletion | Passed |
+
+Account deletion was performed through Supabase administration rather than through the SafeStride user interface.
+
+## 15. SQL Showcase Testing
+
+I executed four selected SQL showcase queries from the previously prepared `showcase_queries.sql` file.
+
+| Query | SQL Concept | Actual Result |
+|---|---|---|
+| 1 | SELECT, WHERE and ORDER BY | Two emergency contacts retrieved in the correct priority order |
+| 3 | INNER JOIN | Three simulated SOS notification records retrieved from four related tables |
+| 5 | Aggregation, GROUP BY and HAVING | Nadia identified as the user with at least two PCOS logs |
+| 9 | Transactional CRUD | Temporary contact created and retrieved; original record count preserved |
+
+Query 1 and Query 9 were adapted to reflect Nadia's updated profile name. An explicit READ operation was also included in the transactional CRUD test.
+
+For the aggregation query, the expected user was confirmed, although the individual calculated values were not explicitly recorded.
+
+For the transactional CRUD query, the temporary contact was successfully retrieved, and a subsequent verification confirmed that only the three original emergency contacts remained. The intermediate UPDATE and DELETE results were not separately inspected.
+
+The remaining five showcase queries were deferred to Day 7 to allow more comprehensive database testing during the scheduled evaluation stage.
+
+## 16. Technical Issues and Limitations
+
+During the configuration process, the Google AI Studio preview environment displayed WebSocket connection errors and browser-related warnings.
+
+These messages did not prevent the subsequent authentication and profile management tests. However, a permanent resolution of the WebSocket errors was not independently established.
+
+The following limitations remained at the conclusion of the Day 3 implementation and initial testing:
+
+- Comprehensive database integrity and security testing remained incomplete.
+- Duplicate registration and unconfirmed-email resend behaviour were not explicitly tested.
+- Successful login following a password reset was not explicitly verified.
+- Five SQL showcase queries remained untested.
+- Actual AI token consumption and financial expenditure remained unavailable.
+- Firebase Firestore had not yet been integrated.
+- Gemini AI functionality had not yet been connected to the application.
+- SOS notifications remained in Demonstration Mode.
+- PCOS and SOS application interfaces had not yet been connected to their respective PostgreSQL tables.
+- Live ETL pipelines had not yet been implemented.
+
+## 17. Day 3 Outcomes
+
+Day 3 established a functional connection between SafeStride, Supabase Auth and PostgreSQL.
+
+The database structure designed on Day 2 was successfully installed, populated with fictional records and subjected to initial practical testing.
+
+The application demonstrated functional email authentication, user profile retrieval, profile updates, data persistence, session management and automatic profile creation.
+
+Initial security testing also provided evidence that unauthorized access to private profiles and restricted operational data was prevented.
+
+| Achievement | Result |
+|---|---:|
+| PostgreSQL tables installed | 12 |
+| Database attributes | 129 |
+| Database relationships | 12 |
+| Tables protected by Row-Level Security | 12 |
+| Security policies installed | 26 |
+| Fictional records installed | 30 |
+| Fictional user accounts retained | 2 |
+| Initial security tests passed | 7 |
+| Fundamental CRUD operations demonstrated | 4 |
+| SQL showcase queries executed | 4 |
+| SQL showcase queries deferred | 5 |
+| AI prompts submitted | 1 |
+| AI execution time | 5 minutes 58 seconds |
+
+## 18. Next Steps – Day 4
+
+Day 4 will focus on implementing the Emergency SOS module and connecting the emergency contact management functionality to PostgreSQL.
+
+The planned activities include:
+
+- Emergency contact creation, retrieval, updating and deletion.
+- Emergency contact ownership validation.
+- SOS event creation and management.
+- Simulated emergency notifications.
+- SOS event status management.
+- Verification of database relationships and security restrictions.
+- Continued protection of sensitive user information.
+- AI-assisted implementation evaluation and project documentation.
+
+The Emergency SOS module will remain in Demonstration Mode, without dispatching real emergency notifications or storing precise GPS coordinates.

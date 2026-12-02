@@ -4,6 +4,7 @@ import {
   BookOpen,
   HeartHandshake,
   LayoutDashboard,
+  LogOut,
   Menu,
   MessageSquare,
   Shield,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { PageId } from '../../types/safestride';
 import { QuickExitButton } from './QuickExitButton';
+import { useAuth } from '../../context/AuthContext';
 
 interface DashboardShellProps {
   currentPage: PageId;
@@ -45,12 +47,29 @@ export function DashboardShell({
   pageTitle,
   children,
 }: DashboardShellProps) {
+  const { profile, signOut } = useAuth();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   const selectPage = (id: PageId) => {
     onNavigate(id);
     setMobileNavOpen(false);
   };
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    setMobileNavOpen(false);
+    try {
+      await signOut();
+      onNavigate('landing');
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
+  const displayIdentity = profile?.discreet_mode_enabled
+    ? 'Private Session'
+    : profile?.full_name || 'Signed In';
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F6FC]">
@@ -75,7 +94,7 @@ export function DashboardShell({
               onClick={() => selectPage('landing')}
               className="text-lg font-bold tracking-tight text-[#101A33] whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Safestride
+              {profile?.discreet_mode_enabled ? 'Workspace' : 'Safestride'}
             </button>
             <span className="hidden sm:inline text-[#CBD5E1]" aria-hidden="true">
               /
@@ -86,12 +105,17 @@ export function DashboardShell({
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
+            <span className="hidden md:inline text-xs font-medium text-[#475569] truncate max-w-[160px]">
+              {displayIdentity}
+            </span>
             <button
               type="button"
-              onClick={() => selectPage('login')}
-              className="hidden sm:inline-flex px-3 py-2 text-sm font-medium text-[#475569] hover:text-[#101A33] whitespace-nowrap shrink-0 cursor-pointer"
+              disabled={signingOut}
+              onClick={() => void handleSignOut()}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-[#475569] hover:text-[#101A33] hover:bg-[#F8F6FC] disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Sign In
+              <LogOut className="w-4 h-4" aria-hidden="true" />
+              <span>{signingOut ? 'Signing Out...' : 'Sign Out'}</span>
             </button>
             <QuickExitButton onQuickExit={onQuickExit} />
           </div>
@@ -125,6 +149,15 @@ export function DashboardShell({
                 </button>
               );
             })}
+            <button
+              type="button"
+              disabled={signingOut}
+              onClick={() => void handleSignOut()}
+              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#475569] hover:bg-[#F8F6FC]"
+            >
+              <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{signingOut ? 'Signing Out...' : 'Sign Out'}</span>
+            </button>
           </nav>
         </div>
       )}
@@ -161,10 +194,11 @@ export function DashboardShell({
 
             <div className="mt-4 pt-4 border-t border-[#EFEBF9] px-2 space-y-2">
               <p className="text-xs font-medium text-[#475569]">
-                Day 1 UI Architecture Preview
+                Day 3: Auth &amp; Profile Active
               </p>
               <p className="text-xs text-[#64748B] leading-relaxed">
-                Database, authentication, and Gemini endpoints are scheduled for Days 3–6.
+                Supabase Auth and PostgreSQL profile RLS are active. SOS Demo, Firestore,
+                and Gemini integrations proceed in Days 4–6.
               </p>
             </div>
           </div>

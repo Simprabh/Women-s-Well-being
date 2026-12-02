@@ -13,6 +13,23 @@ export type PageId =
 
 export type FooterDialogId = 'privacy' | 'terms' | 'about' | 'contact' | null;
 
+export type SupportedLanguage = 'en' | 'fr' | 'es' | 'sw';
+
+export interface UserProfile {
+  id: string;
+  full_name: string;
+  preferred_language: SupportedLanguage;
+  discreet_mode_enabled: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProfileUpdateInput {
+  full_name: string;
+  preferred_language: SupportedLanguage;
+  discreet_mode_enabled: boolean;
+}
+
 export interface SourceReference {
   id: string;
   organization: string;

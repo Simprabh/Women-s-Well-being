@@ -493,3 +493,117 @@ After completing the corrections, provide a concise change report showing:
 - Remaining limitations.
 - Any changes to database attributes.
 Present the corrected files for final human approval before Day 3.
+## Prompt 9
+We are now beginning the application integration phase of Day 3 of the SafeStride project.
+1. Current Project Status
+The following activities have been successfully completed manually in Supabase:
+•	Created the SafeStride Supabase project.
+•	Executed the combined PostgreSQL schema and security policies within a single transaction.
+•	Verified that all 12 PostgreSQL application tables exist.
+•	Verified that Row-Level Security (RLS) is enabled on all 12 tables.
+•	Verified that all 26 security policies exist.
+•	Confirmed that email authentication and email confirmation are enabled.
+•	Obtained the Supabase project URL and publishable API key.
+The database structure and security policies have been installed successfully. However, functional security testing and application integration have not yet been completed.
+2. Review Existing Application
+Before implementing any changes, review the existing SafeStride application, including:
+•	React and TypeScript frontend.
+•	Node.js and Express backend.
+•	Existing registration and login pages.
+•	Dashboard and profile pages.
+•	Environment variable configuration.
+•	Existing database schema and security policies.
+•	Existing authentication placeholders.
+Do not recreate the application or unnecessarily modify its existing design.
+3. Supabase Connection
+Implement the connection between SafeStride and Supabase using the official Supabase JavaScript client.
+Requirements:
+•	Use environment variables for the Supabase project URL and publishable key.
+•	Explain where I should configure these values in Google AI Studio.
+•	Do not hardcode credentials into the source code.
+•	Update the environment example file using placeholders only.
+•	Ensure environment files containing actual configuration values are excluded from GitHub.
+•	Do not request or use the database password, secret key or service_role key for ordinary user authentication and database operations.
+•	Preserve Row-Level Security by using the authenticated user's access token.
+•	Handle missing configuration values gracefully.
+4. Email Registration
+Connect the existing registration page to Supabase Auth.
+Implement:
+•	Full name.
+•	Email address.
+•	Password.
+•	Password confirmation.
+•	Email format validation.
+•	Password validation.
+•	Duplicate registration handling without exposing whether another person's account exists.
+•	Email confirmation.
+•	Clear success and error messages.
+•	Loading indicators.
+Never store passwords in the public.user_profiles table.
+Ensure that the user profile is created only after a valid authenticated session is established.
+The user profile ID must match the corresponding Supabase Auth user ID.
+Handle profile creation safely if the profile already exists.
+5. Email Login
+Connect the existing login page to Supabase Auth.
+Implement:
+•	Email and password authentication.
+•	Invalid credential handling.
+•	Unconfirmed email handling.
+•	Loading indicators.
+•	Authenticated session management.
+•	Redirection to the dashboard following successful authentication.
+•	Secure logout.
+•	Session expiration and refresh handling.
+Do not display sensitive authentication information in application logs.
+6. Protected Application Routes
+Ensure that unauthenticated users cannot access protected application pages.
+Implement appropriate authentication checks for the dashboard, profile and other private application routes.
+Preserve public access to the landing page and approved public educational resources.
+Where protected backend endpoints exist, validate the user's access token on the backend rather than relying only on frontend route protection.
+7. User Profile Integration
+Connect the existing profile functionality to public.user_profiles.
+Allow authenticated users to:
+•	Retrieve their own profile.
+•	Update their full name.
+•	Update their preferred language.
+•	Update their discreet mode preference.
+Follow the existing database schema, column-level permissions and Row-Level Security policies.
+Users must not be allowed to modify system-managed attributes or access another user's private profile.
+8. Security and Privacy Requirements
+•	Do not disable or bypass Row-Level Security.
+•	Do not modify the existing database schema or security policies.
+•	Do not expose privileged Supabase credentials.
+•	Do not store passwords or authentication tokens in application database tables.
+•	Do not log sensitive personal information.
+•	Do not introduce real health information or real survivor information.
+•	Keep the SOS module in demonstration mode.
+•	Do not introduce mock authentication that falsely reports successful login.
+•	Use only fictional data for prototype testing.
+9. Implementation Scope
+For this prompt, focus only on:
+•	Supabase client configuration.
+•	Email registration.
+•	Email login.
+•	Session management.
+•	Protected routes.
+•	Logout.
+•	User profile creation and management.
+Do not integrate Firebase Firestore, Gemini API, live SOS notifications, PCOS tracking or external ETL pipelines at this stage.
+Do not execute the seed data or recreate the database tables.
+10. Implementation Report
+After completing the implementation, provide a structured report containing:
+1.	Files created.
+2.	Files modified.
+3.	Dependencies installed.
+4.	Environment variables required.
+5.	Supabase configuration instructions.
+6.	Authentication workflow.
+7.	User profile creation workflow.
+8.	Security measures implemented.
+9.	Build and TypeScript validation results.
+10.	Known limitations.
+11.	Tests actually performed.
+12.	Tests that still require manual verification.
+Clearly distinguish between implemented functionality, successful tests and functionality that has not yet been tested.
+Do not claim that the live Supabase connection or authentication works unless it has actually been tested.
+Preserve the existing SafeStride design, project name, architecture and database structure.

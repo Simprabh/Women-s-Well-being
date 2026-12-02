@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import healthRouter from './src/server/routes/health.js';
+import profileRouter from './src/server/routes/profile.js';
 
 dotenv.config();
 
@@ -17,8 +18,9 @@ async function startServer() {
 
   app.use(express.json());
 
-  // Day 1 API skeleton routes
+  // API routes
   app.use('/api/health', healthRouter);
+  app.use('/api/profile', profileRouter);
 
   if (isProduction) {
     const distPath = path.resolve(__dirname, 'dist');

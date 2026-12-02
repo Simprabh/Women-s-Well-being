@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { PageId } from '../../types/safestride';
 import { NoticeBanner } from '../../components/common/NoticeBanner';
+import { useAuth } from '../../context/AuthContext';
 
 interface DashboardPageProps {
   onNavigate: (page: PageId) => void;
@@ -62,18 +63,22 @@ const MODULES: {
   {
     id: 'profile',
     title: 'Profile & Privacy Settings',
-    subtitle: 'Data-minimization controls and account preferences interface.',
+    subtitle: 'Manage your PostgreSQL user profile and data-minimization preferences.',
     icon: UserCog,
   },
 ];
 
 export function DashboardPage({ onNavigate }: DashboardPageProps) {
+  const { profile } = useAuth();
+  const greetingName =
+    profile && !profile.discreet_mode_enabled ? profile.full_name : null;
+
   return (
     <div className="space-y-6">
       <div className="rounded-2xl bg-white border border-[#DDD5F2] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <h1 className="text-2xl sm:text-3xl font-bold text-[#101A33]">
-            Safestride Workspace
+            {greetingName ? `Welcome, ${greetingName}` : 'Safestride Workspace'}
           </h1>
           <p className="text-sm sm:text-base text-[#475569] max-w-2xl">
             Navigate calmly across safety tools, verified education modules, and synthetic
@@ -90,10 +95,10 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
         </button>
       </div>
 
-      <NoticeBanner title="Day 1 Frontend Design Preview">
-        PostgreSQL (Supabase), Firestore public educational catalogs, and Gemini AI are not
-        connected yet. Data shown in these screens uses clearly labelled fictional
-        placeholders and synthetic test records.
+      <NoticeBanner title="Day 3 Integration Status">
+        Supabase email authentication and your private PostgreSQL profile are active.
+        Emergency SOS remains in Demonstration Mode; Firestore educational catalogs,
+        PCOS persistence, and Gemini AI endpoints are scheduled for Days 4–6.
       </NoticeBanner>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

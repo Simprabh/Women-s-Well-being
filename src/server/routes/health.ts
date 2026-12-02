@@ -1,22 +1,23 @@
 import { Router } from 'express';
+import { getSupabasePublicConfig } from '../lib/supabaseServer.js';
 
 const router = Router();
 
 router.get('/', (_req, res) => {
-  const hasSupabase = Boolean(
-    process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY
-  );
+  const hasSupabase = Boolean(getSupabasePublicConfig());
   const hasGemini = Boolean(process.env.GEMINI_API_KEY);
 
   res.json({
     application: 'Safestride',
-    phase: 'Day 1 - Frontend Development (Standalone Preview)',
+    phase: 'Day 3 - Supabase Integration & Email Authentication',
     status: 'ok',
     externalCredentialsRequired: false,
     integrations: {
-      postgresqlSupabase: hasSupabase ? 'env_present_unused_day1' : 'optional_not_configured',
-      firebaseFirestore: 'optional_not_configured',
-      geminiAssistant: hasGemini ? 'env_present_unused_day1' : 'optional_not_configured',
+      postgresqlSupabase: hasSupabase
+        ? 'configured_publishable_rls'
+        : 'optional_not_configured',
+      firebaseFirestore: 'scheduled_day5',
+      geminiAssistant: hasGemini ? 'env_present_scheduled_day6' : 'scheduled_day6',
       sosNotifications: 'demonstration_mode_only',
     },
     timestamp: new Date().toISOString(),

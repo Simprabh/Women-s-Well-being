@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { LogOut, Menu, X } from 'lucide-react';
 import type { PageId } from '../../types/safestride';
 import { QuickExitButton } from './QuickExitButton';
+import { useAuth } from '../../context/AuthContext';
 
 interface TopNavProps {
   currentPage: PageId;
@@ -9,20 +10,35 @@ interface TopNavProps {
   onQuickExit: () => void;
 }
 
-const PUBLIC_NAV_ITEMS: { id: PageId; label: string }[] = [
-  { id: 'landing', label: 'Home' },
-  { id: 'dashboard', label: 'Workspace' },
-  { id: 'self-defence', label: 'Self-Defence' },
-  { id: 'health', label: 'PCOS Health' },
-  { id: 'login', label: 'Sign In' },
-];
-
 export function TopNav({ currentPage, onNavigate, onQuickExit }: TopNavProps) {
+  const { session, signOut } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const navItems: { id: PageId; label: string }[] = session
+    ? [
+        { id: 'landing', label: 'Home' },
+        { id: 'dashboard', label: 'Dashboard' },
+        { id: 'self-defence', label: 'Self-Defence' },
+        { id: 'awareness', label: 'Awareness' },
+        { id: 'gbv-support', label: 'GBV Support' },
+      ]
+    : [
+        { id: 'landing', label: 'Home' },
+        { id: 'self-defence', label: 'Self-Defence' },
+        { id: 'awareness', label: 'Awareness' },
+        { id: 'gbv-support', label: 'GBV Support' },
+        { id: 'login', label: 'Sign In' },
+      ];
 
   const handleNav = (page: PageId) => {
     onNavigate(page);
     setMobileMenuOpen(false);
+  };
+
+  const handleSignOut = async () => {
+    setMobileMenuOpen(false);
+    await signOut();
+    onNavigate('landing');
   };
 
   return (
@@ -42,7 +58,7 @@ export function TopNav({ currentPage, onNavigate, onQuickExit }: TopNavProps) {
           aria-label="Primary navigation"
           className="hidden md:flex items-center gap-7 text-sm font-medium text-[#475569]"
         >
-          {PUBLIC_NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const active = currentPage === item.id;
             return (
               <button
@@ -61,8 +77,18 @@ export function TopNav({ currentPage, onNavigate, onQuickExit }: TopNavProps) {
           })}
         </nav>
 
-        {/* Zone 3: Safety Quick Exit + Mobile Drawer Trigger */}
+        {/* Zone 3: Auth shortcut (when signed in) + Quick Exit + Mobile Drawer Trigger */}
         <div className="flex items-center gap-2 shrink-0">
+          {session && (
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-[#475569] hover:text-[#101A33] whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" aria-hidden="true" />
+              <span>Sign Out</span>
+            </button>
+          )}
           <QuickExitButton onQuickExit={onQuickExit} />
           <button
             type="button"
@@ -86,7 +112,7 @@ export function TopNav({ currentPage, onNavigate, onQuickExit }: TopNavProps) {
           aria-label="Mobile navigation"
           className="md:hidden border-t border-[#EFEBF9] bg-white px-4 py-3 space-y-1"
         >
-          {PUBLIC_NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const active = currentPage === item.id;
             return (
               <button
@@ -103,13 +129,23 @@ export function TopNav({ currentPage, onNavigate, onQuickExit }: TopNavProps) {
               </button>
             );
           })}
-          <button
-            type="button"
-            onClick={() => handleNav('register')}
-            className="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-[#5B4B9E] hover:bg-[#F8F6FC]"
-          >
-            Create Account
-          </button>
+          {session ? (
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              className="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-[#B91C1C] hover:bg-red-50/60"
+            >
+              Sign Out
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => handleNav('register')}
+              className="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-[#5B4B9E] hover:bg-[#F8F6FC]"
+            >
+              Create Account
+            </button>
+          )}
         </nav>
       )}
     </header>

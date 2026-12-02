@@ -63,30 +63,43 @@ flowchart TD
     I --> E
     I --> F
 ```
-
 # Database Technologies
 
 ### PostgreSQL - Relational Database
-The relational database design consists of the following 12 application tables:
 
-| Table | Purpose |
-|---|---|
-| user_profiles | Stores user profile information and preferences. |
-| emergency_contacts | Stores trusted emergency contacts. |
-| sos_events | Stores demonstration SOS events. |
-| sos_notifications | Stores simulated emergency notifications. |
-| pcos_logs | Stores fictional PCOS symptom records during prototype testing. |
-| verified_sources | Stores source references and verification information. |
-| gbv_indicators | Stores statistical indicator definitions and measurement units. |
-| gbv_statistics | Stores structured GBV statistical observations. |
-| etl_logs | Stores data processing and integration records. |
-| ai_model_pricing | Stores historical AI model pricing information. |
-| ai_usage | Stores AI token consumption, response times and estimated costs. |
-| ai_evaluations | Stores AI output evaluation results. |
+PostgreSQL serves as the primary relational database for SafeStride and is hosted through Supabase.
 
-Supabase manages user authentication separately through its auth.users table. Passwords will not be stored in the application tables.
+The database was designed during Day 2 and successfully installed and connected to the application during Day 3.
 
-PostgreSQL will also support SQL queries, data analysis, transactions and database security.
+| Database Component | Result |
+|---|---:|
+| Application tables | 12 |
+| Database attributes | 129 |
+| Database relationships | 12 |
+| Tables with Row-Level Security | 12 |
+| Security policies | 26 |
+| Fictional records | 30 |
+
+The database contains the following tables:
+
+- user_profiles
+- emergency_contacts
+- sos_events
+- sos_notifications
+- pcos_logs
+- verified_sources
+- gbv_indicators
+- gbv_statistics
+- etl_logs
+- ai_model_pricing
+- ai_usage
+- ai_evaluations
+
+Primary keys, foreign keys, database constraints and Row-Level Security are used to maintain data integrity and protect private information.
+
+PostgreSQL currently supports user profile creation, retrieval, updating, data persistence and initial SQL analysis.
+
+The remaining application modules will be connected to their respective database tables during subsequent development days.
 ### Firebase Firestore - NoSQL Database
 
 Firestore will serve as a complementary database for public educational resources.
@@ -103,6 +116,29 @@ Proposed data includes:
 - Public support resources
 
 Using multiple database technologies within one application is known as polyglot persistence.
+# Authentication and User Management
+
+SafeStride uses Supabase Auth to manage user authentication and account security.
+
+The authentication system was successfully integrated during Day 3.
+
+The implemented functionality includes:
+
+- Email registration and confirmation.
+- Email and password authentication.
+- Password recovery.
+- Automatic user profile creation.
+- User profile retrieval and updating.
+- Session management.
+- Protected application routes.
+- Sign-out functionality.
+- Quick Exit functionality.
+
+Passwords are managed by Supabase Auth and are not stored in the application's PostgreSQL user profile table.
+
+Authenticated users can access their own profile information, while unauthorized access to other users' profiles is restricted through Row-Level Security.
+
+Initial authentication and security testing was successfully conducted using fictional test accounts and a temporary registration account.
 
 # Database Relationships
 
@@ -302,96 +338,139 @@ The development and testing stages will use fictional or appropriately anonymize
 
 # Current Development Status
 
-## Day 1 – Completed
+## Completed
+
+### Day 1 – System Planning and Frontend Development
 
 - Initial system planning.
-- Frontend architecture.
+- Three-tier system architecture.
+- Frontend development.
 - Landing page and dashboard design.
-- Registration and login interface.
+- Registration and login interfaces.
 - Main application module interfaces.
-- Basic client-side email validation testing.
-- Initial AI output review and corrective prompting.
+- Basic client-side email validation.
+- Initial AI output evaluation and corrective prompting.
 - GitHub repository integration.
-- Successful upload to the Timothy branch.
 
-## Day 2 – Completed
+### Day 2 – Relational Database Design
 
-- Identification of relational database entities.
-- Design of 12 PostgreSQL application tables.
-- Identification of 129 database attributes.
-- Definition of primary and foreign keys.
-- Definition of database relationships and cardinalities.
-- Development of the Entity Relationship Diagram.
-- Database normalization assessment.
-- Preparation of the database design documentation.
-- Preparation of the data dictionary.
-- Generation of PostgreSQL schema scripts.
-- Preparation of Row-Level Security policies.
-- Preparation of 30 fictional test records.
-- Preparation of nine SQL demonstrations.
-- Preparation of 17 database test cases.
-- Human review and correction of AI-generated database files.
-- Documentation of AI agentic output evaluation.
+- Identification of 12 database entities.
+- Definition of 129 database attributes.
+- Establishment of 12 database relationships.
+- Primary and foreign key identification.
+- Entity Relationship Diagram development.
+- Database normalization.
+- Data dictionary preparation.
+- PostgreSQL schema generation.
+- Row-Level Security policy preparation.
+- Fictional sample data preparation.
+- Preparation of nine SQL showcase queries.
+- Preparation of 17 database testing cases.
+- AI-generated output evaluation and corrective prompting.
+
+### Day 3 – Supabase Integration and Authentication
+
+- Supabase project configuration.
+- Successful installation of 12 PostgreSQL tables.
+- Installation of 26 database security policies.
+- Verification of Row-Level Security across all 12 tables.
+- Successful connection between SafeStride and Supabase.
+- Email registration, confirmation and authentication.
+- Automatic user profile creation.
+- User profile retrieval and updating.
+- Successful data persistence verification.
+- Installation of 30 fictional database records.
+- Creation of two fictional test accounts.
+- Session management and Quick Exit testing.
+- Password recovery email testing.
+- Automatic profile deletion through administrative account deletion.
+- Seven successful initial database security tests.
+- Demonstration of the four fundamental CRUD operations.
+- Execution of four selected SQL showcase queries.
+- AI agentic output evaluation.
 
 ## Planned
 
-- Supabase PostgreSQL database connection.
-- Execution and validation of database scripts.
-- Live user authentication.
-- Testing database CRUD operations.
-- Testing Row-Level Security policies.
-- Emergency contacts and SOS database functionality.
-- Firebase Firestore integration.
-- ETL implementation.
-- PCOS data analysis.
-- Live AI assistant integration.
-- AI performance and token usage measurement.
-- Comprehensive security and functionality testing.
+### Day 4 – Emergency SOS and Emergency Contacts
 
-### Planned
+- Emergency contact CRUD operations.
+- Emergency contact ownership validation.
+- SOS event creation and management.
+- Simulated emergency notifications.
+- SOS event status management.
 
-- PostgreSQL database implementation.
-- Database schema and relationships.
-- Live user authentication.
+### Day 5 – Firebase Firestore and ETL
+
 - Firebase Firestore integration.
-- ETL implementation.
-- SQL queries and data analysis.
-- Live AI assistant integration.
-- AI performance and token usage measurement.
-- Comprehensive security and functionality testing.
+- Public educational resource management.
+- External data extraction.
+- Data cleaning and transformation.
+- Data loading and ETL monitoring.
+
+### Day 6 – PCOS Data Analysis and Gemini AI
+
+- PCOS database integration.
+- Health data analysis using fictional records.
+- Gemini API integration.
+- AI assistant functionality.
+- AI usage and evaluation monitoring.
+
+### Day 7 – Testing, Security and Optimization
+
+- Comprehensive database integrity testing.
+- Comprehensive Row-Level Security testing.
+- Execution of the remaining five SQL showcase queries.
+- Outstanding authentication tests.
+- AI performance evaluation.
+- Token consumption and cost monitoring.
+
+### Day 8 – Final Integration and Presentation
+
+- Final application integration.
+- Final functionality testing.
+- Project documentation.
+- Project presentation and demonstration.
 
 # Project Limitations
 
 SafeStride is currently an academic prototype under development.
 
-The emergency SOS interface does not currently contact emergency services or send live emergency notifications.
+Although Supabase authentication and PostgreSQL integration are operational, the application is not yet ready for production deployment.
 
-Database integrations, live authentication and AI services are not yet operational.
+The Emergency SOS module remains in Demonstration Mode and does not contact emergency services or dispatch real emergency notifications.
 
-Although the relational database design and SQL scripts have been prepared and reviewed, they have not been executed against a live PostgreSQL database.
+The emergency contact and SOS application interfaces have not yet been connected to their respective PostgreSQL tables.
 
-All 17 planned database test cases remain unexecuted.
+Firebase Firestore, Gemini AI and live ETL pipelines have not yet been integrated.
 
-Fictional health records, GBV statistics, AI pricing and AI usage records are intended for prototype testing only and must not be presented as real information.
+PCOS records, GBV statistical observations and AI monitoring records currently consist of fictional demonstration data.
 
 Actual AI token consumption and financial expenditure have not yet been measured.
 
-A comprehensive security audit has not yet been completed.
+Initial database security tests have been successful. However, comprehensive database integrity, authentication and security testing remains incomplete.
 
-# Project Documentation
+The Quick Exit functionality does not erase browser history or router logs.
 
-The following documentation will be maintained throughout development:
+SafeStride is not intended to replace emergency services, healthcare professionals or qualified support organizations.
 
-| Document | Purpose |
-|---|---|
-| DEVELOPMENT_LOG.md | Records daily development activities, achievements and limitations. |
-| SPECIFICATIONS (PROMPT_HISTORY).md | Records the original prompts submitted to Google AI Studio. |
-| AI_EVALUATION.md | Documents AI-generated outputs, strengths, weaknesses and human interventions. |
-| SYSTEM_ARCHITECTURE.md | Explains the proposed application architecture. |
-| DATA_PIPELINE.md | Explains how data moves through the application. |
-| DATABASE_DESIGN.md | Documents the relational database structure and relationships. |
-| DATA_DICTIONARY.md | Describes database attributes, data types and constraints. |
-| DATABASE_NORMALIZATION.md | Explains the database normalization process. |
-| database/DATABASE_TESTING.md | Documents planned database tests and expected results. |
+# Project Limitations
 
-The database implementation files are organized within the database directory.
+SafeStride is currently an academic prototype under development.
+
+Although Supabase authentication and PostgreSQL integration are operational, the application is not yet ready for production deployment.
+
+The Emergency SOS module remains in Demonstration Mode and does not contact emergency services or dispatch real emergency notifications.
+
+The emergency contact and SOS application interfaces have not yet been connected to their respective PostgreSQL tables.
+
+Firebase Firestore, Gemini AI and live ETL pipelines have not yet been integrated.
+
+PCOS records, GBV statistical observations and AI monitoring records currently consist of fictional demonstration data.
+
+Actual AI token consumption and financial expenditure have not yet been measured.
+
+Initial database security tests have been successful. However, comprehensive database integrity, authentication and security testing remains incomplete.
+
+The Quick Exit functionality does not erase browser history or router logs.
+
+SafeStride is not intended to replace emergency services, healthcare professionals or qualified support organizations.

@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import type { FooterDialogId, PageId } from './types/safestride';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { TopNav } from './components/layout/TopNav';
 import { DashboardShell } from './components/layout/DashboardShell';
 import { Footer } from './components/layout/Footer';
@@ -16,15 +18,20 @@ import { GbvSupportPage } from './features/gbv-support/GbvSupportPage';
 import { AiAssistantPage } from './features/ai-assistant/AiAssistantPage';
 import { ProfileSettingsPage } from './features/profile/ProfileSettingsPage';
 
-const WORKSPACE_PAGES: Set<PageId> = new Set([
+// Private workspace pages strictly requiring an authenticated Supabase session
+const PROTECTED_PAGES: Set<PageId> = new Set([
   'dashboard',
   'sos',
-  'self-defence',
-  'awareness',
   'health',
-  'gbv-support',
   'ai-assistant',
   'profile',
+]);
+
+// Approved public educational resources accessible without authentication
+const PUBLIC_EDUCATIONAL_PAGES: Set<PageId> = new Set([
+  'self-defence',
+  'awareness',
+  'gbv-support',
 ]);
 
 const PAGE_TITLES: Record<PageId, string> = {
@@ -41,20 +48,66 @@ const PAGE_TITLES: Record<PageId, string> = {
   profile: 'Profile & Settings',
 };
 
-export default function App() {
+function SafestrideAppContent() {
+  const { session, authLoading, passwordRecoveryMode, signOut } = useAuth();
   const [currentPage, setCurrentPage] = useState<PageId>('landing');
+  const [intendedPage, setIntendedPage] = useState<PageId>('dashboard');
+  const [authRouteNotice, setAuthRouteNotice] = useState<string | null>(null);
   const [footerDialog, setFooterDialog] = useState<FooterDialogId>(null);
   const [quickExited, setQuickExited] = useState(false);
 
+  // Enforce protected route redirection and post-login/recovery redirects
+  useEffect(() => {
+    if (authLoading) return;
+
+    if (passwordRecoveryMode && currentPage !== 'login') {
+      setCurrentPage('login');
+      return;
+    }
+
+    if (!session && PROTECTED_PAGES.has(currentPage)) {
+      setIntendedPage(currentPage);
+      setAuthRouteNotice(
+        'Please sign in to access your private Safestride workspace.'
+      );
+      setCurrentPage('login');
+      return;
+    }
+
+    if (
+      session &&
+      !passwordRecoveryMode &&
+      (currentPage === 'login' || currentPage === 'register')
+    ) {
+      setAuthRouteNotice(null);
+      setCurrentPage(intendedPage);
+    }
+  }, [authLoading, currentPage, intendedPage, passwordRecoveryMode, session]);
+
   const handleNavigate = (page: PageId) => {
+    if (PROTECTED_PAGES.has(page) && !session && !authLoading) {
+      setIntendedPage(page);
+      setAuthRouteNotice(
+        'Please sign in to access your private Safestride workspace.'
+      );
+      setCurrentPage('login');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (page !== 'login') {
+      setAuthRouteNotice(null);
+    }
     setCurrentPage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleQuickExit = () => {
     setFooterDialog(null);
+    setAuthRouteNotice(null);
     setCurrentPage('landing');
     setQuickExited(true);
+    void signOut();
 
     // If running as top-level browser tab (not inside embedded preview iframe), replace URL immediately
     if (window.top === window.self) {
@@ -70,9 +123,9 @@ export default function App() {
             Quick Exit Activated — Neutral View
           </h1>
           <p className="text-sm text-slate-600 leading-relaxed">
-            Active Safestride screen state has been cleared. Because this app is running
-            inside a preview frame, a neutral view is shown here instead of navigating the
-            outer frame.
+            Active Safestride screen state and session access have been cleared. Because
+            this app is running inside a preview frame, a neutral view is shown here instead
+            of navigating the outer frame.
           </p>
           <p className="text-xs text-slate-500 leading-relaxed">
             Reminder: Quick Exit cannot erase your browser history or router logs. Use
@@ -90,8 +143,8 @@ export default function App() {
     );
   }
 
-  const renderWorkspaceContent = () => {
-    switch (currentPage) {
+  const renderPageContent = (page: PageId) => {
+    switch (page) {
       case 'dashboard':
         return <DashboardPage onNavigate={handleNavigate} />;
       case 'sos':
@@ -113,18 +166,41 @@ export default function App() {
     }
   };
 
-  const isWorkspace = WORKSPACE_PAGES.has(currentPage);
+  // While checking session on a protected route, show a loading state instead of protected content
+  if (authLoading && PROTECTED_PAGES.has(currentPage)) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#F8F6FC] text-[#101A33]">
+        <TopNav
+          currentPage={currentPage}
+          onNavigate={handleNavigate}
+          onQuickExit={handleQuickExit}
+        />
+        <main className="flex-1 flex items-center justify-center p-6">
+          <div className="flex items-center gap-3 rounded-2xl bg-white border border-[#DDD5F2] px-6 py-4 text-sm font-medium text-[#475569]">
+            <Loader2 className="w-4 h-4 animate-spin text-[#5B4B9E]" aria-hidden="true" />
+            <span>Verifying your Safestride session...</span>
+          </div>
+        </main>
+        <Footer onOpenDialog={setFooterDialog} onNavigate={handleNavigate} />
+        <InfoModal dialogId={footerDialog} onClose={() => setFooterDialog(null)} />
+      </div>
+    );
+  }
+
+  const isAuthenticatedWorkspaceView =
+    Boolean(session) &&
+    (PROTECTED_PAGES.has(currentPage) || PUBLIC_EDUCATIONAL_PAGES.has(currentPage));
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#101A33]">
-      {isWorkspace ? (
+      {isAuthenticatedWorkspaceView ? (
         <DashboardShell
           currentPage={currentPage}
           onNavigate={handleNavigate}
           onQuickExit={handleQuickExit}
           pageTitle={PAGE_TITLES[currentPage]}
         >
-          {renderWorkspaceContent()}
+          {renderPageContent(currentPage)}
         </DashboardShell>
       ) : (
         <>
@@ -136,7 +212,31 @@ export default function App() {
           <main className="flex-1">
             {currentPage === 'landing' && <LandingPage onNavigate={handleNavigate} />}
             {currentPage === 'register' && <RegisterPage onNavigate={handleNavigate} />}
-            {currentPage === 'login' && <LoginPage onNavigate={handleNavigate} />}
+            {currentPage === 'login' && (
+              <LoginPage
+                onNavigate={handleNavigate}
+                routeNotice={authRouteNotice}
+                onAuthenticated={() => {
+                  setAuthRouteNotice(null);
+                  handleNavigate(intendedPage);
+                }}
+              />
+            )}
+            {currentPage === 'self-defence' && (
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <SelfDefencePage />
+              </div>
+            )}
+            {currentPage === 'awareness' && (
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <AwarenessPage />
+              </div>
+            )}
+            {currentPage === 'gbv-support' && (
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <GbvSupportPage />
+              </div>
+            )}
           </main>
         </>
       )}
@@ -144,5 +244,13 @@ export default function App() {
       <Footer onOpenDialog={setFooterDialog} onNavigate={handleNavigate} />
       <InfoModal dialogId={footerDialog} onClose={() => setFooterDialog(null)} />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <SafestrideAppContent />
+    </AuthProvider>
   );
 }

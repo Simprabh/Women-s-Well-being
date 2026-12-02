@@ -1,6 +1,7 @@
 import { ArrowRight, Lock, ShieldCheck, Sparkles } from 'lucide-react';
 import type { PageId } from '../../types/safestride';
 import { SafeImage } from '../../components/common/SafeImage';
+import { useAuth } from '../../context/AuthContext';
 
 interface LandingPageProps {
   onNavigate: (page: PageId) => void;
@@ -16,7 +17,7 @@ const CAPABILITY_LIST: {
     number: '01',
     title: 'Email Registration & Account Privacy',
     description:
-      'Dedicated email sign-up, login, and password-recovery flows designed for private user isolation (authentication connects on Day 3).',
+      'Email sign-up with confirmation, secure login, password recovery, and private profile isolation enforced by Supabase Row-Level Security.',
     target: 'register',
   },
   {
@@ -64,6 +65,8 @@ const CAPABILITY_LIST: {
 ];
 
 export function LandingPage({ onNavigate }: LandingPageProps) {
+  const { session } = useAuth();
+
   return (
     <div className="bg-white">
       {/* Hero Section */}
@@ -87,20 +90,31 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
+                {session ? (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('dashboard')}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#101A33] text-white text-sm font-semibold hover:bg-[#1A294D] transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    <span>Open Dashboard</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('register')}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#101A33] text-white text-sm font-semibold hover:bg-[#1A294D] transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    <span>Create Account</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => onNavigate('register')}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#101A33] text-white text-sm font-semibold hover:bg-[#1A294D] transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  <span>Create Account</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('dashboard')}
+                  onClick={() => onNavigate(session ? 'profile' : 'gbv-support')}
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-[#DDD5F2] bg-white text-[#101A33] text-sm font-semibold hover:bg-[#F8F6FC] transition-colors whitespace-nowrap cursor-pointer"
                 >
-                  Explore Workspace Preview
+                  {session ? 'Manage Profile' : 'Public Support Resources'}
                 </button>
               </div>
 

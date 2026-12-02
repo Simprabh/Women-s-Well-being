@@ -31,3 +31,125 @@ Setting `ai_usage.user_id = NULL` (either on unauthenticated/system events or vi
 | **DB-T15** | Verify system-managed synthetic classification columns cannot be set or altered by authenticated clients. | `schema.sql` and `security_policies.sql` applied; User 1 authenticated. | (a) Attempt `INSERT INTO public.user_profiles (id, full_name, is_synthetic_test_user)` or `UPDATE public.user_profiles SET is_synthetic_test_user = true`; (b) Attempt `INSERT INTO public.pcos_logs (..., is_synthetic_data)` with `false` or `UPDATE public.pcos_logs SET is_synthetic_data = false`. | `authenticated` (as User 1) | Rejected with PostgreSQL permission denied (column-level `INSERT`/`UPDATE` grants omit classification columns), reinforced by RLS `WITH CHECK` and `chk_pcos_logs_prototype_synthetic_only`. | Not Yet Tested |
 | **DB-T16** | Verify real AI requests (`is_synthetic_data = false`) cannot reference fictional placeholder pricing records. | `schema.sql` and `seed_data.sql` applied. | Attempt `INSERT INTO public.ai_usage (pricing_id, model_id, ..., is_synthetic_data)` using fictional `14141414-...0002` (`is_synthetic_placeholder = true`) with `is_synthetic_data = false`. | `service_role` | Rejected by `trg_ai_usage_sync_integrity` with explicit exception forbidding real AI usage from citing fictional placeholder pricing. | Not Yet Tested |
 | **DB-T17** | Verify revoking source verification immediately hides dependent `gbv_statistics` and `gbv_indicators` from public roles. | `schema.sql`, `security_policies.sql`, and a verified non-synthetic staging fixture applied. | `UPDATE public.verified_sources SET verification_status = 'needs_review'` on a previously `'verified'` non-synthetic source; then `SELECT` from `gbv_statistics` and `gbv_indicators` as `anon` and `authenticated`. | `service_role` (update), then `anon` & `authenticated` (select) | Dependent `gbv_statistics` rows and orphaned public `gbv_indicators` immediately return 0 rows via `fn_is_verified_public_source` and `fn_is_public_gbv_indicator`. | Not Yet Tested |
+---
+
+# Day 3 – Practical Database Testing Results
+
+## 1. Database Installation Verification
+
+The database schema and security policies were successfully installed through the Supabase SQL Editor using `install_database.sql`.
+
+| Verification | Expected Result | Actual Result | Status |
+|---|---|---|---|
+| Database table installation | 12 tables | 12 tables | Passed |
+| Row-Level Security | Enabled on all 12 tables | Enabled on all 12 tables | Passed |
+| Security policy installation | 26 policies | 26 policies | Passed |
+| Fictional dataset installation | 30 records | 30 records | Passed |
+
+## 2. Initial Security Testing
+
+The following tests were conducted using authenticated and anonymous PostgreSQL roles.
+
+| Test ID | Test Description | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| D3-SEC-01 | Authenticated user retrieves own profile | Access permitted | Own profile retrieved | Passed |
+| D3-SEC-02 | Authenticated user retrieves another user's profile | Access restricted | Zero records returned | Passed |
+| D3-SEC-03 | Authenticated user updates another user's profile | Update prevented | Zero records affected | Passed |
+| D3-SEC-04 | Authenticated user deletes another user's profile | Deletion prevented | Zero records affected | Passed |
+| D3-SEC-05 | User modifies system-managed synthetic test attribute | Modification prevented | Permission denied | Passed |
+| D3-SEC-06 | Authenticated user accesses internal AI usage records | Access restricted | Permission denied | Passed |
+| D3-SEC-07 | Anonymous user accesses private user profiles | Access restricted | Permission denied | Passed |
+
+## 3. Authentication and Application Testing
+
+| Test ID | Test Description | Actual Result | Status |
+|---|---|---|---|
+| D3-AUTH-01 | Email registration | Temporary account successfully registered | Passed |
+| D3-AUTH-02 | Email confirmation | Confirmation email received and account confirmed | Passed |
+| D3-AUTH-03 | Email and password login | Successful authentication | Passed |
+| D3-AUTH-04 | Automatic profile creation | Corresponding PostgreSQL profile created | Passed |
+| D3-AUTH-05 | Profile retrieval | Correct user information displayed | Passed |
+| D3-AUTH-06 | Profile updating | Updated values verified in PostgreSQL | Passed |
+| D3-AUTH-07 | Data persistence | Updated values retained after reopening the application | Passed |
+| D3-AUTH-08 | Sign-out | Public interface displayed | Passed |
+| D3-AUTH-09 | Account switching | Correct fictional user profile displayed | Passed |
+| D3-AUTH-10 | Quick Exit | Neutral screen displayed and public homepage restored after refresh | Passed within preview |
+| D3-AUTH-11 | Password recovery email | Recovery email received | Passed |
+| D3-AUTH-12 | Login following password reset | Not explicitly verified | Pending |
+| D3-AUTH-13 | Duplicate registration | Not tested | Pending |
+| D3-AUTH-14 | Unconfirmed-email resend | Not tested | Pending |
+| D3-AUTH-15 | Administrative account deletion | Associated PostgreSQL profile automatically removed | Passed |
+
+## 4. CRUD Operations
+
+| Operation | Test Activity | Actual Result | Status |
+|---|---|---|---|
+| Create | Register and authenticate a temporary user | New profile created | Passed |
+| Read | Retrieve an existing fictional user profile | Correct profile retrieved | Passed |
+| Update | Modify profile name, preferred language and discreet mode | Updated values saved | Passed |
+| Delete | Delete temporary account through Supabase administration | Associated profile removed | Passed |
+
+The DELETE operation was performed through Supabase administration rather than through the SafeStride application interface.
+
+## 5. SQL Showcase Testing
+
+| Query | SQL Concept | Actual Result | Status |
+|---|---|---|---|
+| Query 1 | SELECT, WHERE and ORDER BY | Two emergency contacts retrieved in priority order | Passed |
+| Query 2 | DISTINCT | Not executed | Deferred |
+| Query 3 | INNER JOIN | Three simulated SOS notification records retrieved | Passed |
+| Query 4 | LEFT JOIN | Not executed | Deferred |
+| Query 5 | Aggregation, GROUP BY and HAVING | Nadia identified as the expected user | Partially verified |
+| Query 6 | AI telemetry aggregation | Not executed | Deferred |
+| Query 7 | Correlated subquery | Not executed | Deferred |
+| Query 8 | Common Table Expression | Not executed | Deferred |
+| Query 9 | Transactional CRUD | Temporary contact created and retrieved; original count of three contacts preserved | Partially verified |
+
+Query 1 and Query 9 were adapted to reflect the updated name of the fictional Nadia Mensah account.
+
+The individual numerical results of Query 5 were not explicitly recorded.
+
+For Query 9, the intermediate UPDATE and DELETE operations were not separately inspected. However, the temporary record was successfully retrieved, and the final record count confirmed that no additional contact remained in the database.
+
+## 6. Progress Against Original Database Testing Framework
+
+| Original Test ID | Day 3 Verification | Status |
+|---|---|---|
+| DB-T11 | Initial user profile ownership and access restrictions verified | Partially tested |
+| DB-T12 | Anonymous profile access and authenticated access to restricted AI usage records prevented | Partially tested |
+| DB-T13 | Automatic profile deletion following administrative authentication account deletion verified | Partially tested |
+| DB-T15 | Unauthorized modification of the system-managed synthetic test attribute prevented | Partially tested |
+
+The remaining original database test cases have not been comprehensively tested.
+
+## 7. Outstanding Testing Activities
+
+The following activities remain scheduled for Day 7:
+
+- Primary key and foreign key integrity testing.
+- Duplicate record prevention.
+- PCOS measurement validation.
+- GBV statistical measurement validation.
+- Cross-user emergency contact and SOS restrictions.
+- Demonstration-mode restrictions.
+- ETL record-count and status validation.
+- Historical AI pricing protection.
+- Token reconciliation and cost validation.
+- Comprehensive Row-Level Security testing.
+- Public access restrictions for verified and fictional information.
+- Complete account deletion and AI usage pseudonymization testing.
+- Repeatable seed data execution.
+- Fictional AI pricing isolation.
+- Source verification downgrade testing.
+- Remaining five SQL showcase queries.
+- Outstanding authentication scenarios.
+
+## 8. Overall Testing Assessment
+
+Day 3 successfully established the initial functionality of the SafeStride PostgreSQL database and Supabase authentication system.
+
+Practical testing demonstrated database connectivity, user authentication, profile management, data persistence and initial access restrictions.
+
+However, these results do not represent a comprehensive database security audit or production readiness assessment.
+
+The database and application are approved for continued development, with outstanding testing activities scheduled for subsequent development days.
