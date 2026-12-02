@@ -52,6 +52,7 @@ Reference values: alert status, support category.
 |  1  |    SOS | Read the spec and discuss options, no code | Included in the total below | Options compared, good questions asked |
 | 2 | SOS | Change to plain HTML, CSS and JavaScript, update the spec | Included in the total below | Faster, no build step, spec updated |
 | 3 | SOS step 1 | Build contacts: add, edit, delete, local storage | Total: 2.3k input, 13.1k output tokens, about $0.32 (Sonnet 5.5) | 12 automated checks passed, manual test passed |
+| 4 | SOS step 2 | Build SOS button: 3-second countdown, Cancel, location, SMS link, Call 112 | about $0.40 12.2k output tokens (Sonnet 5.5) | Tested: location found, denied and timeout, copy, message edit after reload, no contacts: all passed |
 
 Model changed from Opus to Sonnet to save usage. 96% of input tokens came from cache.
 
