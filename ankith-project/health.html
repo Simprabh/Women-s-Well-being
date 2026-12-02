@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Women's Health</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .topic { background: white; border-radius: .8rem; padding: 1rem; margin: 1rem 0;
+      text-align: left; box-shadow: 0 1px 4px #0002; }
+    .topic h2 { margin-top: 0; color: #b3123f; }
+    .note { font-size: .9rem; color: #555; }
+    .result { font-weight: bold; color: #b3123f; }
+  </style>
+</head>
+<body>
+  <header><h1>Women's Health</h1></header>
+  <main>
+    <div class="topic">
+      <h2>Menstrual health</h2>
+      <p>Cycles commonly last 21 to 35 days, and bleeding usually lasts 2 to 7 days.
+      Track your cycle so you notice changes. See a doctor if your periods stop,
+      are very painful or very heavy, or change suddenly.</p>
+    </div>
+
+    <div class="topic">
+      <h2>Cycle estimator</h2>
+      <p>Enter the first day of your last period and your usual cycle length.</p>
+      <input type="date" id="lastPeriod">
+      <input type="number" id="cycleLen" value="28" min="21" max="35">
+      <button id="calc">Estimate</button>
+      <p id="out" class="result"></p>
+      <p class="note">This is only an estimate based on averages. It is not a
+      medical tool and not a method of contraception.</p>
+    </div>
+
+    <div class="topic">
+      <h2>Regular check-ups</h2>
+      <p>Ask your doctor about routine screening and vaccinations that are
+      recommended for your age and country, such as cervical screening and
+      breast health checks.</p>
+    </div>
+
+    <div class="topic">
+      <h2>Mental well-being</h2>
+      <p>Stress, anxiety, and low mood are common and treatable. Sleep, movement,
+      and talking to people you trust help. If you feel overwhelmed, speak to a
+      doctor or a counsellor.</p>
+    </div>
+
+    <div class="topic">
+      <h2>When to get medical help</h2>
+      <p>Seek urgent care for severe pain, very heavy bleeding, fainting, or
+      anything that worries you. In an emergency, call your local emergency
+      number.</p>
+    </div>
+
+    <p class="note">This page gives general information and does not replace
+    professional medical advice.</p>
+    <p><a href="index.html">← Home</a></p>
+  </main>
+  <script>
+    document.getElementById("calc").onclick = function () {
+      var out = document.getElementById("out");
+      var start = document.getElementById("lastPeriod").value;
+      var len = parseInt(document.getElementById("cycleLen").value, 10);
+      if (!start || !len || len < 21 || len > 35) {
+        out.textContent = "Enter a date and a cycle length between 21 and 35.";
+        return;
+      }
+      var next = new Date(start);
+      next.setDate(next.getDate() + len);
+      var ovul = new Date(next);
+      ovul.setDate(ovul.getDate() - 14);
+      var opts = { day: "numeric", month: "long", year: "numeric" };
+      out.textContent = "Next period around " + next.toLocaleDateString("en-GB", opts) +
+        ". Estimated ovulation around " + ovul.toLocaleDateString("en-GB", opts) + ".";
+    };
+  </script>
+</body>
+</html>
