@@ -1,0 +1,8 @@
+flowchart LR
+    A[data/*.csv<br>5 input files] --> B[Extract<br>read rows]
+    B --> C[Transform<br>clean, validate,<br>deduplicate]
+    C -->|valid rows| D[(Load<br>SQLite database)]
+    C -->|invalid rows| E[output/errors.csv]
+    D --> F[output/*.json<br>helplines, faq, articles]
+    D --> G[output/report.txt]
+    F --> H[Website pages]

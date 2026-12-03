@@ -1,0 +1,12 @@
+source_file,row_number,reason,raw_data
+helplines.csv,7,"duplicate (country, phone)","{""country"": ""germany"", ""name"": ""Violence against women helpline"", ""phone"": ""116-016"", ""category"": ""violence against women"", ""hours"": ""24/7""}"
+helplines.csv,9,missing phone,"{""country"": ""India"", ""name"": ""Test helpline with no number"", ""phone"": """", ""category"": ""general"", ""hours"": ""24/7""}"
+helplines.csv,10,country is missing or not in countries.csv,"{""country"": ""France"", ""name"": ""Unsupported country"", ""phone"": ""3919"", ""category"": ""violence against women"", ""hours"": ""24/7""}"
+helplines.csv,11,phone is not a valid number,"{""country"": ""India"", ""name"": ""Bad number row"", ""phone"": ""abc"", ""category"": ""general"", ""hours"": ""24/7""}"
+articles.csv,15,"duplicate (module, title)","{""module"": ""health"", ""title"": ""Mental well-being"", ""body"": ""Duplicate row on purpose: the ETL removes it.""}"
+articles.csv,16,missing title or body,"{""module"": ""health"", ""title"": ""Empty body example"", ""body"": """"}"
+faq.csv,11,duplicate keywords,"{""keywords"": "" HELLO ; hi; hey "", ""answer"": ""Duplicate keywords with different spacing and case: the ETL removes it.""}"
+sos_events.csv,10,contacts_notified is negative,"{""created_at"": ""2026-11-27T12:00:00"", ""contacts_notified"": ""-2"", ""location_shared"": ""yes""}"
+sos_events.csv,11,created_at is not a valid date and time,"{""created_at"": ""not a date"", ""contacts_notified"": ""2"", ""location_shared"": ""yes""}"
+sos_events.csv,12,contacts_notified is not a whole number,"{""created_at"": ""2026-11-28T17:35:00"", ""contacts_notified"": ""two"", ""location_shared"": ""yes""}"
+sos_events.csv,13,location_shared must be yes/no or 1/0,"{""created_at"": ""2026-11-29T20:05:00"", ""contacts_notified"": ""3"", ""location_shared"": ""maybe""}"

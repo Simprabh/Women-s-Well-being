@@ -1,0 +1,33 @@
+erDiagram
+    COUNTRIES ||--o{ HELPLINES : "has"
+    COUNTRIES {
+        INTEGER country_id PK
+        TEXT name UK
+        TEXT iso_code UK
+        TEXT emergency_number
+    }
+    HELPLINES {
+        INTEGER helpline_id PK
+        INTEGER country_id FK
+        TEXT name
+        TEXT phone
+        TEXT category
+        TEXT hours
+    }
+    ARTICLES {
+        INTEGER article_id PK
+        TEXT module
+        TEXT title
+        TEXT body
+    }
+    FAQ {
+        INTEGER faq_id PK
+        TEXT keywords UK
+        TEXT answer
+    }
+    SOS_EVENTS {
+        INTEGER event_id PK
+        TEXT created_at
+        INTEGER contacts_notified
+        INTEGER location_shared
+    }

@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-12-03T13:34:28",
+  "countries": [
+    {
+      "country": "Germany",
+      "iso_code": "DE",
+      "emergency_number": "112",
+      "helplines": [
+        {
+          "name": "Medical emergency",
+          "phone": "112",
+          "category": "medical",
+          "hours": "24/7"
+        },
+        {
+          "name": "Police",
+          "phone": "110",
+          "category": "police",
+          "hours": "24/7"
+        },
+        {
+          "name": "Violence against women helpline",
+          "phone": "116016",
+          "category": "violence against women",
+          "hours": "24/7"
+        }
+      ]
+    },
+    {
+      "country": "India",
+      "iso_code": "IN",
+      "emergency_number": "112",
+      "helplines": [
+        {
+          "name": "Police",
+          "phone": "100",
+          "category": "police",
+          "hours": "24/7"
+        },
+        {
+          "name": "Women helpline",
+          "phone": "1091",
+          "category": "women safety",
+          "hours": "24/7"
+        },
+        {
+          "name": "Women helpline (domestic abuse)",
+          "phone": "181",
+          "category": "domestic abuse",
+          "hours": "24/7"
+        }
+      ]
+    }
+  ]
+}

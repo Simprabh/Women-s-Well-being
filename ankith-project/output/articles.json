@@ -1,0 +1,63 @@
+{
+  "generated_at": "2026-12-03T13:34:28",
+  "modules": {
+    "education": [
+      {
+        "title": "Know your rights",
+        "body": "Every woman has the right to live free from violence, harassment, and discrimination. Laws differ by country, so find out what protections apply where you live, and how to report an offence to the police."
+      },
+      {
+        "title": "Recognising harassment and abuse",
+        "body": "Abuse is not only physical. Warning signs include constant control over your money, phone, or friendships, threats, humiliation, stalking, and unwanted contact. If something feels wrong, trust your instinct."
+      },
+      {
+        "title": "Digital safety",
+        "body": "Use strong, different passwords. Turn on two-step verification. Review your privacy settings and do not share your live location publicly. If someone harasses you online, save screenshots as evidence and report them."
+      },
+      {
+        "title": "Staying safe when travelling",
+        "body": "Share your route with someone you trust. Keep your phone charged. Stay in well-lit, busy places where you can. Avoid sharing your plans with strangers."
+      }
+    ],
+    "health": [
+      {
+        "title": "Menstrual health",
+        "body": "Cycles commonly last 21 to 35 days, and bleeding usually lasts 2 to 7 days. Track your cycle so you notice changes. See a doctor if your periods stop, are very painful or very heavy, or change suddenly."
+      },
+      {
+        "title": "Regular check-ups",
+        "body": "Ask your doctor about routine screening and vaccinations that are recommended for your age and country, such as cervical screening and breast health checks."
+      },
+      {
+        "title": "Mental well-being",
+        "body": "Stress, anxiety, and low mood are common and treatable. Sleep, movement, and talking to people you trust help. If you feel overwhelmed, speak to a doctor or a counsellor."
+      },
+      {
+        "title": "When to get medical help",
+        "body": "Seek urgent care for severe pain, very heavy bleeding, fainting, or anything that worries you. In an emergency, call your local emergency number."
+      }
+    ],
+    "self-defence": [
+      {
+        "title": "Be aware of your surroundings",
+        "body": "Keep your head up and avoid walking while looking at your phone. Keep one earphone out in quiet or unfamiliar places. Note where exits, busy streets, and open shops are."
+      },
+      {
+        "title": "Trust your instincts",
+        "body": "If a person or place feels unsafe, leave and go somewhere busy. You never have to be polite at the cost of your safety. Tell someone you trust where you are and when you expect to arrive."
+      },
+      {
+        "title": "If you are followed",
+        "body": "Cross the street, change direction, and see if they follow. Head to a busy, well-lit place such as a shop, cafe, or station. Call someone or the emergency number, and stay on the line."
+      },
+      {
+        "title": "If you are grabbed",
+        "body": "Make noise: shout clearly, such as 'Back off!' or 'Call the police!'. Your priority is to get away, so aim for the eyes, nose, throat, or groin, then run toward people and light and call for help straight away."
+      },
+      {
+        "title": "Learn properly",
+        "body": "Reading helps, but practice matters. Look for a local self-defence or martial arts class for women, and ask for a trial session."
+      }
+    ]
+  }
+}

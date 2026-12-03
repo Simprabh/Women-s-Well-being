@@ -1,0 +1,41 @@
+ETL REPORT   2026-12-03T13:34:28
+==================================================
+
+Table           Read  Loaded  Rejected
+--------------------------------------
+countries          2       2         0
+helplines         10       6         4
+articles          15      13         2
+faq               10       9         1
+sos_events        12       8         4
+
+Helplines per country
+--------------------------------------
+  Germany             3
+  India               3
+
+Articles per module
+--------------------------------------
+  education           4
+  health              4
+  self-defence        5
+
+SOS events (valid rows)
+--------------------------------------
+  Events: 8
+  Average contacts notified: 2.5
+  Location shared: 75%
+
+Rejected rows by reason
+--------------------------------------
+  1 x duplicate (country, phone)
+  1 x missing phone
+  1 x country is missing or not in countries.csv
+  1 x phone is not a valid number
+  1 x duplicate (module, title)
+  1 x missing title or body
+  1 x duplicate keywords
+  1 x contacts_notified is negative
+  1 x created_at is not a valid date and time
+  1 x contacts_notified is not a whole number
+  1 x location_shared must be yes/no or 1/0

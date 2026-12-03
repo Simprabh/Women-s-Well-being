@@ -1,0 +1,11 @@
+country,name,phone,category,hours
+India,Women helpline,1091,women safety,24/7
+India,Women helpline (domestic abuse),181,domestic abuse,24/7
+ india ,Police,100,police,24/7
+Germany,Police,110,police,24/7
+Germany,Violence against women helpline,116 016,violence against women,24/7
+germany,Violence against women helpline,116-016,violence against women,24/7
+Germany,Medical emergency,112,Medical,24/7
+India,Test helpline with no number,,general,24/7
+France,Unsupported country,3919,violence against women,24/7
+India,Bad number row,abc,general,24/7
