@@ -817,3 +817,556 @@ Although I reduced unnecessary interactions through consolidated prompting, actu
 The cumulative reported AI execution time across the first four development days was 31 minutes and 3 seconds.
 
 The Day 4 implementation was approved for continued development within the demonstration environment rather than approved for production deployment.
+# Day 5 – AI Evaluation: Firestore Integration and External ETL Pipeline
+
+**AI development tool:** Google AI Studio
+
+**Evaluation dates:** December 6–7, 2026
+
+## Evaluation Objectives
+
+During Day 5, I evaluated the ability of the AI agent to implement a complementary NoSQL database, integrate external data sources, develop a Python ETL pipeline and maintain the security and integrity of the existing SafeStride application.
+
+I evaluated the generated outputs using the following criteria:
+
+- Understanding of project requirements.
+- Technical accuracy.
+- Database compatibility.
+- Data quality and integrity.
+- Security and privacy.
+- Functional correctness.
+- Error handling.
+- Source verification.
+- Maintainability.
+- Testing and documentation.
+- Efficient use of AI interactions.
+
+I combined AI-generated implementation reports with human review, local Python testing, practical database operations and live application testing.
+
+# Evaluation of Prompt 13
+
+It ran for 328 seconds, equivalent to 5 minutes and 28 seconds.
+
+The AI agent performed well in implementing the initial Firebase Firestore integration and connecting the existing educational resource pages to the backend.
+
+## Strengths
+
+- Implemented Firebase Admin SDK integration.
+- Maintained Supabase as the existing authentication provider.
+- Introduced five Firestore collection schemas.
+- Implemented authenticated educational resource API endpoints.
+- Introduced application-level document validation.
+- Supported category filtering and language filtering.
+- Introduced document pagination.
+- Implemented loading, empty and error states.
+- Preserved the existing PostgreSQL architecture.
+- Maintained the distinction between private user information and public educational resources.
+- Created Firestore technical documentation.
+- Reported seven successful automated Firestore tests.
+- Reported successful TypeScript compilation and application build.
+
+## Areas for improvement
+
+- The initial documentation required clearer separation between read-only application credentials and ETL writer credentials.
+- Additional composite indexes were required to support the proposed queries.
+- Pagination cursor validation required improvement.
+- Source URL validation required further strengthening.
+- The relationship between technical document validation and human source verification required clarification.
+- Live Firestore connectivity had not yet been established.
+- The automated tests did not independently demonstrate successful live database retrieval.
+- Actual AI token consumption and API expenditure were unavailable.
+
+## Human Intervention
+
+I reviewed the generated Firestore architecture, document structures, authentication requirements and security configuration.
+
+I identified the need for stronger access restrictions, improved pagination and explicit composite index configuration before connecting the application to the live Firestore database.
+
+I consolidated these requirements into a corrective prompt.
+
+## Summary
+
+| Evaluation criterion | Result |
+|---|---|
+| Understanding project requirements | Good |
+| Firestore architecture | Good |
+| Backend integration | Good |
+| Frontend integration | Good |
+| Authentication preservation | Good |
+| Database security | Required improvement |
+| Document validation | Required improvement |
+| Pagination | Required improvement |
+| Automated testing | 7/7 passed, AI-reported |
+| Live database connectivity | Not yet verified |
+| Overall decision | Approved with corrections |
+
+# Evaluation of Prompt 14
+
+It ran for 217 seconds, equivalent to 3 minutes and 37 seconds.
+
+The AI agent performed well in addressing the identified Firestore security, validation, indexing and pagination weaknesses.
+
+## Strengths
+
+- Clarified the distinction between Firebase client security rules and Google Cloud IAM permissions.
+- Recommended a read-only application service account.
+- Separated application retrieval permissions from controlled ETL loading permissions.
+- Strengthened source URL validation.
+- Improved optional contact field validation.
+- Introduced stronger pagination cursor checks.
+- Improved pagination continuation when retrieved documents failed validation.
+- Generated 20 composite indexes.
+- Introduced deterministic document identifier requirements.
+- Improved frontend handling of excluded and unavailable resources.
+- Updated the Firestore technical documentation.
+- Reported nine successful automated Firestore tests.
+- Reported successful TypeScript compilation and application build.
+
+## Areas for improvement
+
+- Technical validation cannot independently establish whether a resource is factually accurate.
+- Automated tests were primarily based on mocked or synthetic data.
+- The index configuration required manual deployment.
+- Firebase credentials required secure manual configuration.
+- Live database connectivity still required practical verification.
+- Long-lived service account credentials require careful management and eventual rotation or revocation.
+- Actual AI token consumption and API expenditure were unavailable.
+
+## Human Intervention
+
+I reviewed the generated index configuration and confirmed that it contained 20 composite indexes across the five approved collections.
+
+I created a dedicated Firebase service account and assigned the Cloud Datastore Viewer role.
+
+I configured the service account credentials through Google AI Studio Secrets.
+
+I installed the Firebase CLI, authenticated my Firebase account and deployed the approved index configuration.
+
+All 20 composite indexes were reported as successfully enabled.
+
+I also tested the application pages and reviewed the backend health endpoint.
+
+The health endpoint reported successful Firebase Admin SDK initialization and verified live Firestore connectivity.
+
+An unpublished fictional awareness document was excluded from the live resource catalogue as intended.
+
+## Summary
+
+| Evaluation criterion | Result |
+|---|---|
+| Understanding corrective instructions | Good |
+| Least-privilege access | Improved |
+| Document validation | Improved |
+| Pagination | Improved |
+| Index configuration | 20 indexes deployed |
+| Automated testing | 9/9 passed, AI-reported |
+| Live Firestore connectivity | Verified |
+| Fictional resource exclusion | Passed |
+| Overall decision | Approved following practical verification |
+
+# Evaluation of Prompt 15
+
+It ran for 224 seconds, equivalent to 3 minutes and 44 seconds.
+
+The AI agent implemented the initial Python ETL pipeline for processing external statistical datasets, clinical research information and educational resources.
+
+## Strengths
+
+- Created an organized and modular ETL directory.
+- Supported CSV, JSON and Excel data formats.
+- Introduced dataset-specific processing adapters.
+- Implemented data extraction and transformation functions.
+- Introduced missing-value and duplicate-record validation.
+- Implemented numerical and reporting-year validation.
+- Introduced source verification requirements.
+- Separated individual clinical data from supplementary research information.
+- Introduced deterministic document identifier generation.
+- Implemented structured ETL processing reports.
+- Prevented automatic database writes during initial processing.
+- Updated Git ignore rules to protect raw datasets and generated outputs.
+- Reported six successful Python ETL tests.
+
+## Areas for improvement
+
+- The initial measurement-unit mappings were insufficient for the World Bank dataset.
+- Potentially valid statistical observations were rejected because their measurement units were unsupported.
+- Statistical relevance and demographic classification required further review.
+- UNODC crime classifications required more detailed approval controls.
+- Individual clinical data privacy controls required strengthening.
+- ETL reporting did not sufficiently distinguish data quality failures from policy exclusions and records awaiting approval.
+- The AI Studio tests used synthetic fixtures rather than the actual external datasets.
+- Actual AI token consumption and API expenditure were unavailable.
+
+## Human Intervention
+
+I installed the required Python libraries locally and executed the ETL pipeline using actual external datasets.
+
+The initial local processing covered 80,132 records.
+
+| Dataset | Extracted records |
+|---|---:|
+| World Bank violence statistics | 45,143 |
+| UNODC violent and sexual crime statistics | 34,974 |
+| Supplementary PCOS clinical data | 15 |
+| **Total** | **80,132** |
+
+The initial World Bank processing identified 16,476 structurally valid observations.
+
+I reviewed the rejection reasons and identified weaknesses in measurement-unit standardization and statistical classification.
+
+I did not approve immediate database loading.
+
+Instead, I requested corrective improvements to the ETL implementation.
+
+## Summary
+
+| Evaluation criterion | Result |
+|---|---|
+| Understanding ETL requirements | Good |
+| Code organization | Good |
+| Data extraction | Good |
+| Data transformation | Required improvement |
+| Measurement-unit validation | Required improvement |
+| Statistical classification | Required improvement |
+| Privacy controls | Required improvement |
+| Automated testing | 6/6 passed, AI-reported |
+| Actual dataset testing | Identified weaknesses |
+| Overall decision | Approved with corrections |
+
+# Evaluation of Prompt 16
+
+The original prompt instructions, implementation results and execution duration have not been sufficiently confirmed in the available development records.
+
+I retained this entry to preserve the established prompt numbering.
+
+I did not assign an evaluation score, execution duration or implementation outcome without supporting evidence.
+
+# Evaluation of Prompt 17
+
+It ran for 324 seconds, equivalent to 5 minutes and 24 seconds.
+
+The AI agent addressed several weaknesses identified during the initial local ETL processing.
+
+## Strengths
+
+- Introduced detailed measurement-unit frequency reports.
+- Improved the handling of conflicting indicator metadata.
+- Introduced configurable country classification.
+- Introduced statistical indicator approval controls.
+- Improved UNODC statistical classification reporting.
+- Introduced audited Excel-to-CSV staging.
+- Strengthened clinical identifier detection.
+- Required provenance and reuse confirmation before individual clinical data processing.
+- Introduced small-cell suppression for sensitive aggregate health statistics.
+- Separated database payloads from staging metadata.
+- Introduced separate ETL record classifications.
+- Implemented record-count reconciliation.
+- Distinguished local processing from database loading.
+- Reported nine successful automated Python ETL tests.
+
+## Areas for improvement
+
+- Several important World Bank measurement units remained unsupported.
+- Some potentially valid observations continued to be classified as data quality rejections.
+- UNODC approval combinations required explicit reporting-source inclusion.
+- Supplementary PCOS column names retained certain formatting tags.
+- Controlled PostgreSQL loading plans required further development.
+- Actual external datasets required additional local testing.
+- Actual AI token consumption and API expenditure were unavailable.
+
+## Human Intervention
+
+I replaced the local ETL implementation with the corrected version and executed the automated tests.
+
+The local Python test suite completed successfully with nine tests passing.
+
+I then processed the three external datasets again.
+
+The World Bank structurally valid observation count increased from 16,476 to 20,546.
+
+| Metric | Initial processing | Corrected processing |
+|---|---:|---:|
+| World Bank records extracted | 45,143 | 45,143 |
+| Structurally valid observations | 16,476 | 20,546 |
+| Additional structurally valid observations | - | 4,070 |
+| Database records loaded | 0 | 0 |
+
+The number of structurally valid observations increased by approximately 24.70%.
+
+This improvement resulted from changes in validation and classification rules. It does not independently establish that the underlying dataset became more accurate.
+
+The local reports demonstrated that additional corrections were still required before database loading.
+
+## Summary
+
+| Evaluation criterion | Result |
+|---|---|
+| Understanding corrective instructions | Good |
+| Statistical classification | Improved |
+| Measurement-unit handling | Improved but incomplete |
+| Privacy protection | Improved |
+| ETL reporting | Improved |
+| Record-count reconciliation | Improved |
+| Local automated testing | 9/9 passed |
+| Actual dataset testing | Passed with outstanding limitations |
+| Database loading readiness | Required improvement |
+| Overall decision | Approved with further corrections |
+
+# Evaluation of Prompt 18
+
+It ran for 248 seconds, equivalent to 4 minutes and 8 seconds.
+
+The AI agent implemented the final major ETL corrections and introduced controlled PostgreSQL loading plans.
+
+## Strengths
+
+- Introduced explicit measurement-unit mappings.
+- Preserved female and male population denominators.
+- Preserved relevant demographic classifications.
+- Distinguished unsupported measurement units from genuine data quality failures.
+- Introduced exact World Bank statistical indicator approval lists.
+- Prioritized two intimate partner violence indicators.
+- Improved UNODC statistical approval using reporting-source information.
+- Preserved actual Excel worksheet row references.
+- Corrected supplementary PCOS header formatting.
+- Introduced controlled PostgreSQL loading plans.
+- Validated database field types, lengths and numerical precision.
+- Introduced foreign key resolution requirements.
+- Introduced transactional loading procedures.
+- Maintained the existing PostgreSQL database schema.
+- Reported eleven successful automated Python ETL tests.
+- Reported successful TypeScript compilation and application build.
+
+## Areas for improvement
+
+- Statistical source verification still required human review.
+- Dataset reuse permissions could not be established through technical validation alone.
+- The UNODC dataset required additional statistical classification and licensing approval.
+- Individual PCOS dataset provenance and reuse permission remained unresolved.
+- The controlled loading plans required manual review before execution.
+- The AI agent could not independently confirm successful live database imports.
+- Actual AI token consumption and API expenditure were unavailable.
+
+## Human Intervention
+
+I reviewed the corrected implementation and conducted further local ETL processing.
+
+The corrected Python ETL implementation passed eleven automated tests during independent local verification.
+
+The final general dry-run results were as follows:
+
+| Metric | World Bank | UNODC | PCOS Supplementary |
+|---|---:|---:|---:|
+| Records extracted | 45,143 | 34,974 | 15 |
+| Structurally valid | 40,206 | 0 | 15 |
+| Data quality rejections | 52 | 0 | 0 |
+| Awaiting human review | 40,206 | 34,974 | 0 |
+| Policy exclusions | 4,885 | 0 | 15 |
+| Prepared for loading | 0 | 0 | 0 |
+| Records loaded | 0 | 0 | 0 |
+
+The categories are not all mutually exclusive because structurally valid records can also be awaiting human approval.
+
+## World Bank Validation Improvement
+
+| Processing stage | Structurally valid observations |
+|---|---:|
+| Initial ETL implementation | 16,476 |
+| First major corrective implementation | 20,546 |
+| Final corrective implementation | 40,206 |
+
+The final structurally valid observation count increased by 23,730 compared with the initial implementation.
+
+The relative increase was approximately 144.03%.
+
+This increase reflects improved measurement-unit support and changes in record classification. It should not be interpreted as a direct improvement in the accuracy of the original source data.
+
+## Controlled PostgreSQL Import Evaluation
+
+I selected two World Bank indicators for controlled database loading:
+
+- SG.VAW.1549.ME.ZS
+- SG.VAW.1549.LT.ME.ZS
+
+Following source review and controlled SQL preparation, I executed two separate imports in Supabase.
+
+| Import batch | Selected records | Loaded records | Rejected records |
+|---|---:|---:|---:|
+| Previous 12 months prevalence | 163 | 163 | 0 |
+| Lifetime prevalence | 162 | 162 | 0 |
+| **Total** | **325** | **325** | **0** |
+
+Both imports were reported as successful during practical database testing.
+
+The selected batch loading success rate was 100%.
+
+This success rate applies only to the 325 approved statistical observations.
+
+It does not represent the percentage of all extracted World Bank records imported into PostgreSQL.
+
+I deferred the UNODC database import and individual PCOS dataset processing because their approval requirements remained outstanding.
+
+## Summary
+
+| Evaluation criterion | Result |
+|---|---|
+| Understanding corrective instructions | Good |
+| Measurement-unit standardization | Significantly improved |
+| Statistical classification | Improved |
+| Database compatibility | Good |
+| Source traceability | Improved |
+| Privacy controls | Improved |
+| Independent automated testing | 11/11 passed |
+| Controlled PostgreSQL loading | 325 records successfully loaded |
+| Selected batch loading success | 100% |
+| Overall decision | Approved within the controlled import scope |
+
+# Evaluation of Prompt 19
+
+It ran for 272 seconds, equivalent to 4 minutes and 32 seconds.
+
+The AI agent prepared candidate educational resources and introduced a controlled Firestore loading mechanism.
+
+## Strengths
+
+- Prepared five candidate educational resources.
+- Used proposed sources from recognized public organizations.
+- Organized candidate documents into separate JSON files.
+- Maintained unpublished and unverified initial document states.
+- Separated technical validation from human approval.
+- Introduced controlled loading-plan generation.
+- Introduced deterministic document identifier previews.
+- Required separate writer credentials for live loading.
+- Maintained the read-only application service account.
+- Protected fictional demonstration resources.
+- Introduced Firestore loading audit information.
+- Reported twelve successful Python ETL tests.
+- Reported ten successful Firestore-related automated tests.
+- Reported successful TypeScript compilation and application build.
+
+## Areas for improvement
+
+- AI-generated resource summaries still required human factual review.
+- The relevance of some proposed sources to specific educational categories required further assessment.
+- Country-specific support information required clear geographical context.
+- Technical validation did not independently establish source authenticity or medical accuracy.
+- The automated loader required additional project-target verification.
+- Sequential document writes required further consideration of partial-loading risks.
+- The final automated test results were not all independently reproduced.
+- Actual AI token consumption and API expenditure were unavailable.
+
+## Candidate Resource Evaluation
+
+| Collection | Proposed source | Publication outcome |
+|---|---|---|
+| awareness_articles | World Health Organization | Deferred |
+| self_defence_resources | World Health Organization | Deferred |
+| pcos_resources | National Health Service | Deferred |
+| gbv_support_resources | United Kingdom Government | Deferred |
+| helplines | Hilfetelefon Gewalt gegen Frauen | One document manually published |
+
+The initial automated candidate validation results were reported as follows:
+
+| Metric | Result |
+|---|---:|
+| Candidate documents | 5 |
+| Structurally valid documents | 5 |
+| Automatically approved documents | 0 |
+| Documents blocked pending approval | 5 |
+| Documents automatically loaded | 0 |
+
+The structural validation success rate was 100%.
+
+However, the automatic publication approval rate was 0%.
+
+This was appropriate because technical document validity does not establish factual accuracy or publication authorization.
+
+## Human Intervention
+
+I reviewed the proposed resource catalogue and decided to limit the live Firestore demonstration to one public helpline.
+
+I manually created the Hilfetelefon – Violence against Women document in the helplines collection.
+
+The document included the German helpline number 116 016 and the official source URL.
+
+I marked the document as published, verified and non-synthetic.
+
+I then opened the SafeStride application and confirmed that the helpline appeared on the GBV Support page.
+
+This demonstrated successful live Firestore document retrieval.
+
+The automated Firestore loader was not executed against the live database.
+
+The remaining four candidate documents were retained as unpublished resources.
+
+The manually published document identifier requires reconciliation with the resource identity used by the automated loader before future automated loading.
+
+## Summary
+
+| Evaluation criterion | Result |
+|---|---|
+| Understanding resource requirements | Good |
+| Resource preparation | Good |
+| Structural document validation | 5/5 passed, AI-reported |
+| Human approval controls | Maintained |
+| Automatic publication protection | Passed within reported tests |
+| Python automated testing | 12/12 passed, AI-reported |
+| Firestore automated testing | 10/10 passed, AI-reported |
+| Live document retrieval | Passed |
+| Automated live loading | Not executed |
+| Overall decision | Approved for controlled manual demonstration |
+
+# Day 5 AI Monitoring and Evaluation Framework
+
+## 1. Evaluation Methodology
+
+I used a combination of five evaluation methods during Day 5.
+
+| Evaluation method | Purpose |
+|---|---|
+| AI implementation report review | Assess whether the requested changes were implemented |
+| Human technical review | Identify architectural, statistical and security weaknesses |
+| Automated testing | Evaluate defined code behaviours using test fixtures |
+| Actual dataset processing | Assess ETL behaviour using real external datasets |
+| Practical database and application testing | Verify live database integration and resource retrieval |
+
+I distinguished between AI-reported test results and independently verified results.
+
+An AI-generated implementation report was not treated as sufficient evidence of successful live database functionality.
+
+## 2. Monitoring and Evaluation Indicators
+
+| Indicator | Measurement | Day 5 outcome |
+|---|---|---|
+| Functional correctness | Successful practical application operations | Passed within tested scope |
+| Database connectivity | Backend health and live document retrieval | Verified |
+| Index deployment | Enabled Firestore indexes | 20/20 |
+| Data extraction | Records processed in general dry runs | 80,132 |
+| Data quality | World Bank data quality rejections after corrections | 52 |
+| Statistical validation | Structurally valid World Bank observations | 40,206 |
+| Controlled import success | Loaded records divided by selected records | 100% |
+| Publication safety | Unapproved candidate documents blocked | 5/5, AI-reported |
+| Live resource availability | Manually published resource retrieved | 1/1 |
+| Privacy protection | Individual clinical records uploaded | 0 |
+| Automated Python testing | Latest reported successful tests | 12/12 |
+| Automated Firestore testing | Latest reported successful tests | 10/10 |
+| AI execution efficiency | Recorded prompt execution duration | 1,613 seconds |
+| Token consumption | Actual input and output tokens | Not available |
+| Financial expenditure | Actual AI API expenditure | Not available |
+
+The automated testing figures represent the latest reported test suites rather than the sum of all previous test runs.
+
+## 3. Evaluation and Correction Workflow
+
+```mermaid
+flowchart TD
+    A[Define Development Requirements] --> B[Submit Structured AI Prompt]
+    B --> C[Review Generated Implementation]
+    C --> D[Run Automated and Practical Tests]
+    D --> E{Requirements Satisfied?}
+    E -->|No| F[Identify Weaknesses]
+    F --> G[Consolidate Corrective Requirements]
+    G --> B
+    E -->|Yes| H[Human Approval]
+    H --> I[Controlled Database Implementation]
+    I --> J[Document Results and Limitations]

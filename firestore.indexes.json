@@ -1,0 +1,225 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "awareness_articles",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "is_synthetic", "order": "ASCENDING" },
+        { "fieldPath": "verification_status", "order": "ASCENDING" },
+        { "fieldPath": "last_verified_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "awareness_articles",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "is_synthetic", "order": "ASCENDING" },
+        { "fieldPath": "verification_status", "order": "ASCENDING" },
+        { "fieldPath": "category", "order": "ASCENDING" },
+        { "fieldPath": "last_verified_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "awareness_articles",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "is_synthetic", "order": "ASCENDING" },
+        { "fieldPath": "verification_status", "order": "ASCENDING" },
+        { "fieldPath": "language", "order": "ASCENDING" },
+        { "fieldPath": "last_verified_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "awareness_articles",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "is_synthetic", "order": "ASCENDING" },
+        { "fieldPath": "verification_status", "order": "ASCENDING" },
+        { "fieldPath": "language", "order": "ASCENDING" },
+        { "fieldPath": "category", "order": "ASCENDING" },
+        { "fieldPath": "last_verified_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "self_defence_resources",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "is_synthetic", "order": "ASCENDING" },
+        { "fieldPath": "verification_status", "order": "ASCENDING" },
+        { "fieldPath": "last_verified_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "self_defence_resources",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "is_synthetic", "order": "ASCENDING" },
+        { "fieldPath": "verification_status", "order": "ASCENDING" },
+        { "fieldPath": "category", "order": "ASCENDING" },
+        { "fieldPath": "last_verified_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "self_defence_resources",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "is_synthetic", "order": "ASCENDING" },
+        { "fieldPath": "verification_status", "order": "ASCENDING" },
+        { "fieldPath": "language", "order": "ASCENDING" },
+        { "fieldPath": "last_verified_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "self_defence_resources",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "is_synthetic", "order": "ASCENDING" },
+        { "fieldPath": "verification_status", "order": "ASCENDING" },
+        { "fieldPath": "language", "order": "ASCENDING" },
+        { "fieldPath": "category", "order": "ASCENDING" },
+        { "fieldPath": "last_verified_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "pcos_resources",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "is_synthetic", "order": "ASCENDING" },
+        { "fieldPath": "verification_status", "order": "ASCENDING" },
+        { "fieldPath": "last_verified_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "pcos_resources",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "is_synthetic", "order": "ASCENDING" },
+        { "fieldPath": "verification_status", "order": "ASCENDING" },
+        { "fieldPath": "category", "order": "ASCENDING" },
+        { "fieldPath": "last_verified_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "pcos_resources",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "is_synthetic", "order": "ASCENDING" },
+        { "fieldPath": "verification_status", "order": "ASCENDING" },
+        { "fieldPath": "language", "order": "ASCENDING" },
+        { "fieldPath": "last_verified_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "pcos_resources",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "is_synthetic", "order": "ASCENDING" },
+        { "fieldPath": "verification_status", "order": "ASCENDING" },
+        { "fieldPath": "language", "order": "ASCENDING" },
+        { "fieldPath": "category", "order": "ASCENDING" },
+        { "fieldPath": "last_verified_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "gbv_support_resources",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "is_synthetic", "order": "ASCENDING" },
+        { "fieldPath": "verification_status", "order": "ASCENDING" },
+        { "fieldPath": "last_verified_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "gbv_support_resources",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "is_synthetic", "order": "ASCENDING" },
+        { "fieldPath": "verification_status", "order": "ASCENDING" },
+        { "fieldPath": "category", "order": "ASCENDING" },
+        { "fieldPath": "last_verified_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "gbv_support_resources",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "is_synthetic", "order": "ASCENDING" },
+        { "fieldPath": "verification_status", "order": "ASCENDING" },
+        { "fieldPath": "language", "order": "ASCENDING" },
+        { "fieldPath": "last_verified_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "gbv_support_resources",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "is_synthetic", "order": "ASCENDING" },
+        { "fieldPath": "verification_status", "order": "ASCENDING" },
+        { "fieldPath": "language", "order": "ASCENDING" },
+        { "fieldPath": "category", "order": "ASCENDING" },
+        { "fieldPath": "last_verified_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "helplines",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "is_synthetic", "order": "ASCENDING" },
+        { "fieldPath": "verification_status", "order": "ASCENDING" },
+        { "fieldPath": "last_verified_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "helplines",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "is_synthetic", "order": "ASCENDING" },
+        { "fieldPath": "verification_status", "order": "ASCENDING" },
+        { "fieldPath": "category", "order": "ASCENDING" },
+        { "fieldPath": "last_verified_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "helplines",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "is_synthetic", "order": "ASCENDING" },
+        { "fieldPath": "verification_status", "order": "ASCENDING" },
+        { "fieldPath": "language", "order": "ASCENDING" },
+        { "fieldPath": "last_verified_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "helplines",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "is_synthetic", "order": "ASCENDING" },
+        { "fieldPath": "verification_status", "order": "ASCENDING" },
+        { "fieldPath": "language", "order": "ASCENDING" },
+        { "fieldPath": "category", "order": "ASCENDING" },
+        { "fieldPath": "last_verified_at", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

@@ -1051,3 +1051,703 @@ Day 4 implementation and planned manual testing were completed within the define
 The final documentation and GitHub synchronization are being completed before proceeding to Day 5.
 
 The next development stage will focus on Firebase Firestore integration and external data processing through the ETL pipeline.
+# Day 5 – Firebase Firestore Integration and External ETL Pipeline
+
+**Development dates:** December 6–7, 2026
+
+## 1. Objectives
+
+The main objective of Day 5 was to integrate Firebase Firestore as the complementary NoSQL database for SafeStride and implement an external ETL pipeline using Python and Pandas.
+
+I focused on integrating public educational resources, processing external datasets, implementing data quality controls and demonstrating how relational and non-relational databases can operate within the same application.
+
+I also maintained the existing PostgreSQL database structure, authentication system, emergency contact management and Demonstration Mode SOS functionality.
+
+## 2. Firebase Project Configuration
+
+I created a Firebase project for SafeStride and configured Cloud Firestore.
+
+| Configuration | Selected Option |
+|---|---|
+| Project name | SafeStride |
+| Project ID | safestride-5b57f |
+| Firebase plan | Spark |
+| Database technology | Cloud Firestore |
+| Database edition | Standard |
+| Database location | Frankfurt, Europe |
+| Database identifier | Default |
+| Initial security mode | Production |
+| Authentication provider | Supabase Authentication |
+| Backend integration | Firebase Admin SDK |
+
+I maintained Supabase as the application's authentication provider instead of introducing a second authentication system through Firebase.
+
+## 3. Polyglot Persistence Architecture
+
+I implemented a polyglot persistence architecture in which PostgreSQL and Firebase Firestore perform different functions within SafeStride.
+
+| Database | Data Managed |
+|---|---|
+| PostgreSQL | User profiles, emergency contacts, SOS events, simulated notifications, synthetic PCOS records, GBV statistics and operational monitoring records |
+| Firebase Firestore | Public educational articles, self-defence resources, PCOS educational information, GBV support resources and helplines |
+| Supabase Authentication | User credentials, authentication sessions and account management |
+
+Private user information remains in PostgreSQL, while public reference information is managed through Firestore.
+
+This approach demonstrates how relational and document-oriented databases can complement each other.
+
+## 4. Firestore Database Design
+
+I approved five Firestore collections.
+
+| Collection | Purpose |
+|---|---|
+| awareness_articles | Women's safety and educational awareness articles |
+| self_defence_resources | Personal safety and self-defence educational resources |
+| pcos_resources | PCOS educational and health information |
+| gbv_support_resources | Information about gender-based violence support services |
+| helplines | Public telephone numbers and support service information |
+
+The approved document design contains 87 required and optional field definitions across the five collection schemas.
+
+Common document fields include:
+
+- title
+- summary
+- content
+- category
+- source_name
+- source_url
+- language
+- tags
+- verification_status
+- is_published
+- is_synthetic
+- created_at
+- updated_at
+- last_verified_at
+
+Additional collection-specific fields were introduced according to the purpose of each collection.
+
+Unlike PostgreSQL, Firestore does not enforce a fixed relational table structure. Therefore, application-level validation was introduced to maintain consistent document structures and data quality.
+
+## 5. Firestore Security and Access Control
+
+I configured Firestore to deny direct client-side database access.
+
+The following security rules were applied:
+
+```javascript
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+```
+
+The application accesses Firestore through the Node.js backend using the Firebase Admin SDK.
+
+I created a dedicated service account called SafeStride API Reader and assigned it the Cloud Datastore Viewer role.
+
+This follows the principle of least privilege because the application requires document retrieval rather than unrestricted database administration.
+
+The service account credentials were configured through Google AI Studio Secrets rather than being placed directly in the application source code.
+
+Firebase Admin SDK access is controlled through Google Cloud IAM permissions and is not governed by the client-side Firestore security rules.
+
+## 6. Firestore Backend Integration
+
+Google AI Studio generated the backend integration required to retrieve Firestore documents.
+
+The main implementation files include:
+
+| File | Purpose |
+|---|---|
+| src/server/lib/firebaseAdmin.ts | Firebase Admin SDK configuration |
+| src/server/lib/firestoreValidation.ts | Firestore document validation |
+| src/server/routes/resources.ts | Educational resource API endpoints |
+| src/hooks/useVerifiedResources.ts | Frontend resource retrieval |
+| FIRESTORE_DESIGN.md | Firestore database documentation |
+| firestore.indexes.json | Composite index configuration |
+| firebase.json | Firebase deployment configuration |
+| tests/day5Firestore.test.ts | Automated Firestore-related tests |
+
+The following API endpoints were introduced:
+
+| HTTP Method | Endpoint |
+|---|---|
+| GET | /api/resources/awareness |
+| GET | /api/resources/self-defence |
+| GET | /api/resources/pcos |
+| GET | /api/resources/gbv-support |
+| GET | /api/resources/helplines |
+
+The endpoints require valid Supabase authentication before retrieving Firestore resources.
+
+The backend supports category filtering, language filtering and document pagination.
+
+## 7. Resource Publication and Validation
+
+I established publication controls to prevent fictional, unverified or incomplete resources from being presented as approved public information.
+
+Documents must satisfy the following publication conditions:
+
+| Field | Required Value |
+|---|---|
+| is_published | true |
+| is_synthetic | false |
+| verification_status | verified |
+
+The backend also validates source URLs, required document fields and verification timestamps.
+
+Technical validation does not independently establish whether educational or medical information is factually correct. Human source review remains necessary.
+
+I created an unpublished fictional awareness document to test the exclusion of demonstration resources from the live resource catalogue.
+
+The fictional document was retained for testing and was not published.
+
+## 8. Firestore Index Implementation
+
+Google AI Studio generated 20 composite indexes across the five approved collections.
+
+Each collection received four composite indexes supporting:
+
+- Publication and verification filtering.
+- Category filtering.
+- Language filtering.
+- Combined category and language filtering.
+
+The indexes also support ordering by verification date.
+
+I installed the Firebase CLI locally, authenticated my Firebase account and deployed the index configuration using:
+
+```bash
+firebase deploy --only firestore:indexes --project safestride-5b57f
+```
+
+All 20 indexes were reported as successfully enabled.
+
+| Collection | Composite Indexes |
+|---|---:|
+| awareness_articles | 4 |
+| self_defence_resources | 4 |
+| pcos_resources | 4 |
+| gbv_support_resources | 4 |
+| helplines | 4 |
+| **Total** | **20** |
+
+## 9. External Dataset Identification
+
+I identified external datasets relevant to gender-based violence and women's health.
+
+| Source | Dataset | Intended Purpose |
+|---|---|---|
+| World Bank Gender Data Portal | Violence-related statistical indicators | GBV statistical analysis |
+| UNODC Data Portal | Violent and sexual crime statistics | Recorded crime analysis |
+| Published PCOS research | Supplementary clinical data | Aggregate health research reference |
+| Public PCOS dataset | PCOS data without infertility | Potential clinical data analysis |
+| Official health and support organizations | Educational resources and helplines | Firestore resource catalogue |
+
+I reviewed dataset structures, source information, measurement units, missing values, potential privacy risks and reuse requirements before approving database imports.
+
+The availability of a dataset online was not treated as automatic permission to redistribute or publish its contents.
+
+## 10. Python ETL Pipeline Implementation
+
+I implemented an external ETL pipeline using Python, Pandas and Openpyxl.
+
+The pipeline supports CSV, JSON and Excel data formats.
+
+The main ETL components include:
+
+| Component | Purpose |
+|---|---|
+| extract.py | Extracts external data |
+| transform.py | Standardizes and transforms data |
+| validate.py | Applies data quality and integrity checks |
+| models.py | Defines ETL data structures |
+| report.py | Generates processing and validation reports |
+| cli.py | Provides command-line execution |
+| load_plan.py | Prepares controlled PostgreSQL loading plans |
+| controlled_firestore_loader.py | Prepares controlled Firestore resource loading |
+| adapters/ | Contains dataset-specific processing logic |
+| tests/ | Contains automated ETL tests |
+
+Separate adapters were introduced for World Bank statistics, UNODC statistics, individual PCOS data, supplementary PCOS research data and Firestore educational resources.
+
+## 11. ETL Architecture
+
+The implemented ETL workflow separates extraction, transformation, validation, human approval and database loading.
+
+```mermaid
+flowchart TD
+    A[External Data Sources] --> B[Extract]
+    B --> C[Local Raw Data]
+    C --> D[Transform and Standardize]
+    D --> E[Data Quality Validation]
+    E --> F{Human Approval}
+    F -->|Not Approved| G[Hold or Exclude]
+    F -->|Approved| H[Controlled Loading Plan]
+    H --> I[(PostgreSQL)]
+    H --> J[(Firestore)]
+    I --> K[SQL Analysis]
+    J --> L[Educational Resources]
+    K --> M[SafeStride Application]
+    L --> M
+    E --> N[ETL Reports]
+    H --> N
+```
+
+The ETL pipeline does not automatically publish every extracted record.
+
+Data must satisfy structural validation, source verification, relevance, privacy and reuse requirements before loading.
+
+## 12. Local Development Environment
+
+I configured the local Python environment and installed the required data processing libraries.
+
+| Component | Version |
+|---|---|
+| Python | 3.15.0 |
+| Pandas | 3.0.6 |
+| Openpyxl | 3.1.5 |
+
+I organized external datasets and generated reports into separate directories.
+
+The Git ignore configuration was updated to exclude raw datasets, processed datasets, temporary ETL outputs, generated reports and Python cache files.
+
+This reduced the risk of accidentally publishing sensitive information, unauthorized datasets or unnecessary generated files to GitHub.
+
+## 13. Initial ETL Data Processing
+
+I conducted local dry-run processing of three external datasets.
+
+| Dataset | Extracted Records |
+|---|---:|
+| World Bank violence statistics | 45,143 |
+| UNODC violent and sexual crime statistics | 34,974 |
+| Supplementary PCOS clinical data | 15 |
+| **Total** | **80,132** |
+
+The initial ETL implementation identified several weaknesses involving measurement-unit standardization, statistical classification, dataset eligibility and record-count reporting.
+
+Rather than importing the data immediately, I reviewed the processing reports and requested corrective improvements.
+
+No database records were inserted during the initial dry runs.
+
+## 14. Human Review and ETL Corrections
+
+The following improvements were introduced after reviewing the initial ETL results:
+
+- Explicit measurement-unit mappings.
+- Preservation of original demographic categories.
+- Separation of female and male population denominators.
+- Distinction between recorded crime statistics and survey-based prevalence estimates.
+- Configurable statistical indicator approval lists.
+- Detection of overlapping statistical categories.
+- Improved handling of unsupported measurement units.
+- Separation of data quality rejection from policy exclusion.
+- Preservation of original source information.
+- Improved Excel worksheet and row-level traceability.
+- Removal of formatting tags from supplementary dataset headers.
+- Controlled database loading plans.
+- Database schema compatibility checks.
+- Improved ETL record-count reconciliation.
+- Privacy restrictions for individual clinical data.
+- Small-cell suppression for sensitive aggregate health statistics.
+
+These corrections reduced the risk of loading misleading, incompatible or unauthorized information.
+
+## 15. Final General ETL Dry-Run Results
+
+Following the corrective implementation, the three external datasets were processed again in dry-run mode.
+
+| Metric | World Bank | UNODC | PCOS Supplementary |
+|---|---:|---:|---:|
+| Records extracted | 45,143 | 34,974 | 15 |
+| Structurally valid | 40,206 | 0 | 15 |
+| Data quality rejections | 52 | 0 | 0 |
+| Awaiting human review | 40,206 | 34,974 | 0 |
+| Policy exclusions | 4,885 | 0 | 15 |
+| Prepared for loading | 0 | 0 | 0 |
+| Records loaded | 0 | 0 | 0 |
+| Processing duration | 2,356 ms | 13,084 ms | 14 ms |
+
+The total processing duration was 15,454 milliseconds.
+
+The record categories are not all mutually exclusive. For example, a structurally valid record can also be awaiting human approval.
+
+The absence of approved UNODC records does not mean that all UNODC records were inaccurate. The records were held because their statistical classifications required additional approval.
+
+Similarly, the supplementary PCOS records were excluded from database loading because they were designated as research reference material.
+
+## 16. World Bank Controlled Statistical Import
+
+I selected two World Bank indicators relevant to intimate partner violence against women.
+
+| Indicator Code | Description |
+|---|---|
+| SG.VAW.1549.ME.ZS | Intimate partner violence experienced during the previous 12 months among ever-partnered women aged 15–49 |
+| SG.VAW.1549.LT.ME.ZS | Lifetime intimate partner violence among ever-partnered women aged 15–49 |
+
+I reviewed the indicator metadata, measurement units, source information and licensing information before preparing controlled PostgreSQL imports.
+
+The selected observations were processed in two separate batches.
+
+| Import Batch | Selected Records | Loaded Records | Rejected Records |
+|---|---:|---:|---:|
+| Previous 12 months | 163 | 163 | 0 |
+| Lifetime prevalence | 162 | 162 | 0 |
+| **Total** | **325** | **325** | **0** |
+
+Both imports were reported as successful following execution in Supabase.
+
+The selected batch loading success rate was 100%.
+
+This percentage applies only to the 325 approved observations and does not represent the percentage of all extracted World Bank records imported into PostgreSQL.
+
+## 17. Relational Data Integration
+
+The World Bank statistical import used the existing relational database structure.
+
+| Table | Function |
+|---|---|
+| verified_sources | Stores source and verification information |
+| gbv_indicators | Stores statistical indicator definitions |
+| etl_logs | Stores controlled import monitoring information |
+| gbv_statistics | Stores individual statistical observations |
+
+The import process resolved the relevant foreign key relationships before inserting statistical observations.
+
+This demonstrated how normalized relational tables support external statistical data integration and source traceability.
+
+No additional PostgreSQL application tables were required.
+
+The existing 12-table database architecture was preserved.
+
+## 18. UNODC Dataset Review
+
+I extracted and reviewed 34,974 observations from the UNODC violent and sexual crime dataset.
+
+The dataset contains information relating to:
+
+- Countries and geographical regions.
+- Statistical indicators.
+- Crime categories.
+- Victim sex.
+- Age categories.
+- Reporting years.
+- Measurement units.
+- Recorded statistical values.
+- Reporting sources.
+
+I identified the need to distinguish recorded offences from recorded victims and administrative crime statistics from survey-based violence prevalence estimates.
+
+I also reviewed the accompanying UNODC metadata documentation.
+
+However, explicit reuse permission and final statistical category approval were not established sufficiently for database publication.
+
+Therefore, the UNODC dataset was retained for local academic review and was not imported into PostgreSQL.
+
+## 19. PCOS Dataset Review and Privacy
+
+I identified two different types of PCOS data.
+
+The first dataset contains supplementary aggregate clinical research information.
+
+The second dataset contains individual-level clinical observations.
+
+The supplementary dataset contains 15 research summary records and was successfully processed locally.
+
+It was retained as research reference material rather than being imported into the application's personal health tables.
+
+The individual-level dataset was not approved for processing or database loading because its provenance, reuse permissions and privacy requirements required further verification.
+
+I maintained the distinction between external clinical research information and fictional personal PCOS symptom records used within SafeStride.
+
+No individual clinical records were uploaded to Firestore or PostgreSQL during Day 5.
+
+## 20. Firestore Educational Resource Preparation
+
+I prepared five candidate educational resources from official organizations.
+
+| Collection | Proposed Source |
+|---|---|
+| awareness_articles | World Health Organization |
+| self_defence_resources | World Health Organization |
+| pcos_resources | National Health Service |
+| gbv_support_resources | United Kingdom Government |
+| helplines | Hilfetelefon Gewalt gegen Frauen |
+
+Google AI Studio generated JSON resource files and a controlled Firestore loading mechanism.
+
+The candidate resources were initially classified as unpublished and unverified.
+
+The reported batch validation results were:
+
+| Metric | Result |
+|---|---:|
+| Candidate documents | 5 |
+| Structurally valid documents | 5 |
+| Automatically approved documents | 0 |
+| Documents blocked pending approval | 5 |
+| Documents automatically loaded | 0 |
+
+This demonstrated the separation between technical document validation and human publication approval.
+
+## 21. Live Firestore Resource Publication
+
+I manually created one public helpline document in Firebase Firestore to demonstrate live document storage and retrieval.
+
+| Attribute | Value |
+|---|---|
+| Collection | helplines |
+| Title | Hilfetelefon – Violence against Women |
+| Country | Germany |
+| Telephone number | 116 016 |
+| Category | national_hotline |
+| Language | English |
+| Publication status | Published |
+| Verification status | Marked as verified |
+| Synthetic classification | False |
+
+Official source:
+
+https://www.hilfetelefon.de/en.html
+
+I entered the approved document fields directly through the Firebase console.
+
+The document was manually published rather than inserted through the automated Firestore ETL loader.
+
+I then opened the SafeStride application, authenticated using an existing test account and navigated to the GBV Support page.
+
+The helpline appeared successfully within the application.
+
+This confirmed live document retrieval from Firestore through the application backend.
+
+The remaining four candidate resources were not published.
+
+## 22. Application and Database Testing
+
+I conducted practical application testing and reviewed automated testing results reported by Google AI Studio.
+
+| Test | Result |
+|---|---|
+| Firebase Admin SDK initialization | Passed |
+| Live Firestore connectivity | Passed |
+| Composite index deployment | 20 indexes enabled |
+| Awareness page resource retrieval | Passed |
+| Self-defence page loading | Passed |
+| PCOS page loading | Passed |
+| GBV Support page loading | Passed |
+| Unpublished fictional resource exclusion | Passed |
+| Live published helpline retrieval | Passed |
+| First World Bank controlled import | 163 records loaded |
+| Second World Bank controlled import | 162 records loaded |
+| Python ETL automated tests | 12/12 passed, AI-reported |
+| Firestore automated tests | 10/10 passed, AI-reported |
+| TypeScript compilation | Passed, AI-reported |
+| Application build | Passed, AI-reported |
+
+The final automated test counts were reported by Google AI Studio and should not be confused with independently conducted manual application tests.
+
+The live helpline retrieval and controlled PostgreSQL imports were confirmed through practical user testing.
+
+## 23. AI-Assisted Development Activities
+
+I used Google AI Studio to implement and improve the Firestore integration and external ETL pipeline.
+
+| Prompt | Activity | Reported Execution Time |
+|---|---|---:|
+| Prompt 13 | Firestore backend integration and resource retrieval | 328 seconds |
+| Prompt 14 | Firestore security, validation, pagination and index corrections | 217 seconds |
+| Prompt 15 | Python ETL pipeline implementation | 224 seconds |
+| Prompt 16 | Intermediate ETL development activity | Not confirmed |
+| Prompt 17 | ETL classification, privacy and reporting corrections | 324 seconds |
+| Prompt 18 | Final ETL corrections and controlled PostgreSQL loading preparation | 248 seconds |
+| Prompt 19 | Controlled Firestore resource preparation | 272 seconds |
+| **Recorded total** | **Six prompts with confirmed durations** | **1,613 seconds** |
+
+The recorded AI execution time for Day 5 was 26 minutes and 53 seconds, excluding the unconfirmed execution time of Prompt 16.
+
+The cumulative recorded execution time across Days 1–5 was 3,476 seconds, equivalent to 57 minutes and 56 seconds.
+
+These figures exclude manual development, dataset research, database configuration, human review and documentation time.
+
+Actual input tokens, output tokens and financial expenditure were not available.
+
+Therefore, I cannot use execution duration alone to calculate actual token savings or API cost reductions.
+
+## 24. AI Output Evaluation and Human Intervention
+
+I evaluated the generated outputs throughout Day 5 instead of accepting every AI-generated implementation without review.
+
+| Identified Weakness | Human Intervention |
+|---|---|
+| Incomplete Firestore access controls | Requested least-privilege access and server-side validation |
+| Incomplete index configuration | Requested composite indexes for supported queries |
+| Pagination limitations | Requested improved cursor validation and continuation |
+| Unsupported statistical measurement units | Requested explicit measurement-unit mappings |
+| Broad statistical classifications | Requested exact indicator approval lists |
+| Potentially misleading UNODC aggregation | Requested demographic and reporting-source separation |
+| Sensitive clinical data risks | Requested provenance, reuse and privacy restrictions |
+| Inconsistent ETL rejection reporting | Requested separate quality, policy and approval classifications |
+| Unsafe automatic database loading | Requested controlled loading plans and human approval |
+| Unverified educational resources | Retained unpublished status until manual review |
+
+I used the AI-generated outputs as development assistance while retaining responsibility for approving database changes and publication decisions.
+
+## 25. Challenges Encountered
+
+### Challenge 1: Firebase Authentication and Authorization
+
+Supabase Authentication does not automatically authorize access through Firebase client security rules.
+
+**Resolution:** I maintained Supabase Authentication and implemented authenticated backend resource retrieval using the Firebase Admin SDK and restricted IAM permissions.
+
+### Challenge 2: Firebase CLI Execution
+
+Windows PowerShell restrictions affected the execution of certain npm commands.
+
+**Resolution:** I used the corresponding Windows command executables to install and operate the Firebase CLI without changing the system-wide execution policy.
+
+### Challenge 3: Inconsistent Statistical Measurement Units
+
+The initial ETL pipeline rejected many potentially valid statistical observations because their measurement units were not supported.
+
+**Resolution:** I requested explicit measurement-unit mappings and separated unsupported but potentially valid records from genuine data quality failures.
+
+### Challenge 4: Statistical Relevance and Classification
+
+Not every record within the external datasets was directly relevant to the SafeStride project.
+
+**Resolution:** I introduced configurable approval lists and selected two World Bank indicators for controlled database loading.
+
+### Challenge 5: Dataset Licensing and Privacy
+
+The UNODC and individual PCOS datasets required additional review before database publication.
+
+**Resolution:** I deferred their database imports rather than assuming that public availability established reuse permission.
+
+### Challenge 6: Firestore Publication Complexity
+
+The automated Firestore loader required additional approval and safety controls.
+
+**Resolution:** I manually published one helpline document to demonstrate live Firestore functionality while retaining the automated loader for further development.
+
+### Challenge 7: Development Time
+
+Day 5 required substantial time because of database configuration, dataset research, repeated ETL corrections and human verification.
+
+**Resolution:** I limited the final implementation to the approved statistical imports and one live Firestore resource rather than expanding the project scope further.
+
+## 26. Privacy and Security
+
+The following security and privacy measures were maintained or introduced:
+
+- Supabase-based user authentication.
+- PostgreSQL Row-Level Security.
+- Restricted Firestore client access.
+- Read-only Firebase backend service account.
+- Environment-based credential configuration.
+- Separation of private and public information.
+- Human approval before external data publication.
+- Exclusion of fictional resources from the live catalogue.
+- Restricted handling of individual clinical datasets.
+- Small-cell suppression for sensitive aggregate health statistics.
+- Git ignore protection for raw datasets and generated outputs.
+- Continued Demonstration Mode restrictions for SOS functionality.
+
+No new PostgreSQL application tables or additional Row-Level Security policies were introduced during Day 5.
+
+Comprehensive security testing remains scheduled for Day 7.
+
+## 27. Day 5 Learning Outcomes
+
+Day 5 provided practical experience in:
+
+- NoSQL document database design.
+- Firestore collections and documents.
+- Polyglot persistence.
+- Database indexing.
+- Cloud database configuration.
+- Identity and Access Management.
+- Backend database integration.
+- Python-based ETL development.
+- CSV, JSON and Excel data processing.
+- Statistical measurement-unit standardization.
+- Data quality assessment.
+- Source verification and data provenance.
+- Controlled relational database imports.
+- Human evaluation of AI-generated code.
+- Database privacy and publication controls.
+- Live database resource retrieval.
+
+## 28. Day 5 Development Status
+
+| Activity | Status |
+|---|---|
+| Firebase project configuration | Completed |
+| Firestore database configuration | Completed |
+| Firestore collection schema design | Completed |
+| Firebase Admin SDK integration | Completed |
+| Firestore security configuration | Completed |
+| Composite index deployment | Completed |
+| Python ETL pipeline implementation | Completed |
+| External dataset extraction | Completed for three selected datasets |
+| Data transformation and validation | Completed within approved scope |
+| World Bank statistical imports | Completed |
+| Real statistical observations imported | 325 |
+| Firestore resource candidate preparation | Completed |
+| Live Firestore document publication | Completed for one helpline |
+| Live Firestore document retrieval | Completed |
+| Automated Firestore loading | Deferred |
+| Remaining educational resource publication | Deferred |
+| UNODC database import | Deferred |
+| Individual PCOS dataset processing | Deferred |
+| Gemini AI assistant integration | Pending Day 6 |
+| Comprehensive security testing | Pending Day 7 |
+| Actual AI token and cost monitoring | Pending |
+| Day 5 documentation | In progress |
+| GitHub synchronization | Pending |
+
+## 29. Known Limitations and Outstanding Tasks
+
+The following limitations remain:
+
+- Only one real Firestore resource was manually published.
+- Four candidate educational resources remain unpublished pending human verification.
+- Technical document validation does not independently establish factual accuracy.
+- Automated Firestore loading was not executed against the live database.
+- The controlled Firestore loader requires further project-target and write-safety improvements.
+- The manually published document identifier requires reconciliation with the final resource identity used by the automated loader.
+- The UNODC dataset was not imported because statistical classification and reuse approval remain outstanding.
+- Individual PCOS clinical data was not processed or imported.
+- The supplementary PCOS dataset remains local research reference material.
+- The final automated test results were reported by Google AI Studio and were not all independently reproduced.
+- The execution time of Prompt 16 remains unconfirmed.
+- Exact AI token consumption and API expenditure remain unavailable.
+- Comprehensive security and simultaneous concurrency testing remain outstanding.
+- SOS functionality remains exclusively in Demonstration Mode.
+
+These limitations were documented rather than presenting the prototype as a fully verified production system.
+
+## 30. Day 5 Outcome
+
+Day 5 successfully established the complementary NoSQL database architecture and external data processing pipeline for SafeStride.
+
+I demonstrated live integration between PostgreSQL, Firebase Firestore, Supabase Authentication and the application backend.
+
+The ETL pipeline processed 80,132 external records during general dry-run testing. Following controlled selection and approval, 325 real World Bank statistical observations were successfully imported into PostgreSQL.
+
+I also deployed 20 Firestore composite indexes and demonstrated the successful retrieval of a manually published public helpline document within the SafeStride application.
+
+The existing relational database architecture was preserved.
+
+Day 5 technical development was completed within the revised prototype scope, with outstanding data publication and security limitations documented for future improvement.
+
+The next development stage will focus on Gemini AI integration, controlled database retrieval, PCOS functionality and AI usage monitoring.

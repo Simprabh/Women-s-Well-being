@@ -1,0 +1,35 @@
+[
+  {
+    "title": "Personal Safety Planning and Safe Environments: Preventive Awareness Principles",
+    "summary": "Practical personal safety planning and situational preparedness principles informed by World Health Organization guidance on safe environments and violence prevention.",
+    "content": "Effective personal safety focuses on preparation, situational awareness, clear communication with trusted contacts, and prioritizing safe exit or help-seeking over physical confrontation. WHO prevention frameworks emphasize creating safer physical and digital environments alongside timely access to medical, legal, and crisis support. Reviewing trusted emergency contacts, pre-identifying safe public locations along regular routes, and knowing local emergency call protocols help reduce isolation during high-risk situations without escalating harm.",
+    "category": "safety_planning",
+    "source_name": "World Health Organization (WHO)",
+    "source_url": "https://www.who.int/health-topics/violence-against-women",
+    "language": "en",
+    "tags": [
+      "safety_planning",
+      "situational_awareness",
+      "who",
+      "prevention",
+      "safe_environments"
+    ],
+    "skill_level": "all_levels",
+    "steps": [
+      "Identify at least two trusted contacts and agree on a brief check-in phrase or signal for situations where speaking openly feels unsafe.",
+      "Map well-lit public places, staffed transit hubs, pharmacies, or community centres along your daily commute where you can pause and seek help.",
+      "Keep emergency service numbers and a verified national crisis helpline saved under easily accessible speed-dial or offline notes.",
+      "Review device lock-screen emergency medical/contact settings and audit location-sharing permissions regularly with only trusted individuals.",
+      "If threatened or followed, prioritize moving immediately toward populated, staffed spaces and contacting local emergency services rather than confronting an aggressor."
+    ],
+    "safety_note": "Safety disclaimer: This guidance is strictly for general preventive planning and educational awareness. Every situation differs; always prioritize escaping to a staffed safe space and contacting local emergency services when at immediate risk, rather than relying solely on self-help guidance.",
+    "duration_minutes": 10,
+    "verification_status": "unverified",
+    "is_published": false,
+    "is_synthetic": false,
+    "human_verified": false,
+    "created_at": "2026-12-07T14:30:00Z",
+    "updated_at": "2026-12-07T14:30:00Z",
+    "last_verified_at": null
+  }
+]

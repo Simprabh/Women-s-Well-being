@@ -6,3 +6,10 @@ coverage/
 *.log
 .env*
 !.env.example
+data/raw/
+data/processed/
+etl/output/
+etl/reports/
+__pycache__/
+*.pyc
+.venv/

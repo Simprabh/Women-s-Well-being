@@ -1,0 +1,31 @@
+[
+  {
+    "title": "Hilfetelefon 'Gewalt gegen Frauen' — Germany Nationwide Helpline",
+    "summary": "Germany's federal, free, anonymous, and confidential 24/7 helpline operated by the Federal Office of Family Affairs and Civil Society Functions (BAFzA) for women affected by violence, their supporters, and professionals.",
+    "content": "The Hilfetelefon 'Gewalt gegen Frauen' provides nationwide counselling in Germany for women experiencing domestic violence, sexual violence, stalking, forced marriage, or human trafficking, as well as friends, family members, and specialists seeking advice. Operating 24 hours a day, 365 days a year, callers can reach trained female counsellors free of charge and anonymously on 116 016, with interpreter support across 18 languages including English and accessible support in German Sign Language. Confidential online chat and email counselling are also offered via the official Hilfetelefon portal. Safety disclaimer: Always verify local emergency numbers (such as 110 for police or 112 for emergency medical rescue in Germany) if someone is in immediate physical danger.",
+    "category": "national_hotline",
+    "source_name": "Hilfetelefon Gewalt gegen Frauen (BAFzA, Germany)",
+    "source_url": "https://www.hilfetelefon.de/en.html",
+    "language": "en",
+    "tags": [
+      "helpline",
+      "germany",
+      "hilfetelefon",
+      "24_7",
+      "confidential",
+      "multilingual"
+    ],
+    "country_or_region": "Germany",
+    "phone_number": "116 016",
+    "availability": "24/7, 365 days a year",
+    "is_toll_free": true,
+    "chat_url": "https://www.hilfetelefon.de/en.html",
+    "verification_status": "unverified",
+    "is_published": false,
+    "is_synthetic": false,
+    "human_verified": false,
+    "created_at": "2026-12-07T14:30:00Z",
+    "updated_at": "2026-12-07T14:30:00Z",
+    "last_verified_at": null
+  }
+]

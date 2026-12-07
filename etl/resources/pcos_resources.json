@@ -1,0 +1,32 @@
+[
+  {
+    "title": "Polycystic Ovary Syndrome (PCOS): Overview, Symptoms, Diagnosis, and Care",
+    "summary": "Evidence-based patient overview from the UK National Health Service (NHS) explaining what PCOS is, common symptoms, how clinicians assess it, and standard management pathways.",
+    "content": "Polycystic ovary syndrome (PCOS) is a common hormonal condition affecting how a woman's ovaries function. According to the NHS, PCOS is characterized by three main clinical features: irregular periods (indicating infrequent ovulation), excess androgen levels (which may cause facial or body hair growth and acne), and polycystic ovaries enlarged with fluid-filled sacs surrounding the eggs. Symptoms often emerge in the late teens or early twenties and can also include difficulty becoming pregnant, weight gain, or thinning scalp hair. A healthcare professional typically diagnoses PCOS when at least two of the three core features are present after excluding other causes via hormone blood tests and, when appropriate, an ultrasound scan. While there is no single cure, symptoms can be managed through tailored lifestyle support and targeted medical treatments advised by a GP or specialist.",
+    "category": "overview",
+    "source_name": "National Health Service (NHS)",
+    "source_url": "https://www.nhs.uk/conditions/polycystic-ovary-syndrome-pcos/",
+    "language": "en",
+    "tags": [
+      "pcos",
+      "nhs",
+      "reproductive_health",
+      "symptoms",
+      "hormonal_health"
+    ],
+    "medical_disclaimer": "Medical disclaimer: This resource is strictly educational and does not provide a medical diagnosis or treatment plan. SafeStride symptom logs are informational only. Consult a GP, gynaecologist, or qualified clinician for clinical assessment, blood testing, or personalized PCOS treatment.",
+    "key_points": [
+      "Core features described by the NHS include irregular or absent periods, excess androgen symptoms, and polycystic ovaries on ultrasound.",
+      "Additional signs may include fertility challenges, acne, excess facial/body hair, scalp hair thinning, and weight changes.",
+      "Diagnosis requires clinical review—typically blood tests and ultrasound—by a qualified doctor to rule out other hormonal conditions.",
+      "Management options include evidence-based lifestyle measures and symptom-specific treatments prescribed by a healthcare professional."
+    ],
+    "verification_status": "unverified",
+    "is_published": false,
+    "is_synthetic": false,
+    "human_verified": false,
+    "created_at": "2026-12-07T14:30:00Z",
+    "updated_at": "2026-12-07T14:30:00Z",
+    "last_verified_at": null
+  }
+]

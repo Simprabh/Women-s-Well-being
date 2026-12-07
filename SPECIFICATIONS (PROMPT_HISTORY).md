@@ -817,3 +817,769 @@ Update the application as follows:
 Provide a concise implementation report identifying the modified files, testing results and remaining limitations.
 Do not claim that simultaneous concurrency testing, comprehensive security testing or direct PostgREST access hardening has been completed.
 Report token consumption and expenditure only if actual measurements are available.
+## Prompt 13
+DAY 5: FIRESTORE DATABASE DESIGN AND BACKEND INTEGRATION
+1. Project context
+Continue developing the existing SafeStride application. Do not rebuild the application or replace its existing architecture.
+Days 1–4 have been completed, including:
+•	React, TypeScript and Tailwind CSS frontend.
+•	Node.js and Express backend.
+•	Supabase authentication.
+•	PostgreSQL database containing 12 application tables, 129 attributes and 12 relationships.
+•	Row-Level Security with 26 policies.
+•	Emergency contact CRUD operations.
+•	Atomic SOS transactions and demonstration-mode notifications.
+Preserve all existing functionality, database structures and security mechanisms.
+2. Firebase configuration
+A Firebase project has already been created manually with the following configuration:
+•	Project name: SafeStride
+•	Subscription: Spark free plan
+•	Database technology: Cloud Firestore
+•	Edition: Standard
+•	Database ID: (default)
+•	Location: europe-west3 (Frankfurt)
+•	Security mode: Production mode
+•	Scheduled backups: Disabled
+The existing Firestore security rules deny all direct client read and write operations.
+Do not change these rules or enable Firebase Authentication. Supabase must remain the application's authentication provider.
+Do not enable billing or paid Firebase services.
+3. Firestore collection design
+Define and document the following five collections:
+1.	awareness_articles
+2.	self_defence_resources
+3.	pcos_resources
+4.	gbv_support_resources
+5.	helplines
+For each collection, specify:
+•	Collection purpose.
+•	Document ID strategy.
+•	Field names.
+•	Firestore data types.
+•	Required and optional fields.
+•	Validation requirements.
+•	Example fictional document.
+•	Source verification requirements.
+•	Publication requirements.
+•	Expected application queries.
+Use consistent naming conventions and appropriate document structures.
+Do not store personal user information, individual PCOS logs, emergency contacts, authentication credentials or SOS events in Firestore. These must remain in PostgreSQL or Supabase Auth as appropriate.
+4. Existing Firestore test document
+The following document has already been created manually:
+Collection: awareness_articles
+Document ID: demo_awareness_001
+It contains these 14 fields:
+Field	Type	Value
+title	string	Personal Safety Awareness (Demo)
+summary	string	Sample article for testing SafeStride
+content	string	Fictional educational content for database testing only.
+category	string	personal_safety
+source_name	string	SafeStride Demo
+source_url	string	https://example.test
+
+language	string	en
+tags	array of strings	safety, awareness
+verification_status	string	unverified
+is_published	boolean	false
+is_synthetic	boolean	true
+created_at	timestamp	Existing creation timestamp
+updated_at	timestamp	Existing modification timestamp
+last_verified_at	null	null
+Preserve this document and its existing field names and values. Do not overwrite or delete it.
+5. Firebase Admin SDK integration
+Integrate the Firebase Admin SDK into the existing Node.js and Express backend.
+Requirements:
+•	Initialize Firebase Admin only on the server.
+•	Prevent duplicate Firebase Admin initialization.
+•	Support secure server-side credential configuration.
+•	Prefer Application Default Credentials where supported by the deployment environment.
+•	If service account credentials are necessary, use secure server-side secrets.
+•	Never expose Firebase private keys or service account credentials to the frontend.
+•	Never use VITE_ prefixes for private Firebase credentials.
+•	Never hardcode credentials in source files.
+•	Never commit credential files to GitHub.
+•	Update .env.example using placeholders only.
+•	Review .gitignore to ensure credential files are excluded.
+•	Provide clear instructions for configuring the required credentials manually.
+Do not generate, request or expose actual private keys in the AI conversation.
+Use the least privileges necessary for the application's read-only Firestore access. Future ETL write permissions must be handled separately.
+If Firebase credentials are unavailable, the application must continue running with its existing PostgreSQL functionality.
+6. Backend API endpoints
+Implement read-only API endpoints for the five Firestore collections.
+Proposed endpoints:
+•	GET /api/resources/awareness
+•	GET /api/resources/self-defence
+•	GET /api/resources/pcos
+•	GET /api/resources/gbv-support
+•	GET /api/resources/helplines
+Follow the existing Express routing conventions.
+Reuse the existing Supabase authentication middleware for protected application resource endpoints.
+Implement appropriate:
+•	Authentication.
+•	Input validation.
+•	Error handling.
+•	Response formatting.
+•	Pagination or bounded result limits.
+•	Language and category filtering where applicable.
+•	Firestore query constraints.
+•	Required index specifications.
+Only return documents that satisfy all of the following:
+•	is_published = true
+•	is_synthetic = false
+•	verification_status = verified
+Also validate required source information and verification timestamps before returning documents.
+For helplines, require appropriate country or regional information and a verified telephone number. Do not invent emergency telephone numbers.
+The existing demo_awareness_001 document must never appear in user-facing API responses.
+Do not implement public document creation, modification or deletion endpoints.
+7. Document validation
+Implement TypeScript types and runtime validation for Firestore documents.
+Validate:
+•	Required fields.
+•	Correct data types.
+•	Allowed categories and verification statuses.
+•	Supported languages.
+•	Valid source URLs.
+•	Timestamp consistency.
+•	Array contents.
+•	Boolean publication and synthetic-data flags.
+•	Source verification requirements.
+An unverified or synthetic document must not be eligible for publication.
+Firestore has a flexible document structure, but SafeStride must enforce consistent application-level validation.
+Invalid documents must be excluded safely without exposing sensitive information in logs.
+8. Frontend preparation
+Inspect the existing Awareness, Self-Defence, PCOS and GBV Support pages.
+Prepare their integration with the new resource endpoints without unnecessarily redesigning the existing interface.
+Where integration is implemented, provide:
+•	Loading states.
+•	Empty states.
+•	Error states.
+•	Source attribution.
+•	Clear separation between verified resources and demonstration placeholders.
+Do not present existing hardcoded or fictional content as verified information.
+Do not implement the Gemini AI assistant or PCOS analytical functionality during this prompt. Those are scheduled for Day 6.
+9. Database health and availability
+Update the existing health endpoint appropriately.
+Distinguish between:
+•	Firebase configuration available.
+•	Firebase Admin initialized.
+•	Live Firestore connectivity verified.
+•	Firestore connectivity not yet tested.
+Do not claim successful database connectivity simply because environment variables exist.
+Do not expose private credentials or sensitive configuration values through the health endpoint.
+If Firestore is unavailable, resource endpoints should return a controlled service-unavailable response without breaking authentication, emergency contacts, SOS or PostgreSQL functionality.
+10. ETL preparation
+Prepare the collection specifications for future Python and Pandas ETL integration.
+Do not download external datasets, populate real educational resources or execute an ETL pipeline during this prompt.
+Do not modify the existing PostgreSQL schema, seed data, security policies or Day 4 migration.
+Any proposed database changes must be presented for human approval before implementation.
+11. Testing requirements
+Perform all feasible tests within the available environment.
+Include:
+•	TypeScript compilation.
+•	Production build.
+•	Firebase initialization handling.
+•	Missing Firebase credentials handling.
+•	Authentication requirements for resource endpoints.
+•	Document validation.
+•	Exclusion of synthetic documents.
+•	Exclusion of unpublished documents.
+•	Exclusion of unverified documents.
+•	Rejection of malformed documents.
+•	Bounded query limits.
+•	Error handling when Firestore is unavailable.
+•	Preservation of existing application functionality.
+•	Static inspection for exposed credentials.
+Use isolated fictional fixtures or mocks where live Firestore access is unavailable.
+Clearly distinguish between:
+•	Tests actually executed.
+•	Tests performed using mocks.
+•	Static code inspection.
+•	Tests requiring manual execution.
+•	Tests not yet performed.
+Do not fabricate test results or claim live Firestore integration before credentials have been configured and connectivity has been verified.
+12. Documentation and deliverables
+Create a technical document named FIRESTORE_DESIGN.md containing:
+•	Database purpose.
+•	Collection specifications.
+•	Document structures and data types.
+•	Document ID strategy.
+•	Validation rules.
+•	Query and index requirements.
+•	Security architecture.
+•	Backend integration.
+•	Input and output data.
+•	Planned ETL integration.
+•	Limitations.
+Do not rewrite or overwrite the existing README.md, DEVELOPMENT_LOG.md, AI_EVALUATION.md, DATABASE_DESIGN.md, DATA_DICTIONARY.md, DATABASE_NORMALIZATION.md, SYSTEM_ARCHITECTURE.md, DATA_PIPELINE.md or SPECIFICATIONS (PROMPT_HISTORY).md.
+These documents will be updated manually after human review and testing.
+13. Implementation report
+After completing the implementation, provide a structured report containing:
+1.	Summary of work completed.
+2.	Files created.
+3.	Files modified.
+4.	Dependencies installed.
+5.	Collection specifications.
+6.	API endpoints implemented.
+7.	Firebase configuration requirements.
+8.	Security mechanisms.
+9.	Input and output data.
+10.	Tests executed and actual results.
+11.	Tests still requiring manual verification.
+12.	Known limitations.
+13.	Exact next steps for connecting the existing Firebase project.
+14.	Any decisions requiring human approval.
+Keep the implementation focused on Day 5 Firestore design and integration. Avoid unnecessary file changes, repeated explanations and unrelated features.
+## Prompt 14
+DAY 5: FIRESTORE DESIGN CORRECTIONS AND SECURITY HARDENING
+Continue from the existing Prompt 13 implementation. The human reviewer has provisionally approved the overall Firestore design but identified specific corrections that must be addressed before live database configuration.
+Do not rebuild the application or repeat completed implementation work.
+1. Preserve existing functionality
+Preserve:
+•	All Days 1–4 functionality.
+•	Existing PostgreSQL schema, 12 application tables, relationships and RLS policies.
+•	Supabase authentication.
+•	Emergency contact CRUD and atomic demonstration SOS functionality.
+•	The five Firestore collection names.
+•	The existing 14-field base document contract.
+•	The manually created awareness_articles/demo_awareness_001 document.
+•	Existing Firestore production security rules denying direct client access.
+•	The free Firebase Spark plan.
+Do not enable billing, generate private keys or execute live database writes.
+2. Correct ETL audit log specifications
+Inspect the existing PostgreSQL etl_logs table definition in database/schema.sql.
+Correct FIRESTORE_DESIGN.md so that the planned ETL pipeline uses the actual existing column names, data types, allowed values and constraints.
+In particular, replace records_extracted with records_read.
+Document how records_read, records_valid, records_loaded, records_rejected, processing_duration_ms, status and other required fields will be populated.
+Do not modify the PostgreSQL schema.
+Correct the ETL section heading to clarify that ETL execution is deferred beyond Prompt 13 but remains within the Day 5 roadmap.
+3. Strengthen source verification requirements
+Explicitly distinguish between:
+•	Technical data validation.
+•	Source authenticity verification.
+•	Human publication approval.
+A syntactically valid HTTPS URL or telephone number does not establish authenticity.
+Require human verification against the original institutional source before publication.
+For helplines, human verification must confirm the organization, telephone number, geographical coverage, service purpose and availability.
+For PCOS resources, require reliable medical sources and appropriate medical disclaimers.
+Review optional text_line, access_url and chat_url fields to ensure they cannot introduce unverified contact information.
+Document the verification process without fabricating source checks or changing the existing document contract unnecessarily.
+Propose any additional verification metadata separately for human approval.
+4. Define least-privilege IAM configuration
+Document a separate read-only identity for the SafeStride application backend and a separate identity for the future ETL pipeline.
+Evaluate roles/datastore.viewer for the backend and roles/datastore.user or a narrower appropriate role for ETL.
+Explain the actual permissions and limitations of each proposed role.
+Do not recommend Owner, Editor or broad Firebase administrator permissions for application runtime access.
+Explain that Firebase Admin SDK access is governed by IAM rather than Firestore client security rules.
+Provide secure manual credential configuration instructions without generating, displaying or requesting actual credentials.
+5. Review and correct pagination
+Inspect the actual Firestore query helper and frontend pagination implementation.
+Ensure that:
+•	Invalid documents cannot cause valid subsequent documents to be skipped.
+•	Pagination advances even when an entire fetched page contains invalid documents.
+•	hasMore and nextCursor accurately represent continuation through the underlying query.
+•	Cursor validation checks the correct collection and applicable query filters.
+•	Missing or malformed cursors are rejected safely.
+•	Query execution remains bounded.
+•	Ordering is deterministic when multiple documents share the same last_verified_at timestamp.
+•	The frontend can continue pagination even when a page contains no eligible documents but additional records remain.
+Do not introduce unlimited scanning or unnecessary database reads.
+Add focused automated tests for these cases.
+6. Composite index configuration
+Review the actual Firestore query patterns.
+Create a proposed firestore.indexes.json configuration covering the necessary composite indexes.
+Include the correct collection query scope, fields and ordering.
+Explain which indexes are required by the implemented queries and which are precautionary.
+Do not deploy indexes or claim live index verification.
+Keep the index configuration subject to human approval.
+7. Improve deterministic document IDs
+Review the proposed organization + topic + language document ID strategy.
+Address potential collisions between multiple resources from the same organization covering the same topic and language.
+Propose a stable source-specific identifier, such as a hash derived from a canonical source URL combined with the relevant resource identity and language.
+Ensure future ETL runs can update the same resource without creating duplicates or overwriting unrelated resources.
+Preserve demo_awareness_001 without modification.
+8. Documentation consistency
+Update FIRESTORE_DESIGN.md only where necessary.
+Confirm the following field counts:
+•	awareness_articles: 14 required, 2 optional.
+•	self_defence_resources: 17 required, 1 optional.
+•	pcos_resources: 15 required, 1 optional.
+•	gbv_support_resources: 16 required, 1 optional.
+•	helplines: 17 required, 3 optional.
+Combined design: 79 required and 8 optional field definitions, excluding document IDs.
+Clarify that these are application-level document specifications rather than fixed Firestore columns.
+Correct misleading terminology, including any description of PostgreSQL as containing exclusively private data or a reserved-document rejection list as an allowlist.
+Align timestamp validation documentation with the actual implemented clock-skew tolerance.
+Do not modify the other existing project documentation files.
+9. Focused testing
+Run TypeScript compilation, production build and focused automated tests covering the corrections.
+Include pagination edge cases, malformed optional fields, cursor validation, credential handling and exclusion of ineligible documents.
+Do not repeat unrelated manual tests from previous development days.
+Clearly distinguish actual tests, mocked tests, static inspection and outstanding live tests.
+Do not claim live Firebase connectivity.
+10. Implementation report
+Provide a concise report containing:
+1.	Each identified issue and its resolution.
+2.	Files created or modified.
+3.	IAM roles and permission recommendations.
+4.	Final proposed composite index count.
+5.	Pagination behavior and test results.
+6.	Document ID strategy.
+7.	Corrected ETL audit log mapping.
+8.	Remaining limitations.
+9.	Exact next steps for secure live Firebase configuration.
+10.	Any decisions requiring further human approval.
+Keep changes focused. Do not begin external data extraction, ETL execution, Gemini integration or Day 6 development.
+## Prompt 15
+DAY 5: MULTI-SOURCE ETL PIPELINE DEVELOPMENT
+Continue developing SafeStride from the existing approved Day 5 implementation.
+1. Objective
+Develop a reusable Python and Pandas ETL pipeline that supports multiple external data sources and prepares validated data for PostgreSQL and Firebase Firestore.
+Preserve all existing functionality, database schemas, authentication, emergency contacts, demonstration-mode SOS functionality, Firestore integration and security controls.
+2. Existing Environment
+The following components have been manually configured and verified:
+•	Supabase PostgreSQL with 12 application tables, 129 attributes and 12 relationships.
+•	Firebase Firestore Standard edition in Frankfurt, europe-west3.
+•	Five designed Firestore collections.
+•	20 deployed and enabled composite indexes.
+•	Read-only Firebase service account.
+•	Successful live Firestore connectivity.
+•	Python 3.15.0.
+•	Pandas 3.0.6.
+•	OpenPyXL installed.
+The raw datasets are stored locally in the Git-ignored data/raw/ directory. They are not available in Google AI Studio.
+3. External Datasets
+Dataset A: World Bank Gender-Based Violence Statistics
+Files:
+•	data/raw/violence.csv
+•	data/raw/Metadata.csv
+•	data/raw/Contextual_Indicators.csv
+The main violence.csv dataset contains approximately 45,143 observations and six columns:
+•	Indicator Name
+•	Indicator Code
+•	Country Name
+•	Country Code
+•	Year
+•	Value
+The metadata file contains indicator definitions and measurement information.
+Known issues include missing measurement units, incomplete licensing information, regional aggregates and reporting years before 1990.
+Exclude Contextual_Indicators.csv from the initial transformation unless explicitly approved.
+Dataset B: UNODC Violent and Sexual Crime
+File:
+•	data/raw/data_cts_violent_and_sexual_crime.xlsx
+The workbook contains approximately 34,977 worksheet rows and 13 columns.
+Develop a workbook inspection function that identifies sheet names, header locations, column names, data types, missing values and duplicate observations.
+Do not assume the exact schema or automatically classify all recorded crimes as gender-based violence.
+Distinguish recorded crime counts and rates from survey-based violence prevalence estimates.
+Dataset C: PCOS Clinical Research
+File:
+•	data/raw/PCOS_data_without_infertility.csv
+The dataset contains approximately 541 observations and 45 columns, including 177 PCOS-positive and 364 PCOS-negative observations.
+Known issues include:
+•	Unnecessary unnamed columns.
+•	Missing values.
+•	Numerical values stored as text.
+•	Inconsistent column names.
+•	Patient file numbers.
+•	Sensitive clinical and reproductive information.
+Develop a privacy-conscious local profiling function.
+Do not export patient identifiers or individual clinical records. Do not upload, publish or load this dataset into PostgreSQL or Firestore.
+The original provenance, privacy safeguards and reuse permissions require further human verification.
+Dataset D: Supplementary PCOS Research
+File:
+•	data/raw/PCOS_Clinical_Data.xlsx
+This file contains summarized clinical statistics rather than individual participant observations.
+Treat it as a supplementary research reference. Do not combine it with individual clinical observations or automatically import it.
+4. ETL Architecture
+Develop a modular pipeline supporting:
+•	CSV extraction.
+•	Excel extraction.
+•	JSON extraction.
+•	Dataset profiling.
+•	Column standardization.
+•	Data type conversion.
+•	Missing-value assessment.
+•	Duplicate detection.
+•	Measurement-unit validation.
+•	Reporting-year validation.
+•	Source and licensing verification gates.
+•	Data lineage.
+•	Rejected-record reporting.
+•	Dry-run execution.
+Separate extraction, transformation, validation and loading preparation.
+Use deterministic transformations rather than LLM-generated statistical values.
+Do not fabricate missing data, measurement units, clinical observations, sources or licensing information.
+5. PostgreSQL Mapping
+Review the existing schema before implementing transformations.
+Prepare mappings for the existing tables:
+•	verified_sources
+•	gbv_indicators
+•	gbv_statistics
+•	etl_logs
+Respect existing primary keys, foreign keys, data types, unique constraints, verification requirements and reporting-year restrictions.
+Do not modify the existing PostgreSQL schema.
+Do not combine indicators from different sources solely because their names appear similar.
+Preserve differences in definitions, populations, geographical scope, reporting periods and measurement units.
+Flag schema incompatibilities for human review.
+6. Firestore Resource Pipeline
+Prepare a JSON-based resource validation pipeline for the five existing collections:
+•	awareness_articles
+•	self_defence_resources
+•	pcos_resources
+•	gbv_support_resources
+•	helplines
+Follow the existing FIRESTORE_DESIGN.md and approved validation requirements.
+Require human verification of institutional sources, licensing, publication eligibility, medical information and helpline accuracy.
+Do not generate fictional resources and label them as verified.
+Do not publish or modify the existing synthetic Firestore demonstration document.
+7. Security and Privacy
+The current implementation must operate in local dry-run mode only.
+•	Do not request or expose database credentials.
+•	Do not increase the permissions of the existing Firebase read-only service account.
+•	Do not execute cloud database writes.
+•	Do not use the Supabase service-role key.
+•	Do not transmit raw clinical data to external APIs or LLMs.
+•	Do not include sensitive clinical values or patient identifiers in logs or reports.
+•	Keep raw datasets and potentially sensitive processed outputs excluded from Git.
+•	Preserve all existing .gitignore rules.
+•	Do not overwrite existing firebase.json or firestore.indexes.json.
+8. Required Deliverables
+Create a modular ETL directory containing:
+•	Extraction module.
+•	Transformation module.
+•	Validation module.
+•	Dataset-specific adapters.
+•	Dry-run command-line entry point.
+•	Dependency requirements file.
+•	Automated tests using small synthetic fixtures.
+•	ETL usage documentation.
+•	Data-quality reporting functionality.
+Use relative file paths and provide Windows-compatible execution instructions.
+Do not create replacement datasets to simulate successful processing of the actual files.
+9. Monitoring and Reporting
+Generate local, privacy-safe reports containing:
+•	Dataset name.
+•	Source format.
+•	Records read.
+•	Records valid.
+•	Records rejected.
+•	Records prepared for loading.
+•	Records loaded, which must remain zero in dry-run mode.
+•	Missing-value counts.
+•	Duplicate counts.
+•	Validation failure categories.
+•	Processing duration.
+•	Verification status.
+•	Outstanding human-review requirements.
+Align monitoring terminology with the existing etl_logs schema.
+Clearly distinguish local transformation success from actual database loading.
+10. Testing and Evaluation
+Perform automated tests using synthetic fixtures to verify:
+•	CSV, Excel and JSON extraction.
+•	Missing-value detection.
+•	Duplicate detection.
+•	Invalid numerical values.
+•	Unsupported measurement units.
+•	Reporting-year restrictions.
+•	Source-verification gates.
+•	Privacy-safe reporting.
+•	Dry-run protection against database writes.
+Preserve existing application tests and verify that the React and TypeScript application still builds successfully.
+Do not claim to have tested the actual local datasets because they are unavailable in Google AI Studio.
+11. Final Implementation Report
+Provide:
+1.	Files created.
+2.	Files modified.
+3.	ETL architecture.
+4.	Dataset-specific transformation logic.
+5.	PostgreSQL and Firestore mappings.
+6.	Security and privacy controls.
+7.	Actual automated test results.
+8.	Exact commands for running the pipeline locally.
+9.	Limitations and unresolved issues.
+10.	Proposed next steps requiring human approval.
+Do not proceed to live data loading, schema modifications, additional cloud permissions or Day 6 without my approval.
+Minimize unnecessary token expenditure and avoid regenerating existing application components.
+## Prompt 16
+ETL Pipeline Corrections, Data Quality and Privacy Hardening
+Continue Day 5 of the SafeStride project. Improve the existing Python ETL pipeline developed in Prompt 15 based on human code review and actual local dataset testing.
+Do not rebuild the application or modify unrelated features.
+1. Actual testing results
+The following results were obtained locally using Python 3.15, Pandas 3.0.6 and Openpyxl 3.1.5.
+World Bank dataset:
+•	Records read: 45,143
+•	Structurally valid: 16,476
+•	Rejected: 28,667
+•	Unsupported measurement units: 23,730
+•	Regional aggregates excluded: 4,885
+•	Reporting years outside permitted range: 52
+•	Missing observation values: 0
+•	Exact duplicates: 0
+•	Processing duration: 1,131 milliseconds
+UNODC dataset:
+•	Records read: 34,974
+•	Columns: 13
+•	Header row: 3
+•	Records awaiting human crime classification: 34,974
+•	Missing values: 0
+•	Exact duplicates: 0
+•	Processing duration: 6,339 milliseconds
+PCOS supplementary dataset:
+•	Rows inspected: 15
+•	Columns: 4
+•	Missing p-value cells: 1
+•	Duplicate rows: 0
+•	Processing duration: 11 milliseconds
+•	All rows intentionally excluded from automatic import.
+All six existing automated ETL tests passed locally in 0.136 seconds. The live-write refusal mechanism also passed.
+No actual records have been loaded into PostgreSQL or Firestore.
+2. World Bank adapter corrections
+•	Generate a measurement unit frequency report showing original units, indicator codes, proposed mappings and affected observation counts.
+•	Support only unambiguous mappings to percentage, rate_per_100k, count and index_score.
+•	Do not fabricate measurement units or convert incompatible units without documented justification.
+•	Require indicator-level licensing and source verification before marking observations eligible for loading.
+•	Detect missing or conflicting indicator definitions and metadata.
+•	Do not treat generated fallback definitions as verified definitions.
+•	Replace incomplete hardcoded regional aggregate detection with a configurable, authoritative country classification mechanism.
+•	Continue excluding regional and income aggregates by default.
+•	Continue enforcing the existing reporting year constraints.
+•	Keep Contextual_Indicators.csv excluded. Remove or explicitly reject any contextual-processing flag that implies unsupported functionality.
+3. UNODC adapter corrections
+Generate an aggregate classification report containing distinct combinations and observation counts for:
+•	Indicator
+•	Dimension
+•	Category
+•	Sex
+•	Age
+•	Unit of measurement
+•	Source
+Require explicit human approval of appropriate combinations rather than approving crime categories independently.
+Sexual violence, rape and sexual assault may be considered candidate categories, but must not be automatically approved.
+Preserve demographic and methodological distinctions. Prevent double counting across overlapping categories, totals and subcategories.
+Keep administrative recorded crime statistics separate from survey prevalence statistics.
+Implement local Excel-to-CSV staging for public UNODC data while preserving original workbook filename, worksheet, header row, checksum and conversion lineage.
+Do not silently relabel XLSX files as CSV.
+4. PCOS privacy hardening
+Keep the individual PCOS clinical dataset restricted to authorized local profiling.
+•	Do not upload individual clinical records to PostgreSQL, Firestore, Gemini or external services.
+•	Strengthen identifier detection and use an explicit approved feature allowlist.
+•	Do not describe identifier removal as complete anonymization.
+•	Prevent clinical values from appearing in logs, exceptions, rejected samples or serialized reports.
+•	Suppress potentially identifying small-group statistics in shareable reports.
+•	Distinguish missing values from malformed numerical values.
+•	Report missing or invalid diagnosis labels separately.
+•	Require explicit provenance and reuse-permission confirmation before processing actual individual clinical records.
+•	Use synthetic fixtures for automated privacy testing.
+Keep the supplementary PCOS workbook separate from individual clinical records.
+Normalize formatting tags in supplementary workbook column names without changing research values.
+Do not impute missing p-values or automatically import supplementary research.
+5. PostgreSQL schema compatibility
+Review the actual database/schema.sql before changing ETL mappings.
+Ensure prepared database payloads use the exact existing column names, data types, length restrictions, foreign keys and constraints.
+Specifically review:
+•	verified_sources
+•	gbv_indicators
+•	gbv_statistics
+•	etl_logs
+Separate staging metadata from database insertion fields.
+Prevent silent identifier truncation, natural-key collisions and inconsistent indicator measurement units.
+Ensure all source verification gates apply to the entire load-ready bundle, not only statistical observations.
+Do not modify the existing PostgreSQL schema, migrations or RLS policies.
+6. ETL reporting corrections
+Clearly distinguish:
+•	Records extracted
+•	Records structurally valid
+•	Records rejected for data-quality reasons
+•	Records awaiting human review
+•	Records intentionally excluded by policy
+•	Records prepared for loading
+•	Records actually loaded
+Distinguish successful local processing from successful database loading.
+Do not generate misleading PostgreSQL-compatible ETL log previews for local-only PCOS profiling or incomplete dry runs.
+Validate all relevant ETL log constraints before marking any payload database-compatible.
+Keep records_loaded equal to zero throughout dry-run operations.
+Add dataset-level report reconciliation checks.
+7. Security and scope restrictions
+Preserve the existing dry-run-only architecture.
+Do not enable live database writes.
+Do not request credentials or create privileged service accounts.
+Do not upload raw datasets or generated sensitive reports.
+Preserve all existing Git privacy exclusions.
+Do not modify authentication, SOS functionality, emergency contacts, Firestore security rules, Firestore indexes or unrelated frontend components.
+8. Testing requirements
+Preserve the existing six automated tests and add targeted regression tests for:
+•	Measurement unit mapping
+•	Indicator-level licensing gates
+•	Conflicting metadata
+•	Country and regional aggregate classification
+•	UNODC multidimensional classification
+•	Excel-to-CSV lineage
+•	PostgreSQL payload compatibility
+•	ETL report reconciliation
+•	PCOS privacy and safe exception handling
+•	Prevention of unauthorized database writes
+Use synthetic test fixtures only.
+Clearly distinguish tests actually executed from tests that require the user's local environment.
+9. Required completion report
+Provide a concise report containing:
+1.	Files created and modified.
+2.	Corrections implemented.
+3.	Automated test results.
+4.	Remaining limitations.
+5.	Exact commands for local verification.
+6.	Human approvals still required.
+7.	Confirmation that no database writes were attempted.
+8.	Confirmation that existing application functionality and database schemas were preserved.
+Do not claim that actual datasets have been processed again unless they were genuinely available and processed.
+Implement only the requested corrections. Avoid unnecessary dependencies, excessive code generation and unrelated changes.
+## Prompt 17
+Final ETL Corrections and Controlled Loading Preparation
+1. Objective
+Finalize the SafeStride multi-source ETL pipeline using the actual local dataset results obtained after Prompt 17.
+Make targeted corrections only. Do not redesign the application, introduce unnecessary dependencies, expand the project scope or modify previously completed functionality.
+The objective is to complete the Day 5 ETL requirements and prepare a small, reliable selection of relevant public statistics for controlled database loading.
+2. Actual Local Verification Results
+The updated ETL pipeline was successfully tested locally using Python 3.15, Pandas 3.0.6 and OpenPyXL 3.1.5.
+All nine automated ETL tests passed in 0.440 seconds.
+Actual dataset processing results:
+Metric	World Bank	UNODC	PCOS Supplementary
+Records extracted	45,143	34,974	15
+Structurally valid	20,546	0	15
+Data-quality rejections	19,712	0	0
+Awaiting human review	20,546	34,974	0
+Policy exclusions	4,885	0	15
+Prepared for loading	0	0	0
+Loaded	0	0	0
+Processing duration (ms)	1,771	6,851	13
+Total records extracted: 80,132.
+Total processing duration: 8,635 milliseconds.
+All processing was performed locally in dry-run mode.
+3. World Bank Measurement Unit Corrections
+The actual measurement-unit report identified legitimate measurement units that remain unsupported.
+Implement explicit and conservative mappings for:
+•	Per 100,000 female population → rate_per_100k
+•	Per 100,000 male population → rate_per_100k
+•	Rate per 100,000 population → rate_per_100k
+•	% of women ages 20-24 → percentage
+•	% of women ages 15-49 → percentage
+Support equivalent unambiguous variations without introducing unrestricted keyword-based guessing.
+Preserve the original measurement unit, population denominator, age range and sex information in staging metadata and applicable existing PostgreSQL fields.
+Do not silently remove demographic information.
+Maintain the existing reporting-year restrictions, country classification controls, duplicate detection and source verification requirements.
+Distinguish unsupported but potentially legitimate units awaiting human review from genuinely invalid data.
+4. World Bank Indicator Relevance
+Not every indicator in the World Bank violence dataset is directly relevant to SafeStride.
+Implement a configurable indicator allowlist using exact indicator codes.
+Prioritize:
+•	Physical and sexual violence against women.
+•	Intimate partner violence.
+•	Non-partner sexual violence.
+•	Child marriage.
+•	Domestic violence.
+•	Relevant legal and institutional protections for women.
+For the initial controlled loading demonstration, prioritize the following confirmed indicator codes:
+•	SG.VAW.1549.ME.ZS
+•	SG.VAW.1549.LT.ME.ZS
+Additional indicators must be selected through human review of the actual measurement-unit report and source metadata.
+Do not automatically classify suicide, general homicide, sexual behaviour or attitudes toward violence as direct measures of gender-based violence prevalence.
+Keep different methodologies and indicator definitions separate.
+Records outside the approved indicator selection must be reported as policy exclusions rather than invalid data.
+Do not invent indicator codes, source metadata or licensing information.
+5. UNODC Source-Specific Classification
+The actual UNODC classification report contains multiple source labels, while the current approval mechanism uses only six fields.
+Update the approval mechanism to require the following seven fields:
+1.	Indicator
+2.	Dimension
+3.	Category
+4.	Sex
+5.	Age
+6.	Unit of measurement
+7.	Source
+Do not approve records from a different source simply because the other six fields match.
+Prioritize female-specific observations relating to:
+•	Victims of sexual violence.
+•	Sexual violence involving intimate partners or family members.
+•	Female victims of serious assault involving intimate partners or family members, subject to human classification approval.
+Preserve the distinction between recorded offences and recorded victims.
+Do not present all-sex statistics as women-specific statistics.
+Maintain separation between administrative recorded-crime statistics and survey-based prevalence estimates.
+Prevent double counting across overlapping categories, demographic totals and source records. Do not add counts to rates or combine overlapping population groups.
+Preserve the existing audited XLSX-to-CSV staging workflow, original workbook checksum, staged CSV checksum, worksheet name and header-row information.
+Ensure rejected-row references correspond to the actual Excel worksheet row numbers where applicable.
+6. PCOS Supplementary and Clinical Privacy
+The supplementary workbook report shows that normalized column names still contain HTML bold tags.
+Correct header normalization so that:
+•	<b>Variable</b> becomes Variable.
+•	<b>Control</b> becomes Control.
+•	<b>PCOS</b> becomes PCOS.
+•	<b>p value</b> becomes p value.
+Preserve original header names in lineage metadata.
+Do not modify original cell values, impute the missing p-value or combine supplementary research with individual clinical observations.
+Maintain the existing clinical provenance and reuse-permission gates.
+Continue prohibiting individual clinical record uploads to PostgreSQL and Firestore.
+Ensure small-cell suppression applies to potentially identifying clinical aggregate counts, including complementary disclosure risks.
+Do not process actual individual clinical datasets in the AI Studio environment.
+7. Controlled PostgreSQL Loading Preparation
+Prepare a minimal, reviewable loading approach compatible with the existing PostgreSQL schema.
+The relevant tables are:
+•	verified_sources
+•	gbv_indicators
+•	etl_logs
+•	gbv_statistics
+Validate the exact database column names, data types, text lengths, numeric precision, required fields, unique constraints and foreign-key relationships against database/schema.sql.
+Ensure the future loading sequence correctly resolves source, indicator and ETL log identifiers before inserting statistical observations.
+Provide a transaction-based loading approach that prevents partial imports and duplicate records.
+Any future successful loading operation must record the actual number of inserted observations in etl_logs.
+Dry-run reports must remain separate from successful database-loading events.
+Provide a reviewable SQL template or loading plan for a small approved dataset selection.
+Do not generate executable inserts using invented data or unverified sources.
+Do not execute database writes, introduce privileged credentials, change RLS policies or modify the database schema.
+8. Regression Testing
+Preserve the existing nine automated ETL tests.
+Add targeted regression coverage for:
+•	The corrected World Bank measurement units.
+•	Preservation of demographic information.
+•	Indicator relevance filtering.
+•	Seven-field UNODC source-specific approval.
+•	PCOS HTML header normalization.
+•	Database payload and foreign-key validation.
+•	Continued prevention of unauthorized database writes.
+Use synthetic fixtures only.
+Run the complete ETL test suite and report the actual results.
+Perform TypeScript compilation and application build checks to ensure existing application functionality remains unaffected.
+9. Final Completion Report
+Provide a concise completion report containing:
+1.	Files modified.
+2.	Corrections implemented.
+3.	Automated test results and execution duration.
+4.	Remaining limitations.
+5.	Exact local commands required to generate the final dataset reports.
+6.	Required JSON formats for indicator allowlists, indicator verification manifests and seven-field UNODC approvals.
+7.	Recommended controlled PostgreSQL loading procedure.
+8.	Confirmation that no database writes occurred.
+9.	Confirmation that existing application features, database schema, Firestore architecture and privacy protections remain unchanged.
+Do not claim that actual local datasets were tested in AI Studio.
+Keep the implementation focused, efficient and appropriate for an academic database technologies project.
+Do not introduce unrelated features or architectural changes.
+## Prompt 18
+Final Day 5 Firestore Resource Integration
+Complete the remaining Firestore resource integration for SafeStride without redesigning the application.
+1.	Prepare five JSON resource files, containing one educational resource per collection:
+o	awareness_articles
+o	self_defence_resources
+o	pcos_resources
+o	gbv_support_resources
+o	helplines
+2.	Use official institutional sources, preferably WHO, NHS and Germany's Hilfetelefon. Provide original summaries, source URLs and appropriate medical and safety disclaimers.
+3.	Follow the existing FIRESTORE_DESIGN.md and Python ETL validation requirements exactly. Do not invent source information or mark resources as human-verified before approval.
+4.	Prepare a controlled loading procedure for the five resources after human verification. Preserve deterministic document IDs, duplicate prevention and audit reporting.
+5.	Keep Firestore security rules unchanged. Do not grant write permissions to the existing API reader service account.
+6.	Preserve the existing unpublished demonstration document.
+7.	Do not modify the PostgreSQL schema, existing 325 World Bank observations, authentication, SOS functionality or personal health records.
+8.	Run the existing automated tests, TypeScript checks and production build. Do not repeat unrelated manual tests.
+9.	Provide a completion report containing:
+o	Files created and modified.
+o	Resource titles and official source URLs.
+o	Validation results.
+o	Execution time.
+o	Exact local commands for reviewing, validating and loading the five documents.
+o	Outstanding verification requirements and limitations.
+Do not execute live database writes or claim that resources have been published. Human approval must occur before loading.

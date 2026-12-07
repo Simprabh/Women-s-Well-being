@@ -431,3 +431,867 @@ The implementation demonstrated how data moves from the application frontend thr
 Practical testing demonstrated CRUD operations, persistent database storage, relational integrity, user-specific data retrieval and atomic transaction rollback.
 
 The external ETL pipeline remains scheduled for Day 5, while comprehensive security and simultaneous concurrency testing remain outstanding.
+# Day 5 – External ETL Pipeline and NoSQL Data Integration
+
+**Implementation dates:** December 6–7, 2026
+
+## 1. Overview
+
+Day 5 extended the existing SafeStride internal application data pipeline by introducing an external Extract, Transform and Load (ETL) pipeline.
+
+The external ETL pipeline supports the collection, processing, validation and controlled loading of external statistical datasets and public educational resources.
+
+Python, Pandas and Openpyxl were used to process external datasets, while PostgreSQL and Firebase Firestore were used as complementary database technologies.
+
+The existing internal application pipelines implemented during Days 1–4 were preserved.
+
+## 2. External ETL Objectives
+
+The main objectives of the external ETL pipeline are to:
+
+- Extract data from external sources.
+- Process CSV, JSON and Excel files.
+- Identify missing values and duplicate records.
+- Standardize statistical measurement units.
+- Preserve demographic and geographical classifications.
+- Maintain source information and data provenance.
+- Validate database compatibility.
+- Protect sensitive clinical information.
+- Require human approval before database loading.
+- Generate structured ETL monitoring reports.
+- Support controlled PostgreSQL and Firestore integration.
+
+## 3. External Data Sources
+
+| Data source | Dataset | Format | Intended destination |
+|---|---|---|---|
+| World Bank Gender Data Portal | Violence-related statistical observations | CSV | PostgreSQL |
+| World Bank Gender Data Portal | Indicator metadata | CSV | PostgreSQL source and indicator information |
+| UNODC Data Portal | Violent and sexual crime statistics | XLSX | PostgreSQL, pending approval |
+| Published PCOS research | Supplementary clinical research data | XLSX | Local research reference |
+| Public PCOS dataset | Individual clinical observations without infertility | CSV | Local analysis, pending approval |
+| Official health and support organizations | Public educational resources and helplines | JSON | Firebase Firestore |
+
+### 3.1 World Bank Gender Data Portal
+
+Source:
+
+https://genderdata.worldbank.org/en/topics/violence
+
+The World Bank dataset provides statistical information relating to violence against women and other gender-related indicators.
+
+The primary statistical file contains 45,143 observations.
+
+The associated metadata file provides additional information about statistical indicators, definitions, measurement units and sources.
+
+### 3.2 UNODC Data Portal
+
+Source:
+
+https://data.unodc.org/datareport/violent-offences
+
+The UNODC dataset contains 34,974 observations relating to recorded violent and sexual crime.
+
+The dataset includes country information, statistical categories, demographic classifications, reporting years, measurement units and reporting sources.
+
+Recorded crime statistics must not be interpreted as direct estimates of the actual prevalence of violence because reporting practices and underreporting can affect the recorded values.
+
+### 3.3 Supplementary PCOS Clinical Data
+
+Source:
+
+https://plos.figshare.com/articles/dataset/Basic_clinical_data_for_Control_and_PCOS_groups_/19240190
+
+The supplementary dataset contains 15 aggregate clinical research records.
+
+The dataset was retained as local research reference material.
+
+It was not imported into the application's personal PCOS symptom tracking tables.
+
+### 3.4 Individual PCOS Clinical Dataset
+
+Candidate source:
+
+https://github.com/Tejaganipisetty/Clinical_Agent_SVM_PCOD/blob/main/PCOS_data_without_infertility.csv
+
+The individual clinical dataset was identified as a potential source for future PCOS analysis.
+
+However, its original provenance, reuse permissions and privacy requirements require further verification.
+
+The dataset was not approved for individual-level processing or database publication during Day 5.
+
+### 3.5 Public Educational Resources
+
+The following organizations were identified as candidate sources for Firestore educational resources:
+
+| Organization | Proposed resource |
+|---|---|
+| World Health Organization | Violence awareness |
+| World Health Organization | Personal safety education |
+| National Health Service | PCOS educational information |
+| United Kingdom Government | Domestic abuse support information |
+| Hilfetelefon Gewalt gegen Frauen | German national violence support helpline |
+
+Candidate source identification does not automatically establish publication approval.
+
+## 4. External ETL Architecture
+
+```mermaid
+flowchart TD
+    A[World Bank CSV] --> E[Python Extraction]
+    B[UNODC Excel] --> E
+    C[PCOS Research Data] --> E
+    D[Educational Resource JSON] --> E
+
+    E --> F[Local Raw Data]
+    F --> G[Transformation and Standardization]
+    G --> H[Data Quality Validation]
+    H --> I[Source and Privacy Review]
+
+    I --> J{Human Approval}
+
+    J -->|Not Approved| K[Hold or Exclude]
+    J -->|Approved| L[Controlled Loading Plan]
+
+    L --> M[(PostgreSQL)]
+    L --> N[(Firebase Firestore)]
+
+    M --> O[Statistical Queries and Analysis]
+    N --> P[Educational Resource Retrieval]
+
+    O --> Q[SafeStride Application]
+    P --> Q
+
+    H --> R[ETL Processing Reports]
+    L --> R
+    M --> S[Database Import Audit]
+```
+
+The architecture separates data processing from database publication.
+
+A record can be structurally valid but still require source verification, statistical approval or privacy review before loading.
+
+The Firestore automated loading branch represents an implemented loading mechanism that was not executed against the live database during Day 5.
+
+The live Firestore demonstration was completed through manual document publication.
+
+## 5. Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | External data processing |
+| Pandas | Tabular data extraction, transformation and analysis |
+| Openpyxl | Excel workbook processing |
+| JSON | Structured resource files and processing reports |
+| PostgreSQL | Relational statistical data storage |
+| Supabase | Hosted PostgreSQL database and authentication |
+| Firebase Firestore | NoSQL educational resource storage |
+| Firebase Admin SDK | Backend Firestore connectivity |
+| Node.js and Express | Application API and resource retrieval |
+| GitHub | Version control |
+| VS Code | Local development environment |
+
+The local Python environment used during Day 5 included Python 3.15.0, Pandas 3.0.6 and Openpyxl 3.1.5.
+
+## 6. ETL Project Structure
+
+The ETL implementation is organized into reusable processing components.
+
+```text
+etl/
+├── __init__.py
+├── models.py
+├── extract.py
+├── transform.py
+├── validate.py
+├── report.py
+├── cli.py
+├── load_plan.py
+├── controlled_firestore_loader.py
+├── requirements.txt
+├── README.md
+├── adapters/
+│   ├── __init__.py
+│   ├── world_bank_gbv.py
+│   ├── unodc_crime.py
+│   ├── pcos_clinical.py
+│   ├── pcos_supplementary.py
+│   └── firestore_resources.py
+├── resources/
+│   ├── awareness_articles.json
+│   ├── self_defence_resources.json
+│   ├── pcos_resources.json
+│   ├── gbv_support_resources.json
+│   └── helplines.json
+└── tests/
+    ├── __init__.py
+    └── test_etl_pipeline.py
+```
+
+### 6.1 Component Responsibilities
+
+| Component | Responsibility |
+|---|---|
+| models.py | Defines ETL data structures |
+| extract.py | Reads external files |
+| transform.py | Standardizes extracted values |
+| validate.py | Applies structural and data quality checks |
+| report.py | Generates structured processing reports |
+| cli.py | Provides command-line execution |
+| load_plan.py | Prepares controlled database loading plans |
+| controlled_firestore_loader.py | Prepares and controls Firestore document loading |
+| adapters/ | Implements dataset-specific processing |
+| resources/ | Stores candidate educational resources |
+| tests/ | Contains automated ETL tests |
+
+## 7. Local Data Organization
+
+External datasets were organized separately from the application source code.
+
+```text
+data/
+├── raw/
+│   ├── violence.csv
+│   ├── Metadata.csv
+│   ├── Contextual_Indicators.csv
+│   ├── data_cts_violent_and_sexual_crime.xlsx
+│   ├── PCOS_Clinical_Data.xlsx
+│   └── PCOS_data_without_infertility.csv
+└── processed/
+```
+
+The contextual indicators file was retained locally but was excluded from the approved Day 5 ETL processing scope.
+
+The following directories and generated files were excluded from GitHub through the Git ignore configuration:
+
+```gitignore
+data/raw/
+data/processed/
+etl/output/
+etl/reports/
+__pycache__/
+*.pyc
+.venv/
+```
+
+This separation reduces the risk of publishing sensitive clinical data, unauthorized datasets and unnecessary generated files.
+
+## 8. Extract Stage
+
+The extraction stage reads external data from CSV, JSON and Excel files.
+
+The extraction process supports:
+
+- Configurable file paths.
+- CSV parsing.
+- JSON document parsing.
+- Excel worksheet identification.
+- Excel header-row detection.
+- Preservation of original column names.
+- Source file identification.
+- Record-count monitoring.
+- Source file checksums where applicable.
+
+The original external datasets are retained separately from transformed records.
+
+This supports reproducibility and prevents unnecessary modification of the original source files.
+
+### 8.1 General Extraction Results
+
+| Dataset | Extracted records |
+|---|---:|
+| World Bank violence statistics | 45,143 |
+| UNODC violent and sexual crime statistics | 34,974 |
+| Supplementary PCOS clinical data | 15 |
+| **Total** | **80,132** |
+
+The total excludes the contextual indicators file, individual PCOS clinical observations and educational resource JSON candidates.
+
+The 80,132 records represent the three datasets processed during general ETL dry-run testing.
+
+## 9. Transform Stage
+
+The transformation stage converts extracted records into standardized structures suitable for validation and controlled database loading.
+
+### 9.1 General Transformations
+
+The transformation process includes:
+
+- Standardization of numerical values.
+- Normalization of column names.
+- Standardization of supported measurement units.
+- Preservation of geographical identifiers.
+- Preservation of demographic classifications.
+- Normalization of source URLs.
+- Preparation of database-compatible field names.
+- Separation of database payloads from staging metadata.
+- Generation of deterministic resource identifiers.
+
+### 9.2 World Bank Transformations
+
+World Bank statistical observations are combined with indicator metadata using the indicator code.
+
+| External attribute | Target attribute or purpose |
+|---|---|
+| Indicator Name | Statistical indicator name |
+| Indicator Code | Statistical indicator code |
+| Country Name | Geographical region name |
+| Country Code | Geographical identifier |
+| Year | Observation year |
+| Value | Statistical observation value |
+| Metadata definition | Statistical indicator description |
+| Metadata unit | Standardized measurement unit |
+| Metadata source | Source provenance |
+| Metadata demographic information | Age and sex classification |
+
+Foreign key identifiers are resolved during controlled database loading rather than being invented during transformation.
+
+### 9.3 Measurement-Unit Standardization
+
+The ETL implementation supports standardized measurement units compatible with the existing PostgreSQL schema.
+
+| Original measurement unit | Standardized unit |
+|---|---|
+| Percentage | percentage |
+| Percentage of women within a specified age group | percentage |
+| Per 100,000 population | rate_per_100k |
+| Per 100,000 female population | rate_per_100k |
+| Per 100,000 male population | rate_per_100k |
+| Count | count |
+| Index score | index_score |
+
+The original denominator and demographic classification must be preserved through statistical attributes and staging metadata.
+
+For example, a rate per 100,000 female population must not be interpreted as a rate per 100,000 total population.
+
+Unsupported or ambiguous measurement units are held for human review.
+
+### 9.4 UNODC Transformations
+
+The UNODC adapter preserves the following statistical classifications:
+
+- Indicator.
+- Dimension.
+- Category.
+- Sex.
+- Age.
+- Unit of measurement.
+- Reporting source.
+
+The adapter also preserves country identifiers, reporting years and statistical values.
+
+Recorded offences and recorded victims are treated as different statistical concepts.
+
+Administrative crime statistics are maintained separately from survey-based violence prevalence estimates.
+
+Overlapping totals and disaggregated statistical categories must not be combined without appropriate review.
+
+### 9.5 Supplementary PCOS Transformations
+
+The supplementary PCOS adapter normalizes column names and removes unnecessary formatting tags.
+
+The original column information is preserved for traceability.
+
+Clinical research values are not modified or imputed.
+
+The dataset remains separate from individual clinical records and personal PCOS symptom tracking data.
+
+## 10. Validate Stage
+
+The validation stage determines whether transformed records satisfy the applicable structural, statistical and database requirements.
+
+| Validation category | Validation requirement |
+|---|---|
+| Required fields | Mandatory attributes must be available |
+| Numerical values | Values must be valid numerical observations |
+| Percentage values | Values must remain within the permitted percentage range |
+| Reporting years | Years must satisfy configured validation limits |
+| Measurement units | Units must match supported statistical classifications |
+| Duplicate records | Duplicate statistical observations must be identified |
+| Geographical classification | Country and aggregate classifications must be reviewed |
+| Demographic classification | Age and sex categories must be preserved |
+| Source verification | Approved source information must be available |
+| Database compatibility | Values must satisfy database types and constraints |
+| Privacy | Sensitive individual clinical data must be protected |
+| Publication approval | Public resources must receive human approval |
+
+Structural validation does not establish factual accuracy or permission to redistribute a dataset.
+
+These requirements are assessed separately.
+
+## 11. ETL Record Classification
+
+The ETL reporting structure distinguishes different record outcomes.
+
+| Metric | Definition |
+|---|---|
+| records_extracted | Number of records read from the external source |
+| records_structurally_valid | Number of records satisfying applicable structural requirements |
+| records_rejected_data_quality | Records rejected because of identified data quality failures |
+| records_awaiting_human_review | Records requiring additional classification or approval |
+| records_excluded_by_policy | Records excluded because of scope, privacy or publication restrictions |
+| records_prepared_for_loading | Records approved and prepared for controlled loading |
+| records_loaded | Records successfully inserted into the target database |
+
+These categories are not all mutually exclusive.
+
+For example, a structurally valid record can also be awaiting human approval.
+
+Record-count reconciliation is used to check whether processing outcomes are consistent with the number of extracted records.
+
+Dry-run processing and actual database loading are reported separately.
+
+## 12. ETL Development and Validation Improvements
+
+The initial ETL implementation required several corrective improvements following actual dataset processing.
+
+| World Bank processing stage | Structurally valid observations |
+|---|---:|
+| Initial ETL implementation | 16,476 |
+| First major corrective implementation | 20,546 |
+| Final corrective implementation | 40,206 |
+
+The final structurally valid observation count increased by 23,730 compared with the initial implementation.
+
+The relative increase was approximately 144.03%.
+
+This improvement resulted from expanded measurement-unit support and changes in record classification.
+
+It does not establish that the accuracy of the original external dataset improved.
+
+## 13. Final General ETL Dry-Run Results
+
+| Metric | World Bank | UNODC | PCOS Supplementary |
+|---|---:|---:|---:|
+| Records extracted | 45,143 | 34,974 | 15 |
+| Structurally valid | 40,206 | 0 | 15 |
+| Data quality rejections | 52 | 0 | 0 |
+| Awaiting human review | 40,206 | 34,974 | 0 |
+| Policy exclusions | 4,885 | 0 | 15 |
+| Prepared for loading | 0 | 0 | 0 |
+| Records loaded | 0 | 0 | 0 |
+| Processing duration | 2,356 ms | 13,084 ms | 14 ms |
+
+The combined processing duration was 15,454 milliseconds.
+
+No database records were inserted during these general dry runs.
+
+The UNODC observations were held pending statistical approval rather than being classified as inaccurate.
+
+The supplementary PCOS observations were excluded from database loading because they were designated as local research reference material.
+
+## 14. Human Approval Stage
+
+Before external records can be prepared for database loading, the following requirements must be considered:
+
+- Statistical relevance to SafeStride.
+- Original source identification.
+- Source verification.
+- Dataset reuse permission.
+- Measurement-unit accuracy.
+- Demographic classification.
+- Geographical classification.
+- Privacy requirements.
+- Database compatibility.
+- Publication suitability.
+
+The approval stage prevents technically valid but inappropriate or unauthorized records from being published automatically.
+
+During Day 5, two World Bank indicators were selected for controlled PostgreSQL loading.
+
+UNODC and individual PCOS dataset loading were deferred.
+
+## 15. Controlled PostgreSQL Loading
+
+The PostgreSQL loading process uses the existing normalized relational database architecture.
+
+### 15.1 Target Tables
+
+| PostgreSQL table | Purpose |
+|---|---|
+| verified_sources | Stores source and verification information |
+| gbv_indicators | Stores statistical indicator definitions |
+| etl_logs | Stores import monitoring and processing information |
+| gbv_statistics | Stores statistical observations |
+
+### 15.2 Relational Loading Workflow
+
+```mermaid
+flowchart TD
+    A[Approved Statistical Records] --> B[Validate Database Payload]
+    B --> C[Prepare Transaction]
+    C --> D[Resolve Verified Source]
+    D --> E[Resolve Statistical Indicator]
+    E --> F[Create ETL Log]
+    F --> G[Insert Statistical Observations]
+    G --> H{Transaction Successful?}
+    H -->|Yes| I[Update Actual Loaded Counts]
+    I --> J[Commit Transaction]
+    H -->|No| K[Rollback Transaction]
+    J --> L[Verify Database Results]
+```
+
+The loading procedure is designed to preserve foreign key relationships and prevent partial imports.
+
+The actual number of inserted observations must be recorded rather than assuming that every prepared observation was successfully loaded.
+
+### 15.3 Approved World Bank Indicators
+
+| Indicator code | Statistical meaning |
+|---|---|
+| SG.VAW.1549.ME.ZS | Intimate partner violence experienced during the previous 12 months among ever-partnered women aged 15–49 |
+| SG.VAW.1549.LT.ME.ZS | Lifetime intimate partner violence among ever-partnered women aged 15–49 |
+
+The indicators represent different reference periods and must not be combined as though they measure the same statistical outcome.
+
+### 15.4 Actual PostgreSQL Import Results
+
+The approved observations were loaded through two controlled SQL imports.
+
+| Import batch | Selected | Loaded | Rejected |
+|---|---:|---:|---:|
+| Previous 12 months prevalence | 163 | 163 | 0 |
+| Lifetime prevalence | 162 | 162 | 0 |
+| **Total** | **325** | **325** | **0** |
+
+Both imports were reported as successful following execution in Supabase.
+
+Selected batch loading success rate:
+
+```text
+Loading success rate = (Loaded records / Selected records) x 100
+
+Loading success rate = (325 / 325) x 100
+
+Loading success rate = 100%
+```
+
+This success rate applies only to the selected and approved observations.
+
+It does not represent the percentage of all World Bank observations imported.
+
+No additional PostgreSQL application tables were required.
+
+## 16. Firestore Resource ETL Pipeline
+
+Firestore is used to store public educational resources rather than private user information.
+
+The resource ETL pipeline supports the preparation and validation of JSON documents.
+
+### 16.1 Resource Collection Mapping
+
+| Resource file | Firestore collection |
+|---|---|
+| awareness_articles.json | awareness_articles |
+| self_defence_resources.json | self_defence_resources |
+| pcos_resources.json | pcos_resources |
+| gbv_support_resources.json | gbv_support_resources |
+| helplines.json | helplines |
+
+### 16.2 Resource Processing Workflow
+
+```mermaid
+flowchart TD
+    A[Official Resource Sources] --> B[Prepare Candidate JSON]
+    B --> C[Structural Validation]
+    C --> D[Source and Content Review]
+    D --> E{Human Approval}
+    E -->|Not Approved| F[Retain Unpublished Candidate]
+    E -->|Approved| G[Prepare Controlled Loading Plan]
+    G --> H[Authorized Database Publication]
+    H --> I[(Firestore)]
+    I --> J[Authenticated Backend API]
+    J --> K[SafeStride Educational Pages]
+```
+
+The automated loading mechanism requires separate writer credentials and explicit execution authorization.
+
+The application backend uses read-only Firestore credentials and cannot publish resources through its retrieval API.
+
+### 16.3 Resource Validation Requirements
+
+A published resource must satisfy the applicable document schema and publication requirements.
+
+| Attribute | Required publication value |
+|---|---|
+| is_published | true |
+| is_synthetic | false |
+| verification_status | verified |
+
+The ETL approval process also requires explicit human verification before automated loading.
+
+Source URLs, document identifiers, required fields and verification timestamps are validated.
+
+### 16.4 Candidate Resource Validation Results
+
+| Metric | Reported result |
+|---|---:|
+| Candidate documents | 5 |
+| Structurally valid documents | 5 |
+| Automatically approved documents | 0 |
+| Documents blocked pending approval | 5 |
+| Documents automatically loaded | 0 |
+
+These results were reported by Google AI Studio.
+
+The candidate documents were not automatically published.
+
+## 17. Actual Firestore Publication and Retrieval
+
+To demonstrate live NoSQL database integration, one public helpline document was manually created in Firebase Firestore.
+
+| Attribute | Value |
+|---|---|
+| Collection | helplines |
+| Title | Hilfetelefon – Violence against Women |
+| Country | Germany |
+| Telephone number | 116 016 |
+| Language | English |
+| Category | national_hotline |
+| Publication status | Published |
+| Verification status | Marked as verified |
+| Synthetic classification | False |
+
+Official source:
+
+https://www.hilfetelefon.de/en.html
+
+The document was manually entered through the Firebase console.
+
+It was subsequently retrieved successfully through the SafeStride GBV Support page.
+
+### 17.1 Actual Live Retrieval Pipeline
+
+```mermaid
+sequenceDiagram
+    participant H as Human Administrator
+    participant F as Firebase Firestore
+    participant U as Authenticated User
+    participant A as SafeStride API
+
+    H->>F: Manually publish helpline document
+    U->>A: Request helpline resources
+    A->>A: Validate Supabase authentication
+    A->>F: Retrieve eligible documents
+    F-->>A: Return helpline document
+    A->>A: Validate publication and document fields
+    A-->>U: Display helpline information
+```
+
+The successful retrieval demonstrated that the application could access live Firestore documents through its authenticated backend.
+
+The automated Firestore loader was not used for this publication.
+
+No automated Firestore loading success was recorded.
+
+The remaining four candidate resources were not published.
+
+## 18. ETL Monitoring and Audit Trail
+
+The existing etl_logs table supports monitoring of compatible database loading operations.
+
+| Monitoring information | Purpose |
+|---|---|
+| Source information | Identifies the external dataset |
+| Source format | Identifies the supported input format |
+| Target store | Identifies the intended database |
+| Records read | Records the number of extracted observations |
+| Records valid | Records the applicable valid record count |
+| Records loaded | Records actual successful database inserts |
+| Records rejected | Records the applicable rejected record count |
+| Processing duration | Measures processing performance |
+| Processing status | Identifies the operation outcome |
+| Error information | Supports troubleshooting |
+| Start and completion timestamps | Supports operational traceability |
+
+The external ETL pipeline also generates more detailed local JSON reports.
+
+These reports distinguish structural validity, data quality failures, policy exclusions and records awaiting approval.
+
+Not every local processing report is directly compatible with the existing etl_logs table.
+
+For example, local Excel processing and dry-run operations must not be recorded as successful database imports.
+
+The manually published Firestore helpline was not treated as an automated ETL loading operation.
+
+## 19. Data Provenance and Traceability
+
+Data provenance identifies where external information originated and how it was processed.
+
+The pipeline preserves relevant information such as:
+
+- Original dataset source.
+- Original statistical indicator code.
+- Original statistical definition.
+- Original measurement unit.
+- Country and demographic classification.
+- Source file information.
+- Excel worksheet and row references where applicable.
+- Source file checksums where applicable.
+- Verification information.
+- Processing reports.
+- Database import records.
+
+The relational database connects statistical observations to source information, indicator definitions and ETL monitoring records through foreign key relationships.
+
+This allows statistical observations to be traced back to their approved source and loading operation.
+
+## 20. Privacy and Security Controls
+
+The external ETL pipeline maintains the following privacy and security controls:
+
+- Raw datasets are stored separately from application source code.
+- Raw datasets and generated reports are excluded from GitHub.
+- Individual clinical data requires provenance and reuse approval.
+- Unnecessary clinical identifiers are excluded from approved analysis.
+- Identifier removal is not treated as complete anonymization.
+- Sensitive aggregate health statistics are subject to small-cell suppression.
+- Private user information remains in PostgreSQL.
+- Public educational information is stored in Firestore.
+- Firestore client access is denied.
+- Backend Firestore access uses restricted read-only IAM permissions.
+- Database credentials are not embedded in source code.
+- Human approval is required before external data publication.
+- Fictional resources are excluded from the live resource catalogue.
+
+The individual PCOS dataset was not processed or uploaded during Day 5.
+
+## 21. Local ETL Execution Commands
+
+The following commands document the general dry-run operations supported by the implemented pipeline.
+
+### 21.1 World Bank Dataset
+
+```bash
+python -m etl.cli --dataset world_bank_gbv --input data/raw/violence.csv --metadata data/raw/Metadata.csv --report-out etl/reports/world_bank_dry_run.json
+```
+
+### 21.2 UNODC Dataset
+
+```bash
+python -m etl.cli --dataset unodc_crime --input data/raw/data_cts_violent_and_sexual_crime.xlsx --stage-csv-out data/processed/unodc_staged.csv --report-out etl/reports/unodc_dry_run.json
+```
+
+### 21.3 Supplementary PCOS Dataset
+
+```bash
+python -m etl.cli --dataset pcos_supplementary --input data/raw/PCOS_Clinical_Data.xlsx --report-out etl/reports/pcos_supplementary_profile.json
+```
+
+### 21.4 Automated ETL Testing
+
+```bash
+python -m unittest discover -s etl/tests -v
+```
+
+### 21.5 Firestore Candidate Loading Plan
+
+```bash
+python -m etl.controlled_firestore_loader --resources-dir etl/resources --plan-out etl/reports/firestore_batch_loading_plan.json
+```
+
+The Firestore loading-plan command does not authorize live database writes.
+
+Unapproved candidates must remain blocked from executable loading.
+
+These commands are retained for documentation and reproducibility. Completed Day 5 tests and imports do not need to be repeated.
+
+## 22. ETL Testing and Evaluation
+
+| Test or verification | Result |
+|---|---|
+| CSV extraction | Passed |
+| Excel extraction | Passed |
+| JSON resource validation | Passed, AI-reported |
+| World Bank metadata integration | Passed |
+| Measurement-unit standardization | Improved through corrective development |
+| Record-count reconciliation | Passed in final general dry runs |
+| Independent Python ETL testing after Prompt 18 | 11/11 passed |
+| Latest Python ETL automated tests | 12/12 passed, AI-reported |
+| Latest Firestore automated tests | 10/10 passed, AI-reported |
+| Controlled PostgreSQL imports | 325 records loaded |
+| Live Firestore connectivity | Verified |
+| Live helpline retrieval | Passed |
+| Unpublished fictional resource exclusion | Passed |
+| Automated live Firestore loading | Not executed |
+| Individual clinical dataset processing | Deferred |
+
+Automated test results reported by Google AI Studio are distinguished from independently reproduced tests and practical database verification.
+
+## 23. Internal and External Data Pipeline Comparison
+
+| Comparison | Internal Application Pipeline | External ETL Pipeline |
+|---|---|---|
+| Data source | User input and application records | External datasets and public resources |
+| Processing technology | Node.js, Express and PostgreSQL | Python, Pandas and Openpyxl |
+| Authentication | Supabase Authentication | Controlled administrative processing |
+| Main processing | Validation and CRUD operations | Extraction, transformation and validation |
+| Database destination | PostgreSQL | PostgreSQL and Firestore |
+| Main purpose | Operational application functionality | External data integration and analysis |
+| Execution pattern | User-triggered operations | Controlled batch processing |
+| Approval | User authorization and database policies | Human source and publication approval |
+| Monitoring | Application and database operations | ETL reports and import logs |
+| Day 5 status | Operational within implemented scope | Operational within approved ETL scope |
+
+## 24. Current Data Pipeline Status
+
+This table supersedes the planned external pipeline status recorded at the end of Day 4.
+
+| Data pipeline | Current status |
+|---|---|
+| User registration and authentication | Operational |
+| User profile management | Operational |
+| Emergency contact management | Operational |
+| Atomic demonstration SOS creation | Operational |
+| Simulated notification generation | Operational |
+| SOS lifecycle management | Operational |
+| SOS history retrieval | Operational |
+| Firestore educational resource retrieval | Operational |
+| External data extraction | Implemented and tested |
+| External data transformation | Implemented and tested |
+| External data validation | Implemented and tested |
+| Controlled PostgreSQL loading | Completed for 325 approved observations |
+| Firestore candidate resource preparation | Implemented |
+| Manual Firestore publication | Completed for one helpline |
+| Automated Firestore loading | Implemented but not executed live |
+| UNODC database loading | Deferred |
+| Supplementary PCOS research processing | Completed locally |
+| Individual PCOS dataset processing | Deferred |
+| Gemini AI processing | Planned for Day 6 |
+| Actual AI token and cost monitoring | Planned |
+| Comprehensive security testing | Planned for Day 7 |
+
+## 25. Known Limitations
+
+The following limitations remain within the external data pipeline:
+
+- The complete World Bank dataset was not imported.
+- Only two approved World Bank indicators were selected for database loading.
+- UNODC statistical classification and reuse approval remain outstanding.
+- Individual PCOS dataset provenance and reuse permission remain unresolved.
+- Supplementary PCOS research data remains local reference material.
+- Only one public Firestore resource was manually published.
+- Four candidate educational resources remain unpublished.
+- Automated Firestore loading has not been executed against the live database.
+- The controlled Firestore loader requires additional project-target verification and write-safety improvements.
+- The manually published document identifier requires reconciliation with the automated resource identity.
+- Technical validation does not independently establish factual accuracy.
+- The final AI-reported automated test suites were not all independently reproduced.
+- Scheduled automatic ETL execution has not been implemented.
+- Comprehensive application security testing remains outstanding.
+
+## 26. Conclusion
+
+Day 5 successfully extended the SafeStride data architecture through the implementation of an external Python ETL pipeline and complementary Firebase Firestore integration.
+
+The ETL pipeline processed 80,132 external records during general dry-run testing.
+
+Following controlled statistical selection and approval, 325 real World Bank observations were successfully imported into PostgreSQL.
+
+The Firestore integration was demonstrated through the deployment of 20 composite indexes and successful retrieval of one manually published public helpline document.
+
+The implementation maintained the distinction between operational user data, external statistical information, clinical research data and public educational resources.
+
+The existing PostgreSQL relational architecture was preserved.
+
+Human approval, source verification, data quality validation, privacy protection and controlled database access remain essential components of the SafeStride data pipeline.
