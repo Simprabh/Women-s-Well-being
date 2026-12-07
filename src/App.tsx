@@ -15,6 +15,7 @@ import { SelfDefencePage } from './features/self-defence/SelfDefencePage';
 import { AwarenessPage } from './features/awareness/AwarenessPage';
 import { HealthPcosPage } from './features/health/HealthPcosPage';
 import { GbvSupportPage } from './features/gbv-support/GbvSupportPage';
+import { GbvAnalyticsPage } from './features/gbv-analytics/GbvAnalyticsPage';
 import { AiAssistantPage } from './features/ai-assistant/AiAssistantPage';
 import { ProfileSettingsPage } from './features/profile/ProfileSettingsPage';
 
@@ -23,6 +24,7 @@ const PROTECTED_PAGES: Set<PageId> = new Set([
   'dashboard',
   'sos',
   'health',
+  'gbv-analytics',
   'ai-assistant',
   'profile',
 ]);
@@ -44,6 +46,7 @@ const PAGE_TITLES: Record<PageId, string> = {
   awareness: 'Women’s Awareness',
   health: 'Health & PCOS',
   'gbv-support': 'GBV Support',
+  'gbv-analytics': 'GBV Analytics',
   'ai-assistant': 'Gemini AI Assistant',
   profile: 'Profile & Settings',
 };
@@ -157,6 +160,8 @@ function SafestrideAppContent() {
         return <HealthPcosPage />;
       case 'gbv-support':
         return <GbvSupportPage />;
+      case 'gbv-analytics':
+        return <GbvAnalyticsPage />;
       case 'ai-assistant':
         return <AiAssistantPage />;
       case 'profile':

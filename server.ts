@@ -7,6 +7,9 @@ import profileRouter from './src/server/routes/profile.js';
 import contactsRouter from './src/server/routes/contacts.js';
 import sosRouter from './src/server/routes/sos.js';
 import resourcesRouter from './src/server/routes/resources.js';
+import gbvAnalyticsRouter from './src/server/routes/gbvAnalytics.js';
+import pcosLogsRouter from './src/server/routes/pcosLogs.js';
+import assistantRouter from './src/server/routes/assistant.js';
 
 dotenv.config();
 
@@ -27,6 +30,9 @@ async function startServer() {
   app.use('/api/contacts', contactsRouter);
   app.use('/api/sos', sosRouter);
   app.use('/api/resources', resourcesRouter);
+  app.use('/api/analytics/gbv', gbvAnalyticsRouter);
+  app.use('/api/pcos/logs', pcosLogsRouter);
+  app.use('/api/assistant', assistantRouter);
 
   if (isProduction) {
     const distPath = path.resolve(__dirname, 'dist');

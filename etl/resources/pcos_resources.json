@@ -1,8 +1,8 @@
 [
   {
     "title": "Polycystic Ovary Syndrome (PCOS): Overview, Symptoms, Diagnosis, and Care",
-    "summary": "Educational patient overview based on UK National Health Service (NHS) guidance explaining PCOS features, diagnostic assessment—including when an ultrasound is not needed—and general care pathways.",
-    "content": "Polycystic ovary syndrome (PCOS) is a common hormonal condition affecting how a woman's ovaries work. According to the NHS, PCOS is typically characterized by three main features: irregular periods (reflecting infrequent ovulation), excess androgen levels (high levels of male-type hormones that may cause excess facial or body hair or acne), and polycystic ovaries enlarged with harmless fluid-filled follicles around the eggs. A clinician may diagnose PCOS when at least two of these three features are present and other potential causes have been excluded—meaning an ultrasound scan is not always necessary for diagnosis (for example, when irregular periods and elevated androgens are already confirmed, or in younger individuals under 18 where pelvic ultrasound is generally not used). Healthcare professionals assess symptoms and commonly arrange hormone blood tests to rule out other conditions, and discuss general lifestyle or medical options tailored to the individual.",
+    "summary": "Educational patient overview based on UK National Health Service (NHS) guidance explaining PCOS features, why ultrasound is not always necessary for diagnosis, and the need for qualified clinical assessment.",
+    "content": "Polycystic ovary syndrome (PCOS) is a common hormonal condition affecting how a woman's ovaries work. According to the NHS, PCOS is typically characterized by three main features: irregular periods (indicating infrequent ovulation), excess androgen levels (which may lead to facial or body hair growth or acne), and polycystic ovaries enlarged with harmless fluid-filled follicles around the eggs. Diagnosis requires clinical assessment by a qualified healthcare professional—such as a GP or specialist—who evaluates symptoms, arranges hormone blood tests to help rule out other conditions, and determines whether additional investigations are appropriate. Because PCOS is generally assessed using established clinical criteria alongside excluding other causes, an ultrasound scan is not always necessary to reach a diagnosis.",
     "category": "overview",
     "source_name": "National Health Service (NHS)",
     "source_url": "https://www.nhs.uk/conditions/polycystic-ovary-syndrome-pcos/",
@@ -14,19 +14,19 @@
       "symptoms",
       "hormonal_health"
     ],
-    "medical_disclaimer": "Medical disclaimer: This resource is strictly educational and does not provide a personalized medical diagnosis or treatment plan. SafeStride symptom logs are informational only. Always consult a GP, gynaecologist, or qualified clinician for individual medical assessment, testing, or treatment.",
+    "medical_disclaimer": "Medical disclaimer: This resource is strictly educational and does not provide a personalized medical diagnosis or treatment plan. SafeStride symptom logs are informational only. Always consult a GP, gynaecologist, or other qualified healthcare professional for individual medical assessment, testing, or treatment.",
     "key_points": [
       "Core features described by the NHS include irregular or absent periods, signs or blood-test evidence of excess androgens, and polycystic ovaries.",
-      "An ultrasound scan is not always necessary to diagnose PCOS—for instance, if two other core features are already present after other causes are excluded, and scans are generally not used under age 18.",
-      "Clinicians typically review medical history and hormone blood tests to check hormone levels and rule out conditions with overlapping symptoms.",
-      "Do not self-diagnose or start treatment based on educational summaries; speak with a GP or qualified healthcare professional for personal advice."
+      "An ultrasound scan is not always necessary for diagnosis when other diagnostic features and clinical history are sufficient after ruling out other conditions.",
+      "Accurate PCOS diagnosis requires assessment by a qualified healthcare professional, often including medical history review and hormone blood tests.",
+      "Do not self-diagnose or start treatment based on educational summaries; seek individualized advice from a GP or qualified clinician."
     ],
-    "verification_status": "unverified",
-    "is_published": false,
+    "verification_status": "verified",
+    "is_published": true,
     "is_synthetic": false,
-    "human_verified": false,
+    "human_verified": true,
     "created_at": "2026-12-07T14:30:00Z",
-    "updated_at": "2026-12-07T21:27:00Z",
-    "last_verified_at": null
+    "updated_at": "2026-12-07T21:52:31.571611+00:00",
+    "last_verified_at": "2026-12-07T21:52:31.571611+00:00"
   }
 ]

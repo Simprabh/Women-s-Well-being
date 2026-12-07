@@ -1,6 +1,7 @@
 import {
   Activity,
   ArrowRight,
+  BarChart3,
   BookOpen,
   HeartHandshake,
   MessageSquare,
@@ -46,7 +47,7 @@ const MODULES: {
   {
     id: 'health',
     title: 'Women’s Health & PCOS',
-    subtitle: 'Verified PCOS education and synthetic symptom tracking prototype.',
+    subtitle: 'Verified PCOS education and synthetic PostgreSQL symptom analytics.',
     icon: Activity,
   },
   {
@@ -56,9 +57,15 @@ const MODULES: {
     icon: HeartHandshake,
   },
   {
+    id: 'gbv-analytics',
+    title: 'GBV Indicator Analytics',
+    subtitle: 'Interactive World Bank & verified institutional statistics from PostgreSQL.',
+    icon: BarChart3,
+  },
+  {
     id: 'ai-assistant',
     title: 'Gemini AI Assistant',
-    subtitle: 'Chat UI preview (live Gemini API connection scheduled for Day 6).',
+    subtitle: 'Chat UI preview (live Gemini API connection scheduled next).',
     icon: MessageSquare,
   },
   {
@@ -96,11 +103,11 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
         </button>
       </div>
 
-      <NoticeBanner title="Day 5 Integration Status — PostgreSQL SOS &amp; Firestore Resource APIs">
-        Supabase email authentication, PostgreSQL user profiles, emergency contact CRUD,
-        atomic Demonstration Mode SOS events/notifications, and server-mediated Firestore
-        resource APIs (requiring server Firebase Admin credentials for live reads) are
-        integrated. Gemini AI and PCOS analytics remain scheduled for Day 6.
+      <NoticeBanner title="Day 6 Integration Status — Interactive GBV &amp; PCOS Analytics">
+        Supabase authentication, PostgreSQL user profiles, emergency contacts, atomic
+        Demonstration Mode SOS, server-mediated Firestore resource APIs, PostgreSQL GBV
+        analytics, and synthetic PCOS symptom analytics are integrated. Gemini AI assistant
+        integration proceeds next.
       </NoticeBanner>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

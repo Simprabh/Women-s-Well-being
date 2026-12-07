@@ -22,7 +22,7 @@ router.get('/', (_req, res) => {
 
   res.json({
     application: 'Safestride',
-    phase: 'Day 5 - Firestore Verified Resource Backend Integration (PostgreSQL & Demo SOS Active)',
+    phase: 'Day 6 - Analytics & Secure Gemini AI Assistant Active',
     status: 'ok',
     externalCredentialsRequired: false,
     verifiedDeployment: {
@@ -50,8 +50,16 @@ router.get('/', (_req, res) => {
       postgresqlSupabase: hasSupabase
         ? 'configured_publishable_rls'
         : 'optional_not_configured',
+      gbvAnalyticsApi: hasSupabase
+        ? 'authenticated_postgresql_rls_active'
+        : 'optional_not_configured',
+      pcosLogsAnalyticsApi: hasSupabase
+        ? 'authenticated_synthetic_only_rls_active'
+        : 'optional_not_configured',
       firebaseFirestore: firebaseIntegrationStatus,
-      geminiAssistant: hasGemini ? 'env_present_scheduled_day6' : 'scheduled_day6',
+      geminiAssistant: hasGemini
+        ? 'server_side_gemini_configured'
+        : 'server_side_gemini_key_missing_fallback_ready',
       sosNotifications: hasSupabase
         ? 'demonstration_mode_atomic_rpc_deployed'
         : 'demonstration_mode_unconfigured',

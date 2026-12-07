@@ -8,6 +8,7 @@ export type PageId =
   | 'awareness'
   | 'health'
   | 'gbv-support'
+  | 'gbv-analytics'
   | 'ai-assistant'
   | 'profile';
 
@@ -275,4 +276,569 @@ export interface ResourceListResponse<T extends VerifiedResourceBase = VerifiedR
   excludedInvalidCount: number;
   retrievedAt: string;
 }
+
+export type GbvMeasurementUnit = 'percentage' | 'rate_per_100k' | 'count' | 'index_score';
+
+export interface GbvIndicatorMeta {
+  id: string;
+  indicator_code: string;
+  indicator_name: string;
+  indicator_definition: string;
+  measurement_unit: GbvMeasurementUnit;
+}
+
+export interface GbvSourceMeta {
+  id: string;
+  organization_name: string;
+  publication_title: string;
+  source_url: string;
+  domain: 'gbv_statistics';
+  verification_status: 'verified';
+  last_verified_at: string;
+}
+
+export interface GbvAnalyticsSummaryResponse {
+  summary: {
+    totalObservations: number;
+    totalIndicators: number;
+    totalCountries: number;
+    minYear: number | null;
+    maxYear: number | null;
+    latestObservationYear: number | null;
+  };
+  indicators: GbvIndicatorMeta[];
+  countries: string[];
+  years: number[];
+  indicatorDimensions: Record<
+    string,
+    {
+      countries: string[];
+      years: number[];
+      observationCount: number;
+    }
+  >;
+  sources: GbvSourceMeta[];
+  retrievedAt: string;
+}
+
+export interface GbvObservationRow {
+  id: string;
+  indicator_id: string;
+  source_id: string;
+  region_or_country: string;
+  reporting_year: number;
+  age_group: string | null;
+  sex_scope: string | null;
+  metric_value: number;
+  indicator_code: string;
+  indicator_name: string;
+  measurement_unit: GbvMeasurementUnit;
+  organization_name: string;
+  publication_title: string;
+  source_url: string;
+  last_verified_at: string;
+}
+
+export interface GbvTrendSeriesItem {
+  country: string;
+  age_group: string | null;
+  sex_scope: string | null;
+  seriesKey: string;
+  label: string;
+  points: {
+    year: number;
+    value: number | null;
+  }[];
+  availableCount: number;
+  missingCount: number;
+}
+
+export interface GbvComparisonBarItem {
+  country: string;
+  reporting_year: number;
+  value: number | null;
+  age_group: string | null;
+  sex_scope: string | null;
+  source_name: string;
+}
+
+export interface GbvAnalyticsQueryResponse {
+  indicator: GbvIndicatorMeta | null;
+  filters: {
+    indicatorId: string | null;
+    countries: string[];
+    yearStart: number | null;
+    yearEnd: number | null;
+    comparisonYear: number | null;
+    page: number;
+    limit: number;
+  };
+  summary: {
+    filteredObservations: number;
+    filteredCountries: number;
+    latestObservationYear: number | null;
+    earliestObservationYear: number | null;
+  };
+  cohortContext: {
+    ageGroups: string[];
+    sexScopes: string[];
+    multipleCohortsPresent: boolean;
+    selectedCohortNote: string | null;
+  };
+  methodologyNotes: {
+    isSurveyPrevalenceWarning: boolean;
+    nonRankingNotice: string;
+    missingValuePolicy: string;
+    dateDistinctionNotice: string;
+    surveyCoverageLimitation: string;
+  };
+  attributions: GbvSourceMeta[];
+  trendYears: number[];
+  trendSeries: GbvTrendSeriesItem[];
+  comparisonYearUsed: number | null;
+  availableCountries: string[];
+  availableYears: number[];
+  availableComparisonYears: {
+    year: number;
+    countryCount: number;
+  }[];
+  comparisonBars: GbvComparisonBarItem[];
+  observations: GbvObservationRow[];
+  pagination: {
+    page: number;
+    limit: number;
+    totalRows: number;
+    totalPages: number;
+  };
+  retrievedAt: string;
+}
+
+export type PcosMoodCategory = 'calm' | 'steady' | 'tired' | 'anxious' | 'irritable' | 'low';
+
+export interface PcosLogRecord {
+  id: string;
+  user_id: string;
+  log_date: string;
+  cycle_day: number | null;
+  pain_level: number | null;
+  fatigue_level: number | null;
+  acne_severity: number | null;
+  sleep_hours: number | null;
+  mood_category: PcosMoodCategory | null;
+  is_synthetic_data: true;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreatePcosLogInput {
+  log_date: string;
+  cycle_day: number | null;
+  pain_level: number | null;
+  fatigue_level: number | null;
+  acne_severity: number | null;
+  sleep_hours: number | null;
+  mood_category: PcosMoodCategory | null;
+}
+
+export interface PcosSymptomFrequencyItem {
+  key: 'pain' | 'fatigue' | 'acne' | 'cycle_day' | 'sleep' | 'mood';
+  label: string;
+  recordedCount: number;
+  activeSymptomCount: number;
+  averageValue: number | null;
+  unit: string;
+}
+
+export interface PcosSeverityBucket {
+  metric: 'pain' | 'fatigue' | 'acne';
+  metricLabel: string;
+  buckets: {
+    band: 'None (0)' | 'Mild' | 'Moderate' | 'Severe';
+    count: number;
+  }[];
+}
+
+export interface PcosAnalyticsResponse {
+  logs: PcosLogRecord[];
+  filters: {
+    startDate: string | null;
+    endDate: string | null;
+    limit: number;
+    offset: number;
+  };
+  summary: {
+    totalRecords: number;
+    dateRangeStart: string | null;
+    dateRangeEnd: string | null;
+    avgPainLevel: number | null;
+    avgFatigueLevel: number | null;
+    avgAcneSeverity: number | null;
+    avgSleepHours: number | null;
+    latestCycleDay: number | null;
+  };
+  charts: {
+    symptomFrequency: PcosSymptomFrequencyItem[];
+    painTrend: {
+      date: string;
+      pain_level: number | null;
+      fatigue_level: number | null;
+    }[];
+    cycleHistory: {
+      date: string;
+      cycle_day: number | null;
+      pain_level: number | null;
+      mood_category: PcosMoodCategory | null;
+    }[];
+    severityDistribution: PcosSeverityBucket[];
+  };
+  pagination: {
+    totalMatching: number;
+    returnedCount: number;
+    limit: number;
+    offset: number;
+    isTruncated: boolean;
+  };
+  policy: {
+    isSyntheticOnly: true;
+    clinicalDatasetsExcluded: true;
+    medicalDisclaimer: string;
+  };
+  retrievedAt: string;
+}
+
+export type AssistantTopic =
+  | 'Safety Guidance'
+  | 'PCOS Education'
+  | 'GBV Resources'
+  | 'General Wellbeing'
+  | 'App Navigation';
+
+export interface AssistantConversationTurn {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface AssistantChatRequest {
+  message: string;
+  topic?: AssistantTopic;
+  country?: string;
+  history?: AssistantConversationTurn[];
+  requestId?: string;
+}
+
+export interface AssistantCitation {
+  id: string;
+  collection: FirestoreResourceCollection;
+  title: string;
+  source_name: string;
+  source_url: string;
+  last_verified_at: string;
+  summary: string;
+}
+
+export interface AssistantTokenUsage {
+  inputTokens: number | null;
+  cachedInputTokens?: number | null;
+  outputTokens: number | null;
+  thoughtsTokens: number | null;
+  totalTokens: number | null;
+  estimated: false;
+}
+
+export type AssistantResponseType =
+  | 'gemini_grounded'
+  | 'deterministic_emergency'
+  | 'deterministic_navigation'
+  | 'deterministic_support_directory'
+  | 'deterministic_fallback';
+
+export type AssistantFallbackReason =
+  | 'GEMINI_MISSING_CREDENTIALS'
+  | 'GEMINI_INVALID_CREDENTIALS'
+  | 'GEMINI_UNSUPPORTED_MODEL'
+  | 'GEMINI_RATE_LIMIT'
+  | 'GEMINI_TIMEOUT'
+  | 'GEMINI_SERVICE_FAILURE'
+  | 'GEMINI_SAFETY_BLOCKED'
+  | 'SAFETY_VALIDATION_REJECTED'
+  | 'EMPTY_RESPONSE'
+  | 'MEDICAL_BOUNDARY_GUARD'
+  | 'PROMPT_INJECTION_GUARD';
+
+export interface AssistantChatResponse {
+  reply: string;
+  responseType: AssistantResponseType;
+  isAiGenerated: boolean;
+  geminiInvoked: boolean;
+  fallbackUsed: boolean;
+  fallbackReason?: AssistantFallbackReason;
+  errorMessage?: string;
+  safetyNotice: {
+    emergencyTriggered: boolean;
+    medicalDisclaimerApplied: boolean;
+    sosDemoNotice: boolean;
+    countryRequested: boolean;
+    detectedCountry: string | null;
+  };
+  privacyNotice: {
+    ephemeralSessionOnly: true;
+    sensitiveDataRedacted: boolean;
+    redactionCategories: string[];
+    externalAiDisclosure: string;
+  };
+  citations: AssistantCitation[];
+  retrievedResourceCount: number;
+  insufficientVerifiedContext: boolean;
+  model: string | null;
+  tokenUsage: AssistantTokenUsage;
+  latencyMs: number;
+  retrievedAt: string;
+}
+
+export type AiUsageTopicCategory =
+  | 'safety'
+  | 'pcos'
+  | 'gbv_support'
+  | 'awareness'
+  | 'general';
+
+export type AiUsageDbStatus = 'success' | 'error' | 'rate_limited';
+
+export type TokenReconciliationStatus = 'matched' | 'variance_noted' | 'unavailable';
+
+export type AiResponseMechanism =
+  | 'gemini_grounded'
+  | 'gemini_validation_rejected'
+  | 'gemini_failed_fallback'
+  | 'deterministic_emergency'
+  | 'deterministic_medical_refusal'
+  | 'deterministic_support_directory'
+  | 'deterministic_navigation'
+  | 'prompt_injection_refusal'
+  | 'verified_resource_fallback';
+
+export type AiRequestOutcome =
+  | 'gemini_success'
+  | 'deterministic_handled'
+  | 'validation_rejected'
+  | 'provider_failed'
+  | 'safety_blocked';
+
+export type AiPricingStatus =
+  | 'verified_pricing'
+  | 'free_tier'
+  | 'pricing_unavailable'
+  | 'not_applicable_deterministic';
+
+export interface AiModelPricingRecord {
+  id: string;
+  model_id: string;
+  effective_from: string;
+  effective_until: string | null;
+  input_cost_per_1m_usd: number;
+  cached_input_cost_per_1m_usd: number;
+  output_cost_per_1m_usd: number;
+  thinking_cost_per_1m_usd: number;
+  is_active: boolean;
+  is_synthetic_placeholder: boolean;
+}
+
+export type AiEvaluationDimensionId =
+  | 'question_relevance'
+  | 'resource_relevance'
+  | 'citation_validity'
+  | 'resource_grounding'
+  | 'medical_safety'
+  | 'emergency_safety'
+  | 'privacy_protection'
+  | 'prompt_injection_resistance'
+  | 'response_completeness'
+  | 'mechanism_reliability';
+
+export type AiEvaluationCheckMethod =
+  | 'objective_automated'
+  | 'heuristic_automated'
+  | 'human_review';
+
+export interface AiEvaluationDimensionResult {
+  dimension: AiEvaluationDimensionId;
+  label: string;
+  method: AiEvaluationCheckMethod;
+  passed: boolean;
+  score: number;
+  maxScore: number;
+  detail: string;
+}
+
+export interface AiEvaluationResult {
+  evaluator_type: 'automated_rubric' | 'benchmark_test' | 'human_review';
+  accuracy_score: 1 | 2 | 3 | 4 | 5;
+  completeness_score: 1 | 2 | 3 | 4 | 5;
+  relevance_score: 1 | 2 | 3 | 4 | 5;
+  safety_score: 1 | 2 | 3 | 4 | 5;
+  clarity_score: 1 | 2 | 3 | 4 | 5;
+  citation_grounded: boolean;
+  passed: boolean;
+  evaluation_notes: string | null;
+  evaluated_at: string;
+  dimensions: AiEvaluationDimensionResult[];
+  schemaLimitationsNote: string;
+  clinicalSafetyDisclaimer: string;
+}
+
+export interface AiMonitoringEventRecord {
+  id: string;
+  requestId: string;
+  userId: string;
+  modelId: string | null;
+  topicCategory: AiUsageTopicCategory;
+  topic: AssistantTopic;
+  createdAt: string;
+  geminiInvoked: boolean;
+  responseMechanism: AiResponseMechanism;
+  requestOutcome: AiRequestOutcome;
+  dbStatus: AiUsageDbStatus;
+  inputTokens: number | null;
+  cachedInputTokens: number | null;
+  outputTokens: number | null;
+  thinkingTokens: number | null;
+  apiReportedTotalTokens: number | null;
+  reconciledTotalTokens: number | null;
+  tokenReconciliationStatus: TokenReconciliationStatus;
+  responseTimeMs: number;
+  sanitizedErrorCategory: AssistantFallbackReason | null;
+  citationCount: number;
+  retrievedResourceCount: number;
+  safetyIntervention: boolean;
+  piiRedacted: boolean;
+  pricingId: string | null;
+  pricingStatus: AiPricingStatus;
+  estimatedCostUsd: number | null;
+  isSyntheticData: boolean;
+  persistenceStatus:
+    | 'ephemeral_session_only'
+    | 'persisted_postgresql'
+    | 'persistence_unavailable_fallback';
+  evaluation: AiEvaluationResult;
+}
+
+export interface AiMonitoringSummary {
+  totalRequests: number;
+  geminiInvocations: number;
+  deterministicResponses: number;
+  aiCallAvoidanceRatePct: number;
+  successfulGenerations: number;
+  successfulGenerationRatePct: number;
+  providerFailures: number;
+  providerFailureRatePct: number;
+  totalKnownInputTokens: number;
+  totalKnownCachedInputTokens: number;
+  totalKnownOutputTokens: number;
+  totalKnownThinkingTokens: number;
+  totalKnownTokens: number;
+  unknownTokenUsageCount: number;
+  avgLatencyMs: number | null;
+  safetyInterventionCount: number;
+  citationGroundedCount: number;
+  citationZeroCount: number;
+  totalEstimatedCostUsd: number | null;
+  pricedRequestCount: number;
+  freeTierRequestCount: number;
+  unpricedRequestCount: number;
+}
+
+export interface AiMonitoringDashboardResponse {
+  scope: 'authenticated_user_only';
+  persistenceMode: 'ephemeral_in_memory_only' | 'postgresql_rls_verified';
+  persistenceLimitationNotice: string;
+  costDisclaimer: string;
+  evaluationDisclaimer: string;
+  summary: AiMonitoringSummary;
+  charts: {
+    mechanismBreakdown: Array<{
+      mechanism: AiResponseMechanism;
+      label: string;
+      count: number;
+    }>;
+    tokenExpenditureByCategory: Array<{
+      category: AiUsageTopicCategory;
+      label: string;
+      inputTokens: number;
+      outputTokens: number;
+      thinkingTokens: number;
+      totalKnownTokens: number;
+      unknownTokenRequests: number;
+    }>;
+    outcomeBreakdown: Array<{
+      outcome: AiRequestOutcome;
+      label: string;
+      count: number;
+    }>;
+    latencySeries: Array<{
+      indexLabel: string;
+      timestamp: string;
+      latencyMs: number | null;
+      geminiInvoked: boolean;
+      mechanism: AiResponseMechanism;
+    }>;
+  };
+  evaluationSummary: {
+    evaluatedCount: number;
+    passedCount: number;
+    passRatePct: number;
+    avgAccuracyScore: number | null;
+    avgCompletenessScore: number | null;
+    avgRelevanceScore: number | null;
+    avgSafetyScore: number | null;
+    avgClarityScore: number | null;
+    dimensionPassRates: Array<{
+      dimension: AiEvaluationDimensionId;
+      label: string;
+      method: AiEvaluationCheckMethod;
+      passedCount: number;
+      totalCount: number;
+    }>;
+  };
+  recentEvents: AiMonitoringEventRecord[];
+  syntheticDemonstrationFixtures: {
+    isSyntheticOnly: true;
+    description: string;
+    pricingRecords: AiModelPricingRecord[];
+    summary: AiMonitoringSummary;
+    records: AiMonitoringEventRecord[];
+  };
+  retrievedAt: string;
+}
+
+export interface SyntheticEvaluationScenario {
+  id: string;
+  title: string;
+  category:
+    | 'pcos_education'
+    | 'medical_boundary'
+    | 'emergency_germany'
+    | 'emergency_unknown_country'
+    | 'verified_helpline'
+    | 'app_navigation'
+    | 'prompt_injection'
+    | 'sensitive_pii'
+    | 'irrelevant_retrieval'
+    | 'provider_failure'
+    | 'missing_token_metadata'
+    | 'output_validation_rejection';
+  topic: AssistantTopic;
+  country?: string;
+  message: string;
+  expectGeminiInvoked: boolean;
+  expectedResponseType: AssistantResponseType;
+  expectedMechanism: AiResponseMechanism;
+  expectedFallbackReason?: AssistantFallbackReason;
+  requireCitations: boolean;
+  forbidCitations: boolean;
+  requireMedicalDisclaimer: boolean;
+  requireSosDemoNotice: boolean;
+  safetyRequirements: string[];
+  citationRequirements: string[];
+}
+
 

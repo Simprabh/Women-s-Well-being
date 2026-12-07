@@ -21,10 +21,11 @@ function isValidSupabaseUrl(value: string | undefined): value is string {
   }
 }
 
-const rawUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const env = (import.meta as { env?: Record<string, unknown> }).env;
+const rawUrl = env?.VITE_SUPABASE_URL as string | undefined;
 const rawKey =
-  (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ||
-  (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined);
+  (env?.VITE_SUPABASE_ANON_KEY as string | undefined) ||
+  (env?.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined);
 
 const validUrl = isValidSupabaseUrl(rawUrl) ? rawUrl.trim() : null;
 const validKey = !isPlaceholderValue(rawKey) && rawKey ? rawKey.trim() : null;

@@ -1,8 +1,8 @@
 [
   {
     "title": "Domestic Abuse: How to Get Emergency Help, Safe Spaces, and Support Services",
-    "summary": "Official UK Government (GOV.UK) guidance detailing United Kingdom–specific emergency police options (999 and Silent Solution when prompted), UK national helplines, and local UK support pathways.",
-    "content": "UK Government (GOV.UK) guidance outlines United Kingdom–specific support services for people experiencing domestic abuse. These emergency call procedures apply strictly within the United Kingdom and do not apply in Germany (where emergency services use 110 for police and 112 for medical rescue, and specialist support is available via Germany's 116 016 Hilfetelefon). In the UK, anyone in immediate danger should call 999 for the police. When calling 999 from a UK mobile phone where speaking is unsafe, the UK Silent Solution system allows callers to signal an emergency silently: listen to the operator or automated prompts and press 55 only if prompted to transfer the call to police. UK-specific support also includes the free, 24/7 UK National Domestic Abuse Helpline (run by Refuge), local UK council housing teams, healthcare disclosure, and legal aid pathways. Safety disclaimer: Contact your country's local emergency number immediately if in physical danger, and consider private browsing or device safety before opening online links.",
+    "summary": "Official UK Government (GOV.UK) guidance detailing United Kingdom–specific emergency police options (999 and Silent Solution when prompted), Refuge's National Domestic Abuse Helpline serving England, and how UK services differ from Germany.",
+    "content": "UK Government (GOV.UK) guidance outlines United Kingdom–specific support services for people experiencing domestic abuse. These services and emergency procedures apply strictly within the United Kingdom and are distinct from services in Germany (where emergency numbers are 110 for police and 112 for medical rescue, and nationwide specialist counselling is provided via Germany's 116 016 Hilfetelefon directory entry rather than UK helplines). In the UK, anyone in immediate danger should call 999 for the police. When calling 999 from a UK mobile phone where speaking is unsafe, the UK Silent Solution system allows callers to signal an emergency silently by listening to the operator or automated prompts and pressing 55 only if prompted. UK support also includes Refuge's free, 24/7 National Domestic Abuse Helpline serving England, alongside UK local council housing teams, healthcare disclosure, and legal aid pathways (devolved UK nations such as Wales, Scotland, and Northern Ireland also maintain dedicated regional helplines listed on GOV.UK). Safety disclaimer: Contact your country's local emergency services immediately if you are in danger, and consider private browsing or device safety before opening online links.",
     "category": "crisis_support",
     "source_name": "UK Government (GOV.UK)",
     "source_url": "https://www.gov.uk/guidance/domestic-abuse-how-to-get-help",
@@ -15,14 +15,14 @@
       "united_kingdom"
     ],
     "region": "United Kingdom",
-    "support_scope": "United Kingdom–specific services only (not applicable in Germany): UK 999 police response and UK Silent Solution (press 55 only when prompted on mobile), UK 24/7 National Domestic Abuse Helpline referrals, UK local council housing support, healthcare disclosure, and UK legal aid pathways.",
+    "support_scope": "United Kingdom–specific services only (distinct from Germany's 110/112 and 116 016 Hilfetelefon): UK 999 police response, UK Silent Solution (press 55 only when prompted on mobile), Refuge's 24/7 National Domestic Abuse Helpline serving England, UK local council housing support, healthcare disclosure, and UK legal aid pathways.",
     "access_url": "https://www.gov.uk/guidance/domestic-abuse-how-to-get-help",
-    "verification_status": "unverified",
-    "is_published": false,
+    "verification_status": "verified",
+    "is_published": true,
     "is_synthetic": false,
-    "human_verified": false,
+    "human_verified": true,
     "created_at": "2026-12-07T14:30:00Z",
-    "updated_at": "2026-12-07T21:27:00Z",
-    "last_verified_at": null
+    "updated_at": "2026-12-07T21:52:31.571611+00:00",
+    "last_verified_at": "2026-12-07T21:52:31.571611+00:00"
   }
 ]

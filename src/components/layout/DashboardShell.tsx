@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import {
   Activity,
+  BarChart3,
   BookOpen,
   HeartHandshake,
   LayoutDashboard,
@@ -36,6 +37,7 @@ const WORKSPACE_ITEMS: {
   { id: 'awareness', label: 'Women’s Awareness', icon: BookOpen },
   { id: 'health', label: 'Health & PCOS', icon: Activity },
   { id: 'gbv-support', label: 'GBV Support', icon: HeartHandshake },
+  { id: 'gbv-analytics', label: 'GBV Analytics', icon: BarChart3 },
   { id: 'ai-assistant', label: 'Gemini Assistant', icon: MessageSquare },
   { id: 'profile', label: 'Profile & Settings', icon: UserCog },
 ];
@@ -194,11 +196,11 @@ export function DashboardShell({
 
             <div className="mt-4 pt-4 border-t border-[#EFEBF9] px-2 space-y-2">
               <p className="text-xs font-medium text-[#475569]">
-                Day 5: Firestore Resource APIs &amp; Demo SOS
+                Day 6: PostgreSQL GBV &amp; PCOS Analytics
               </p>
               <p className="text-xs text-[#64748B] leading-relaxed">
-                Auth, profiles, emergency contacts, Demo SOS history, and protected
-                Firestore resource endpoints are integrated. Gemini AI proceeds in Day 6.
+                Auth, contacts, Demo SOS, Firestore resources, GBV analytics, and synthetic
+                PCOS charts are active. Gemini AI proceeds next.
               </p>
             </div>
           </div>

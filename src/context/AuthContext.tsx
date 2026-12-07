@@ -22,7 +22,7 @@ interface AuthActionResult {
   unconfirmedEmail?: boolean;
 }
 
-interface AuthContextValue {
+export interface AuthContextValue {
   isConfigured: boolean;
   configMessage: string | null;
   session: Session | null;
@@ -52,7 +52,7 @@ interface AuthContextValue {
   signOut: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextValue | null>(null);
+export const AuthContext = createContext<AuthContextValue | null>(null);
 
 const NEUTRAL_SIGNUP_CONFIRMATION_MESSAGE =
   'If this email address is eligible for registration, a confirmation email has been sent. Please verify your email address before signing in.';

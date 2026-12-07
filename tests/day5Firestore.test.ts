@@ -718,3 +718,42 @@ test('Proposed firestore.indexes.json defines 20 valid collection-scoped composi
     );
   }
 });
+
+test('Prompt 19 JSON resources remain blocked until human approval and match TS schema validation once approved', () => {
+  const collections = [
+    'awareness_articles',
+    'self_defence_resources',
+    'pcos_resources',
+    'gbv_support_resources',
+    'helplines',
+  ] as const;
+
+  for (const col of collections) {
+    const filePath = path.resolve(process.cwd(), 'etl', 'resources', `${col}.json`);
+    assert.equal(fs.existsSync(filePath), true, `Missing ${filePath}`);
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as Array<Record<string, unknown>>;
+    assert.equal(parsed.length, 1, `Expected 1 candidate resource in ${col}.json`);
+
+    const candidate = parsed[0];
+    assert.equal(candidate.verification_status, 'unverified');
+    assert.equal(candidate.is_published, false);
+    assert.equal(candidate.is_synthetic, false);
+    assert.equal(candidate.human_verified, false);
+    assert.equal(candidate.last_verified_at, null);
+
+    // Must be rejected prior to human verification/publication approval
+    const preApproval = validateAndNormalizeResourceDoc(col, `${col}_candidate_id`, candidate);
+    assert.equal(preApproval.ok, false);
+
+    // Simulated post-approval copy must satisfy TypeScript runtime validation completely
+    const approvedCopy = {
+      ...candidate,
+      verification_status: 'verified',
+      is_published: true,
+      last_verified_at: '2026-12-07T14:35:00.000Z',
+    };
+    const postApproval = validateAndNormalizeResourceDoc(col, `${col}_candidate_id`, approvedCopy);
+    assert.equal(postApproval.ok, true, `Failed TS validation for ${col}`);
+  }
+});
+
