@@ -1,8 +1,8 @@
 [
   {
     "title": "Personal Safety Planning and Safe Environments: Preventive Awareness Principles",
-    "summary": "Practical personal safety planning and situational preparedness principles informed by World Health Organization guidance on safe environments and violence prevention.",
-    "content": "Effective personal safety focuses on preparation, situational awareness, clear communication with trusted contacts, and prioritizing safe exit or help-seeking over physical confrontation. WHO prevention frameworks emphasize creating safer physical and digital environments alongside timely access to medical, legal, and crisis support. Reviewing trusted emergency contacts, pre-identifying safe public locations along regular routes, and knowing local emergency call protocols help reduce isolation during high-risk situations without escalating harm.",
+    "summary": "Preventive personal safety planning focused on trusted contacts, safe environment awareness, and seeking qualified professional support, paired with WHO public-health background on violence prevention.",
+    "content": "Preventive safety planning focuses on advance preparation, situational awareness, staying connected with trusted contacts, and knowing how to reach trained professionals or emergency services when needed. While the World Health Organization (WHO) addresses violence against women primarily as a public-health issue requiring prevention programmes and accessible health and support services, the practical planning checklist below offers general educational reminders rather than specific WHO-issued personal safety prescriptions. Building a network of trusted contacts, identifying staffed public spaces along routine journeys, and keeping verified professional support lines accessible can help reduce isolation without physical confrontation.",
     "category": "safety_planning",
     "source_name": "World Health Organization (WHO)",
     "source_url": "https://www.who.int/health-topics/violence-against-women",
@@ -16,20 +16,20 @@
     ],
     "skill_level": "all_levels",
     "steps": [
-      "Identify at least two trusted contacts and agree on a brief check-in phrase or signal for situations where speaking openly feels unsafe.",
-      "Map well-lit public places, staffed transit hubs, pharmacies, or community centres along your daily commute where you can pause and seek help.",
-      "Keep emergency service numbers and a verified national crisis helpline saved under easily accessible speed-dial or offline notes.",
-      "Review device lock-screen emergency medical/contact settings and audit location-sharing permissions regularly with only trusted individuals.",
-      "If threatened or followed, prioritize moving immediately toward populated, staffed spaces and contacting local emergency services rather than confronting an aggressor."
+      "Choose at least two trusted contacts—such as a close friend, family member, or colleague—and agree on a simple check-in message or routine for times when you want extra support.",
+      "Identify staffed, well-lit public places along your regular routes—such as transit stations, pharmacies, hospitals, or community centres—where you can stop if you feel unsafe.",
+      "Save local emergency numbers alongside verified professional support services and specialist helplines so you can connect quickly with trained responders or advocates.",
+      "Review privacy and location-sharing settings on your phone with trusted support if safe to do so, ensuring only people you trust can view shared information.",
+      "If you face harassment, stalking, or an immediate threat, prioritize reaching a staffed safe location and contacting local emergency or professional support services rather than engaging in confrontation."
     ],
-    "safety_note": "Safety disclaimer: This guidance is strictly for general preventive planning and educational awareness. Every situation differs; always prioritize escaping to a staffed safe space and contacting local emergency services when at immediate risk, rather than relying solely on self-help guidance.",
+    "safety_note": "Safety disclaimer: These general educational steps focus on preventive planning, trusted contacts, and connecting with professional support services; they are not clinical, legal, or WHO-prescribed tactical instructions. Always contact local emergency services if you are in immediate danger.",
     "duration_minutes": 10,
     "verification_status": "unverified",
     "is_published": false,
     "is_synthetic": false,
     "human_verified": false,
     "created_at": "2026-12-07T14:30:00Z",
-    "updated_at": "2026-12-07T14:30:00Z",
+    "updated_at": "2026-12-07T21:27:00Z",
     "last_verified_at": null
   }
 ]

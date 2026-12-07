@@ -147,3 +147,132 @@ export interface GbvSupportResource {
   description: string;
   source: SourceReference;
 }
+
+export type FirestoreResourceCollection =
+  | 'awareness_articles'
+  | 'self_defence_resources'
+  | 'pcos_resources'
+  | 'gbv_support_resources'
+  | 'helplines';
+
+export type ResourceVerificationStatus = 'verified';
+
+export type AwarenessCategory =
+  | 'personal_safety'
+  | 'digital_safety'
+  | 'legal_rights'
+  | 'bystander_action'
+  | 'financial_autonomy';
+
+export type SelfDefenceCategory =
+  | 'situational_awareness'
+  | 'verbal_boundaries'
+  | 'physical_escape'
+  | 'safety_planning';
+
+export type PcosCategory =
+  | 'overview'
+  | 'symptoms'
+  | 'diagnosis'
+  | 'nutrition_lifestyle'
+  | 'clinical_care'
+  | 'mental_wellbeing';
+
+export type GbvSupportCategory =
+  | 'crisis_support'
+  | 'counseling'
+  | 'legal_aid'
+  | 'medical_shelter'
+  | 'safety_planning';
+
+export type HelplineCategory =
+  | 'national_hotline'
+  | 'sexual_assault_support'
+  | 'domestic_violence'
+  | 'legal_aid'
+  | 'medical_emergency_referral';
+
+export interface VerifiedResourceBase {
+  id: string;
+  collection: FirestoreResourceCollection;
+  title: string;
+  summary: string;
+  content: string;
+  category: string;
+  source_name: string;
+  source_url: string;
+  language: string;
+  tags: string[];
+  verification_status: ResourceVerificationStatus;
+  is_published: true;
+  is_synthetic: false;
+  created_at: string;
+  updated_at: string;
+  last_verified_at: string;
+}
+
+export interface VerifiedAwarenessArticle extends VerifiedResourceBase {
+  collection: 'awareness_articles';
+  category: AwarenessCategory;
+  key_takeaways?: string[];
+  read_minutes?: number;
+}
+
+export interface VerifiedSelfDefenceResource extends VerifiedResourceBase {
+  collection: 'self_defence_resources';
+  category: SelfDefenceCategory;
+  skill_level: 'beginner' | 'intermediate' | 'all_levels';
+  steps: string[];
+  safety_note: string;
+  duration_minutes?: number;
+}
+
+export interface VerifiedPcosResource extends VerifiedResourceBase {
+  collection: 'pcos_resources';
+  category: PcosCategory;
+  medical_disclaimer: string;
+  key_points?: string[];
+}
+
+export interface VerifiedGbvSupportResource extends VerifiedResourceBase {
+  collection: 'gbv_support_resources';
+  category: GbvSupportCategory;
+  region: string;
+  support_scope: string;
+  access_url?: string;
+}
+
+export interface VerifiedHelplineResource extends VerifiedResourceBase {
+  collection: 'helplines';
+  category: HelplineCategory;
+  country_or_region: string;
+  phone_number: string;
+  availability: string;
+  is_toll_free?: boolean;
+  text_line?: string;
+  chat_url?: string;
+}
+
+export type AnyVerifiedResource =
+  | VerifiedAwarenessArticle
+  | VerifiedSelfDefenceResource
+  | VerifiedPcosResource
+  | VerifiedGbvSupportResource
+  | VerifiedHelplineResource;
+
+export interface ResourceListResponse<T extends VerifiedResourceBase = VerifiedResourceBase> {
+  collection: FirestoreResourceCollection;
+  items: T[];
+  pagination: {
+    limit: number;
+    nextCursor: string | null;
+    hasMore: boolean;
+  };
+  filters: {
+    language: string | null;
+    category: string | null;
+  };
+  excludedInvalidCount: number;
+  retrievedAt: string;
+}
+

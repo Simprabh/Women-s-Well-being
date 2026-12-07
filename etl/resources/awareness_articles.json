@@ -1,8 +1,8 @@
 [
   {
     "title": "Understanding Violence Against Women: Prevalence, Health Impacts, and Support",
-    "summary": "Evidence-based overview from the World Health Organization explaining the global prevalence of intimate partner and sexual violence, documented physical and mental health consequences, and survivor-centred health sector support.",
-    "content": "According to the World Health Organization (WHO), approximately one in three women worldwide (around 30%) experience physical and/or sexual intimate partner violence or non-partner sexual violence during their lifetime. WHO highlights that violence against women causes both immediate injuries and long-term physical, sexual, reproductive, and mental health effects, including chronic pain, unintended pregnancies, sexually transmitted infections, depression, anxiety, and post-traumatic stress. Violence is preventable through coordinated community, legal, educational, and health-system action. Disclaimer: This educational summary is for general awareness only and does not constitute medical, legal, or crisis intervention advice; if you are in immediate danger, contact local emergency services.",
+    "summary": "Evidence-based educational overview grounded in World Health Organization (WHO) public health guidance on violence against women, documented health impacts, and survivor-centred health sector support.",
+    "content": "According to World Health Organization (WHO) 2018 global estimates (published in 2021) covering women aged 15 years and older, approximately 1 in 3 (around 30%) women worldwide have been subjected to physical and/or sexual intimate partner violence or non-partner sexual violence in their lifetime. WHO highlights that violence against women can lead to both immediate injuries and longer-term physical, sexual, reproductive, and mental health consequences, including chronic pain, unintended pregnancies, sexually transmitted infections, depression, anxiety, and post-traumatic stress. WHO emphasizes that violence is preventable through coordinated health-system, legal, community, and educational responses, alongside confidential, non-judgmental, survivor-centred care. Disclaimer: This educational summary is for general awareness only and does not constitute medical, legal, or crisis intervention advice; if you are in immediate danger, contact local emergency services.",
     "category": "personal_safety",
     "source_name": "World Health Organization (WHO)",
     "source_url": "https://www.who.int/news-room/fact-sheets/detail/violence-against-women",
@@ -15,9 +15,9 @@
       "prevention"
     ],
     "key_takeaways": [
-      "WHO global estimates indicate roughly 1 in 3 women experience physical or sexual violence in their lifetime.",
-      "Intimate partner and sexual violence have documented short- and long-term impacts on physical, reproductive, and mental health.",
-      "WHO emphasizes confidential, non-judgmental, survivor-centred care (first-line LIVES support) and early prevention.",
+      "WHO 2018 global estimates (published 2021) for women aged 15 years and older indicate that roughly 1 in 3 (30%) women globally experience physical and/or sexual intimate partner or non-partner violence in their lifetime.",
+      "Intimate partner and sexual violence carry documented immediate and long-term physical, reproductive, and mental health impacts.",
+      "WHO emphasizes confidential, non-judgmental, survivor-centred health care and coordinated prevention.",
       "This article provides general educational information and is not a substitute for emergency services or professional clinical care."
     ],
     "read_minutes": 4,
@@ -26,7 +26,7 @@
     "is_synthetic": false,
     "human_verified": false,
     "created_at": "2026-12-07T14:30:00Z",
-    "updated_at": "2026-12-07T14:30:00Z",
+    "updated_at": "2026-12-07T21:27:00Z",
     "last_verified_at": null
   }
 ]

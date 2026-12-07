@@ -1,10 +1,24 @@
 import { useState, type FormEvent } from 'react';
-import { Plus } from 'lucide-react';
+import { ExternalLink, Plus, RefreshCw, ShieldCheck } from 'lucide-react';
 import { HEALTH_SOURCES, SYNTHETIC_PCOS_LOGS } from '../../data/day1Placeholders';
-import type { SyntheticPcosLog } from '../../types/safestride';
+import type {
+  PcosCategory,
+  SyntheticPcosLog,
+  VerifiedPcosResource,
+} from '../../types/safestride';
 import { SafeImage } from '../../components/common/SafeImage';
 import { NoticeBanner } from '../../components/common/NoticeBanner';
 import { CitationList } from '../../components/common/CitationList';
+import { useVerifiedResources } from '../../hooks/useVerifiedResources';
+
+const PCOS_CATEGORY_LABELS: Record<PcosCategory, string> = {
+  overview: 'Overview',
+  symptoms: 'Symptoms',
+  diagnosis: 'Diagnosis',
+  nutrition_lifestyle: 'Nutrition & Lifestyle',
+  clinical_care: 'Clinical Care',
+  mental_wellbeing: 'Mental Wellbeing',
+};
 
 export function HealthPcosPage() {
   const [logs, setLogs] = useState<SyntheticPcosLog[]>(SYNTHETIC_PCOS_LOGS);
@@ -15,6 +29,19 @@ export function HealthPcosPage() {
   const [mood, setMood] = useState('Steady');
   const [notes, setNotes] = useState('');
   const [previewNotice, setPreviewNotice] = useState<string | null>(null);
+
+  const {
+    status: pcosResourceStatus,
+    items: verifiedPcosResources,
+    hasMore,
+    loadingMore,
+    errorMessage,
+    reload,
+    loadMore,
+  } = useVerifiedResources<VerifiedPcosResource>({
+    endpoint: '/api/resources/pcos',
+    limit: 10,
+  });
 
   const handleAddSyntheticLog = (e: FormEvent) => {
     e.preventDefault();
@@ -32,7 +59,7 @@ export function HealthPcosPage() {
     setLogs((prev) => [entry, ...prev]);
     setNotes('');
     setPreviewNotice(
-      'Added to in-memory Day 1 synthetic preview only. PostgreSQL health-log persistence will be implemented in Days 3–5.'
+      'Added to in-memory Day 1 synthetic preview only. Authenticated PCOS symptom persistence in PostgreSQL remains separate from Firestore educational guides.'
     );
   };
 
@@ -42,7 +69,7 @@ export function HealthPcosPage() {
       <section className="rounded-2xl bg-white border border-[#DDD5F2] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
         <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center space-y-3">
           <p className="text-xs font-semibold text-[#5B4B9E]">
-            Educational Health Resource · Synthetic Tracker Prototype
+            Educational Health Catalog (Firestore) · Synthetic Tracker Prototype
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#101A33]">
             Women’s Health &amp; PCOS Support
@@ -50,8 +77,8 @@ export function HealthPcosPage() {
           <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
             Polycystic Ovary Syndrome (PCOS) is a common hormonal condition affecting
             ovulation, metabolic health, energy, and skin. Explore evidence-based
-            summaries and preview the structured symptom tracker using fictional test
-            records.
+            educational summaries and preview the structured symptom tracker using fictional
+            test records.
           </p>
         </div>
         <div className="lg:col-span-5 min-h-[220px] bg-[#EFEBF9]">
@@ -65,35 +92,185 @@ export function HealthPcosPage() {
       </section>
 
       <NoticeBanner variant="synthetic" title="Synthetic Test Records & Medical Disclaimer">
-        All symptom records displayed below are <strong>fictional synthetic test data</strong>{' '}
-        for IT505 prototype evaluation. Educational content summarizes published WHO,
+        All symptom records displayed in the tracker below are{' '}
+        <strong>fictional synthetic test data</strong> for IT505 prototype evaluation and
+        are never stored in Firestore. Educational content summarizes published WHO,
         NIH/NICHD, NHS, and ACOG materials and does not constitute medical advice.
       </NoticeBanner>
 
-      {/* PCOS Key Clinical Facts */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="rounded-2xl bg-white border border-[#DDD5F2] p-5 space-y-2">
-          <h2 className="text-base font-semibold text-[#101A33]">Common Signs</h2>
-          <p className="text-sm text-[#475569] leading-relaxed">
-            Irregular or absent periods, elevated androgen indicators (such as acne or
-            excess facial/body hair), and polycystic ovarian morphology on ultrasound.
-          </p>
+      {/* Verified Firestore PCOS Educational Resources */}
+      <section className="rounded-2xl bg-white border border-[#DDD5F2] p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#5B4B9E]" aria-hidden="true" />
+              <h2 className="text-lg font-bold text-[#101A33]">
+                Verified PCOS Educational Guides (Firestore)
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-[#475569]">
+              Fetched from <code className="font-mono text-xs">/api/resources/pcos</code>.
+              Personal PCOS symptom logs are excluded from Firestore by architecture policy.
+            </p>
+          </div>
+          {pcosResourceStatus !== 'unauthenticated' && (
+            <button
+              type="button"
+              onClick={reload}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#DDD5F2] text-xs font-medium text-[#101A33] hover:bg-[#F8F6FC] self-start sm:self-center cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+              Refresh Guides
+            </button>
+          )}
         </div>
-        <div className="rounded-2xl bg-white border border-[#DDD5F2] p-5 space-y-2">
-          <h2 className="text-base font-semibold text-[#101A33]">
-            Why Structured Tracking Helps
-          </h2>
-          <p className="text-sm text-[#475569] leading-relaxed">
-            Consistent cycle, pain, fatigue, and sleep logs help clinicians evaluate
-            patterns over 3–6 months rather than relying on memory alone.
-          </p>
-        </div>
-        <div className="rounded-2xl bg-white border border-[#DDD5F2] p-5 space-y-2">
-          <h2 className="text-base font-semibold text-[#101A33]">Care Pathways</h2>
-          <p className="text-sm text-[#475569] leading-relaxed">
-            Evidence-based management combines individualized nutrition, physical
-            activity, sleep support, and targeted medical therapy guided by a clinician.
-          </p>
+
+        {pcosResourceStatus === 'unauthenticated' && (
+          <NoticeBanner title="Sign In to Query Verified PCOS Guides">
+            Sign in to query verified PCOS educational documents from Firestore.
+          </NoticeBanner>
+        )}
+
+        {pcosResourceStatus === 'loading' && (
+          <div className="rounded-xl bg-[#F8F6FC] border border-[#EFEBF9] p-5 text-sm text-[#475569]">
+            Loading verified PCOS educational guides from the backend catalog...
+          </div>
+        )}
+
+        {pcosResourceStatus === 'unavailable' && (
+          <NoticeBanner title="Verified PCOS Firestore Catalog Unavailable (HTTP 503)">
+            {errorMessage ||
+              'Server-side Firestore credentials are not configured or Firestore is temporarily unreachable.'}
+          </NoticeBanner>
+        )}
+
+        {pcosResourceStatus === 'error' && (
+          <NoticeBanner title="Unable to Load Verified PCOS Guides">
+            {errorMessage || 'An error occurred while loading verified PCOS guides.'}
+          </NoticeBanner>
+        )}
+
+        {pcosResourceStatus === 'empty' && (
+          <div className="rounded-xl bg-[#F8F6FC] border border-[#EFEBF9] p-5 text-sm text-[#475569]">
+            No published, verified PCOS educational guides are currently stored in Firestore.
+          </div>
+        )}
+
+        {pcosResourceStatus === 'page_excluded_has_more' && hasMore && (
+          <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-5 space-y-3 text-sm text-[#475569]">
+            <p>
+              No eligible records appeared on the current page after runtime verification
+              filtering, but additional records remain in Firestore.
+            </p>
+            <button
+              type="button"
+              onClick={loadMore}
+              disabled={loadingMore}
+              className="px-4 py-2 rounded-xl border border-[#DDD5F2] bg-white text-xs font-semibold text-[#101A33] hover:bg-[#EFEBF9]/40 disabled:opacity-60 cursor-pointer"
+            >
+              {loadingMore ? 'Checking next page...' : 'Check next page of PCOS guides'}
+            </button>
+          </div>
+        )}
+
+        {pcosResourceStatus === 'ready' && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {verifiedPcosResources.map((item) => (
+                <article
+                  key={item.id}
+                  className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-5 flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
+                      <span className="font-semibold text-[#5B4B9E]">
+                        {PCOS_CATEGORY_LABELS[item.category]}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="uppercase">{item.language}</span>
+                    </div>
+                    <h3 className="text-base font-bold text-[#101A33]">{item.title}</h3>
+                    <p className="text-sm text-[#475569] leading-relaxed">{item.summary}</p>
+                    {item.key_points && item.key_points.length > 0 && (
+                      <ul className="space-y-1 pt-1">
+                        {item.key_points.map((pt, idx) => (
+                          <li key={idx} className="text-sm text-[#334155] flex items-start gap-2">
+                            <span className="text-[#5B4B9E] font-bold" aria-hidden="true">
+                              —
+                            </span>
+                            <span>{pt}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <p className="text-xs text-[#475569] bg-white rounded-lg px-3 py-2 border border-[#DDD5F2]">
+                      <strong className="text-[#101A33]">Medical disclaimer:</strong>{' '}
+                      {item.medical_disclaimer}
+                    </p>
+                  </div>
+
+                  <div className="pt-3 border-t border-[#DDD5F2] flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
+                    <span>
+                      Verified: {item.source_name} ·{' '}
+                      {new Date(item.last_verified_at).toLocaleDateString()}
+                    </span>
+                    <a
+                      href={item.source_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-medium text-[#5B4B9E] hover:text-[#483A84] underline underline-offset-2"
+                    >
+                      Source
+                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {hasMore && (
+              <button
+                type="button"
+                onClick={loadMore}
+                disabled={loadingMore}
+                className="px-4 py-2 rounded-xl border border-[#DDD5F2] bg-white text-xs font-semibold text-[#101A33] hover:bg-[#F8F6FC] disabled:opacity-60 cursor-pointer"
+              >
+                {loadingMore ? 'Loading more...' : 'Load more verified PCOS guides'}
+              </button>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* PCOS Key Clinical Facts (Day 1 Static Overview Cards) */}
+      <section className="space-y-3">
+        <p className="text-xs font-semibold text-[#64748B]">
+          Day 1 Static Reference Summary (Local UI Overview — Not Live Firestore Data)
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="rounded-2xl bg-white border border-[#DDD5F2] p-5 space-y-2">
+            <h2 className="text-base font-semibold text-[#101A33]">Common Signs</h2>
+            <p className="text-sm text-[#475569] leading-relaxed">
+              Irregular or absent periods, elevated androgen indicators (such as acne or
+              excess facial/body hair), and polycystic ovarian morphology on ultrasound.
+            </p>
+          </div>
+          <div className="rounded-2xl bg-white border border-[#DDD5F2] p-5 space-y-2">
+            <h2 className="text-base font-semibold text-[#101A33]">
+              Why Structured Tracking Helps
+            </h2>
+            <p className="text-sm text-[#475569] leading-relaxed">
+              Consistent cycle, pain, fatigue, and sleep logs help clinicians evaluate
+              patterns over 3–6 months rather than relying on memory alone.
+            </p>
+          </div>
+          <div className="rounded-2xl bg-white border border-[#DDD5F2] p-5 space-y-2">
+            <h2 className="text-base font-semibold text-[#101A33]">Care Pathways</h2>
+            <p className="text-sm text-[#475569] leading-relaxed">
+              Evidence-based management combines individualized nutrition, physical
+              activity, sleep support, and targeted medical therapy guided by a clinician.
+            </p>
+          </div>
         </div>
       </section>
 

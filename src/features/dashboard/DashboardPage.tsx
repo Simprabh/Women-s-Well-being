@@ -96,11 +96,11 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
         </button>
       </div>
 
-      <NoticeBanner title="Day 4 Integration Status — Demonstration Mode Active">
+      <NoticeBanner title="Day 5 Integration Status — PostgreSQL SOS &amp; Firestore Resource APIs">
         Supabase email authentication, PostgreSQL user profiles, emergency contact CRUD,
-        and atomic Demonstration Mode SOS events and notifications are active (no real
-        alerts sent and no GPS collected). Firebase Firestore educational catalogs, PCOS
-        persistence, and Gemini AI endpoints remain scheduled for Days 5–6.
+        atomic Demonstration Mode SOS events/notifications, and server-mediated Firestore
+        resource APIs (requiring server Firebase Admin credentials for live reads) are
+        integrated. Gemini AI and PCOS analytics remain scheduled for Day 6.
       </NoticeBanner>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

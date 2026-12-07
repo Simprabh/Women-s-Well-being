@@ -1,8 +1,8 @@
 [
   {
     "title": "Domestic Abuse: How to Get Emergency Help, Safe Spaces, and Support Services",
-    "summary": "Official UK Government guidance explaining how survivors and bystanders can access emergency police assistance including Silent Solution, confidential 24/7 helplines, local council housing support, and pharmacy safe spaces.",
-    "content": "UK Government (GOV.UK) guidance outlines clear, confidential avenues for people experiencing domestic abuse or coercive control. If someone is in immediate danger, they should call 999; when calling from a mobile phone when it is unsafe to speak, police Silent Solution systems allow callers to press 55 after dialing 999 to signal silent emergency help. Free, confidential 24-hour advice and emotional support are available through national specialist helplines such as the National Domestic Abuse Helpline (run by Refuge), alongside local domestic abuse services, council housing teams, healthcare professionals, and legal protection options. Safety disclaimer: If you are currently in immediate danger, contact emergency services immediately; online browsing safety and private device settings should be considered when accessing support resources.",
+    "summary": "Official UK Government (GOV.UK) guidance detailing United Kingdom–specific emergency police options (999 and Silent Solution when prompted), UK national helplines, and local UK support pathways.",
+    "content": "UK Government (GOV.UK) guidance outlines United Kingdom–specific support services for people experiencing domestic abuse. These emergency call procedures apply strictly within the United Kingdom and do not apply in Germany (where emergency services use 110 for police and 112 for medical rescue, and specialist support is available via Germany's 116 016 Hilfetelefon). In the UK, anyone in immediate danger should call 999 for the police. When calling 999 from a UK mobile phone where speaking is unsafe, the UK Silent Solution system allows callers to signal an emergency silently: listen to the operator or automated prompts and press 55 only if prompted to transfer the call to police. UK-specific support also includes the free, 24/7 UK National Domestic Abuse Helpline (run by Refuge), local UK council housing teams, healthcare disclosure, and legal aid pathways. Safety disclaimer: Contact your country's local emergency number immediately if in physical danger, and consider private browsing or device safety before opening online links.",
     "category": "crisis_support",
     "source_name": "UK Government (GOV.UK)",
     "source_url": "https://www.gov.uk/guidance/domestic-abuse-how-to-get-help",
@@ -15,14 +15,14 @@
       "united_kingdom"
     ],
     "region": "United Kingdom",
-    "support_scope": "Emergency police response (999 and press-55 Silent Solution), 24/7 specialist domestic abuse helpline referrals, local housing/council assistance, healthcare disclosure, and legal aid pathways.",
+    "support_scope": "United Kingdom–specific services only (not applicable in Germany): UK 999 police response and UK Silent Solution (press 55 only when prompted on mobile), UK 24/7 National Domestic Abuse Helpline referrals, UK local council housing support, healthcare disclosure, and UK legal aid pathways.",
     "access_url": "https://www.gov.uk/guidance/domestic-abuse-how-to-get-help",
     "verification_status": "unverified",
     "is_published": false,
     "is_synthetic": false,
     "human_verified": false,
     "created_at": "2026-12-07T14:30:00Z",
-    "updated_at": "2026-12-07T14:30:00Z",
+    "updated_at": "2026-12-07T21:27:00Z",
     "last_verified_at": null
   }
 ]
