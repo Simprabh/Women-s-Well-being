@@ -1,12 +1,15 @@
 # SafeStride – Database Normalization
-**Development Stage:** Day 2 – Relational Database Design  
+**Development Stage:** Day 6 – Relational Database Integration and Monitoring  
 **Database:** PostgreSQL through Supabase  
-**Status:** Normalization design completed; practical testing pending.
+**Last Updated:** December 8, 2026
+**Status:** Operational prototype; design-level normalization assessment updated.
+**Application Tables:** 12
+**Total Attributes:** 148
 ## 1. Introduction
 Database normalization is the process of organizing information into related tables to reduce unnecessary data repetition and improve data consistency.
 During the development of SafeStride, normalization principles were applied to organize user information, emergency contacts, SOS events, health records, GBV statistics and AI monitoring information.
 The database design considers First Normal Form (1NF), Second Normal Form (2NF) and Third Normal Form (3NF).
-All examples used in this document are fictional.
+All illustrative examples used in this document are fictional. Practical verification results are identified separately.
 ## 2. Objectives of Normalization
 The main objectives of normalization in SafeStride are to:
 - Reduce unnecessary data duplication.
@@ -145,9 +148,8 @@ These dependencies must also be considered when evaluating normalization.
 | gbv_statistics | 3NF |
 | ai_model_pricing | 3NF |
 | ai_usage | 2NF with controlled denormalization |
-| ai_evaluations | 3NF |
-Under the functional dependencies identified during the design review, ten application tables are assessed as satisfying 3NF.
-Two tables retain intentional departures from higher normal forms to support security and monitoring requirements.
+| ai_evaluations | Structured evaluation snapshot with controlled denormalization; strict 1NF/3NF not claimed |
+The original Day 2 assessment identified ten tables as broadly satisfying 3NF. Following Migration 003, nine tables retain that provisional assessment and three contain controlled denormalization. This is a design-level assessment, not a formal proof based on an exhaustive inventory of candidate keys and functional dependencies.
 ## 10. Controlled Denormalization
 Denormalization involves intentionally retaining repeated or derived information to support specific application requirements.
 ### 10.1 SOS Notifications
@@ -169,6 +171,38 @@ When pricing_id is available, the model identifier can also be determined from t
 The reconciled token total is derived from individual token measurements, while estimated costs depend on token measurements and applicable pricing.
 These dependencies prevent the table from fully satisfying 3NF.
 Composite foreign keys, generated columns and database triggers are designed to maintain consistency between these attributes.
+### 10.3 AI Evaluations – Day 6
+
+Migration 003 adds seven attributes to ai_evaluations and twelve to ai_usage. No new application tables or foreign-key relationships are introduced. The deployed schema contains 148 attributes compared with the original 129.
+
+| Attribute | Reason for retention |
+|---|---|
+| dimension_results | JSONB snapshot of individual evaluation dimensions, methods, statuses and scores. |
+| unassessed_dimensions | Array of identifiers for dimensions not assessed. |
+| assessed_mandatory_count | Summary count of assessed mandatory criteria. |
+| not_assessed_count | Summary count of unassessed criteria. |
+| overall_score | Aggregate rubric score, subject to mandatory safety rules. |
+| safety_failed | Summary flag for mandatory safety failure. |
+| human_review_status | Explicit review state, distinct from automated scores. |
+
+The evaluation identifier determines the snapshot and summary attributes. For new complete snapshots, the dimension results together with the applicable rubric determine the derived counts, unassessed identifiers and aggregate results. Human review status is not simply a calculated score. Historical rows may lack detailed snapshots, so these dependencies are conditional rather than universal.
+
+JSONB and arrays are single PostgreSQL typed values, but contain multiple logical values. Under a strict atomic-value interpretation of 1NF, these repeating dimension structures would instead be represented in a separate relation. Therefore, the revised design does not claim strict 1NF or 3NF for this table. The choice is intentional: preserving an evaluation snapshot supports monitoring retrieval without introducing additional tables.
+
+An illustrative normalized alternative would be an evaluation_dimensions table with a composite primary key (evaluation_id, dimension), a foreign key to ai_evaluations, and method, status, assessed, passed, score and max_score attributes. Summary counts could be calculated in queries or views. This is a proposed alternative only; it is not implemented.
+
+Migration 003 uses fn_is_valid_evaluation_dimensions to validate the JSONB array, permit only seven approved properties, restrict dimension identifiers and prevent duplicate dimension entries. The recording RPC validates monitoring inputs and writes usage and evaluation records atomically. Database constraints protect score ranges and human-review states. These controls reduce inconsistency risks but do not establish that every derived value is independently recomputed by the database.
+
+Human clinical accuracy remains unassessed until genuine qualified review. Missing assessment scores must not be interpreted as zero or as successful assessments.
+
+### 10.4 AI Usage Extensions – Day 6
+
+The twelve new ai_usage attributes describe request identity, selected topic, detected domain, Gemini invocation, response mechanism, finish reason, sanitized error category, citation count, privacy redaction, safety intervention, medical disclaimer verification and pricing status.
+
+The selected topic and detected domain describe different facts and are not interchangeable. The partial unique index on (user_id, request_id) applies when request_id is not NULL; it supports request deduplication for identified users but is not an unconditional candidate key for all historical rows. The recording RPC also uses transaction-level locking.
+
+The existing model and token-derived redundancy remains. Unavailable pricing and unavailable token measurements remain NULL; deterministic requests with no provider invocation can have genuine zero token consumption. The legacy gemini_invoked default of true is not independent proof that historical requests invoked Gemini.
+
 ## 11. Prevention of Database Anomalies
 ### 11.1 Insertion Anomaly
 An insertion anomaly occurs when new information cannot be added without including unrelated information.
@@ -181,6 +215,12 @@ This reduces the risk of inconsistent contact information.
 A deletion anomaly occurs when deleting one record unintentionally removes unrelated information.
 In SafeStride, deleting an SOS notification does not require deleting the associated emergency contact.
 Separate tables and foreign key relationships help preserve information that remains relevant.
+
+Day 4 testing also demonstrated a deliberate cascading deletion trade-off: deleting a fictional emergency contact reduced contacts from 3 to 2 and notifications from 7 to 6, while SOS events remained at 3. This preserves referential integrity but removes associated notification history. Normalization alone does not determine the appropriate deletion policy.
+
+### 11.4 Monitoring Consistency
+
+Storing both detailed evaluation dimensions and summary counts creates a potential update anomaly if one changes without the other. Restricted function execution and atomic recording reduce this risk. The monitoring login had no direct SELECT, INSERT, UPDATE or DELETE privileges across the 12 application tables in the 48 tested permission checks. Authenticated retrieval is owner-scoped. Comprehensive live cross-user and rollback testing remains outstanding.
 ## 12. Benefits of Normalization for SafeStride
 The normalization approach provides several benefits:
 - Reduced repetition of user and reference information.
@@ -191,8 +231,23 @@ The normalization approach provides several benefits:
 - Easier database maintenance and SQL analysis.
 - Improved support for database integrity and security controls.
 ## 13. Current Status and Limitations
-The normalization process has been completed at the database design stage.
-The assessment is based on the identified functional dependencies and the reviewed relational database structure.
-Controlled denormalization has been documented rather than incorrectly claiming that every table satisfies Third Normal Form.
-The database has not yet been deployed, and its constraints, triggers, relationships and security policies have not been practically tested.
-These mechanisms will require verification during Day 3 before the database can be considered operational.
+
+The original normalization design was implemented in PostgreSQL during Day 3. Migration 001 strengthened SOS integrity during Day 4 without adding attributes. Migration 003 was deployed during Day 6 and added 19 attributes; superseded Migration 002 was not deployed.
+
+| Component | Day 2 | Day 6 |
+|---|---:|---:|
+| Application tables | 12 | 12 |
+| Attributes | 129 | 148 |
+| Documented relationships | 12 | 12 |
+| Tables provisionally assessed as 3NF | 10 | 9 |
+| Tables with controlled denormalization | 2 | 3 |
+
+Practical verification includes emergency contact CRUD, SOS rollback, cascading deletion, and persistent recording of two deterministic assistant requests with their associated evaluations. Each of the two evaluations had five assessed mandatory dimensions and six unassessed dimensions. The final local application suite passed 49 of 49 automated tests; these include mocked behaviour and are not a formal normalization proof.
+
+Firestore uses a document-oriented model for public educational resources. Relational normal forms are not directly imposed on its five collections. Document validation, stable resource identifiers and controlled publication address consistency in that separate store.
+
+The assessment remains based on identified dependencies and the reviewed design. A UUID primary key alone does not establish 3NF; alternate candidate keys, conditional dependencies and derived values must also be considered. In particular, the nine unchanged table assessments have not been independently re-proven against every live constraint. Comprehensive concurrency, monitoring rollback and cross-user security tests remain pending. No schema changes are proposed for immediate deployment by this document.
+
+## 14. Conclusion
+
+SafeStride applies normalization to separate user, safety, statistical, pricing and monitoring information while retaining documented redundancy where ownership enforcement or monitoring snapshots require it. The current design balances relational consistency with application requirements. The revised assessment does not claim that every table satisfies Third Normal Form.

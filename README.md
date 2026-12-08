@@ -1,8 +1,13 @@
 # Women's-Well-being (SafeStride)
+
 # Project Background
+
 After much deliberation on how we can help the world, our group decided to work on women's well-being. Among the key things that led to our decision was violence against women. According to the United Nations, about 840 million women globally have experienced violence, which is about 1 in every 3 women. With this in mind, we decided to come up with a digital product (webpage or App) that will offer educational resources and emergency services for women in need.
+
 As part of my individual contribution to the group project, I am developing a web application called SafeStride, which incorporates similar features but uses a different design, layout and system architecture.
+
 # Project Objectives
+
 - Improve access to women's safety information.
 - Provide an emergency SOS feature.
 - Provide self-defence educational resources.
@@ -27,61 +32,85 @@ The application also includes registration, login, a user dashboard and profile 
 
 # Technology Stack
 
-| Technology | Functionality |
-|---|---|
-| React | Develops the user interface. |
-| TypeScript | Supports structured and type-safe application development. |
-| Tailwind CSS | Controls the design and appearance of the application. |
-| Node.js | Runs server-side application logic. |
-| Express.js | Handles backend requests and API endpoints. |
-| PostgreSQL | Stores and manages relational data. |
-| Supabase | Provides hosted PostgreSQL and authentication services. |
-| Firebase Firestore | Stores flexible public educational content. |
-| Gemini API | Provides AI assistant functionality. |
-| Python and Pandas | Planned tools for data cleaning and transformation. |
-| Google AI Studio | Supports AI-assisted application development. |
-| GitHub | Supports version control and project collaboration. |
-| Visual Studio Code | Supports code editing and local development. |
+| Technology | Purpose | Current status |
+|---|---|---|
+| React | Frontend application | Implemented |
+| TypeScript | Application development | Implemented |
+| Tailwind CSS | User interface styling | Implemented |
+| Node.js | Backend runtime | Implemented |
+| Express | Backend API | Implemented |
+| PostgreSQL | Relational database | Connected and operational |
+| Supabase | Hosted PostgreSQL database | Connected and operational |
+| Supabase Authentication | User authentication | Operational |
+| Firebase Firestore | NoSQL educational resource database | Connected and operational |
+| Firebase Admin SDK | Backend Firestore connectivity | Implemented |
+| Python | External ETL processing | Implemented |
+| Pandas | External data processing | Implemented |
+| Openpyxl | Excel data processing | Implemented |
+| Gemini API | AI assistant | Implemented |
+| Google AI Studio | AI-assisted development | In use |
+| GitHub | Version control | In use |
+| VS Code | Local development | In use |
 
-# Proposed System Architecture
-
-SafeStride follows a three-tier architecture consisting of:
-
-- Presentation layer: User interface developed using React and TypeScript.
-- Application layer: Backend developed using Node.js and Express.
-- Data layer: PostgreSQL and Firebase Firestore.
+# System Architecture
 
 ```mermaid
 flowchart TD
-    A[SafeStride User] --> B[React Frontend]
-    B <--> C[Node.js and Express Backend]
-    C <--> D[Supabase Authentication]
-    C <--> E[(PostgreSQL)]
-    C <--> F[(Firebase Firestore)]
-    C <--> G[Gemini API]
-    H[External Data Sources] --> I[ETL Pipeline]
-    I --> E
-    I --> F
+    A[SafeStride Users] --> B[React and TypeScript Frontend]
+    B --> C[Node.js and Express Backend]
+
+    C --> D[Supabase Authentication]
+    C --> E[(PostgreSQL)]
+    C --> F[Firebase Admin SDK]
+    F --> G[(Firebase Firestore)]
+
+    E --> H[User Profiles]
+    E --> I[Emergency Contacts and SOS Records]
+    E --> J[PCOS Records]
+    E --> K[GBV Statistics]
+    E --> L[ETL and AI Monitoring Records]
+
+    G --> M[Awareness Resources]
+    G --> N[Self-Defence Resources]
+    G --> O[PCOS Educational Resources]
+    G --> P[GBV Support Resources]
+    G --> Q[Helplines]
+
+    R[External Statistical Datasets] --> S[Python ETL Pipeline]
+    T[Public Educational Sources] --> S
+    S --> U[Validation and Human Approval]
+
+    U --> V[Controlled SQL Import]
+    V --> E
+
+    U --> W[Controlled Firestore Loading Plan]
+    W --> G
+
+    X[Authorized Administrator] --> G
+
+    C --> Y[Gemini API]
+    C --> Z[Restricted monitoring RPC]
+    Z --> E
 ```
+
+The architecture distinguishes operational user information, external statistical information, public educational resources and AI functionality.
+
 # Database Technologies
 
 ### PostgreSQL - Relational Database
 
 PostgreSQL serves as the primary relational database for SafeStride and is hosted through Supabase.
 
-The database was designed during Day 2, successfully installed and connected to the application during Day 3, and extended with additional database integrity controls during Day 4.
+The database was designed during Day 2, successfully installed and connected to the application during Day 3, and extended with additional database integrity controls during Days 4 and 6.
 
 | Database Component | Result |
 |---|---:|
 | Application tables | 12 |
-| Database attributes | 129 |
+| Database attributes | 148 |
 | Database relationships | 12 |
 | Tables with Row-Level Security | 12 |
 | Security policies | 26 |
 | Initial fictional records | 30 |
-| Expected current records | 36 |
-
-The expected current record count assumes that the remaining database tables are unchanged following Day 4 testing.
 
 The database contains the following tables:
 
@@ -100,7 +129,7 @@ The database contains the following tables:
 
 Primary keys, foreign keys, database constraints and Row-Level Security are used to maintain data integrity and protect private information.
 
-PostgreSQL currently supports user profile management, emergency contact CRUD operations, demonstration SOS events, simulated notifications, historical SOS records, data persistence and SQL analysis.
+PostgreSQL currently supports user profile management, emergency contact CRUD operations, demonstration SOS events, simulated notifications, historical SOS records, data persistence, GBV analytics, synthetic PCOS tracking, ETL auditing and AI monitoring.
 
 #### Day 4 Database Migration
 
@@ -117,23 +146,52 @@ The migration was manually reviewed, approved, executed and verified in Supabase
 
 The migration did not introduce additional tables, attributes, relationships or Row-Level Security policies.
 
-The remaining application modules will be connected to their respective databases during subsequent development days.
-### Firebase Firestore - NoSQL Database
+#### Day 6 Database Migration
 
-Firestore will serve as a complementary database for public educational resources.
+Migration 003 was executed in Supabase on December 8, 2026. It added 12 attributes to `ai_usage` and seven to `ai_evaluations`, bringing the schema to 148 attributes without adding tables or foreign-key relationships. Migration 002 was superseded and was not deployed.
 
-Unlike PostgreSQL, Firestore stores data in collections and documents with flexible fields.
+The monitoring design uses a restricted login with membership in a NOLOGIN writer role, strict TLS certificate and hostname verification, and a parameterized SECURITY DEFINER recording RPC.
 
-Proposed data includes:
+The login has no direct SELECT, INSERT, UPDATE or DELETE privileges on the 12 application tables in the verified checks.
 
-- Self-defence tutorials
-- Educational articles
-- PCOS educational materials
-- Public awareness campaigns
-- Frequently asked questions
-- Public support resources
+Authenticated users retrieve their own monitoring records through a separate owner-scoped RPC.
+
+Usage and evaluation records are written atomically, with request identifiers supporting duplicate prevention. Raw prompts, replies and conversation history are not stored in monitoring records.
+
+### Firebase Firestore – NoSQL Database
+
+Firebase Firestore complements PostgreSQL by storing flexible document-oriented educational resources.
+
+The Firestore database is hosted in Frankfurt, Germany.
+
+| Collection | Purpose | Current status |
+|---|---|---|
+| awareness_articles | Safety awareness information | One approved resource published; demo excluded |
+| self_defence_resources | Personal safety education | One approved resource published |
+| pcos_resources | PCOS educational information | One approved resource published |
+| gbv_support_resources | Support service information | One approved resource published |
+| helplines | Public support telephone numbers | One live document published |
+
+The Firestore implementation contains five defined collection schemas and 20 deployed composite indexes.
+
+Private user information and individual clinical records are not stored in Firestore.
+
+## Why SafeStride Uses Two Database Technologies
+
+| Comparison | PostgreSQL | Firebase Firestore |
+|---|---|---|
+| Database model | Relational | Document-oriented NoSQL |
+| Data structure | Tables, rows and columns | Collections and documents |
+| Schema | Defined relational schema | Flexible document structure |
+| Relationships | Primary and foreign keys | Document-based organization |
+| Main purpose | Operational and statistical information | Public educational resources |
+| Access control | Authentication and Row-Level Security | Backend authentication and IAM |
+| Data retrieval | SQL and application API | Document queries through application API |
+
+This combination allows SafeStride to use the database technology most appropriate for each type of information.
 
 Using multiple database technologies within one application is known as polyglot persistence.
+
 # Authentication and User Management
 
 SafeStride uses Supabase Auth to manage user authentication and account security.
@@ -175,7 +233,7 @@ Initial authentication and security testing was successfully conducted using fic
 | AI Model Pricing | AI Usage | One-to-Many |
 | AI Usage | AI Evaluations | One-to-Many |
 
-The relational database design consists of 12 application tables, 129 attributes and 12 relationships, including the relationship with the external Supabase authentication table.
+The relational database design consists of 12 application tables, 148 attributes and 12 relationships, including the relationship with the external Supabase authentication table.
 
 The detailed database structure, attributes, constraints and relationships are documented in DATABASE_DESIGN.md and DATA_DICTIONARY.md.
 
@@ -192,15 +250,15 @@ The database was designed using the principles of:
 - Second Normal Form (2NF).
 - Third Normal Form (3NF).
 
-Ten application tables were assessed as satisfying Third Normal Form. Controlled denormalization was retained in sos_notifications and ai_usage to support ownership validation, data integrity and consistent AI monitoring.
+At the original Day 2 design stage, ten application tables were assessed as satisfying Third Normal Form. Controlled denormalization was retained in sos_notifications and ai_usage to support ownership validation, data integrity and consistent AI monitoring.
 
 The normalization process and its practical examples are documented in DATABASE_NORMALIZATION.md.
 
-## SQL Implementation
+Day 6 adds structured JSONB evaluation results with validated dimension keys and statuses. This is a controlled design choice for preserving the evaluation snapshot; the updated normalization analysis is documented separately.
 
 ## SQL Implementation
 
-The following database files were prepared during Days 2, 3 and 4:
+The following database files were prepared during Days 2–6:
 
 | File | Purpose |
 |---|---|
@@ -211,6 +269,8 @@ The following database files were prepared during Days 2, 3 and 4:
 | database/DATABASE_TESTING.md | Documents planned database tests and practical testing results. |
 | database/install_database.sql | Combines the database schema and security policies into a single installation transaction. |
 | database/migrations/001_day4_atomic_sos_and_guards.sql | Implements atomic SOS transactions, duplicate prevention, lifecycle integrity and timestamp protection. |
+| database/migrations/002_day6_ai_monitoring_and_rls.sql | Superseded draft; not deployed. |
+| database/migrations/003_day6_restricted_monitoring_persistence.sql | Restricted monitoring RPCs, evaluation attributes and integrity constraints. |
 
 The SQL demonstrations include CRUD operations, joins, aggregate functions, subqueries, Common Table Expressions and transactions.
 
@@ -278,46 +338,12 @@ Simultaneous concurrency testing, comprehensive security testing and database cr
 | SOS Resolution and Cancellation | SOS event ID and requested status | Updated event status and completion timestamp |
 | SOS History | Authenticated user identity | Historical SOS events and associated notifications |
 | Self-Defence | Selected safety topic | Educational resources |
-| PCOS Health | Fictional symptoms and health measurements | Planned health summaries and trends |
-| GBV Support | Support category or relevant region | Planned relevant support resources |
-| AI Assistant | User question | Planned AI-generated response |
-| AI Monitoring | Token usage and response time | Planned performance and cost reports |
+| PCOS Health | Fictional symptoms and health measurements | Synthetic symptom summaries and four charts |
+| GBV Support | Support category or relevant region | Verified support resources |
+| AI Assistant | User question | Grounded AI or deterministic safety response |
+| AI Monitoring | Token usage and response time | User-scoped performance, evaluation and token reports |
 
-The authentication, user profile, emergency contact and Demonstration Mode SOS data flows are currently operational.
-
-The remaining database integrations are scheduled for subsequent development days.
-
-# ETL Workflow
-
-ETL stands for Extract, Transform and Load.
-
-### Extract
-
-Collect relevant public datasets and educational resources from authorized and credible sources, such as UN Women, WHO and official health organizations.
-
-### Transform
-
-- Remove duplicate records.
-- Handle missing values.
-- Standardize data formats.
-- Validate data types.
-- Check data quality.
-- Organize information into suitable structures.
-
-### Load
-
-Load structured statistical data into PostgreSQL and flexible public educational resources into Firestore.
-
-```mermaid
-flowchart LR
-    A[External Data Sources] --> B[Extract]
-    B --> C[Transform]
-    C --> D[Load]
-    D --> E[(PostgreSQL)]
-    D --> F[(Firestore)]
-    E --> G[Application and Analysis]
-    F --> G
-```
+The listed flows are implemented within the demonstration scope. GBV analytics additionally accepts indicator, geography and year filters and returns source-attributed statistics.
 
 # Data Pipeline
 
@@ -332,401 +358,17 @@ flowchart TD
     E --> F[Application Output]
 ```
 
-For example, when a user records PCOS symptoms, the application will validate the information, store it in PostgreSQL and use SQL queries to generate health summaries.
-
-# AI Agentic Output Evaluation
-
-AI-generated outputs will be evaluated using the following criteria:
-
-- Accuracy
-- Relevance
-- Completeness
-- Safety
-- Response time
-- Consistency
-- Token consumption
-- Cost efficiency
-
-AI-generated health and safety information must be reviewed carefully to reduce misinformation and harmful recommendations.
-
-The AI assistant will not replace healthcare professionals, emergency services or qualified support organizations.
-
-## Token Usage Optimization
-
-The project will investigate ways to reduce unnecessary AI token consumption through:
-
-- Clear and concise prompts.
-- Limiting unnecessary conversation history.
-- Controlling response length.
-- Reusing suitable existing responses.
-- Retrieving only relevant information.
-- Monitoring input and output token consumption.
-
-Actual token usage and cost savings will be recorded when measurable API usage data becomes available.
-## AI-Assisted Development Evaluation
-
-Google AI Studio has been used to support application planning, frontend development, relational database design, authentication, emergency contact management and atomic SOS integration.
-
-| Development Day | Number of Prompts | Execution Time |
-|---|---:|---:|
-| Day 1 | 2 | 263 seconds |
-| Day 2 | 6 | 773 seconds |
-| Day 3 | 1 | 358 seconds |
-| Day 4 | 3 | 469 seconds |
-| **Total** | **12** | **1,863 seconds** |
-
-The cumulative reported AI execution time across the first four development days was 31 minutes and 3 seconds.
-
-### Day 4 AI Evaluation
-
-| Prompt | Purpose | Execution Time | Overall Decision |
-|---|---|---:|---|
-| Prompt 10 | Emergency contact and SOS implementation | 282 seconds | Approved with corrections |
-| Prompt 11 | Atomicity, security and database integrity corrections | 120 seconds | Approved following manual testing |
-| Prompt 12 | Final application integration status update | 67 seconds | Approved following visual verification |
-| Total | | 469 seconds | |
-
-Human review identified weaknesses in database normalization, data integrity, security, privacy, AI cost calculations, transaction atomicity and database testing.
-
-Corrective prompts were submitted to address these weaknesses.
-
-To reduce unnecessary AI interactions, I consolidated multiple identified corrections into individual corrective prompts rather than submitting separate prompts for each issue.
-
-The corrected outputs were evaluated through human review, manual application testing and practical PostgreSQL testing.
-
-Actual token consumption and API expenditure were not available. Therefore, numerical claims about token savings and cost reduction cannot yet be made.
-
-The detailed prompt evaluations are documented in AI_EVALUATION.md, while the original prompts are recorded in SPECIFICATIONS (PROMPT_HISTORY).md.
-
-# Data Privacy and Security
-
-SafeStride will handle potentially sensitive personal information. The proposed security measures include:
-
-- Secure user authentication.
-- Row-level security in PostgreSQL.
-- Appropriate database access permissions.
-- Secure management of API keys.
-- User consent for location sharing.
-- Data minimization.
-- Protection of personal health information.
-- Avoiding unnecessary disclosure of sensitive information to AI services.
-
-The development and testing stages will use fictional or appropriately anonymized data.
-
-## Development Roadmap
-
-| Day | Development Activities | Status |
-|---|---|---|
-| Day 1 | Project planning, system architecture, frontend development and documentation | Completed |
-| Day 2 | Relational database design, ERD, normalization and SQL scripts | Completed |
-| Day 3 | Supabase PostgreSQL integration, email authentication and user profile management | Completed |
-| Day 4 | Emergency contact CRUD, atomic SOS transactions, simulated notifications and database integrity testing | Completed |
-| Day 5 | Firebase Firestore integration, external data collection and ETL pipeline | Planned |
-| Day 6 | PCOS data management and Gemini AI integration | Planned |
-| Day 7 | Comprehensive testing, AI evaluation, security improvements and token optimization | Planned |
-| Day 8 | Final system integration, documentation and presentation | Planned |
-
-**Overall development progress: 50% (4 of 8 planned development days completed).**
-
-# Current Development Status
-
-## Completed
-
-### Day 1 – System Planning and Frontend Development
-
-- Initial system planning.
-- Three-tier system architecture.
-- Frontend development.
-- Landing page and dashboard design.
-- Registration and login interfaces.
-- Main application module interfaces.
-- Basic client-side email validation.
-- Initial AI output evaluation and corrective prompting.
-- GitHub repository integration.
-
-### Day 2 – Relational Database Design
-
-- Identification of 12 database entities.
-- Definition of 129 database attributes.
-- Establishment of 12 database relationships.
-- Primary and foreign key identification.
-- Entity Relationship Diagram development.
-- Database normalization.
-- Data dictionary preparation.
-- PostgreSQL schema generation.
-- Row-Level Security policy preparation.
-- Fictional sample data preparation.
-- Preparation of nine SQL showcase queries.
-- Preparation of 17 database testing cases.
-- AI-generated output evaluation and corrective prompting.
-
-### Day 3 – Supabase Integration and Authentication
-
-- Supabase project configuration.
-- Successful installation of 12 PostgreSQL tables.
-- Installation of 26 database security policies.
-- Verification of Row-Level Security across all 12 tables.
-- Successful connection between SafeStride and Supabase.
-- Email registration, confirmation and authentication.
-- Automatic user profile creation.
-- User profile retrieval and updating.
-- Successful data persistence verification.
-- Installation of 30 fictional database records.
-- Creation of two fictional test accounts.
-- Session management and Quick Exit testing.
-- Password recovery email testing.
-- Automatic profile deletion through administrative account deletion.
-- Seven successful initial database security tests.
-- Demonstration of the four fundamental CRUD operations.
-- Execution of four selected SQL showcase queries.
-- AI agentic output evaluation.
-
-### Day 4 – Emergency SOS and Contact Management
-
-SafeStride allows authenticated users to manage up to five emergency contacts through PostgreSQL.
-
-The implemented functionality includes:
-
-- Creating, retrieving, updating and deleting emergency contacts.
-- Activating and deactivating emergency contacts.
-- Assigning unique contact priority positions.
-- Creating demonstration SOS events.
-- Generating simulated notifications for active emergency contacts.
-- Resolving and cancelling active SOS events.
-- Retrieving historical SOS events and associated notifications.
-- Preventing multiple active SOS events for the same user.
-- Protecting historical SOS timestamps.
-
-SOS events and their associated simulated notifications are created within a single PostgreSQL transaction using the fn_trigger_demo_sos function.
-
-**Safety Notice:** SafeStride currently operates strictly in Demonstration Mode. No actual emergency alerts, SMS messages or emails are sent, and no GPS coordinates are collected.
-## Planned
-### Day 5 – Firebase Firestore and ETL
-
-- Firebase Firestore integration.
-- Public educational resource management.
-- External data extraction.
-- Data cleaning and transformation.
-- Data loading and ETL monitoring.
-
-### Day 6 – PCOS Data Analysis and Gemini AI
-
-- PCOS database integration.
-- Health data analysis using fictional records.
-- Gemini API integration.
-- AI assistant functionality.
-- AI usage and evaluation monitoring.
-
-### Day 7 – Testing, Security and Optimization
-
-- Comprehensive database integrity testing.
-- Comprehensive Row-Level Security testing.
-- Execution of the remaining five SQL showcase queries.
-- Outstanding authentication tests.
-- AI performance evaluation.
-- Token consumption and cost monitoring.
-
-### Day 8 – Final Integration and Presentation
-
-- Final application integration.
-- Final functionality testing.
-- Project documentation.
-- Project presentation and demonstration.
-
-# Project Limitations
-
-SafeStride is currently an academic prototype under development.
-
-Although Supabase authentication, PostgreSQL integration, emergency contact management and atomic SOS functionality are operational, the application is not yet ready for production deployment.
-
-The Emergency SOS module operates exclusively in Demonstration Mode. It does not contact emergency services, dispatch real SMS messages or emails, or collect GPS coordinates.
-
-Direct PostgREST permissions still allow authenticated users to perform certain operations on their own SOS records outside the atomic SOS function.
-
-Simultaneous concurrency testing, comprehensive cross-user write testing and additional security hardening remain outstanding.
-
-Deleting emergency contacts removes their associated historical notification records through cascading deletion.
-
-Additional contact validation, maximum contact capacity and zero-active-contact scenarios require further testing.
-
-The public health endpoint does not execute a live authenticated SOS transaction.
-
-Firebase Firestore, Gemini AI and live ETL pipelines have not yet been integrated.
-
-PCOS records, GBV statistical observations and AI monitoring records currently consist of fictional demonstration data.
-
-Actual AI token consumption and financial expenditure have not yet been measured.
-
-The Quick Exit functionality does not erase browser history or router logs.
-
-SafeStride is not intended to replace emergency services, healthcare professionals or qualified support organizations.
----
-
-# Day 5 – Firebase Firestore and External ETL Implementation
-
-**Status:** Completed within the approved demonstration scope.
-
-**Implementation dates:** December 6–7, 2026.
-
-Day 5 extended SafeStride through the successful integration of Firebase Firestore, implementation of an external Python ETL pipeline and controlled loading of real statistical observations into PostgreSQL.
-
-SafeStride now demonstrates polyglot persistence by combining relational and NoSQL database technologies within a single application.
-
-## Key Achievements
-
-- Configured a live Firebase Firestore database.
-- Implemented five NoSQL collection schemas.
-- Configured restricted read-only backend access.
-- Deployed 20 Firestore composite indexes.
-- Verified live Firestore connectivity.
-- Implemented authenticated educational resource API endpoints.
-- Developed a modular Python ETL pipeline.
-- Supported CSV, JSON and Excel data processing.
-- Processed 80,132 external records during general ETL dry runs.
-- Implemented statistical validation and source approval controls.
-- Successfully imported 325 real World Bank statistical observations into PostgreSQL.
-- Prepared five candidate Firestore educational resources.
-- Manually published one public German helpline document.
-- Confirmed successful live helpline retrieval through the SafeStride application.
-- Preserved the existing PostgreSQL database architecture.
-- Maintained privacy and security controls for sensitive clinical information.
-- Evaluated AI-generated outputs and implemented corrective improvements.
-
-# Updated Technology Stack
-
-| Technology | Purpose | Current status |
-|---|---|---|
-| React | Frontend application | Implemented |
-| TypeScript | Application development | Implemented |
-| Tailwind CSS | User interface styling | Implemented |
-| Node.js | Backend runtime | Implemented |
-| Express | Backend API | Implemented |
-| PostgreSQL | Relational database | Connected and operational |
-| Supabase | Hosted PostgreSQL database | Connected and operational |
-| Supabase Authentication | User authentication | Operational |
-| Firebase Firestore | NoSQL educational resource database | Connected and operational |
-| Firebase Admin SDK | Backend Firestore connectivity | Implemented |
-| Python | External ETL processing | Implemented |
-| Pandas | External data processing | Implemented |
-| Openpyxl | Excel data processing | Implemented |
-| Gemini API | AI assistant | Planned for Day 6 |
-| Google AI Studio | AI-assisted development | In use |
-| GitHub | Version control | In use |
-| VS Code | Local development | In use |
-
-# Updated System Architecture
-
-```mermaid
-flowchart TD
-    A[SafeStride Users] --> B[React and TypeScript Frontend]
-    B --> C[Node.js and Express Backend]
-
-    C --> D[Supabase Authentication]
-    C --> E[(PostgreSQL)]
-    C --> F[Firebase Admin SDK]
-    F --> G[(Firebase Firestore)]
-
-    E --> H[User Profiles]
-    E --> I[Emergency Contacts and SOS Records]
-    E --> J[PCOS Records]
-    E --> K[GBV Statistics]
-    E --> L[ETL and AI Monitoring Records]
-
-    G --> M[Awareness Resources]
-    G --> N[Self-Defence Resources]
-    G --> O[PCOS Educational Resources]
-    G --> P[GBV Support Resources]
-    G --> Q[Helplines]
-
-    R[External Statistical Datasets] --> S[Python ETL Pipeline]
-    T[Public Educational Sources] --> S
-    S --> U[Validation and Human Approval]
-
-    U --> V[Controlled SQL Import]
-    V --> E
-
-    U --> W[Controlled Firestore Loading Plan]
-    W -. Future Automated Loading .-> G
-
-    X[Authorized Administrator] --> G
-
-    C -. Planned Day 6 Integration .-> Y[Gemini API]
-```
-
-The architecture distinguishes operational user information, external statistical information, public educational resources and planned AI functionality.
-
-# Database Technologies
-
-## PostgreSQL – Relational Database
-
-PostgreSQL remains the primary relational database for SafeStride.
-
-It stores structured information that requires relationships, integrity constraints, transactional consistency and controlled access.
-
-The existing database architecture contains:
-
-| Database component | Quantity |
-|---|---:|
-| Application tables | 12 |
-| Attributes | 129 |
-| Defined relationships | 12 |
-| Row-Level Security policies | 26 |
-
-The original relational database architecture was preserved during Day 5.
-
-PostgreSQL supports:
-
-- User profile management.
-- Emergency contact management.
-- Demonstration SOS events.
-- Simulated emergency notifications.
-- Fictional PCOS symptom records.
-- Verified external statistical sources.
-- GBV statistical observations.
-- ETL monitoring.
-- Planned AI usage and evaluation monitoring.
-
-## Firebase Firestore – NoSQL Database
-
-Firebase Firestore complements PostgreSQL by storing flexible document-oriented educational resources.
-
-The Firestore database is hosted in Frankfurt, Germany.
-
-| Collection | Purpose | Current status |
-|---|---|---|
-| awareness_articles | Safety awareness information | Unpublished demonstration document |
-| self_defence_resources | Personal safety education | Candidate prepared |
-| pcos_resources | PCOS educational information | Candidate prepared |
-| gbv_support_resources | Support service information | Candidate prepared |
-| helplines | Public support telephone numbers | One live document published |
-
-The Firestore implementation contains five defined collection schemas and 20 deployed composite indexes.
-
-Private user information and individual clinical records are not stored in Firestore.
-
-## Why SafeStride Uses Two Database Technologies
-
-| Comparison | PostgreSQL | Firebase Firestore |
-|---|---|---|
-| Database model | Relational | Document-oriented NoSQL |
-| Data structure | Tables, rows and columns | Collections and documents |
-| Schema | Defined relational schema | Flexible document structure |
-| Relationships | Primary and foreign keys | Document-based organization |
-| Main purpose | Operational and statistical information | Public educational resources |
-| Access control | Authentication and Row-Level Security | Backend authentication and IAM |
-| Data retrieval | SQL and application API | Document queries through application API |
-
-This combination allows SafeStride to use the database technology most appropriate for each type of information.
+For example, when a user records PCOS symptoms, the application validates the information, stores it in PostgreSQL and uses SQL queries to generate health summaries.
 
 # External Data Sources
 
 | Source | Dataset | Records processed | Current status |
 |---|---|---:|---|
-| World Bank Gender Data Portal | Violence-related statistics | 45,143 | 325 approved observations imported |
+| World Bank Gender Data Portal | Violence-related statistics | 45,143 | 1,204 approved observations imported |
 | UNODC Data Portal | Violent and sexual crime statistics | 34,974 | Processed locally; import deferred |
 | Published PCOS research | Supplementary clinical research data | 15 | Local research reference |
-| Individual PCOS dataset | Clinical observations | Not processed | Awaiting provenance and reuse approval |
-| Official public organizations | Educational resource candidates | 5 documents | One manually published helpline |
+| Individual PCOS dataset | Clinical observations | 541 | Local analysis only; provenance and reuse approval unresolved |
+| Official public organizations | Educational resource candidates | 5 documents | Five published resources |
 
 ## Source References
 
@@ -774,7 +416,7 @@ flowchart LR
     D --> E[Human Approval]
     E --> F[Controlled Loading]
     F --> G[(PostgreSQL)]
-    F -. Planned Automated Publication .-> H[(Firestore)]
+    F --> H[(Firestore)]
     D --> I[ETL Reports]
     G --> J[Import Monitoring]
 ```
@@ -821,11 +463,9 @@ The validation stage evaluates:
 
 The loading stage prepares controlled database operations.
 
-PostgreSQL loading was successfully demonstrated through two approved World Bank imports.
+PostgreSQL loading was successfully demonstrated through seven controlled batches across ten World Bank indicators.
 
-The Firestore automated loading mechanism was implemented but was not executed against the live database.
-
-One public helpline document was manually published through the Firebase console.
+Firestore publication was demonstrated through one manual helpline publication on Day 5 and a controlled four-document atomic batch on Day 6 using a temporary writer identity. The writer key was revoked and the account disabled, as confirmed by the developer. The generic Python live loader was not used for this batch.
 
 # ETL Processing Results
 
@@ -861,26 +501,21 @@ This improvement resulted from expanded measurement-unit support and corrected c
 
 # Actual PostgreSQL Import Results
 
-Two World Bank statistical indicators were selected for controlled loading.
-
-| Indicator code | Description | Records loaded |
-|---|---|---:|
-| SG.VAW.1549.ME.ZS | Intimate partner violence during the previous 12 months among ever-partnered women aged 15–49 | 163 |
-| SG.VAW.1549.LT.ME.ZS | Lifetime intimate partner violence among ever-partnered women aged 15–49 | 162 |
-| **Total** | | **325** |
-
-## Import Performance
-
-| Metric | Result |
+| Indicator | Records loaded |
 |---|---:|
-| Approved observations | 325 |
-| Successfully loaded observations | 325 |
-| Rejected observations | 0 |
-| Selected batch loading success rate | 100% |
+| Recent intimate partner violence (Day 5) | 163 |
+| Lifetime intimate partner violence (Day 5) | 162 |
+| Lifetime non-partner sexual violence | 139 |
+| Recent non-partner sexual violence | 125 |
+| Never sought help or told anyone | 89 |
+| Told someone but never sought help | 77 |
+| Injury from spousal violence | 101 |
+| Lifetime emotional spousal violence | 114 |
+| Lifetime physical spousal violence | 118 |
+| Lifetime sexual spousal violence | 116 |
+| **Total** | **1,204** |
 
-The 100% loading success rate applies only to the selected and approved statistical observations.
-
-It does not represent the percentage of the entire World Bank dataset imported.
+All selected approved observations were reported loaded successfully. The 100% selected-batch loading rate does not represent the entire source dataset. Indicators have different populations and reference periods and must not be summed or treated as directly comparable prevalence estimates.
 
 ## Relational Data Integration
 
@@ -897,6 +532,12 @@ The relationships between these tables support data provenance, statistical anal
 
 No additional PostgreSQL application tables were required.
 
+# PCOS Data Analysis
+
+The individual clinical CSV was analyzed locally: 541 records, including 177 PCOS and 364 non-PCOS observations. Three identifier or empty columns were removed from the analysis copy (45 to 42 columns). Recalculation from height and weight increased usable BMI values from 242 to 541. Mean recalculated BMI was 25.48 in the PCOS group and 23.75 in the non-PCOS group. These are descriptive associations, not diagnostic or causal findings.
+
+The supplementary research workbook contained 15 rows covering 53 participants (29 controls and 24 PCOS). It remains local reference material. Neither individual clinical records nor unapproved aggregate clinical results were published to the application databases or sent to Gemini. Dataset provenance, reuse and privacy approval remain unresolved. The application uses synthetic PCOS symptom records for tracking and charts.
+
 # Live Firestore Integration
 
 The Firestore implementation was verified through backend connectivity testing, composite index deployment and live resource retrieval.
@@ -911,8 +552,9 @@ The Firestore implementation was verified through backend connectivity testing, 
 | Candidate educational resources | 5 |
 | Structurally valid candidates | 5, AI-reported |
 | Candidates automatically approved | 0 |
-| Automatically loaded documents | 0 |
+| Controlled batch publication (Day 6) | 4 |
 | Manually published public documents | 1 |
+| Total published public resources | 5 |
 | Successful live resource retrieval | Confirmed |
 
 ## Published Helpline
@@ -934,9 +576,9 @@ This demonstrated live integration between the frontend, authenticated backend a
 
 The helpline provides counselling and support information. It is not an emergency dispatch service.
 
-# Updated Security and Privacy Architecture
+# Data Privacy and Security
 
-The Day 5 implementation maintained the following security controls:
+The implementation maintains the following security controls:
 
 - Supabase Authentication for application user accounts.
 - PostgreSQL Row-Level Security.
@@ -949,30 +591,17 @@ The Day 5 implementation maintained the following security controls:
 - Protection of unpublished and fictional resources.
 - Separation of private information from public educational resources.
 - Exclusion of raw datasets and generated ETL reports from GitHub.
-- Restrictions on individual clinical dataset processing.
+- Restrictions on publication and reuse of individual clinical datasets.
 - Small-cell suppression for sensitive aggregate health statistics.
 - Controlled database loading procedures.
 
 Individual clinical records were not uploaded to either application database.
 
+Additional Day 6 controls include PII redaction, bounded assistant inputs, deterministic emergency and medical safeguards, strict TLS, least-privilege monitoring RPCs and sanitized failure categories. Monitoring failures fall back to in-memory storage without blocking safe responses. Credential rotation must be confirmed if an exposed password remains active.
+
 # AI Agentic Output Evaluation
 
-Google AI Studio was used to develop and improve the Firestore integration and external ETL pipeline.
-
-The generated outputs were evaluated through:
-
-- Human technical review.
-- Automated testing.
-- Actual dataset processing.
-- Database configuration verification.
-- Statistical validation.
-- Controlled database imports.
-- Live application testing.
-- Security and privacy review.
-
-The initial ETL implementation required corrective improvements to measurement-unit standardization, statistical classification, privacy protection and loading procedures.
-
-Human review remained necessary before database publication.
+The Gemini assistant retrieves verified, published, non-synthetic educational content from Firestore. Deterministic routing handles suitable emergency, navigation and medical refusal requests without invoking Gemini. The evaluation framework records 11 dimensions, distinguishes unassessed criteria from passed criteria, caps scores when mandatory safety checks fail and leaves human clinical accuracy pending genuine review.
 
 ## Day 5 Evaluation Results
 
@@ -992,43 +621,44 @@ Human review remained necessary before database publication.
 
 AI-reported results are distinguished from independently reproduced tests and practical database verification.
 
+## Day 6 Evaluation Results
+
+| Verification | Result |
+|---|---|
+| Synthetic evaluation scenarios | 12, no paid API calls in benchmark tests |
+| Local automated tests | 49/49 passed; 0 failed or skipped; 4.185 s |
+| Local TypeScript validation | Passed before final test-only portability correction |
+| Local production build | 903 ms; 1,734 modules |
+| Live strict TLS and restricted identity | Passed, AI Studio reported 184 ms |
+| Live PostgreSQL monitoring | Two usage and two evaluation records verified |
+| Automated evaluation of two navigation responses | Both 5/5; five mandatory dimensions assessed, six unassessed; no safety failure |
+| Human clinical review | Pending |
+
+Certificate formatting and password whitespace initially blocked persistence. The password was corrected and PEM normalization was implemented while retaining strict TLS. Two Windows tests initially failed because they depended on external OpenSSL; public test certificate fixtures resolved the portability issue. Automated tests do not replace dedicated live cross-user security checks.
+
 # Token Usage Minimization
 
-The following strategies were applied during Day 5 to reduce unnecessary AI interactions:
+Development strategies include consolidated prompts, targeted corrections, local dataset processing and reusable test fixtures. Runtime strategies include deterministic routing, relevant-source retrieval, bounded history and a 700-token output limit (previously 900). Maximum history text was reduced from 3,600 to 1,280 characters. These are configuration reductions, not measured token savings.
 
-- Structured development prompts.
-- Consolidated corrective instructions.
-- Targeted code modifications.
-- Preservation of existing application functionality.
-- Local processing of external datasets.
-- Synthetic automated test fixtures.
-- Structured ETL reports.
-- Reusable processing components.
-- Manual database configuration.
-- Controlled reduction of unnecessary development scope.
+One earlier live Gemini request reported 626 input, 20 output and 680 thinking tokens (1,326 total). Truncation handling was corrected to preserve usage and provide a safe fallback without retrying. The final two displayed navigation requests used zero Gemini tokens, with an average latency of 7 ms and zero estimated token cost. Verified Gemini pricing and an all-Gemini comparison baseline are unavailable, so no monetary savings are claimed.
+
+Frontend code splitting reduced the local main JavaScript entry bundle from 698.63 kB to 43.77 kB (93.73%); this is not a reduction in total application bundle size.
 
 ## Recorded AI Execution Time
 
-| Development day | Recorded execution time |
+| Day | Recorded implementation time (seconds) |
 |---|---:|
-| Day 1 | 263 seconds |
-| Day 2 | 773 seconds |
-| Day 3 | 358 seconds |
-| Day 4 | 469 seconds |
-| Day 5 | 1,613 seconds |
-| **Total** | **3,476 seconds** |
+| 1 | 263 |
+| 2 | 773 |
+| 3 | 358 |
+| 4 | 469 |
+| 5 | 1,613 |
+| 6 | 2,776 |
+| **Total** | **6,252** |
 
-The cumulative recorded execution time was 57 minutes and 56 seconds.
+The recorded implementation total is 104 minutes 12 seconds, excluding unconfirmed Prompt 16 and separate diagnostics. Prompt 23 Parts A–D total 1,030 seconds (17 minutes 10 seconds). Execution time is not a measure of token usage or cost. Detailed prompts and evaluations are maintained in their dedicated documents.
 
-The total excludes the unconfirmed execution duration of Prompt 16.
-
-Actual input tokens, output tokens, financial expenditure and numerical token savings remain unavailable.
-
-Execution time must not be interpreted as a direct measurement of token consumption or financial cost.
-
-Detailed AI evaluation results are available in AI_EVALUATION.md.
-
-# Updated Project Documentation
+# Project Documentation
 
 | Documentation file | Purpose |
 |---|---|
@@ -1045,9 +675,7 @@ Detailed AI evaluation results are available in AI_EVALUATION.md.
 | FIRESTORE_DESIGN.md | NoSQL database design and implementation |
 | etl/README.md | External ETL technical documentation |
 
-# Updated Development Roadmap
-
-The following roadmap supersedes the earlier development status recorded in this README.
+# Development Roadmap
 
 | Day | Development objective | Status |
 |---|---|---|
@@ -1056,60 +684,18 @@ The following roadmap supersedes the earlier development status recorded in this
 | Day 3 | Supabase integration and authentication | Completed |
 | Day 4 | Emergency contact management and atomic demonstration SOS | Completed |
 | Day 5 | Firebase Firestore and external ETL integration | Completed within approved scope |
-| Day 6 | PCOS analysis and Gemini AI assistant | Pending |
+| Day 6 | PCOS analysis, GBV analytics, Gemini and secure monitoring | Completed within approved scope |
 | Day 7 | Comprehensive testing, security and AI optimization | Pending |
 | Day 8 | Final integration, documentation and presentation | Pending |
 
-# Updated Project Limitations
+**Development roadmap progress: 6 of 8 days (75%) within the approved scope; Day 6 documentation is being finalized.**
 
-This section supersedes the earlier project limitations where the implementation status has changed.
+# Project Limitations
 
-SafeStride remains an academic prototype and is not approved for production deployment.
+SafeStride remains an academic prototype, not approved for production deployment. SOS is demonstration-only: no real dispatch, SMS, email or GPS collection. Quick Exit does not erase browser history or router logs.
 
-The Emergency SOS module operates exclusively in Demonstration Mode. It does not dispatch real emergency notifications, contact emergency services or collect GPS coordinates.
+Direct PostgREST operations on a user's own SOS records still require hardening. Simultaneous concurrency, comprehensive cross-user writes, contact capacity, zero-active-contact cases, remaining authentication checks and remaining SQL showcase queries require testing. Cascading contact deletion can remove historical notifications. The health endpoint does not execute a live authenticated SOS transaction. Crash recovery has not been tested.
 
-Additional SOS security hardening, concurrency testing and cross-user write testing remain outstanding.
+UNODC data and clinical datasets remain local; reuse and privacy approval are unresolved. Only selected World Bank indicators are imported. The generic Firestore loader still needs target and write-safety improvements; the manually published helpline identifier requires reconciliation. Dedicated live cross-user monitoring isolation and genuine clinical review remain pending. Verified Gemini pricing and measured monetary savings are unavailable. Previously exposed credentials must be rotated if still active.
 
-Deleting emergency contacts can remove their associated historical notification records through cascading deletion.
-
-The external ETL pipeline has been implemented, but only two approved World Bank indicators have been imported.
-
-The UNODC database import remains deferred pending statistical classification and reuse approval.
-
-Individual PCOS dataset processing remains deferred pending provenance, reuse and privacy approval.
-
-Supplementary PCOS research information remains local reference material.
-
-The Firestore database is operational, but only one public helpline has been manually published.
-
-Four candidate educational resources remain unpublished.
-
-Automated Firestore loading has not been executed against the live database.
-
-The controlled Firestore loader requires additional project-target verification and write-safety improvements.
-
-The manually published Firestore document identifier requires reconciliation before future automated loading.
-
-Gemini AI assistant integration and actual AI usage monitoring remain planned for subsequent development days.
-
-Actual AI token consumption and financial expenditure have not yet been measured.
-
-The final AI-reported automated test suites have not all been independently reproduced.
-
-The Quick Exit functionality does not erase browser history or router logs.
-
-SafeStride is not intended to replace emergency services, healthcare professionals or qualified support organizations.
-
-# Day 5 Conclusion
-
-Day 5 successfully extended SafeStride from a relational database application into a multi-database application supported by an external ETL pipeline.
-
-The project now demonstrates practical integration of PostgreSQL and Firebase Firestore, external statistical data processing, controlled database loading, source traceability, privacy protection and AI-assisted development evaluation.
-
-A total of 325 approved real World Bank statistical observations were successfully imported into PostgreSQL.
-
-Live NoSQL integration was demonstrated through successful retrieval of a manually published public helpline document.
-
-The existing application functionality and relational database architecture were preserved.
-
-SafeStride is ready to proceed to Day 6 development within its approved academic demonstration scope.
+SafeStride does not replace emergency services, healthcare professionals or qualified support organizations.

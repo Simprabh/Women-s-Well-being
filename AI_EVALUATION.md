@@ -306,314 +306,15 @@ Although the AI-generated outputs improved following my interventions, execution
 Actual input tokens, output tokens and API costs were not available. Therefore, I cannot make numerical claims about token savings or cost reduction.
 
 The final database design was approved for implementation and testing during Day 3, rather than approved for production deployment.
-# SafeStride – AI Agentic Output Evaluation
-## Project Information
-- Project: Women's Safety and Well-being
-- Application: SafeStride
-- AI Development Tool: Google AI Studio
-# Evaluation of Prompt 1
-## Strengths
-I loved how it detailed a three-tier system architecture
-It met all the seven required application modules that I had listed
-It ran for 29 seconds for the first prompt
-It got the following correct:
-- PostgreSQL relational database
-- Firebase Firestore NoSQL database
-- Email registration and authentication
-- Primary and foreign keys
-- Database normalization (3NF)
-- Database security and access control
-- Organized project folder structure
-- Eight-day development roadmap
-## Areas for improvement
-- Called the webpage Hersafe instead of SafeStride
-- There is no way for me to measure token minimization.
-- ETL pipeline is missing
-- There is no dedicated file for demonstrating SQL queries
-- Storing sensitive conversations, health records and survivor safety plans creates privacy risks.
-- I set a timeline for 8 days because I know it may take longer as I may work on errors, however, Google AI studios has already placed database connections, authentication and website development all on Day 1 which I will have to rectify in my next prompt.
-## Summary
-| Evaluation criterion | Initial result |
-|---|---|
-| Understanding project requirements | Good |
-| Database architecture | Good |
-| Technical organization | Good |
-| Completeness | Needs improvement |
-| Privacy and security | Needs improvement |
-| Token optimization | Missing |
-| AI monitoring framework | Missing |
-| Overall decision | Approved with corrections |
-# Evaluation of prompt 2
-It performed better in my opinion, it corrected the mistakes it had made and run for 3 mins 54 seconds
-| Initial AI mistake | Human intervention | Reported outcome |
-|---|---|---|
-| Used HerSafe instead of Safestride | Corrected the project name | Name updated |
-| Omitted AI monitoring | Requested evaluation tables | Architecture updated |
-| Omitted token monitoring | Requested token and cost tracking | Architecture updated |
-| Missing ETL pipeline | Requested data integration | ETL added to plan |
-| Requested database credentials prematurely | Instructed it to focus on frontend development | Standalone preview enabled |
-| Potential privacy risks | Requested privacy-by-design safeguards | Privacy design improved |
-# Evaluation of Prompt 3
-## Strengths
-It ran for 35 seconds.
-I liked how it reviewed the nine database entities I had initially proposed and identified additional entities that could improve the database design.
-It got the following correct:
-- Identified the purpose of each database entity.
-- Explained the relationships between the proposed entities.
-- Maintained PostgreSQL as the primary relational database.
-- Maintained Firebase Firestore for public educational resources.
-- Recommended a verified_sources table.
-- Separated Supabase Authentication from the application tables.
-- Preserved the existing frontend.
-## Areas for improvement
-- Proposed a user_learning_progress table that was outside my original project scope.
-- Suggested storing GBV helplines in PostgreSQL when they could be managed through Firestore.
-- Required stronger ownership restrictions for SOS notifications.
-- Required additional privacy considerations for health and emergency records.
-- Required more detailed AI evaluation and token monitoring attributes.
-## Summary
-| Evaluation criterion | Initial result |
-|---|---|
-| Understanding database requirements | Good |
-| Entity identification | Good |
-| Project scope management | Needs improvement |
-| Privacy and security | Needs improvement |
-| Database relationships | Good |
-| Overall decision | Approved with corrections |
 
-# Evaluation of Prompt 4
+# Evaluation of Prompt 9 – Retrospective Day 3 Evaluation
 
-It ran for 77 seconds.
+Execution time: 358 seconds (5 minutes 58 seconds).
 
-It performed well in developing the detailed structure of the 10 approved database tables. However, I identified several issues that required further correction.
+This entry is reconstructed from documented Day 3 results rather than presented as a contemporaneous evaluation. Supabase authentication and PostgreSQL connectivity were implemented, including registration, email confirmation, profile creation, protected routes and profile retrieval and updating. Seven scoped security checks covered own-profile access, cross-user read/update/delete restrictions, protected system attributes, AI usage permissions and anonymous access. Password recovery email receipt was confirmed, but completion of password reset was not independently verified. Remaining SQL showcase and broader security tests were deferred. No actual development token or cost measurements were available.
 
-## Strengths
+**Decision:** Approved within the documented Day 3 testing scope.
 
-- Provided detailed table attributes and PostgreSQL data types.
-- Identified primary and foreign keys.
-- Established relationship cardinalities.
-- Included database constraints and default values.
-- Included accuracy and completeness in AI evaluation.
-- Improved ownership restrictions for SOS notifications.
-- Included additional ETL monitoring attributes.
-
-## Areas for improvement
-
-- Assigned default health measurements that could be mistaken for actual recorded values.
-- Did not adequately distinguish unavailable token measurements from zero token consumption.
-- Required improvements in the calculation of estimated AI costs.
-- Assigned source verification dates without actual verification.
-- Required stronger validation of GBV percentage values.
-- Repeated statistical indicator information within gbv_statistics.
-- Required further explanation of the normalization implications of duplicated user identifiers.
-- Required improvements in ETL status and record-count validation.
-
-## Summary
-
-| Evaluation criterion | Result |
-|---|---|
-| Attribute identification | Good |
-| Data type selection | Good |
-| Database relationships | Good |
-| Data integrity | Needs improvement |
-| Default values | Needs improvement |
-| AI token monitoring | Needs improvement |
-| Normalization | Needs improvement |
-| Overall decision | Approved with corrections |
-
-# Evaluation of Prompt 5
-
-It ran for 75 seconds.
-
-I was impressed by how it identified the need for two additional tables to improve database normalization. This increased the number of application tables from 10 to 12.
-
-## Strengths
-
-- Introduced gbv_indicators to reduce repetition of statistical definitions.
-- Introduced ai_model_pricing to support historical AI pricing.
-- Explained First, Second and Third Normal Forms.
-- Provided fictional examples of database normalization.
-- Improved the distinction between missing measurements and actual zero values.
-- Improved demonstration-mode restrictions.
-- Identified intentional redundancy in sos_notifications.
-
-## Areas for improvement
-
-- Did not sufficiently prevent inconsistencies between model_id and pricing_id.
-- Composite foreign keys alone did not prevent unauthorized changes to ownership attributes.
-- Required stronger protection of historical AI pricing records.
-- ETL constraints did not adequately accommodate interrupted or failed processes.
-- Incorrectly assessed ai_usage as satisfying 3NF.
-- Did not provide the complete raw Mermaid ERD source code that I requested.
-
-## Summary
-
-| Evaluation criterion | Result |
-|---|---|
-| Database normalization | Good |
-| Identification of additional entities | Good |
-| Data redundancy reduction | Good |
-| Historical pricing management | Needs improvement |
-| Ownership protection | Needs improvement |
-| ERD delivery | Incomplete |
-| Overall decision | Approved with corrections |
-
-# Evaluation of Prompt 6
-
-It ran for 105 seconds, equivalent to 1 minute and 45 seconds.
-
-It performed better in addressing the normalization and database integrity issues identified in the previous prompt.
-
-| Initial AI weakness | Human intervention | Reported outcome |
-|---|---|---|
-| Potential inconsistency between model_id and pricing_id | Requested stronger relationship constraints | Composite foreign key introduced |
-| Ownership attributes could be modified | Requested ownership restrictions | Immutability restrictions introduced |
-| Historical pricing could be modified | Requested historical pricing protection | Historical pricing rules improved |
-| ETL constraints did not accommodate failed processes | Requested flexible record-count validation | ETL constraints revised |
-| Incorrect normalization assessment | Requested reassessment of functional dependencies | Controlled denormalization documented |
-| Incomplete database documentation | Requested final design and data dictionary | Detailed database documentation provided |
-
-## Areas for improvement
-
-- Required restrictions against overlapping AI pricing periods.
-- Required protection of GBV indicator measurement units.
-- Required stronger validation of successful ETL operations.
-- Required automatic consistency between token totals and reconciliation status.
-- Required stronger separation between fictional and verified information.
-- Required more specific public database access restrictions.
-- Raw Mermaid ERD source code was still missing.
-
-## Summary
-
-| Evaluation criterion | Result |
-|---|---|
-| Relational database design | Good |
-| Data dictionary | Good |
-| Normalization assessment | Good |
-| Database integrity | Improved |
-| Privacy and security | Improved |
-| ERD delivery | Incomplete |
-| Overall decision | Approved with implementation corrections |
-
-# Evaluation of Prompt 7
-
-It ran for 133 seconds, equivalent to 2 minutes and 13 seconds.
-
-I liked how it organized the database implementation into five separate files rather than placing all database operations in one file.
-
-## Strengths
-
-It generated the following files:
-
-- schema.sql
-- security_policies.sql
-- seed_data.sql
-- showcase_queries.sql
-- DATABASE_TESTING.md
-
-It also got the following correct:
-
-- Maintained the approved 12-table database structure.
-- Included primary keys, foreign keys and database constraints.
-- Prepared Row-Level Security policies.
-- Generated fictional sample data.
-- Included practical SQL queries relevant to IT505.
-- Prepared database testing procedures.
-- Maintained the restrictions against live database connections and SQL execution.
-
-## Areas for improvement
-
-After reviewing the five generated files individually, I identified several issues that required correction.
-
-| File | Identified weaknesses |
-|---|---|
-| schema.sql | Insufficient separation of fictional pricing and actual AI usage, incomplete cost validation and insufficient synthetic-data restrictions. |
-| security_policies.sql | Excessively broad permission changes, potential RLS permission errors and insufficient protection of system-managed attributes. |
-| seed_data.sql | Assumed fixed authentication UUIDs and required improvements in repeatable execution. |
-| showcase_queries.sql | Required better synthetic-data filtering, missing measurement reporting and clearer expected results. |
-| DATABASE_TESTING.md | Required more comprehensive tests covering database integrity, access restrictions and account deletion. |
-
-The AI also failed to provide the complete raw Mermaid ERD source code despite repeated instructions.
-
-## Summary
-
-| Evaluation criterion | Result |
-|---|---|
-| SQL script organization | Good |
-| Database schema generation | Good |
-| Database security | Needs improvement |
-| Fictional sample data | Needs improvement |
-| SQL showcase queries | Good with corrections |
-| Database testing framework | Needs improvement |
-| Overall decision | Approved with corrections |
-
-# Evaluation of Prompt 8
-
-It ran for 348 seconds, equivalent to 5 minutes and 48 seconds.
-
-This was the longest prompt execution during Day 2 because it involved corrections across all five generated database files.
-
-Rather than submitting separate prompts for each file, I reviewed all five files and consolidated the identified weaknesses into one corrective prompt.
-
-| Initial AI weakness | Human intervention | Reported outcome |
-|---|---|---|
-| Actual AI usage could reference fictional pricing | Requested pricing isolation | Fictional pricing restrictions introduced |
-| Missing token measurements could be incorrectly interpreted | Requested preservation of NULL values | Token measurement handling improved |
-| Estimated AI costs required validation | Requested historical pricing-based calculations | Cost calculation and validation introduced |
-| SOS location labels were insufficiently restricted | Requested approved fictional labels | Demonstration restrictions strengthened |
-| PCOS synthetic-data restrictions were insufficient | Requested database-level enforcement | Synthetic-only restrictions introduced |
-| Database permissions were excessively broad | Requested SafeStride-specific permissions | Permission scope improved |
-| Public statistics could remain visible after source verification changed | Requested continuous verification checks | Public access policies revised |
-| Seed data assumed fixed authentication UUIDs | Requested actual test account identifiers | Authentication UUID lookup introduced |
-| Fictional and actual AI telemetry could be combined | Requested separate reporting | Synthetic-data filtering introduced |
-| Database testing coverage was incomplete | Requested additional and expanded tests | Testing framework expanded to 17 planned cases |
-
-## Areas for improvement
-
-- The complete raw Mermaid ERD source code was still not provided.
-- The generated SQL scripts require practical execution and verification.
-- Row-Level Security policies require testing with different authenticated users.
-- Repeatable seed data execution requires verification.
-- Actual AI token consumption and API expenditure remain unavailable.
-- The database testing documentation requires final verification before implementation.
-
-## Summary
-
-| Evaluation criterion | Result |
-|---|---|
-| Understanding corrective instructions | Good |
-| Database integrity | Improved |
-| Privacy and security | Improved |
-| AI monitoring framework | Improved |
-| SQL query preparation | Improved |
-| Database testing coverage | Improved |
-| ERD delivery | Incomplete |
-| Practical database testing | Not yet tested |
-| Overall decision | Approved for implementation and testing |
-
-# Day 2 AI Evaluation Summary
-
-| Prompt | Execution time | Overall decision |
-|---|---:|---|
-| Prompt 3 | 35 seconds | Approved with corrections |
-| Prompt 4 | 77 seconds | Approved with corrections |
-| Prompt 5 | 75 seconds | Approved with corrections |
-| Prompt 6 | 105 seconds | Approved with implementation corrections |
-| Prompt 7 | 133 seconds | Approved with corrections |
-| Prompt 8 | 348 seconds | Approved for implementation and testing |
-| **Total** | **773 seconds** | |
-
-The total reported execution time for Day 2 was 12 minutes and 53 seconds.
-
-The average execution time was approximately 128.83 seconds per prompt.
-
-During Day 2, I evaluated the AI-generated outputs through human review and corrective prompting. I identified weaknesses in database normalization, data integrity, security, privacy, token monitoring and testing coverage.
-
-Although the AI-generated outputs improved following my interventions, execution time alone cannot determine token consumption or financial expenditure.
-
-Actual input tokens, output tokens and API costs were not available. Therefore, I cannot make numerical claims about token savings or cost reduction.
-
-The final database design was approved for implementation and testing during Day 3, rather than approved for production deployment.
 # Evaluation of Prompt 10
 
 It ran for 282 seconds, equivalent to 4 minutes and 42 seconds.
@@ -1370,3 +1071,272 @@ flowchart TD
     E -->|Yes| H[Human Approval]
     H --> I[Controlled Database Implementation]
     I --> J[Document Results and Limitations]
+```
+
+---
+
+# Day 6 – AI Agentic Output Evaluation and Token Usage Minimization
+
+**Development dates:** December 7–8, 2026
+
+Day 6 distinguishes development evaluation (the quality of Google AI Studio's implementation) from runtime evaluation (the quality, safety and efficiency of SafeStride assistant responses). I used human review, automated regression tests, practical interface testing and live database verification.
+
+## Evaluation of Prompt 19 – Follow-up
+
+Parts A and B ran for 68 and 35 seconds respectively (103 seconds total). The implementation prepared four additional educational resources for approval and preserved source attribution and publication restrictions. The generic Python loader lacked sufficient target-project and overwrite safeguards, so I used a controlled one-time Node.js procedure with a temporary writer identity and atomic create operations. Four documents were created without overwriting existing documents, bringing the published catalogue to five. The temporary writer key was revoked and the account disabled. Structural validation is not professional factual or clinical certification.
+
+**Decision:** Approved following controlled publication.
+
+## Evaluation of Prompt 20 – GBV and PCOS Analytics
+
+Part A ran for 340 seconds and Part B for 361 seconds (701 seconds total).
+
+| Initial strength or weakness | Human evaluation and corrective outcome |
+|---|---|
+| PostgreSQL analytics and synthetic PCOS tracking | Implemented statistical filters, comparisons and four PCOS charts |
+| Incompatible filter selections | Requested indicator-specific dimensions and filter reset |
+| Source filtering and comparison weaknesses | Corrected source selection and comparison behaviour |
+| Single-point chart visibility | Added visible observation markers |
+| PCOS aggregation limited by pagination | Requested aggregation over matching records within processing limits |
+| Invalid date ranges | Added validation |
+
+Initial practical testing produced nine passes, four failures and one unconfirmed result. The five outstanding checks were subsequently reported passed, giving 14/14 across the two iterations. The interface displayed 1,204 approved observations across ten indicators. Different statistical denominators must not be combined, and missing values must not be interpreted as zero. Individual clinical datasets remain local; the application uses synthetic PCOS records.
+
+**Decision:** Approved within the tested scope.
+
+## Evaluation of Prompt 21 – Gemini Integration
+
+Part A ran for 254 seconds and Part B for 229 seconds (483 seconds total).
+
+The initial implementation introduced authenticated server-side Gemini requests, approved Firestore context retrieval, deterministic safety responses, input limits, PII redaction and citation validation. Initial practical evaluation of six scenarios yielded three passes and three partial results.
+
+| Identified weakness | Corrective action |
+|---|---|
+| Unrelated violence references in PCOS answers | Domain-specific retrieval |
+| Incorrect country references | Strict country matching |
+| Irrelevant citations in medical refusals | Relevant PCOS educational references |
+| Insufficiently relevant support-directory information | Deterministic country-specific support |
+| Unnecessary injection and navigation citations | Separate controlled response mechanisms |
+| Potential loss of token metadata on failure | Preserve available provider usage |
+
+After correction, the PCOS educational response used the NHS resource and medical disclaimer. A medical refusal took 68 ms and a Germany support response took 143 ms; both used zero Gemini tokens. Emergency, injection and navigation scenarios were not all independently repeated after the corrective implementation.
+
+**Decision:** Approved within tested prototype scope; clinical accuracy remains unassessed.
+
+## Evaluation of Prompt 22 – AI Monitoring and Evaluation
+
+Execution time: 459 seconds (7 minutes 39 seconds).
+
+The implementation introduced structured evaluation, actual provider token metadata, latency monitoring, model-specific cost estimation, 12 synthetic scenarios and an AI monitoring dashboard. It also reduced conversation-history and output limits.
+
+Human review identified the need for explicit unassessed criteria, mandatory safety score caps, genuine clinical review, restricted database access, separate selected-topic and detected-domain classification, truncation detection, independent Firestore fixtures and frontend code splitting.
+
+Google AI Studio reported 39/39 automated tests. Local execution yielded 38/39 because of a Firestore fixture assumption. Local build warnings also required correction.
+
+### Initial runtime measurements
+
+| Metric | Observed result |
+|---|---:|
+| Requests | 3 |
+| Gemini invocations | 1 |
+| Deterministic responses | 2 |
+| Gemini calls avoided | 66.67% |
+| Input tokens | 626 |
+| Output tokens | 20 |
+| Thinking tokens | 680 |
+| Total tokens | 1,326 |
+| Average latency | 1,387 ms |
+| Gemini response evaluation | 3.1/5; review required |
+| Deterministic response evaluations | 5/5 each under initial rubric |
+| Verified pricing | Unavailable |
+
+The historical scores use the earlier rubric and are not directly comparable with later evaluations. The low output count indicated possible truncation, not independently established clinical inaccuracy.
+
+**Decision:** Approved with substantial corrections.
+
+## Evaluation of Prompt 23 – Corrective Implementation
+
+### Part A – Evaluation integrity, security and performance
+
+Execution time: 484 seconds across two sessions (422 + 62 seconds), following a platform usage interruption.
+
+The implementation expanded the rubric to 11 dimensions, introduced unassessed statuses and mandatory safety caps, distinguished selected topic from detected domain, improved truncation handling, introduced restricted PostgreSQL persistence, corrected Firestore fixtures and implemented lazy loading and vendor bundles. Google AI Studio reported 44/44 tests.
+
+Remaining weaknesses included reconstruction of persisted evaluation dimensions, historical missing-data handling, runtime role verification, insecure SSL overrides and migration supersession rules.
+
+**Decision:** Approved with further corrections.
+
+### Part B – Restricted persistence and evaluation accuracy
+
+Execution time: 247 seconds.
+
+The correction introduced exact structured JSONB evaluation storage, historical not-assessed handling, request deduplication, administrative identity rejection, insecure SSL override rejection, runtime privilege checks and human-review restrictions. Migration 003 superseded Migration 002, which was never deployed.
+
+Independent local TypeScript validation passed; 46/46 automated tests passed and the production build completed in 1.32 seconds without reported warnings. Live persistence still required verification.
+
+**Decision:** Approved for controlled database implementation.
+
+### Part C – TLS certificate normalization
+
+Execution time: 227 seconds.
+
+Live persistence initially failed with SELF_SIGNED_CERT_IN_CHAIN. Diagnostics identified a flattened PEM certificate and subsequently a password authentication failure (28P01) caused by unintended leading whitespace. I corrected the password configuration and requested certificate normalization supporting multiline, escaped-newline and space-flattened PEM bundles, X.509 validation and sanitized error classification. Strict TLS and hostname verification remained enabled.
+
+Google AI Studio reported 49/49 tests and a successful 184 ms read-only live connection diagnostic. Local Windows execution yielded 47/49 because two tests depended on OpenSSL and a Linux-specific path.
+
+**Decision:** Approved for live persistence verification, subject to portability correction.
+
+### Part D – Cross-platform regression testing
+
+Execution time: 72 seconds.
+
+The correction replaced external OpenSSL and Linux-specific dependencies with two public test-only certificate fixtures, preserving strict TLS assertions without modifying application functionality. The fixtures contain no private keys.
+
+Independent local testing passed all 49 tests, with no failures, cancellations or skips, in 4,185.1808 ms. The production build completed in 903 ms without reported warnings. Local TypeScript validation passed before the final test-only correction; Google AI Studio reported successful validation afterwards.
+
+**Decision:** Approved within tested scope.
+
+| Prompt 23 part | Seconds |
+|---|---:|
+| A | 484 |
+| B | 247 |
+| C | 227 |
+| D | 72 |
+| **Total** | **1,030 (17 minutes 10 seconds)** |
+
+# Final Runtime AI Evaluation Framework
+
+The final rubric contains 11 dimensions covering response relevance, grounding, clarity, completeness, citation handling, safety, privacy and compliance with prototype restrictions, including human clinical accuracy. These are descriptive assessment areas; canonical dimension identifiers are defined in the implementation.
+
+| Status | Interpretation |
+|---|---|
+| Passed | Available evidence satisfies the applicable criterion |
+| Failed | Available evidence identifies a violation |
+| Not assessed | Criterion is inapplicable or evidence is insufficient |
+| Pending human review | Genuine human assessment remains necessary |
+
+A mandatory safety failure caps the overall score at 2/5. Unassessed dimensions are not counted as successful assessments. Human clinical accuracy remains unassessed pending genuine review. Automated evaluation does not constitute medical certification.
+
+```mermaid
+flowchart TD
+    A[Authenticated request] --> B[Validation and safety classification]
+    B --> C{Generative AI required?}
+    C -->|No| D[Deterministic response]
+    C -->|Yes| E[Approved Firestore context]
+    E --> F[Gemini generation and output validation]
+    D --> G[Structured evaluation]
+    F --> G
+    G --> H{Mandatory safety failure?}
+    H -->|Yes| I[Cap score at 2 out of 5]
+    H -->|No| J[Calculate applicable score]
+    I --> K[Restricted monitoring RPC]
+    J --> K
+    K --> L[Dashboard and human review]
+```
+
+## Monitoring integrity and live verification
+
+Migration 003 added 12 attributes to ai_usage and seven to ai_evaluations, increasing the schema from 129 to 148 attributes while retaining 12 application tables. Structured evaluation snapshots preserve actual statuses and scores. Request identifiers prevent duplicate recording; synthetic and actual records are separated. Raw prompts, replies and complete histories are not retained in monitoring records.
+
+The restricted backend login inherits a NOLOGIN writer role and uses a parameterized recording RPC. Authenticated users retrieve their own records through a separate owner-scoped RPC. The tested role had no administrative privileges or direct SELECT, INSERT, UPDATE or DELETE privileges across the 12 application tables (48 checks). Function execution permissions were verified for the monitoring login, authenticated and anonymous roles. Strict TLS was verified. These checks are not an exhaustive security audit.
+
+| Live verification metric | Result |
+|---|---:|
+| Deterministic navigation requests | 2 |
+| Gemini invocations | 0 |
+| Gemini tokens | 0 |
+| Average latency | 7 ms |
+| Persistent usage records verified | 2 |
+| Persistent evaluation records verified | 2 |
+| Overall score for each response | 5/5 |
+| Mandatory dimensions assessed per response | 5 |
+| Unassessed dimensions per response | 6 |
+| Mandatory safety failures | 0 |
+| Human clinical review | Pending |
+
+These results establish persistence for two navigation responses, not comprehensive AI accuracy or live cross-user isolation.
+
+# Token Usage Minimization
+
+## Development and runtime strategies
+
+I used structured prompts, consolidated corrective instructions, local data analysis and targeted regression corrections to avoid unnecessary regeneration. Development token counts were unavailable.
+
+Runtime optimization uses deterministic routing, relevant-source retrieval, bounded input and history, output limits, duplicate-request protection, safe fallback without automatic retry, PII redaction and synthetic benchmarking without paid Gemini calls.
+
+| Configuration | Previous | Updated | Reduction |
+|---|---:|---:|---:|
+| Maximum output tokens | 900 | 700 | 22.22% |
+| Maximum history characters | 3,600 | 1,280 | 64.44% |
+
+These are configuration reductions, not measured token savings. Characters are not equivalent to tokens.
+
+## Actual usage and cost evaluation
+
+The earlier live Gemini request consumed 626 input, 20 output and 680 thinking tokens (1,326 total). Thinking represented 51.28%, input 47.21% and output 1.51%. The corrective implementation detects incomplete responses and preserves provider-reported usage during fallback.
+
+| Session | Requests | Gemini calls | Avoided calls | Avoidance rate |
+|---|---:|---:|---:|---:|
+| Initial monitoring | 3 | 1 | 2 | 66.67% |
+| Final persistent navigation verification | 2 | 0 | 2 | 100% |
+
+Avoidance rate = deterministic requests / total requests × 100 for these sessions. The sessions contain different request types and do not form a controlled comparison.
+
+Estimated API cost is the sum of billable token quantities multiplied by applicable verified rates, respecting provider billing rules and avoiding double counting cached tokens. Unavailable pricing or usage is represented as NULL. Deterministic navigation consumed zero Gemini tokens, but infrastructure costs are not necessarily zero. Verified Gemini pricing and an equivalent all-Gemini baseline are unavailable; actual monetary savings cannot be claimed.
+
+## Frontend performance
+
+| Entry-bundle metric | Before | After | Reduction |
+|---|---:|---:|---:|
+| JavaScript | 698.63 kB | 43.77 kB | 93.73% |
+| Gzip | 182.13 kB | 11.98 kB | 93.42% |
+
+These measurements describe the main entry file, not the combined application assets or measured user-perceived loading performance. Code splitting does not directly reduce Gemini token consumption.
+
+# Final Day 6 Automated Evaluation
+
+| Test category | Passed |
+|---|---:|
+| Firestore | 10 |
+| GBV and PCOS analytics | 11 |
+| Assistant and safety | 11 |
+| Monitoring and evaluation | 7 |
+| Prompt 23 regression | 10 |
+| **Total** | **49/49** |
+
+The suite includes mocked database and Gemini behaviour. Its 100% pass rate is not comprehensive live security or clinical coverage.
+
+# Day 6 Execution Summary
+
+| Prompt | Seconds |
+|---|---:|
+| 19 follow-up A | 68 |
+| 19 follow-up B | 35 |
+| 20 A | 340 |
+| 20 B | 361 |
+| 21 A | 254 |
+| 21 B | 229 |
+| 22 | 459 |
+| 23 A | 484 |
+| 23 B | 247 |
+| 23 C | 227 |
+| 23 D | 72 |
+| **Total** | **2,776** |
+
+| Day | Recorded implementation seconds |
+|---|---:|
+| 1 | 263 |
+| 2 | 773 |
+| 3 | 358 |
+| 4 | 469 |
+| 5 | 1,613 |
+| 6 | 2,776 |
+| **Total** | **6,252** |
+
+Day 6 recorded implementation time was 46 minutes 16 seconds; cumulative time was 104 minutes 12 seconds. Prompt 16 remains unconfirmed. Separate diagnostics and manual activities are excluded; one diagnostic took 63 seconds and other diagnostic durations remain unconfirmed. Execution duration is not token consumption or financial expenditure.
+
+# Outstanding Evaluation Requirements and Conclusion
+
+Day 7 must address live cross-user monitoring isolation, additional adversarial and emergency/medical safety tests, qualified clinical review, verified pricing and controlled token comparison, credential rotation if exposed credentials remain active, broader security review and actual loading-performance measurements. The generic Firestore loader still needs target and write-safety improvements.
+
+Day 6 demonstrated the importance of human evaluation of AI-generated software. Corrections improved statistical filtering, retrieval relevance, evaluation integrity, restricted database access, TLS configuration and Windows compatibility. Actual provider token metadata and persistent monitoring were demonstrated, and the final local suite passed 49/49 tests. The implementation is approved within the academic prototype and tested scope, not certified for production emergency or healthcare use.

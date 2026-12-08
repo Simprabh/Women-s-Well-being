@@ -1751,3 +1751,1320 @@ The existing relational database architecture was preserved.
 Day 5 technical development was completed within the revised prototype scope, with outstanding data publication and security limitations documented for future improvement.
 
 The next development stage will focus on Gemini AI integration, controlled database retrieval, PCOS functionality and AI usage monitoring.
+---
+
+# Day 6 – GBV Analytics, PCOS Analysis, Gemini Integration and Secure AI Monitoring
+
+**Development dates:** December 7–8, 2026  
+**Development tool:** Google AI Studio  
+**Databases:** PostgreSQL via Supabase and Firebase Firestore  
+**Development status:** Technical implementation completed within the approved prototype scope
+
+## 1. Objectives
+
+The main objective of Day 6 was to complete the integration of approved external statistical and educational resources, implement GBV analytics and PCOS functionality, connect the Gemini AI assistant and establish a secure framework for evaluating AI-generated outputs and monitoring token expenditure.
+
+I also focused on improving application performance, maintaining database integrity, protecting private information and ensuring that AI-generated responses remain within the educational and demonstration scope of SafeStride.
+
+## 2. AI-Assisted Development Activities
+
+I continued using Google AI Studio to implement application functionality through structured development prompts.
+
+Rather than accepting the initial outputs without evaluation, I reviewed the generated implementation, identified technical weaknesses and submitted targeted corrective instructions.
+
+| Prompt | Development Activity | Execution Time |
+|---|---|---:|
+| Prompt 19 – Follow-up A | Educational resource preparation and publication corrections | 68 seconds |
+| Prompt 19 – Follow-up B | Final educational resource corrections | 35 seconds |
+| Prompt 20 – Part A | GBV analytics and PCOS tracking implementation | 340 seconds |
+| Prompt 20 – Part B | Analytics, filtering and aggregation corrections | 361 seconds |
+| Prompt 21 – Part A | Gemini integration and grounded AI assistant | 254 seconds |
+| Prompt 21 – Part B | Retrieval relevance, safety and response corrections | 229 seconds |
+| Prompt 22 | AI evaluation, monitoring and token optimization | 459 seconds |
+| Prompt 23 – Part A | Monitoring security, evaluation and performance corrections | 484 seconds |
+| Prompt 23 – Part B | Restricted database persistence and evaluation integrity | 247 seconds |
+| Prompt 23 – Part C | TLS certificate normalization and sanitized error classification | 227 seconds |
+| Prompt 23 – Part D | Cross-platform certificate regression testing | 72 seconds |
+| **Total** | **Recorded implementation activities** | **2,776 seconds** |
+
+The total recorded implementation time was 46 minutes and 16 seconds.
+
+Prompt 23 Part A required two execution sessions because the initial implementation was interrupted by a development platform usage limit. The combined execution duration was 484 seconds.
+
+The four parts of Prompt 23 required a combined execution time of 1,030 seconds, equivalent to 17 minutes and 10 seconds.
+
+Separate diagnostic requests, manual database configuration, human review, local testing and documentation time are excluded from the implementation total.
+
+The execution duration of Prompt 16 from Day 5 remains unconfirmed.
+
+## 3. Completion of World Bank Statistical Integration
+
+During Day 5, I successfully imported 325 approved World Bank observations into PostgreSQL.
+
+During Day 6, I expanded the statistical catalogue by selecting eight additional indicators relevant to violence against women.
+
+I reviewed the indicator definitions, measurement units, demographic classifications, reference periods, source metadata and available licensing information before approving controlled database loading.
+
+| Indicator | Day 6 Records Loaded |
+|---|---:|
+| Lifetime non-partner sexual violence | 139 |
+| Non-partner sexual violence during the previous 12 months | 125 |
+| Women who never sought help or told anyone | 89 |
+| Women who told someone but never sought help | 77 |
+| Injury resulting from spousal violence | 101 |
+| Lifetime emotional spousal violence | 114 |
+| Lifetime physical spousal violence | 118 |
+| Lifetime sexual spousal violence | 116 |
+| **Total** | **879** |
+
+The additional observations were imported through five controlled loading batches.
+
+The existing 325 observations from Day 5 were retained.
+
+| Statistical Integration Metric | Result |
+|---|---:|
+| Day 5 observations | 325 |
+| Day 6 additional observations | 879 |
+| Total imported observations | 1,204 |
+| Total approved indicators | 10 |
+| Total controlled loading batches | 7 |
+| Selected observations rejected during successful imports | 0 |
+
+The final GBV analytics interface confirmed the availability of 1,204 imported observations across ten statistical indicators.
+
+The 100% loading success rate applies only to the selected and approved observations rather than the entire external dataset.
+
+## 4. Statistical Classification and Data Integrity
+
+I maintained the distinction between different statistical populations and reference periods.
+
+The imported indicators include information concerning:
+
+- Ever-partnered women aged 15–49.
+- All women aged 15–49.
+- Ever-married women aged 15–49.
+- Women who experienced physical or sexual violence.
+- Women who experienced specific forms of spousal violence.
+
+These indicators do not necessarily share the same statistical denominator.
+
+For example, the percentage of women who experienced violence during their lifetime cannot be directly combined with the percentage who experienced violence during the previous 12 months.
+
+Similarly, help-seeking statistics describe a particular population of women who experienced violence rather than the entire female population.
+
+I therefore maintained separate indicator definitions, population classifications and source references.
+
+The application was designed to preserve missing statistical observations as NULL rather than interpreting missing information as zero.
+
+## 5. UNODC Dataset Review
+
+I reviewed the UNODC dataset containing 34,974 extracted records concerning violent and sexual crime statistics.
+
+The dataset provides information based on recorded crime and administrative reporting systems.
+
+Recorded crime statistics differ from survey-based prevalence estimates because not every incident of violence is reported to authorities.
+
+I also reviewed the general UNODC website reuse conditions.
+
+The available information did not establish sufficient permission for the proposed database publication and redistribution activities.
+
+I therefore decided to retain the dataset for local research reference rather than import it into PostgreSQL.
+
+| Assessment | Result |
+|---|---|
+| Records extracted | 34,974 |
+| Local processing | Completed |
+| Statistical classification review | Partially completed |
+| Dataset-specific reuse permission | Unconfirmed |
+| PostgreSQL import | Deferred |
+| Public application publication | Not approved |
+
+This decision prevented the application from presenting recorded crime statistics as directly equivalent to survey-based violence prevalence estimates.
+
+## 6. Individual PCOS Dataset Analysis
+
+I conducted local exploratory analysis of the individual PCOS dataset using Python and Pandas.
+
+The dataset contained 541 observations and 45 original columns.
+
+I removed three unnecessary identifier or empty columns from the analysis copy.
+
+These included:
+
+- Serial number.
+- Patient file number.
+- Unnamed empty column.
+
+The original dataset was not modified.
+
+### 6.1 Dataset Characteristics
+
+| Metric | Result |
+|---|---:|
+| Original observations | 541 |
+| Original columns | 45 |
+| Columns retained for analysis | 42 |
+| PCOS observations | 177 |
+| Non-PCOS observations | 364 |
+| Duplicate rows identified | 0 |
+| PCOS proportion within dataset | 32.72% |
+| Non-PCOS proportion within dataset | 67.28% |
+
+The proportion of PCOS observations represents the composition of the selected dataset and must not be interpreted as the prevalence of PCOS within the general population.
+
+### 6.2 Descriptive Statistical Analysis
+
+I compared selected numerical characteristics between the PCOS and non-PCOS groups.
+
+| Variable | Non-PCOS Mean | PCOS Mean |
+|---|---:|---:|
+| Age in years | 32.07 | 30.12 |
+| Weight in kilograms | 58.01 | 62.99 |
+| Pulse rate | 72.96 | 73.83 |
+| Systolic blood pressure | 114.62 | 114.75 |
+| Recalculated BMI | 23.75 | 25.48 |
+
+The observed differences represent descriptive associations within the dataset.
+
+They do not establish causal relationships or provide sufficient evidence for individual medical diagnosis.
+
+### 6.3 BMI Data Quality Correction
+
+During numerical analysis, I identified that many values within the original BMI column could not be interpreted as valid numerical measurements.
+
+Although the dataset contained relatively few explicitly missing cells, numerical conversion revealed additional data quality problems.
+
+I recalculated BMI using the available height and weight measurements.
+
+The calculation used the following formula:
+
+BMI = Weight in kilograms / Height in metres squared
+
+| BMI Data Quality Metric | Before Correction | After Correction |
+|---|---:|---:|
+| Usable numerical BMI values | 242 | 541 |
+| Unusable numerical BMI values | 299 | 0 |
+| Numerical completeness | 44.73% | 100% |
+
+The recalculation was performed within the local analysis environment.
+
+The original BMI measurements were preserved in the source dataset.
+
+The recalculated values improved numerical completeness but do not independently establish the clinical accuracy of the original height and weight measurements.
+
+### 6.4 Symptom and Lifestyle Analysis
+
+I also compared selected symptom and lifestyle characteristics between the two groups.
+
+| Characteristic | Non-PCOS Group | PCOS Group |
+|---|---:|---:|
+| Weight gain | 22.80% | 68.36% |
+| Increased hair growth | 12.91% | 57.06% |
+| Skin darkening | 15.38% | 62.15% |
+| Hair loss | 39.29% | 57.63% |
+| Pimples | 39.01% | 69.49% |
+| Fast food consumption | 38.29% | 78.53% |
+| Regular exercise | 22.80% | 28.81% |
+
+The fast food comparison excluded one missing observation from the non-PCOS group.
+
+These results demonstrate the potential analytical value of the dataset.
+
+However, they do not establish that any individual symptom or lifestyle characteristic causes PCOS.
+
+### 6.5 Dataset Provenance and Privacy
+
+I reviewed the available dataset references and licensing information.
+
+Although a related Kaggle dataset displayed a Creative Commons Attribution-NonCommercial-ShareAlike 4.0 licence, the exact relationship between the downloaded CSV and the original published dataset was not independently established.
+
+The available information also did not establish sufficient evidence concerning patient consent, clinical data provenance and redistribution permissions.
+
+I therefore retained the individual dataset exclusively for local analysis.
+
+No individual clinical records were uploaded to PostgreSQL, Firebase Firestore, GitHub or Gemini.
+
+## 7. Supplementary PCOS Research Dataset
+
+I reviewed the supplementary clinical research workbook previously processed during Day 5.
+
+The workbook contained 15 rows describing clinical characteristics across two research groups.
+
+| Research Group | Participants |
+|---|---:|
+| Control group | 29 |
+| PCOS group | 24 |
+| **Total** | **53** |
+
+Selected published summary measurements included:
+
+| Measurement | Control Group | PCOS Group |
+|---|---:|---:|
+| Mean age | 38.43 | 39.35 |
+| Mean BMI | 35.56 | 36.23 |
+| Mean systolic blood pressure | 126.17 | 127.10 |
+| Mean diastolic blood pressure | 78.09 | 80.48 |
+| Mean heart rate | 71.52 | 80.10 |
+
+Two reported comparisons had nominal p-values below 0.05:
+
+| Variable | Reported p-value |
+|---|---:|
+| Heart rate | 0.046 |
+| Biguanide medication use | 0.048 |
+
+The small sample size, interpretation of reported measurement uncertainty and potential multiple-comparison issues require further research review.
+
+I did not treat these results as clinical recommendations or evidence of causation.
+
+The supplementary dataset remained classified as local research reference material and was not imported into the application databases.
+
+## 8. Completion of Firestore Educational Resource Publication
+
+During Day 5, I manually published one verified German helpline document.
+
+Four additional educational resource candidates remained unpublished pending human review.
+
+During Day 6, I reviewed and approved these four candidates.
+
+| Firestore Collection | Approved Resource Source |
+|---|---|
+| awareness_articles | World Health Organization |
+| self_defence_resources | World Health Organization |
+| pcos_resources | National Health Service |
+| gbv_support_resources | United Kingdom Government |
+
+The educational resources cover violence awareness, personal safety planning, PCOS information and access to support services.
+
+I maintained the publication requirements established during Day 5.
+
+Approved documents were required to be verified, published and non-synthetic.
+
+The source review was conducted within the academic prototype scope and does not constitute professional clinical or legal certification.
+
+## 9. Controlled Firestore Loading
+
+I conducted a controlled loading-plan dry run before publishing the four approved documents.
+
+| Loading Plan Metric | Result |
+|---|---:|
+| Candidate documents read | 5 |
+| Approved documents selected | 4 |
+| Documents excluded from this loading plan | 1 |
+| Documents loaded during dry run | 0 |
+| Dry-run duration | 95 ms |
+
+The previously published helpline was excluded from the new loading operation.
+
+During review, I identified that the generic Python Firestore loader required additional project-target verification and stronger write-safety controls.
+
+Rather than executing the existing loader directly, I used a controlled one-time Node.js loading procedure.
+
+The procedure verified the intended Firebase project, checked the temporary writer identity, confirmed the expected number of approved documents and checked whether the target documents already existed.
+
+The documents were created through a single atomic Firestore batch.
+
+The loading procedure used create operations rather than unrestricted overwrite operations.
+
+| Live Loading Metric | Result |
+|---|---:|
+| Approved documents selected | 4 |
+| Documents successfully created | 4 |
+| Existing documents overwritten | 0 |
+| Documents rejected during live loading | 0 |
+| Previously published helplines retained | 1 |
+| Total published public resources | 5 |
+
+The successful batch demonstrated controlled publication into the NoSQL database.
+
+However, it did not establish that the generic Python live loader was ready for unrestricted production use.
+
+## 10. Firestore Writer Identity and ETL Auditing
+
+I created a temporary Firestore writer service account specifically for the controlled publication activity.
+
+The account received the Cloud Datastore User role.
+
+This role permitted the required database writes but also included permissions beyond the specific create operations required for the batch.
+
+I therefore limited the use of this identity to the controlled loading activity.
+
+After successful publication, I revoked the temporary service account key, removed the downloaded local credential file and disabled the writer service account.
+
+The existing read-only SafeStride API Reader account remained unchanged.
+
+I also recorded the controlled Firestore publication in the PostgreSQL etl_logs table.
+
+| ETL Audit Attribute | Recorded Result |
+|---|---|
+| Pipeline | firestore_educational_catalog_controlled_load |
+| Records read | 4 |
+| Valid records | 4 |
+| Records loaded | 4 |
+| Rejected records | 0 |
+| Execution status | Success |
+| Recorded duration | 854,354 ms |
+
+The audit record was entered retrospectively.
+
+The recorded duration represents an estimated overall preparation and troubleshooting interval rather than the isolated execution time of the Firestore batch.
+
+An initial audit insertion was rejected because the required processing duration was missing. I corrected the audit values before successfully inserting the record.
+
+This demonstrated the importance of ETL integrity constraints and complete operational metadata.
+
+## 11. GBV Analytics Implementation
+
+I submitted Prompt 20 to implement an interactive GBV statistical analytics interface.
+
+The application retrieves approved statistical observations from PostgreSQL and presents them through summary cards, statistical tables and charts.
+
+The implemented functionality includes:
+
+- Statistical indicator selection.
+- Country and geographical filtering.
+- Reporting-year selection.
+- Year-range filtering.
+- Comparison between selected geographical areas.
+- Statistical observation summaries.
+- Source attribution.
+- Pagination.
+- Missing-value handling.
+- Single-observation chart markers.
+- Filter reset functionality.
+
+The backend retrieves statistical information in bounded batches to avoid incorrectly limiting the summary to the first 1,000 observations.
+
+The analytics interface maintains the distinction between different statistical populations and measurement categories.
+
+### 11.1 Human Evaluation and Corrections
+
+During initial testing, I identified weaknesses involving indicator-specific filtering, source selection, chart rendering and filter-state management.
+
+I requested corrections through Prompt 20 Part B.
+
+The corrective implementation introduced:
+
+- Indicator-specific filter dimensions.
+- Removal of incompatible filter selections.
+- Correct source filtering.
+- Improved comparison functionality.
+- Clearer single-observation chart markers.
+- Consistent reset behaviour.
+- Improved handling of missing observations.
+
+The final interface displayed the expected 1,204 imported observations across ten indicators.
+
+## 12. PCOS Tracking and Analytics Implementation
+
+I connected the existing PCOS health interface to the PostgreSQL pcos_logs table.
+
+The implemented functionality supports the creation, retrieval and deletion of synthetic PCOS symptom records.
+
+The application includes four analytical visualizations:
+
+| Visualization | Purpose |
+|---|---|
+| Symptom frequency | Displays the frequency of selected symptoms |
+| Pain and fatigue trends | Displays changes in recorded pain and fatigue |
+| Cycle-related observations | Displays recorded menstrual cycle information |
+| Symptom severity | Summarizes reported symptom severity |
+
+The application also supports date-range filtering and summary statistics.
+
+During testing, I identified that chart calculations needed to consider all matching records rather than only the records displayed within the paginated table.
+
+I requested corrective changes to ensure that summary calculations and chart aggregation use the complete matching dataset within the implemented processing limits.
+
+The application also validates date ranges and preserves missing measurements as NULL.
+
+All PCOS tracking functionality remains restricted to synthetic prototype records.
+
+The application does not diagnose PCOS, prescribe medication or provide individualized clinical treatment recommendations.
+
+## 13. Gemini AI Assistant Integration
+
+I submitted Prompt 21 to connect the SafeStride AI assistant to the Gemini API.
+
+The implementation uses the Node.js backend to communicate with Gemini rather than exposing the API key through the frontend.
+
+The API credential was configured through Google AI Studio Secrets.
+
+The assistant was designed to support educational questions concerning:
+
+- Women's safety.
+- Gender-based violence.
+- Support organizations.
+- PCOS awareness.
+- Personal safety information.
+- Application navigation.
+
+The backend requires an authenticated user session before processing assistant requests.
+
+The AI assistant combines deterministic response mechanisms with grounded Gemini-generated responses.
+
+## 14. Retrieval-Augmented Generation
+
+I implemented a retrieval-augmented generation approach using the approved Firestore educational resources.
+
+The assistant retrieves relevant educational documents before generating responses.
+
+The retrieval mechanism excludes unpublished, unverified, synthetic and demonstration documents.
+
+The implementation does not require a separate vector database.
+
+Instead, it uses controlled document retrieval and relevance selection from the existing Firestore collections.
+
+```mermaid
+flowchart TD
+    A[Authenticated User Question] --> B[Input Validation]
+    B --> C[PII Redaction]
+    C --> D[Safety and Intent Classification]
+    D --> E{Deterministic Response Required?}
+    E -->|Yes| F[Controlled Safety or Navigation Response]
+    E -->|No| G[Retrieve Approved Firestore Resources]
+    G --> H{Sufficient Relevant Information?}
+    H -->|No| I[Safe Insufficient-Information Response]
+    H -->|Yes| J[Construct Bounded Gemini Request]
+    J --> K[Gemini API]
+    K --> L[Output Safety and Citation Validation]
+    L --> M[Final Response]
+    F --> M
+    I --> M
+    M --> N[AI Evaluation]
+    N --> O[Token and Performance Monitoring]
+    O --> P[Restricted PostgreSQL Monitoring RPC]
+```
+
+This architecture allows SafeStride to use both database technologies within its AI assistant workflow.
+
+Firestore provides approved educational context, while PostgreSQL stores structured operational monitoring and evaluation information.
+
+## 15. AI Safety and Deterministic Response Mechanisms
+
+I introduced deterministic response mechanisms for requests that do not require generative AI.
+
+These include emergency guidance, medical diagnosis requests, application navigation, certain support-directory questions and detected prompt-injection attempts.
+
+The deterministic approach reduces unnecessary Gemini API calls and provides more predictable responses for sensitive situations.
+
+The implemented safeguards include:
+
+- Authentication requirements.
+- Input-length restrictions.
+- Personally identifiable information redaction.
+- Prompt-injection resistance.
+- Country-specific emergency guidance.
+- Medical diagnosis and prescription restrictions.
+- Citation validation.
+- Output safety checks.
+- Explicit medical disclaimers.
+- Demonstration Mode SOS disclosures.
+- Safe fallback responses.
+
+The application does not claim that emergency services have been contacted.
+
+Emergency guidance is informational and does not replace direct communication with emergency services.
+
+## 16. Human Evaluation of Initial Gemini Responses
+
+During initial testing, I identified several weaknesses in the AI assistant.
+
+Some responses included educational references that were not sufficiently relevant to the user's question.
+
+For example, PCOS questions occasionally retrieved unrelated violence-awareness information.
+
+Country-specific support requests could also include references from an unrelated country.
+
+I requested corrective changes through Prompt 21 Part B.
+
+The corrective implementation improved:
+
+- Semantic relevance classification.
+- PCOS-specific document retrieval.
+- Country-specific support information.
+- Separation of navigation and educational requests.
+- Deterministic medical refusals.
+- Prompt-injection response handling.
+- Preservation of available token metadata during failures.
+
+Following these corrections, PCOS questions retrieved the relevant NHS resource without unrelated WHO violence references.
+
+Germany-specific support requests also returned the relevant German support information.
+
+The testing provided evidence of improved retrieval relevance within the selected scenarios.
+
+It did not establish comprehensive accuracy across all possible user questions.
+
+## 17. AI Agentic Output Evaluation Framework
+
+I submitted Prompt 22 to implement a structured AI evaluation and monitoring framework.
+
+The initial evaluation framework was subsequently strengthened through Prompt 23.
+
+The final framework supports 11 evaluation dimensions.
+
+The evaluation process assesses relevant aspects of response quality, including safety, relevance, grounding, clarity, citation handling and compliance with application restrictions.
+
+The framework distinguishes between:
+
+- Passed criteria.
+- Failed criteria.
+- Criteria that were not assessed.
+- Criteria requiring human review.
+
+I introduced mandatory safety requirements to prevent an otherwise high evaluation score from concealing a serious safety failure.
+
+Where a mandatory safety criterion fails, the overall score is capped at a maximum of 2 out of 5.
+
+Human clinical accuracy is recorded as not assessed until genuine qualified human review has been completed.
+
+Automated evaluation scores are therefore not presented as professional clinical certification.
+
+## 18. AI Monitoring Dashboard
+
+I implemented an AI monitoring dashboard to display structured performance and evaluation information.
+
+The dashboard supports:
+
+- Total assistant requests.
+- Gemini-generated responses.
+- Deterministic responses.
+- Gemini API calls avoided.
+- Request success rates.
+- Input tokens.
+- Output tokens.
+- Thinking tokens.
+- Reconciled token totals.
+- Response latency.
+- Estimated API costs where verified pricing is available.
+- Evaluation scores.
+- Safety intervention information.
+- Response mechanisms.
+- Synthetic evaluation results.
+
+Monitoring records distinguish the topic selected by the user from the actual domain detected in the question.
+
+For example, a PCOS question submitted under the Safety Guidance category is classified according to its detected PCOS content rather than relying exclusively on the selected interface category.
+
+This improves the reliability of monitoring statistics without requiring the storage of raw user questions.
+
+## 19. Token Usage Minimization
+
+I implemented several strategies to reduce unnecessary Gemini API usage.
+
+| Optimization Strategy | Implementation |
+|---|---|
+| Deterministic routing | Avoids Gemini calls for suitable controlled responses |
+| Relevant-source retrieval | Limits unnecessary educational context |
+| Input-length restriction | Prevents excessively long requests |
+| Conversation-history limits | Reduces repeated context |
+| Output-token restriction | Limits maximum generation length |
+| Duplicate-request prevention | Blocks rapid repeated submissions |
+| Safe fallback responses | Avoids unnecessary automatic retries |
+| Synthetic benchmarking | Allows evaluation without paid Gemini calls |
+| PII redaction | Removes unnecessary personal information |
+
+The maximum configured output-token limit was reduced from 900 to 700.
+
+This represents a configuration reduction of approximately 22.22%.
+
+The maximum retained conversation-history text was reduced from 3,600 to 1,280 characters.
+
+This represents a configuration reduction of approximately 64.44%.
+
+These percentages describe changes to configuration limits rather than independently measured reductions in actual token expenditure.
+
+## 20. Actual Gemini Token Monitoring
+
+Unlike the earlier development stages, Day 6 introduced the collection of actual Gemini response usage metadata.
+
+One observed Gemini request returned the following measurements:
+
+| Token Category | Recorded Tokens |
+|---|---:|
+| Input tokens | 626 |
+| Output tokens | 20 |
+| Thinking tokens | 680 |
+| **Total tokens** | **1,326** |
+
+The recorded thinking tokens represented approximately 51.28% of the total token usage.
+
+The relatively low output-token count indicated a potential response truncation problem.
+
+I requested corrective changes to detect truncated or incomplete Gemini responses.
+
+The revised implementation preserves available token measurements, applies the required safety restrictions and provides a deterministic fallback without automatically repeating the Gemini request.
+
+This prevents an unsuccessful generation from being incorrectly recorded as having consumed zero tokens.
+
+## 21. API Cost Monitoring Limitations
+
+The AI monitoring implementation supports estimated financial expenditure using model-specific pricing information.
+
+However, verified pricing information for the configured Gemini model was not available during Day 6.
+
+The application therefore distinguishes unavailable pricing from a genuine zero-cost deterministic response.
+
+Missing financial information is preserved as NULL rather than being represented as zero.
+
+No monetary savings are claimed because a verified pricing schedule and equivalent all-Gemini comparison baseline were unavailable.
+
+Development prompt execution duration is also not treated as a direct measurement of token consumption or financial expenditure.
+
+## 22. PostgreSQL Monitoring Migration
+
+The original PostgreSQL database contained 12 application tables and 129 attributes.
+
+During Day 6, I extended the existing ai_usage and ai_evaluations tables to support more detailed monitoring information.
+
+An initial migration was generated as:
+
+`database/migrations/002_day6_ai_monitoring_and_rls.sql`
+
+Following human evaluation, I identified that the proposed monitoring approach relied on a more privileged database access mechanism than was necessary.
+
+I requested a restricted implementation through Prompt 23.
+
+The replacement migration was generated as:
+
+`database/migrations/003_day6_restricted_monitoring_persistence.sql`
+
+Migration 002 was superseded and was not executed against the live database.
+
+I manually reviewed and executed Migration 003 through the Supabase SQL Editor on December 8, 2026.
+
+The migration was successfully executed.
+
+## 23. Updated Relational Database Structure
+
+Migration 003 introduced 19 additional attributes.
+
+| Table | Previous Attributes | New Attributes | Updated Total |
+|---|---:|---:|---:|
+| ai_usage | 17 | 12 | 29 |
+| ai_evaluations | 12 | 7 | 19 |
+| Remaining ten tables | 100 | 0 | 100 |
+| **Total** | **129** | **19** | **148** |
+
+The updated database structure was verified through SQL queries.
+
+| Database Component | Day 5 | Day 6 |
+|---|---:|---:|
+| Application tables | 12 | 12 |
+| Database attributes | 129 | 148 |
+| Database relationships | 12 | 12 |
+| Tables protected by Row-Level Security | 12 | 12 |
+
+No additional application tables or foreign-key relationships were required.
+
+The new attributes support request identification, response classification, safety monitoring, citation information, pricing status and detailed evaluation results.
+
+The complete attribute definitions are maintained in DATA_DICTIONARY.md.
+
+## 24. Structured Evaluation Storage
+
+I introduced structured JSONB evaluation results within the ai_evaluations table.
+
+The JSONB structure preserves the evaluation dimensions, assessment methods, statuses and scores associated with an AI response.
+
+Database validation restricts the permitted structure and prevents arbitrary free-text information from being stored within the evaluation results.
+
+The implementation also preserves the distinction between assessed and unassessed dimensions.
+
+Historical evaluation records that do not contain the new detailed information are not automatically reconstructed as successful assessments.
+
+This is a controlled database design decision that preserves an evaluation snapshot without introducing additional application tables.
+
+The implications for database normalization are documented separately in DATABASE_NORMALIZATION.md.
+
+## 25. Restricted PostgreSQL Monitoring Architecture
+
+I implemented a least-privilege database access mechanism for AI monitoring.
+
+The implementation uses two database roles.
+
+| Database Role | Responsibility |
+|---|---|
+| safestride_ai_monitor_writer | Restricted NOLOGIN role with monitoring function execution permission |
+| safestride_ai_monitor_login | Restricted login role used by the backend |
+
+The login role inherits the required writer-role permissions.
+
+It does not require unrestricted administrative access or the Supabase service role credential.
+
+The backend uses a parameterized PostgreSQL function to record AI usage and evaluation information.
+
+| Database Function | Responsibility |
+|---|---|
+| fn_record_ai_usage_and_evaluation | Atomically records usage and evaluation information |
+| fn_get_my_ai_monitoring_records | Retrieves monitoring information belonging to the authenticated user |
+| fn_is_valid_evaluation_dimensions | Validates structured evaluation information |
+
+The monitoring recording function uses SECURITY DEFINER with a restricted search path and controlled database operations.
+
+The backend login is permitted to execute the recording function but is not permitted to execute the authenticated-user retrieval function.
+
+The retrieval function derives ownership from the authenticated user identity.
+
+## 26. Database Role and Permission Verification
+
+I manually verified the restricted database roles and their permissions through the Supabase SQL Editor.
+
+| Permission or Role Attribute | Verified Result |
+|---|---|
+| Monitoring writer role can log in | False |
+| Monitoring login role can log in | True |
+| Monitoring login has writer-role membership | True |
+| Superuser privilege | False |
+| Database creation privilege | False |
+| Role creation privilege | False |
+| Replication privilege | False |
+| Row-Level Security bypass privilege | False |
+
+I also checked SELECT, INSERT, UPDATE and DELETE permissions across all 12 application tables.
+
+The restricted monitoring login had none of these direct table permissions in the 48 tested combinations.
+
+Function execution permissions were also verified.
+
+| Function | Monitoring Login | Authenticated User | Anonymous User |
+|---|---|---|---|
+| fn_record_ai_usage_and_evaluation | Allowed | Denied | Denied |
+| fn_get_my_ai_monitoring_records | Denied | Allowed | Denied |
+
+These checks demonstrated that the tested permissions followed the intended least-privilege architecture.
+
+They do not constitute an exhaustive audit of every possible database privilege.
+
+## 27. PostgreSQL Connection Configuration
+
+I configured the monitoring backend to communicate with PostgreSQL through the Supabase session pooler.
+
+The connection configuration was stored through Google AI Studio Secrets.
+
+The following server-only environment variables were introduced:
+
+- AI_MONITORING_DATABASE_URL
+- AI_MONITORING_DB_SSL_CA_PEM
+
+The database connection uses strict TLS certificate verification and hostname verification.
+
+The implementation also checks the runtime database identity before allowing monitoring persistence.
+
+Administrative database identities and insecure SSL configuration overrides are rejected.
+
+Actual database passwords and connection credentials are not included in the application documentation or source code.
+
+## 28. PostgreSQL Connectivity Challenges
+
+During live testing, the monitoring dashboard initially displayed:
+
+**Degraded Persistence – In-Memory Fallback**
+
+Although the application continued responding to assistant requests, monitoring information was not being persistently recorded through PostgreSQL.
+
+I investigated the issue through targeted read-only diagnostic requests.
+
+### Challenge 1: TLS Certificate Verification
+
+The initial database connection failed with the following error:
+
+`SELF_SIGNED_CERT_IN_CHAIN`
+
+The failure occurred during TLS verification before successful database authentication.
+
+I obtained the Supabase root certificate and configured it through Google AI Studio Secrets.
+
+However, the development platform converted the multiline PEM certificate into a single space-separated line.
+
+The malformed certificate could not be parsed by Node.js.
+
+A read-only diagnostic reconstructed the certificate formatting in memory and successfully established a strictly verified TLS connection.
+
+### Challenge 2: Database Authentication
+
+After resolving certificate formatting in the diagnostic environment, PostgreSQL returned:
+
+`28P01 – Password authentication failed`
+
+Further sanitized inspection identified an unintended leading space in the password segment of the database connection URL.
+
+I corrected the connection configuration without exposing the actual password.
+
+The subsequent read-only diagnostic confirmed successful authentication.
+
+### Challenge 3: Persistent Certificate Formatting
+
+Despite correcting the connection URL, the application continued receiving the certificate in a flattened format.
+
+I therefore approved a targeted source-code correction to normalize the certificate before establishing the database connection.
+
+The implementation was updated to support:
+
+- Standard multiline PEM certificates.
+- Escaped-newline PEM certificates.
+- Space-flattened PEM certificates.
+- Multiple-certificate bundles.
+- X.509 certificate validation.
+- Rejection of malformed certificate inputs.
+
+Strict TLS verification remained enabled throughout the troubleshooting process.
+
+## 29. Sanitized Error Classification
+
+The original monitoring implementation reported several connection failures through a general identity verification error category.
+
+I requested more specific sanitized error classifications.
+
+The corrective implementation introduced distinctions between:
+
+- TLS certificate verification failure.
+- Database authentication failure.
+- Invalid certificate configuration.
+- Runtime database identity verification failure.
+- Database recording operation failure.
+
+The application does not expose database credentials or unrestricted internal connection errors to the frontend.
+
+Monitoring failures are isolated from the main assistant response.
+
+If monitoring persistence becomes unavailable, the assistant can continue providing its controlled response while the monitoring dashboard identifies the degraded persistence state.
+
+## 30. Live Restricted Connection Verification
+
+Following the certificate normalization correction, the application server was restarted.
+
+Google AI Studio reported successful read-only verification of the active database connection.
+
+| Verification | Reported Result |
+|---|---|
+| Server health | Operational |
+| Certificate parsing | Passed |
+| Strict TLS verification | Passed |
+| Database authentication | Passed |
+| Runtime restricted identity verification | Passed |
+| Writer-role membership | Confirmed |
+| Administrative privileges | None detected in tested checks |
+| Direct application-table privileges | None detected in tested checks |
+| Monitoring recording function permission | Allowed |
+| Read-only verification duration | 184 ms |
+
+The diagnostic did not execute database writes.
+
+I subsequently conducted live application monitoring tests to verify persistent usage and evaluation recording.
+
+## 31. Live AI Monitoring Persistence
+
+Following the connection corrections, I tested the assistant through the application interface and inspected the corresponding PostgreSQL monitoring information.
+
+The final verification confirmed two navigation responses recorded through the monitoring persistence mechanism.
+
+| Monitoring Metric | Observed Result |
+|---|---:|
+| Assistant requests | 2 |
+| Deterministic responses | 2 |
+| Gemini API calls | 0 |
+| Gemini calls avoided | 100% |
+| Recorded Gemini tokens | 0 |
+| Average response latency | 7 ms |
+| Estimated token expenditure | 0 |
+| Persistent usage records verified | 2 |
+| Persistent evaluation records verified | 2 |
+
+Both navigation responses received automated evaluation scores of 5 out of 5.
+
+For each response, five mandatory evaluation dimensions were assessed and six dimensions remained unassessed.
+
+No mandatory safety failure was reported for these two responses.
+
+The results demonstrate successful monitoring persistence and deterministic response handling within the tested scenarios.
+
+They do not establish that all possible AI responses achieve equivalent evaluation scores or performance.
+
+## 32. AI Monitoring Integrity Improvements
+
+I introduced additional controls to improve the reliability of monitoring records.
+
+These include:
+
+- Atomic usage and evaluation recording.
+- Request identifiers.
+- Duplicate-record prevention.
+- Parameterized database operations.
+- Owner-scoped monitoring retrieval.
+- Preservation of missing values.
+- Preservation of actual provider token metadata.
+- Separation of synthetic and actual monitoring records.
+- Accurate representation of unassessed evaluation dimensions.
+- Failure isolation when database persistence is unavailable.
+
+The application also merges available persistent and in-memory monitoring records without intentionally counting the same request twice.
+
+The monitoring database does not retain raw prompts, raw AI responses or complete conversation histories.
+
+## 33. Frontend Performance Optimization
+
+During application testing, I identified that the frontend JavaScript entry bundle was unnecessarily large.
+
+I requested improvements through Prompt 23.
+
+The corrective implementation introduced lazy loading of application pages and separated major frontend dependencies into vendor bundles.
+
+The local production build produced the following entry-bundle measurements:
+
+| Metric | Before Optimization | After Optimization |
+|---|---:|---:|
+| Main JavaScript entry bundle | 698.63 kB | 43.77 kB |
+| Compressed entry bundle | 182.13 kB | 11.98 kB |
+
+The main JavaScript entry bundle decreased by approximately 93.73%.
+
+The compressed entry bundle decreased by approximately 93.42%.
+
+These results describe the main entry bundle rather than the combined size of every application asset.
+
+Additional JavaScript resources are loaded through separate application and vendor bundles.
+
+This optimization improves the organization of frontend resources and reduces the size of the initial application entry file.
+
+Actual network performance and user-perceived loading-time improvements require separate measurement.
+
+## 34. Automated Testing and Regression Development
+
+I expanded the automated test suite throughout Day 6.
+
+The tests cover Firestore resource retrieval, statistical analytics, synthetic PCOS records, AI assistant behaviour, evaluation integrity, token monitoring and PostgreSQL connection security.
+
+The final test distribution was:
+
+| Test Category | Tests Passed |
+|---|---:|
+| Firestore integration and validation | 10 |
+| GBV and PCOS analytics | 11 |
+| Gemini assistant and safety | 11 |
+| AI monitoring and evaluation | 7 |
+| Prompt 23 regression and connection security | 10 |
+| **Total** | **49** |
+
+The automated tests include simulated database and Gemini behaviour.
+
+They provide regression evidence but do not independently establish comprehensive live database security or clinical accuracy.
+
+## 35. Cross-Platform Regression Testing
+
+During local Windows testing, I identified a portability problem within the certificate regression tests.
+
+The tests depended on an external OpenSSL executable and a Linux-specific `/dev/null` path.
+
+These dependencies were not suitable for the local Windows development environment.
+
+I requested a targeted correction through Prompt 23 Part D.
+
+The corrective implementation modified only:
+
+`tests/day6RegressionPrompt23.test.ts`
+
+The external OpenSSL subprocess dependency was removed.
+
+Two public, test-only X.509 certificate fixtures were embedded within the test file.
+
+The fixtures do not contain production credentials or private keys.
+
+The existing certificate validation and strict TLS assertions were retained.
+
+This correction allowed the same regression tests to execute without requiring an external OpenSSL installation.
+
+## 36. Final Local Technical Verification
+
+Unlike several earlier development stages, I independently executed the application build and automated tests through the local VS Code terminal.
+
+The final production build was executed using:
+
+```powershell
+npm.cmd run build
+```
+
+The automated test suite was executed using:
+
+```powershell
+npx.cmd tsx --test tests/*.test.ts
+```
+
+The final results were:
+
+| Technical Verification | Actual Local Result |
+|---|---|
+| Build tool | Vite 8.4.1 |
+| Modules transformed | 1,734 |
+| Production build duration | 903 ms |
+| Automated tests executed | 49 |
+| Tests passed | 49 |
+| Tests failed | 0 |
+| Tests skipped | 0 |
+| Test execution duration | 4,185.1808 ms |
+| Main JavaScript entry bundle | 43.77 kB |
+| Compressed entry bundle | 11.98 kB |
+
+Local TypeScript validation had also passed before the final test-only portability correction.
+
+Google AI Studio separately reported successful TypeScript validation following that correction.
+
+The final local automated test pass rate was 100%.
+
+This percentage applies to the implemented automated test suite and does not represent complete coverage of every possible application failure or security scenario.
+
+## 37. Synthetic AI Evaluation Benchmark
+
+The monitoring implementation includes 12 synthetic evaluation scenarios.
+
+The benchmark supports testing of selected assistant response mechanisms without requiring paid Gemini API calls.
+
+The scenarios provide repeatable evaluation of safety restrictions, response classification, grounding behaviour and monitoring integrity.
+
+Synthetic evaluation records remain separate from actual application usage records.
+
+This prevents simulated token measurements or evaluation results from being incorrectly presented as actual Gemini API expenditure.
+
+The benchmark tests were included within the successful automated test suite.
+
+## 38. GitHub Synchronization and Version Control
+
+I continued using the Timothy branch within the shared project repository.
+
+Repository:
+
+https://github.com/Simprabh/Women-s-Well-being
+
+Branch:
+
+https://github.com/Simprabh/Women-s-Well-being/tree/Timothy
+
+During Day 6, I synchronized the application source code, database migrations, ETL resources, configuration examples and automated tests between Google AI Studio and my local development environment.
+
+Intermediate development checkpoints included:
+
+| Commit | Development Checkpoint |
+|---|---|
+| 3e22dd0 | ETL resource preparation and application integration |
+| cefe230 | Analytics, Gemini assistant and initial AI monitoring implementation |
+
+Before the final Day 6 implementation commit, I staged the expected 20 updated files.
+
+I reviewed the staged configuration examples and performed a basic credential-pattern scan.
+
+One regression test file was flagged because it contained fictional connection strings and certificate-validation test inputs.
+
+The flagged test inputs were reviewed before the final implementation commit.
+
+I then committed and pushed the Day 6 implementation using the following commit message:
+
+`Complete Day 6 AI monitoring, secure PostgreSQL persistence and regression testing`
+
+The final implementation push was confirmed successful.
+
+The final commit identifier was not separately recorded in this development log.
+
+The documentation updates are being prepared for a separate GitHub synchronization.
+
+## 39. Privacy and Security Assessment
+
+Throughout Day 6, I maintained the security and privacy controls established during the previous development stages.
+
+Additional attention was given to the following areas:
+
+- Restricted PostgreSQL monitoring identities.
+- Strict TLS certificate and hostname verification.
+- Secure server-side environment configuration.
+- Personally identifiable information redaction.
+- Owner-scoped AI monitoring retrieval.
+- Exclusion of raw conversation transcripts.
+- Controlled Firestore publication.
+- Temporary writer credential revocation.
+- Protection of individual clinical datasets.
+- Separation of actual and synthetic monitoring information.
+- Sanitized database and Gemini error handling.
+- Protection against unnecessary AI request repetition.
+
+The final staged credential review was a targeted check rather than a comprehensive repository security audit.
+
+Any previously exposed database password must be rotated if it remains active.
+
+The restricted role configuration reduces the potential impact of credential misuse but does not remove the need for credential protection.
+
+## 40. Cumulative AI-Assisted Development Execution Time
+
+| Development Day | Recorded Execution Time |
+|---|---:|
+| Day 1 | 263 seconds |
+| Day 2 | 773 seconds |
+| Day 3 | 358 seconds |
+| Day 4 | 469 seconds |
+| Day 5 | 1,613 seconds |
+| Day 6 | 2,776 seconds |
+| **Total** | **6,252 seconds** |
+
+The cumulative recorded implementation time is 104 minutes and 12 seconds.
+
+This total excludes the unconfirmed execution duration of Prompt 16, separate diagnostic requests and manual development activities.
+
+The recorded time is therefore not the complete project development duration.
+
+It is also not a direct measurement of AI token consumption or financial expenditure.
+
+## 41. Day 6 Learning Outcomes
+
+Day 6 provided practical experience in:
+
+- Exploratory data analysis using Python and Pandas.
+- Numerical data quality assessment.
+- Missing-value interpretation.
+- Clinical dataset privacy and provenance assessment.
+- Statistical population and denominator classification.
+- Interactive GBV analytics.
+- Synthetic health-data visualization.
+- Controlled Firestore batch transactions.
+- Temporary database writer identities.
+- ETL audit recording.
+- Retrieval-augmented generation.
+- Gemini API integration.
+- AI output safety evaluation.
+- Token expenditure monitoring.
+- Deterministic AI response mechanisms.
+- PostgreSQL JSONB storage.
+- Database schema migration.
+- Least-privilege database access.
+- PostgreSQL Remote Procedure Calls.
+- Strict TLS certificate verification.
+- Database connection troubleshooting.
+- Cross-platform automated testing.
+- Frontend code splitting.
+- Human evaluation and correction of AI-generated implementations.
+
+## 42. Day 6 Development Status
+
+| Activity | Status |
+|---|---|
+| Additional World Bank indicator integration | Completed |
+| Additional statistical observations imported | 879 |
+| Total approved statistical observations | 1,204 |
+| Total approved statistical indicators | 10 |
+| Individual PCOS exploratory analysis | Completed locally |
+| Individual PCOS database publication | Deferred |
+| Supplementary PCOS research review | Completed within local reference scope |
+| UNODC database publication | Deferred |
+| Additional Firestore resource publication | Completed |
+| Total published Firestore resources | 5 |
+| GBV analytics interface | Implemented |
+| Synthetic PCOS tracking | Implemented |
+| Gemini API integration | Implemented |
+| Grounded educational response retrieval | Implemented |
+| Deterministic safety mechanisms | Implemented |
+| AI evaluation framework | Implemented |
+| AI monitoring dashboard | Implemented |
+| Token metadata collection | Implemented |
+| PostgreSQL Migration 003 | Executed and verified |
+| Updated relational attributes | 148 |
+| Restricted monitoring database roles | Configured and verified |
+| Strict TLS connectivity | Verified |
+| Live monitoring persistence | Verified within tested scenarios |
+| Frontend performance optimization | Implemented |
+| Cross-platform regression corrections | Completed |
+| Local automated testing | 49/49 passed |
+| Local production build | Passed |
+| GitHub implementation synchronization | Completed |
+| Human clinical evaluation | Pending |
+| Verified Gemini pricing | Unavailable |
+| Comprehensive security testing | Pending Day 7 |
+| Day 6 documentation | In progress |
+
+## 43. Known Limitations and Outstanding Tasks
+
+The following limitations remain at the conclusion of Day 6:
+
+### Database Security and Integrity
+
+- Comprehensive cross-user write testing remains outstanding.
+- Dedicated live cross-user AI monitoring retrieval tests remain outstanding.
+- Direct PostgREST operations on a user's own SOS records require further hardening.
+- Simultaneous SOS concurrency testing remains outstanding.
+- Additional database constraint and transaction scenarios require testing.
+- Previously exposed database credentials must be rotated if still active.
+- The targeted credential scan does not constitute a comprehensive source-code security audit.
+
+### Data Integration
+
+- Only selected and approved World Bank indicators have been imported.
+- Some unselected statistical demographic mappings require further review.
+- UNODC dataset-specific reuse approval remains unresolved.
+- Individual PCOS dataset provenance and redistribution permission remain unresolved.
+- Supplementary PCOS research information remains local reference material.
+- The generic Firestore live loader requires further project-target and write-safety improvements.
+- The manually published helpline identifier requires reconciliation with the automated resource identity convention.
+- Live interface retrieval was not separately documented for every newly published educational resource.
+
+### AI Evaluation and Monitoring
+
+- Genuine human clinical accuracy assessment remains outstanding.
+- Automated evaluation does not establish professional medical accuracy.
+- Verified Gemini model pricing remains unavailable.
+- Actual monetary savings have not been established.
+- An equivalent all-Gemini performance and token-consumption baseline has not been measured.
+- Additional adversarial and live assistant testing remains necessary.
+- The automated test suite does not establish complete production-level security or reliability.
+
+### Application Functionality
+
+- Emergency SOS remains exclusively in Demonstration Mode.
+- No real emergency notifications are dispatched.
+- Quick Exit does not erase browser history or router logs.
+- Password-reset completion requires further verification.
+- Five previously deferred SQL showcase queries require execution.
+- Contact deletion can remove associated historical notification records.
+- Database crash-recovery testing has not been conducted.
+
+These limitations are retained to ensure that the application is presented accurately as an academic prototype rather than a production-certified emergency or healthcare system.
+
+## 44. Day 6 Outcome
+
+Day 6 successfully expanded SafeStride from a database-connected educational and safety prototype into an application supporting statistical analytics, synthetic health tracking, grounded AI responses and persistent AI performance monitoring.
+
+I imported 879 additional approved World Bank observations, bringing the total to 1,204 observations across ten statistical indicators.
+
+I also completed the controlled publication of four additional Firestore educational resources, bringing the total published resource catalogue to five documents.
+
+The existing PostgreSQL database was extended from 129 to 148 attributes without introducing additional application tables or foreign-key relationships.
+
+The Gemini assistant was integrated with approved Firestore educational resources, deterministic response mechanisms and a structured evaluation framework.
+
+I also implemented restricted PostgreSQL monitoring persistence, resolved certificate and authentication configuration problems and verified successful live monitoring within the tested scenarios.
+
+The final local automated test suite completed with 49 successful tests and no failures or skipped tests.
+
+The production application build was also independently verified through the local development environment.
+
+Day 6 demonstrated the importance of human evaluation in AI-assisted software development. Several initial AI-generated implementations required correction before they satisfied the intended database security, data quality, monitoring integrity and cross-platform compatibility requirements.
+
+The technical implementation was completed within the approved prototype scope.
+
+## 45. Next Steps – Day 7
+
+Day 7 will focus on comprehensive application testing, database security, AI evaluation and final optimization.
+
+The planned activities include:
+
+- Executing the remaining SQL showcase queries.
+- Completing outstanding database integrity tests.
+- Testing simultaneous SOS requests.
+- Reviewing direct PostgREST access permissions.
+- Testing cross-user database access and modification restrictions.
+- Verifying live AI monitoring ownership isolation.
+- Reviewing outstanding authentication scenarios.
+- Testing additional assistant safety and prompt-injection scenarios.
+- Reviewing statistical demographic mappings.
+- Conducting a final credential and dependency security review.
+- Evaluating actual token usage where reliable measurements are available.
+- Reviewing application performance and remaining technical weaknesses.
+- Updating the relevant database and AI evaluation documentation.
+
+The main objective of Day 7 will be to strengthen the reliability, security and academic evaluation of the existing implementation rather than unnecessarily expanding the application feature scope.

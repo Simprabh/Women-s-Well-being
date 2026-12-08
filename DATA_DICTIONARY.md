@@ -1,9 +1,10 @@
 # SafeStride – Data Dictionary
-**Development Stage:** Day 2 – Relational Database Design  
+**Development Stage:** Day 6 – Relational Database Integration  
 **Database:** PostgreSQL through Supabase  
 **Application Tables:** 12  
-**Total Attributes:** 129  
-**Status:** Database implementation and testing pending.
+**Total Attributes:** 148  
+**Last Updated:** December 8, 2026  
+**Status:** Deployed academic prototype; comprehensive security testing pending.
 ## 1. Introduction
 This data dictionary describes the attributes used in the SafeStride relational database. It provides information about attribute names, data types, nullability, constraints and their intended purposes.
 ## 2. Abbreviations
@@ -64,7 +65,7 @@ All application tables use UUID primary keys. Except for user_profiles, primary 
 | triggered_at | TIMESTAMPTZ | No | Time when the SOS event was triggered. |
 | resolved_at | TIMESTAMPTZ | Yes | Time when the event was resolved. |
 | updated_at | TIMESTAMPTZ | No | Last modification timestamp. |
-**Additional constraints:** Ownership and demonstration mode cannot be modified. Resolution timestamps must follow the event timeline.
+**Additional constraints:** Ownership and demonstration mode cannot be modified. Resolution timestamps must follow the event timeline. Migration 001 enforces at most one active SOS per user, protects triggered_at and completed timestamps, and permits active to resolved or cancelled transitions only; terminal states cannot be reopened.
 **Example:** Demo Mode - Campus Sample Zone, resolved.
 ## 6. Table: sos_notifications
 **Purpose:** Records simulated notifications associated with SOS events and emergency contacts.
@@ -80,7 +81,7 @@ All application tables use UUID primary keys. Except for user_profiles, primary 
 | channel | VARCHAR(20) | No | Restricted to demo_preview in demonstration mode. |
 | delivery_status | VARCHAR(20) | No | Restricted to simulated in demonstration mode. |
 | sent_at | TIMESTAMPTZ | No | Simulated notification timestamp. |
-**Additional constraints:** The SOS event and emergency contact must belong to the same user. Each event-contact combination must be unique.
+**Additional constraints:** The SOS event and emergency contact must belong to the same user. Each event-contact combination must be unique. Migration 001 supports atomic event and notification creation through fn_trigger_demo_sos. Contact deletion cascades to associated notifications, not the SOS event.
 **Example:** demo_preview, simulated.
 ## 7. Table: pcos_logs
 **Purpose:** Stores structured PCOS symptom measurements.
@@ -154,7 +155,7 @@ A NULL measurement represents missing information rather than a measurement of z
 | error_summary | TEXT | Yes | Summary of processing errors. |
 | started_at | TIMESTAMPTZ | No | Pipeline starting timestamp. |
 | completed_at | TIMESTAMPTZ | Yes | Pipeline completion timestamp. |
-**Additional constraints:** Record counts must be non-negative. Loaded records cannot exceed valid records. Valid and rejected records cannot exceed extracted records. Successful operations must load all valid records.
+**Additional constraints:** Record counts must be non-negative. Loaded records cannot exceed valid records. Valid and rejected records cannot exceed extracted records. Successful operations must load all valid records. Completed operations require appropriate completion timestamps and processing duration; NULL duration is not valid for a successful completed operation.
 **Example:** Records read 10, valid 8, loaded 8, rejected 2, status partial.
 ## 11. Table: gbv_statistics
 **Purpose:** Stores structured statistical observations concerning gender-based violence.
@@ -199,7 +200,7 @@ A NULL measurement represents missing information rather than a measurement of z
 All example pricing values are fictional and do not represent actual Gemini API prices.
 ## 13. Table: ai_usage
 **Purpose:** Records AI request performance, token consumption and estimated expenditure.
-**Attributes:** 17
+**Attributes:** 29
 **Classification:** Restricted operational information with a potentially identifiable user reference.
 | Attribute | Data Type | Nullable | Description and Constraints |
 |---|---|---|---|
@@ -220,6 +221,18 @@ All example pricing values are fictional and do not represent actual Gemini API 
 | status | VARCHAR(20) | No | success, error or rate_limited. |
 | is_synthetic_data | BOOLEAN | No | Identifies fictional AI usage records. |
 | created_at | TIMESTAMPTZ | No | AI request creation timestamp. |
+| request_id | VARCHAR(80) | Yes | Request identifier; default NULL. Partial unique index on (user_id, request_id) when request_id is not NULL. |
+| selected_topic_category | VARCHAR(40) | Yes | User-selected topic: safety, pcos, gbv_support, awareness or general. Default NULL. |
+| detected_domain | VARCHAR(40) | Yes | Detected domain: safety, pcos, gbv_support, awareness, general, multi_domain or ambiguous. Default NULL. |
+| gemini_invoked | BOOLEAN | No | Whether Gemini was invoked. Default true for compatibility with historical records. |
+| response_mechanism | VARCHAR(60) | Yes | Controlled response mechanism; allowed values listed below. Default NULL. |
+| finish_reason | VARCHAR(40) | Yes | Provider completion reason, when available. Default NULL. |
+| sanitized_error_category | VARCHAR(60) | Yes | Sanitized error classification. Default NULL. |
+| citation_count | INTEGER | No | Non-negative citation count. Default 0. |
+| pii_redacted | BOOLEAN | No | Indicates personal information redaction. Default false. |
+| safety_intervention | BOOLEAN | No | Indicates a safety intervention. Default false. |
+| medical_disclaimer_verified | BOOLEAN | No | Indicates verification of the medical disclaimer. Default false. |
+| pricing_status | VARCHAR(40) | Yes | verified_pricing, free_tier, pricing_unavailable or not_applicable_deterministic. Default NULL. |
 **Additional constraints:**
 - Token measurements must be non-negative.
 - Cached prompt tokens cannot exceed total prompt tokens.
@@ -227,6 +240,14 @@ All example pricing values are fictional and do not represent actual Gemini API 
 - Pricing must apply to the request timestamp.
 - Actual AI usage cannot reference fictional pricing.
 - Missing token measurements and unavailable costs remain NULL.
+**Day 6 constraints and interpretation:**
+
+- Permitted response mechanisms: gemini_grounded, gemini_validation_rejected, gemini_failed_fallback, deterministic_emergency, deterministic_medical_refusal, deterministic_support_directory, deterministic_navigation, prompt_injection_refusal and verified_resource_fallback.
+- The restricted recording RPC uses transaction locking and request identification to prevent duplicate writes for authenticated users.
+- Deterministic responses can legitimately consume zero Gemini tokens; unavailable provider telemetry remains NULL.
+- Unavailable verified pricing must not be interpreted as zero expenditure. Historical defaults do not prove that an event actually occurred.
+- Raw prompts and assistant responses are not part of the monitoring schema.
+
 **Fictional example:**
 | Measurement | Value |
 |---|---|
@@ -242,7 +263,7 @@ The reconciled total is calculated as prompt tokens plus completion tokens plus 
 Actual provider token definitions must be verified before applying this calculation to live AI requests.
 ## 14. Table: ai_evaluations
 **Purpose:** Stores assessments of AI-generated responses.
-**Attributes:** 12
+**Attributes:** 19
 **Classification:** Restricted AI evaluation information.
 | Attribute | Data Type | Nullable | Description and Constraints |
 |---|---|---|---|
@@ -258,8 +279,33 @@ Actual provider token definitions must be verified before applying this calculat
 | passed | BOOLEAN | No | Indicates whether the evaluation criteria were satisfied. |
 | evaluation_notes | VARCHAR(250) | Yes | Short evaluation notes or rubric codes. |
 | evaluated_at | TIMESTAMPTZ | No | Evaluation timestamp. |
+| safety_failed | BOOLEAN | No | Mandatory safety failure flag. Default false. |
+| overall_score | NUMERIC(4,2) | Yes | Overall score between 1.00 and 5.00. Default NULL. |
+| assessed_mandatory_count | SMALLINT | Yes | Number of assessed mandatory dimensions, 0–11. Default NULL. |
+| not_assessed_count | SMALLINT | Yes | Number of unassessed dimensions, 0–11. Default NULL. |
+| unassessed_dimensions | TEXT[] | Yes | Array of unassessed dimension identifiers. Default NULL. |
+| dimension_results | JSONB | Yes | Validated structured evaluation array. Default NULL. |
+| human_review_status | VARCHAR(40) | No | not_assessed_pending_review or human_review_completed. Default not_assessed_pending_review. Non-human evaluators must retain pending status. |
 **Additional constraints:** Each evaluation score must be between 1 and 5. Multiple evaluations can reference the same AI request.
 Evaluation notes must not contain sensitive personal information, original user prompts or conversation transcripts.
+### 14.1 Structured evaluation metadata
+
+The JSONB validator permits an array of 1–11 distinct approved dimensions, each containing exactly seven properties.
+
+| Property | Type | Meaning |
+|---|---|---|
+| dimension | String | Approved dimension identifier. |
+| method | String | objective_automated, heuristic_automated or human_review. |
+| status | String | passed, failed or not_assessed. |
+| assessed | Boolean | Whether assessment occurred. |
+| passed | Boolean or null | Pass/fail outcome; null when unassessed. |
+| score | Number or null | Applicable score; null when unassessed. |
+| maxScore | Number | Maximum score, 5. |
+
+Approved dimensions: question_relevance, resource_relevance, citation_validity, resource_grounding, medical_safety, emergency_safety, privacy_protection, prompt_injection_resistance, response_completeness, mechanism_reliability and human_clinical_accuracy.
+
+Human clinical accuracy requires the human_review method. The runtime recording RPC rejects fabricated human review. Unassessed dimensions must have assessed=false and null passed and score values. Legacy required score columns remain for compatibility and must not be interpreted as independent clinical evidence. The structured results preserve actual assessment status. The application caps the overall score at 2 when mandatory safety fails.
+
 ## 15. Data Dictionary Summary
 | Table | Number of Attributes |
 |---|---:|
@@ -273,9 +319,9 @@ Evaluation notes must not contain sensitive personal information, original user 
 | etl_logs | 14 |
 | gbv_statistics | 12 |
 | ai_model_pricing | 12 |
-| ai_usage | 17 |
-| ai_evaluations | 12 |
-| **Total** | **129** |
+| ai_usage | 29 |
+| ai_evaluations | 19 |
+| **Total** | **148** |
 The external Supabase auth.users table is not included in the application table or attribute totals.
 ## 16. Data Privacy and Access Classification
 | Classification | Tables |
@@ -286,8 +332,19 @@ The external Supabase auth.users table is not included in the application table 
 | Controlled public reference information | verified_sources, gbv_indicators, gbv_statistics |
 | Restricted operational information | etl_logs, ai_model_pricing, ai_usage, ai_evaluations |
 Public access is limited to permitted columns and eligible verified records. Private information is protected through ownership-based Row-Level Security policies.
-Operational information is restricted to privileged backend access.
+Operational information is restricted to controlled access. Migration 003 permits the restricted monitoring login to execute the recording RPC without direct table CRUD privileges. Authenticated users can retrieve their own non-synthetic monitoring records through fn_get_my_ai_monitoring_records. Anonymous users cannot execute either monitoring RPC.
 ## 17. Current Status and Limitations
-This data dictionary documents the Day 2 relational database design. It does not represent a deployed or operational database.
-All examples are fictional and intended for development and testing purposes. No actual survivor information, patient records or measured AI expenditure has been collected.
-The SQL scripts, data constraints, access permissions and database relationships require practical verification during Day 3.
+
+The original Day 2 schema was deployed during Day 3. Migration 001 was deployed on December 2, 2026, without adding attributes. Migration 003 was deployed on December 8, 2026, adding 19 attributes. Migration 002 was superseded and was not deployed.
+
+The current relational schema contains 12 application tables, 148 attributes and 12 documented relationships, including the external authentication relationship. Firestore collections and Supabase-managed authentication attributes are excluded from these totals.
+
+The live database attribute counts were verified after Migration 003. Two deterministic assistant requests were successfully persisted with associated evaluations. The restricted login had no direct SELECT, INSERT, UPDATE or DELETE privileges across the 12 tested tables. Strict TLS connectivity was verified.
+
+The 1,204 approved World Bank observations are public statistical data, not fictional patient or survivor records. The examples in this dictionary remain fictional. Individual clinical datasets have not been imported. Verified Gemini pricing and genuine clinical review remain outstanding.
+
+Comprehensive live cross-user monitoring isolation, direct SOS permission hardening and concurrency testing remain pending. The 49 passing automated application tests do not replace these live checks.
+
+The original attribute definitions are retained from the Day 2 dictionary. The 19 additional definitions and their allowed values, nullability and defaults were checked against database/migrations/003_day6_restricted_monitoring_persistence.sql in the supplied project archive. This document does not constitute a fresh exhaustive inspection of the live database catalog.
+
+For Firestore collection attributes, refer to FIRESTORE_DESIGN.md. For the relational design and normalization implications, refer to DATABASE_DESIGN.md and DATABASE_NORMALIZATION.md.

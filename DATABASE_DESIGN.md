@@ -1,40 +1,149 @@
 # SafeStride – Database Design
-**Development Stage:** Day 2 – Relational Database Design  
-**Database:** PostgreSQL through Supabase  
-**Status:** Design completed and reviewed; implementation and testing pending.
+
+**Development Stage:** Day 6 – Relational and Non-Relational Database Integration  
+**Database Technologies:** PostgreSQL through Supabase and Firebase Firestore  
+**Last Updated:** December 8, 2026  
+**Status:** Implemented and verified within the academic prototype scope. Comprehensive security testing remains pending.
+
 ## 1. Introduction
-The SafeStride database is designed to support women's safety, health awareness, emergency assistance, educational resources and AI-assisted information. The database structure was developed using Google AI Studio and refined through human review to improve data integrity, security, privacy and database performance.
-The final relational database design consists of 12 application tables. Supabase Authentication manages user authentication separately from these tables.
+
+The SafeStride database is designed to support women's safety, health awareness, emergency assistance, educational resources, statistical analytics and AI-assisted information.
+
+The database structure was developed using Google AI Studio and refined through human review to improve data integrity, security, privacy and database performance.
+
+The original relational database design was completed during Day 2, implemented during Day 3 and strengthened through additional database migrations during Days 4 and 6.
+
+The current relational database consists of 12 application tables, 148 attributes and 12 relationships.
+
+Supabase Authentication manages user authentication separately from these application tables.
+
 ## 2. Database Architecture
+
 SafeStride adopts a polyglot persistence architecture, which involves using different database technologies according to the type of information being stored.
-| Technology | Purpose |
-|---|---|
-| PostgreSQL | Stores structured relational data, user profiles, emergency contacts, SOS records, PCOS logs, GBV statistics and AI monitoring records. |
-| Firebase Firestore | Planned storage for public educational resources, awareness materials and GBV helplines. |
-| Supabase Authentication | Manages user registration, login, credentials and authentication sessions. |
+
+| Technology | Purpose | Current Status |
+|---|---|---|
+| PostgreSQL | Stores structured relational data, user profiles, emergency contacts, SOS records, PCOS logs, GBV statistics and AI monitoring records. | Operational |
+| Firebase Firestore | Stores approved public educational resources, awareness materials and GBV helplines. | Operational |
+| Supabase Authentication | Manages user registration, login, credentials and authentication sessions. | Operational |
+
 PostgreSQL was selected as the primary database because it supports relationships, transactions, data integrity constraints, SQL queries and Row-Level Security.
+
+Firebase Firestore was selected to support flexible document-oriented educational resources that do not require complex relational relationships.
+
+The architecture separates private operational information from public educational information.
+
+### 2.1 Database Architecture Diagram
+
+```mermaid
+flowchart TD
+    A[SafeStride Frontend] --> B[Node.js and Express Backend]
+
+    B --> C[Supabase Authentication]
+    B --> D[(PostgreSQL)]
+    B --> E[Firebase Admin SDK]
+    E --> F[(Firebase Firestore)]
+
+    D --> G[User Safety and Health Records]
+    D --> H[GBV Statistics and ETL Records]
+    D --> I[AI Usage and Evaluation Records]
+
+    F --> J[Awareness Articles]
+    F --> K[Self-Defence Resources]
+    F --> L[PCOS Educational Resources]
+    F --> M[GBV Support Resources]
+    F --> N[Helplines]
+
+    O[External Data Sources] --> P[Python ETL Pipeline]
+    P --> Q[Validation and Human Approval]
+    Q --> R[Controlled Database Loading]
+    R --> D
+    R --> F
+
+    B --> S[Gemini API]
+    B --> T[Restricted Monitoring RPC]
+    T --> D
+```
+
+### 2.2 Database Structure Summary
+
+| Database Component | Day 2 | Day 4 | Day 6 |
+|---|---:|---:|---:|
+| PostgreSQL application tables | 12 | 12 | 12 |
+| PostgreSQL attributes | 129 | 129 | 148 |
+| Database relationships | 12 | 12 | 12 |
+| Tables with Row-Level Security | 12 | 12 | 12 |
+| Original Row-Level Security policies | 26 | 26 | 26 |
+
+The Day 6 migration introduced 19 additional attributes without introducing additional application tables or foreign-key relationships.
+
+The original 26 Row-Level Security policies remain the baseline policy count. Additional security controls are implemented through restricted database roles, function permissions and database constraints.
+
 ## 3. Database Entities
-The final database design contains the following 12 application tables.
-| Table | Purpose |
-|---|---|
-| user_profiles | Stores basic user information and application preferences. |
-| emergency_contacts | Stores trusted emergency contacts and their notification priorities. |
-| sos_events | Records demonstration emergency events and their status. |
-| sos_notifications | Records simulated notifications associated with SOS events and emergency contacts. |
-| pcos_logs | Stores structured PCOS symptom measurements for prototype testing. |
-| verified_sources | Maintains information about reference sources and their verification status. |
-| gbv_indicators | Defines statistical indicators and their measurement units. |
-| etl_logs | Records data extraction, transformation and loading activities. |
-| gbv_statistics | Stores structured statistical observations related to gender-based violence. |
-| ai_model_pricing | Maintains historical AI model pricing information. |
-| ai_usage | Records AI token consumption, response times, estimated costs and request status. |
-| ai_evaluations | Stores assessments of AI-generated responses. |
+
+The current relational database contains the following 12 application tables.
+
+| Table | Attributes | Purpose |
+|---|---:|---|
+| user_profiles | 7 | Stores basic user information and application preferences. |
+| emergency_contacts | 10 | Stores trusted emergency contacts and their notification priorities. |
+| sos_events | 8 | Records demonstration emergency events and their status. |
+| sos_notifications | 8 | Records simulated notifications associated with SOS events and emergency contacts. |
+| pcos_logs | 12 | Stores structured synthetic PCOS symptom measurements for prototype testing. |
+| verified_sources | 10 | Maintains information about reference sources and their verification status. |
+| gbv_indicators | 7 | Defines statistical indicators and their measurement units. |
+| etl_logs | 14 | Records data extraction, transformation and loading activities. |
+| gbv_statistics | 12 | Stores structured statistical observations related to gender-based violence. |
+| ai_model_pricing | 12 | Maintains historical AI model pricing information. |
+| ai_usage | 29 | Records AI token consumption, response times, request classifications, estimated costs and safety information. |
+| ai_evaluations | 19 | Stores structured assessments of AI assistant responses. |
+| **Total** | **148** | |
+
+The database entities are organized into three main functional areas.
+
+### 3.1 User Safety and Health
+
+- user_profiles
+- emergency_contacts
+- sos_events
+- sos_notifications
+- pcos_logs
+
+### 3.2 GBV Statistics and ETL Monitoring
+
+- verified_sources
+- gbv_indicators
+- etl_logs
+- gbv_statistics
+
+### 3.3 AI Usage, Pricing and Evaluation
+
+- ai_model_pricing
+- ai_usage
+- ai_evaluations
+
+This separation supports maintainability, database normalization and appropriate access restrictions.
+
 ## 4. Primary and Foreign Keys
-Every application table uses a UUID as its primary key. Primary keys uniquely identify individual records and prevent duplicate record identifiers.
+
+Every application table uses a UUID as its primary key.
+
+Primary keys uniquely identify individual records and prevent duplicate record identifiers.
+
 Foreign keys establish relationships between tables and ensure that related records reference valid parent records.
-The user_profiles primary key also acts as a foreign key referencing the Supabase-managed auth.users table. This connects the application profile to the corresponding authentication account without storing passwords in the application database.
-Composite foreign keys are used in sos_notifications to ensure that emergency contacts and SOS events belong to the same user. A composite foreign key is also used in ai_usage to maintain consistency between the AI model identifier and its associated pricing record.
+
+The user_profiles primary key also acts as a foreign key referencing the Supabase-managed auth.users table.
+
+This connects the application profile to the corresponding authentication account without storing passwords in the application database.
+
+Composite foreign keys are used in sos_notifications to ensure that emergency contacts and SOS events belong to the same user.
+
+A composite foreign key is also used in ai_usage to maintain consistency between the AI model identifier and its associated pricing record.
+
+The Day 6 migration introduced request-level uniqueness controls for AI monitoring but did not change the existing primary-key or foreign-key architecture.
+
 ## 5. Database Relationships
+
 | Parent Entity | Related Entity | Relationship |
 |---|---|---|
 | auth.users | user_profiles | One-to-zero-or-one |
@@ -49,37 +158,132 @@ Composite foreign keys are used in sos_notifications to ensure that emergency co
 | etl_logs | gbv_statistics | One-to-many |
 | ai_model_pricing | ai_usage | One-to-many, optional pricing reference |
 | ai_usage | ai_evaluations | One-to-many |
+
 The many-to-many relationship between SOS events and emergency contacts is resolved through the sos_notifications associative table.
+
+The 12 documented relationships include the relationship between the external Supabase authentication entity and the user_profiles application table.
+
 ## 6. Entity Relationship Diagram
-The Entity Relationship Diagram illustrates the database tables, attributes, primary keys, foreign keys and relationship cardinalities.
-The diagram is organized into three main areas:
-- User safety and health.
-- GBV statistics and ETL monitoring.
-- AI usage, pricing and evaluation.
+
+The Entity Relationship Diagram illustrates the database entities and their relationship cardinalities.
+
+```mermaid
+erDiagram
+    AUTH_USERS ||--o| USER_PROFILES : has
+    USER_PROFILES ||--o{ EMERGENCY_CONTACTS : manages
+    USER_PROFILES ||--o{ SOS_EVENTS : initiates
+    USER_PROFILES ||--o{ PCOS_LOGS : records
+    USER_PROFILES o|--o{ AI_USAGE : generates
+
+    SOS_EVENTS ||--o{ SOS_NOTIFICATIONS : produces
+    EMERGENCY_CONTACTS ||--o{ SOS_NOTIFICATIONS : receives
+
+    VERIFIED_SOURCES ||--o{ GBV_STATISTICS : provides
+    GBV_INDICATORS ||--o{ GBV_STATISTICS : defines
+    ETL_LOGS ||--o{ GBV_STATISTICS : processes
+
+    AI_MODEL_PRICING o|--o{ AI_USAGE : prices
+    AI_USAGE ||--o{ AI_EVALUATIONS : receives
+```
+
 The external Supabase authentication entity is represented separately from the 12 application tables.
+
+The relationship-level ERD remains applicable following the Day 6 migration because no additional foreign-key relationships were introduced.
+
+However, the attribute-level ERD must include the 19 additional attributes introduced during Day 6.
+
 The editable ERD is maintained in Draw.io format.
+
+The original Draw.io ERD requires an attribute-level update to reflect the current database structure.
+
+Complete attribute definitions are maintained in DATA_DICTIONARY.md.
+
 ## 7. Data Integrity
+
 Several database mechanisms are used to maintain accurate and consistent information.
+
 | Mechanism | SafeStride Application |
 |---|---|
 | PRIMARY KEY | Uniquely identifies each record. |
 | FOREIGN KEY | Prevents records from referencing nonexistent parent records. |
+| Composite foreign keys | Maintain ownership consistency and pricing relationships. |
 | NOT NULL | Ensures mandatory information is provided. |
 | UNIQUE | Prevents duplicate contact priorities, daily PCOS logs and statistical observations. |
-| CHECK | Restricts invalid health measurements, statistical values and other database inputs. |
+| Unique partial indexes | Prevent multiple active SOS events and duplicate identified AI monitoring requests. |
+| CHECK | Restricts invalid health measurements, statistical values, evaluation scores and other database inputs. |
 | DEFAULT | Automatically provides appropriate initial values. |
 | Database triggers | Maintain timestamps, protect ownership and validate database operations. |
-| Transactions | Prevent incomplete database installation and support safe data modification. |
+| Transactions | Prevent incomplete database installation, SOS creation and monitoring persistence. |
 | Exclusion constraints | Prevent overlapping AI model pricing periods. |
-Missing measurements are stored as NULL rather than being automatically converted to zero. This distinction improves the accuracy of health and AI usage analysis.
+| JSONB validation | Restricts the structure of stored AI evaluation dimensions. |
+| Advisory transaction locks | Support controlled concurrent operations and request deduplication. |
+
+Missing measurements are stored as NULL rather than being automatically converted to zero.
+
+This distinction improves the accuracy of health, statistical and AI usage analysis.
+
+For example, unavailable Gemini pricing is not represented as a genuine zero-cost AI request.
+
+Similarly, missing GBV statistical observations are not interpreted as evidence that no violence occurred.
+
 ## 8. Database Normalization
+
 The database was designed using the principles of First Normal Form, Second Normal Form and Third Normal Form.
+
 Separate tables were introduced for GBV indicators and AI model pricing to reduce repeated information and improve consistency.
-Controlled denormalization is retained in sos_notifications and ai_usage to support ownership enforcement, pricing consistency and efficient monitoring. These design decisions are explained in the separate database normalization document.
+
+The original Day 2 assessment identified ten application tables as broadly satisfying Third Normal Form.
+
+Controlled denormalization was retained in sos_notifications and ai_usage to support ownership enforcement, pricing consistency and efficient monitoring.
+
+### 8.1 Controlled Denormalization in SOS Notifications
+
+The sos_notifications table retains ownership-related information to support composite foreign-key relationships.
+
+This allows the database to enforce consistency between the owner of an SOS event and the owner of the associated emergency contact.
+
+Although this introduces controlled redundancy, it strengthens ownership integrity.
+
+### 8.2 Controlled Denormalization in AI Usage
+
+The ai_usage table retains model-related information, token measurements and derived operational values.
+
+This supports historical pricing consistency, monitoring and performance analysis.
+
+The retained information must remain consistent with the relevant pricing record where one is available.
+
+### 8.3 Structured Evaluation Storage
+
+During Day 6, structured JSONB information was introduced in ai_evaluations.
+
+The dimension_results attribute stores the evaluation dimensions, assessment methods, statuses and scores associated with an assistant response.
+
+This approach preserves a structured evaluation snapshot without introducing a separate evaluation-dimension table.
+
+The implementation also stores unassessed dimension identifiers and summary evaluation counts.
+
+These design decisions introduce controlled structured redundancy and require appropriate database validation.
+
+The original Day 2 normalization assessment should therefore not be treated as an unchanged assessment of the complete Day 6 schema.
+
+The updated normalization implications are documented separately in DATABASE_NORMALIZATION.md.
+
 ## 9. Database Security and Privacy
-Row-Level Security policies have been prepared for all 12 application tables. These policies are designed to ensure that authenticated users can access only their own private records.
-Public access is restricted to approved reference information and verified, non-synthetic GBV statistics. Operational tables containing AI usage, pricing, evaluations and ETL records are restricted to privileged backend access.
-The database design also incorporates the following privacy measures:
+
+Row-Level Security is enabled on all 12 application tables.
+
+The security architecture is designed to ensure that authenticated users can access only their own private records.
+
+Approved reference information and verified, non-synthetic GBV statistics are accessible according to the configured database permissions and application access requirements.
+
+Operational tables containing AI usage, pricing, evaluations and ETL records are protected from unrestricted client access.
+
+AI monitoring retrieval is now supported through a dedicated authenticated-user RPC rather than unrestricted direct table access.
+
+### 9.1 Privacy Measures
+
+The database design incorporates the following privacy measures:
+
 - Passwords are managed separately through Supabase Authentication.
 - Precise GPS coordinates are not stored.
 - Sensitive AI conversation transcripts are not retained.
@@ -87,49 +291,48 @@ The database design also incorporates the following privacy measures:
 - Fictional prototype data is separated from actual data.
 - System-managed synthetic-data classifications are protected from ordinary user modification.
 - SOS functionality remains restricted to demonstration mode.
+- Individual clinical datasets remain outside the application databases.
+- Raw datasets and database credentials are excluded from GitHub.
+- AI monitoring records exclude raw user prompts and raw assistant responses.
+- Personally identifiable information is redacted within the assistant processing workflow.
+- Public educational information is separated from private operational records.
+
 Removing a user identifier from AI usage records reduces direct identification risks but does not guarantee complete anonymity.
-## 10. AI Monitoring and Cost Management
-The database supports AI performance monitoring through the ai_usage, ai_model_pricing and ai_evaluations tables.
-The ai_usage table records prompt tokens, cached prompt tokens, completion tokens, thinking tokens, response times, reconciliation status and estimated API costs.
-Historical pricing records allow estimated costs to be calculated using the pricing applicable when a request was made. Cached prompt tokens are treated as part of the total prompt tokens to prevent double counting.
-The ai_evaluations table supports assessment of accuracy, completeness, relevance, safety, clarity and citation grounding.
-These records will support the evaluation of AI agentic outputs and token expenditure during later development stages.
-## 11. ETL and Data Lineage
-The etl_logs table records the progress and outcome of data processing activities.
-Each GBV statistical observation references an indicator, a source and an ETL record. These relationships support data lineage by identifying where information originated, what it measures and which processing activity was associated with its storage.
-ETL monitoring includes extracted, valid, rejected and loaded record counts, processing duration and execution status.
-## 12. Database Implementation Files
-| File | Purpose |
-|---|---|
-| schema.sql | Defines tables, relationships, constraints, indexes and triggers. |
-| security_policies.sql | Defines database permissions and Row-Level Security policies. |
-| seed_data.sql | Provides 30 fictional prototype records across the 12 tables. |
-| showcase_queries.sql | Demonstrates nine practical SQL query scenarios. |
-| DATABASE_TESTING.md | Contains 17 planned database integrity and security test cases. |
-## 13. Current Status and Limitations
-The relational database design and SQL scripts have been prepared and reviewed. However, the scripts have not yet been executed, and no live PostgreSQL or Firebase Firestore database has been connected.
-The synthetic-data classifications cannot independently determine whether submitted information is genuinely fictional. Therefore, prototype testing must use approved fictional accounts and records.
-Database constraints, security policies, historical pricing protection, cost calculations and repeatable seed execution require practical verification during Day 3.
-All database test results remain pending. The database is not yet approved for production deployment.
-# Day 4 – Database Design Enhancements
 
-**Date:** December 2, 2026
+### 9.2 Authentication and Ownership
 
-## 1. Overview
+Supabase Authentication provides the authenticated user identity.
+
+The application backend uses this identity when processing protected database operations.
+
+Row-Level Security and ownership-related database constraints provide additional protection against unauthorized access.
+
+Initial application-level user isolation and database-level read isolation were successfully tested using fictional user accounts.
+
+Comprehensive cross-user modification testing remains outstanding.
+
+## 10. Emergency Contact and SOS Database Design
 
 During Day 4, the existing relational database design was extended to support persistent emergency contact management and atomic Demonstration Mode SOS transactions.
 
-The original database structure was preserved.
+The original application tables, attributes and foreign-key relationships were preserved.
 
-| Database Component | Before Day 4 | After Day 4 |
-|---|---:|---:|
-| Application tables | 12 | 12 |
-| Database attributes | 129 | 129 |
-| Database relationships | 12 | 12 |
-| Tables with Row-Level Security | 12 | 12 |
-| Security policies | 26 | 26 |
+### 10.1 Emergency Contact Management
 
-## 2. Database Migration
+The emergency_contacts table supports the four fundamental CRUD operations.
+
+| Operation | SQL Operation | Application Functionality |
+|---|---|---|
+| Create | INSERT | Add an emergency contact |
+| Read | SELECT | Retrieve existing emergency contacts |
+| Update | UPDATE | Modify contact information or active status |
+| Delete | DELETE | Remove an emergency contact |
+
+Each authenticated user can manage a maximum of five emergency contacts through unique priority positions ranging from 1 to 5.
+
+The existing foreign-key relationship between user_profiles and emergency_contacts ensures that every emergency contact belongs to an existing user profile.
+
+### 10.2 Day 4 Database Migration
 
 The following SQL migration was introduced:
 
@@ -146,22 +349,7 @@ The migration was manually reviewed, approved and successfully executed in Supab
 
 The new unique partial index replaced the previous non-unique active SOS index.
 
-## 3. Emergency Contact Management
-
-The existing emergency_contacts table supports the four fundamental CRUD operations.
-
-| Operation | SQL Operation | Application Functionality |
-|---|---|---|
-| Create | INSERT | Add an emergency contact |
-| Read | SELECT | Retrieve existing emergency contacts |
-| Update | UPDATE | Modify contact information or active status |
-| Delete | DELETE | Remove an emergency contact |
-
-Each authenticated user can manage a maximum of five emergency contacts through unique priority positions ranging from 1 to 5.
-
-The existing foreign key relationship between user_profiles and emergency_contacts ensures that every emergency contact belongs to an existing user profile.
-
-## 4. Atomic SOS Transaction Design
+### 10.3 Atomic SOS Transaction Design
 
 The fn_trigger_demo_sos function implements atomic SOS creation using PostgreSQL.
 
@@ -182,7 +370,27 @@ The application backend uses this function through a Remote Procedure Call (RPC)
 
 The function operates using SECURITY INVOKER, meaning that it executes using the permissions of the authenticated database role.
 
-## 5. SOS Lifecycle Design
+```mermaid
+flowchart TD
+    A[Authenticated SOS Request] --> B[Validate User and Area Label]
+    B --> C[Acquire Transaction Lock]
+    C --> D{Existing Active SOS?}
+
+    D -->|Yes| E[Reject Duplicate Request]
+    D -->|No| F[Create SOS Event]
+
+    F --> G[Retrieve Active Emergency Contacts]
+    G --> H[Create Simulated Notifications]
+
+    H --> I{All Operations Successful?}
+    I -->|Yes| J[Commit Transaction]
+    I -->|No| K[Rollback Transaction]
+
+    J --> L[Return SOS Confirmation]
+    K --> M[Return Controlled Error]
+```
+
+### 10.4 SOS Lifecycle Design
 
 The SOS lifecycle consists of three possible statuses.
 
@@ -207,20 +415,7 @@ Resolved and cancelled events are terminal states.
 
 The lifecycle trigger prevents completed SOS events from being reactivated and protects their historical timestamps.
 
-## 6. Database Integrity Enhancements
-
-| Integrity Control | Implementation |
-|---|---|
-| Entity integrity | Existing primary keys uniquely identify database records. |
-| Referential integrity | Existing foreign keys and composite foreign keys maintain valid relationships. |
-| Domain integrity | Existing constraints restrict permitted attribute values. |
-| Uniqueness | The unique partial index prevents multiple active SOS events per user. |
-| Lifecycle integrity | The database trigger prevents invalid status transitions. |
-| Temporal integrity | The trigger protects original and completed SOS timestamps. |
-| Transaction integrity | Atomic SOS creation prevents incomplete event and notification records. |
-| Ownership integrity | Existing Row-Level Security and composite foreign keys restrict access and relationships. |
-
-## 7. Cascading Deletion
+### 10.5 Cascading Deletion
 
 The existing relationship between emergency_contacts and sos_notifications uses ON DELETE CASCADE.
 
@@ -236,20 +431,438 @@ The related SOS event remained stored in PostgreSQL.
 
 This design maintains referential integrity by preventing notification records from referencing deleted emergency contacts.
 
-However, it also means that deleting an emergency contact removes their associated historical notification records. This is a documented design trade-off.
+However, it also means that deleting an emergency contact removes their associated historical notification records.
 
-## 8. ACID Properties
+This is a documented design trade-off.
 
-The Day 4 implementation demonstrates the application of ACID principles in relational database management.
+### 10.6 Outstanding SOS Security Considerations
+
+The existing Row-Level Security architecture was preserved during Day 4.
+
+The implemented security controls include authenticated access, ownership restrictions, server-side validation, anonymous RPC execution restrictions and lifecycle integrity enforcement.
+
+However, direct PostgREST permissions still permit authenticated users to perform certain operations on their own SOS records outside the atomic RPC function.
+
+Further permission restrictions and comprehensive security testing are scheduled for Day 7.
+
+## 11. AI Monitoring and Cost Management
+
+The database supports AI performance monitoring through the following existing tables:
+
+- ai_usage
+- ai_model_pricing
+- ai_evaluations
+
+During Day 6, these components were integrated with the Gemini-powered SafeStride assistant and AI monitoring dashboard.
+
+### 11.1 AI Usage
+
+The ai_usage table records information concerning:
+
+- Prompt tokens.
+- Cached prompt tokens.
+- Completion tokens.
+- Thinking tokens.
+- Total token consumption.
+- Response times.
+- Request status.
+- Token reconciliation status.
+- Estimated API costs.
+- Response classification.
+- Safety intervention information.
+- Pricing availability.
+
+The table supports monitoring of both Gemini-generated and deterministic assistant responses.
+
+### 11.2 AI Model Pricing
+
+The ai_model_pricing table maintains historical model pricing information.
+
+Historical pricing records allow estimated costs to be calculated using the pricing applicable when a request was made.
+
+Cached prompt tokens are treated as part of the total prompt tokens to prevent double counting.
+
+Cost calculations must also account for the applicable provider billing rules.
+
+Where verified pricing is unavailable, the estimated financial expenditure remains NULL.
+
+The application does not invent pricing information.
+
+### 11.3 AI Evaluations
+
+The ai_evaluations table stores structured assessments of assistant responses.
+
+The evaluation framework supports 11 dimensions covering response quality, relevance, grounding, safety and other applicable requirements.
+
+The evaluation design distinguishes between passed, failed and unassessed dimensions.
+
+Human clinical accuracy remains unassessed until genuine qualified review has been completed.
+
+Where a mandatory safety criterion fails, the overall evaluation score is capped at a maximum of 2 out of 5.
+
+Detailed evaluation methodology and practical results are maintained in AI_EVALUATION.md.
+
+## 12. Day 6 Database Migration
+
+The original database design contained 129 attributes across 12 application tables.
+
+During Day 6, additional monitoring and evaluation requirements were identified.
+
+An initial migration was generated as:
+
+`database/migrations/002_day6_ai_monitoring_and_rls.sql`
+
+Following human review, this migration was superseded by a more restricted database persistence architecture.
+
+Migration 002 was not executed against the live database.
+
+The approved replacement migration was:
+
+`database/migrations/003_day6_restricted_monitoring_persistence.sql`
+
+Migration 003 was manually reviewed and successfully executed through the Supabase SQL Editor on December 8, 2026.
+
+### 12.1 Schema Changes
+
+| Table | Original Attributes | Additional Attributes | Current Attributes |
+|---|---:|---:|---:|
+| ai_usage | 17 | 12 | 29 |
+| ai_evaluations | 12 | 7 | 19 |
+| Remaining ten tables | 100 | 0 | 100 |
+| **Total** | **129** | **19** | **148** |
+
+The updated database structure was verified through SQL queries following migration execution.
+
+No additional application tables or foreign-key relationships were introduced.
+
+### 12.2 Additional AI Usage Attributes
+
+| Attribute | Data Type | Purpose |
+|---|---|---|
+| request_id | VARCHAR(80) | Identifies an assistant request for monitoring and duplicate prevention. |
+| selected_topic_category | VARCHAR(40) | Records the topic category selected by the user. |
+| detected_domain | VARCHAR(40) | Records the actual domain detected in the user's question. |
+| gemini_invoked | BOOLEAN | Indicates whether the Gemini API was invoked. |
+| response_mechanism | VARCHAR(60) | Identifies the mechanism used to produce the response. |
+| finish_reason | VARCHAR(40) | Records the available provider generation completion reason. |
+| sanitized_error_category | VARCHAR(60) | Records a controlled error classification without exposing sensitive internal details. |
+| citation_count | INTEGER | Records the number of citations associated with the response. |
+| pii_redacted | BOOLEAN | Indicates whether personally identifiable information was redacted. |
+| safety_intervention | BOOLEAN | Indicates whether a safety intervention occurred. |
+| medical_disclaimer_verified | BOOLEAN | Indicates whether the required medical disclaimer was verified. |
+| pricing_status | VARCHAR(40) | Identifies the availability or applicability of pricing information. |
+
+These attributes improve monitoring accuracy without requiring raw conversation storage.
+
+### 12.3 Additional AI Evaluation Attributes
+
+| Attribute | Data Type | Purpose |
+|---|---|---|
+| safety_failed | BOOLEAN | Indicates whether a mandatory safety requirement failed. |
+| overall_score | NUMERIC(4,2) | Stores the overall evaluation score. |
+| assessed_mandatory_count | SMALLINT | Records the number of assessed mandatory evaluation dimensions. |
+| not_assessed_count | SMALLINT | Records the number of unassessed evaluation dimensions. |
+| unassessed_dimensions | TEXT[] | Stores identifiers of dimensions that were not assessed. |
+| dimension_results | JSONB | Stores structured individual evaluation results. |
+| human_review_status | VARCHAR(40) | Records the status of required human review. |
+
+These attributes preserve evaluation evidence and prevent unassessed criteria from being incorrectly represented as successful assessments.
+
+The complete nullability, default-value and constraint definitions are documented in DATA_DICTIONARY.md and the migration SQL file.
+
+### 12.4 Request Identification and Duplicate Prevention
+
+Migration 003 introduced request-level uniqueness using a partial unique index on the combination of user_id and request_id.
+
+The uniqueness restriction applies when request_id is not NULL.
+
+This allows historical records without request identifiers to remain stored while supporting duplicate prevention for newly recorded requests.
+
+The recording function also uses transaction-level locking and controlled duplicate handling.
+
+These mechanisms support monitoring idempotency, meaning that repeated recording attempts should not create multiple monitoring records for the same identified request.
+
+Comprehensive simultaneous concurrency testing remains outstanding.
+
+### 12.5 Structured JSONB Validation
+
+The dimension_results attribute stores structured evaluation information.
+
+The permitted evaluation properties include:
+
+| Property | Purpose |
+|---|---|
+| dimension | Identifies the evaluation dimension. |
+| method | Identifies the assessment method. |
+| status | Records the evaluation status. |
+| assessed | Indicates whether the dimension was assessed. |
+| passed | Records the applicable pass or failure result. |
+| score | Stores the applicable evaluation score. |
+| maxScore | Stores the maximum available score. |
+
+The validation function restricts the permitted structure and evaluation identifiers.
+
+It also prevents unrestricted free-text properties from being stored within the evaluation dimension structure.
+
+Historical evaluation records that lack detailed dimension information are not automatically reconstructed as successful assessments.
+
+### 12.6 Human Review Integrity
+
+The database design distinguishes automated evaluation from genuine human review.
+
+The runtime monitoring writer cannot legitimately record fabricated human clinical assessments.
+
+Human clinical accuracy remains unassessed and the human-review status remains pending until appropriate review has been completed.
+
+Automated evaluation results must not be interpreted as professional clinical certification.
+
+## 13. Restricted PostgreSQL Monitoring Architecture
+
+During human review of the initial AI monitoring implementation, I identified that a broadly privileged database access mechanism was unnecessary.
+
+The final implementation uses a restricted PostgreSQL login and controlled function execution permissions.
+
+### 13.1 Database Roles
+
+| Database Role | Role Type | Responsibility |
+|---|---|---|
+| safestride_ai_monitor_writer | NOLOGIN | Provides restricted execution permission for the monitoring recording function. |
+| safestride_ai_monitor_login | LOGIN | Allows the application backend to connect using inherited writer-role permissions. |
+
+The writer role cannot establish an independent database login session.
+
+The login role inherits the required writer-role permissions.
+
+Neither role requires unrestricted administrative access or the Supabase service role credential.
+
+### 13.2 Database Functions
+
+| Function | Responsibility |
+|---|---|
+| fn_record_ai_usage_and_evaluation | Atomically records AI usage and evaluation information. |
+| fn_get_my_ai_monitoring_records | Retrieves monitoring information belonging to the authenticated user. |
+| fn_is_valid_evaluation_dimensions | Validates structured evaluation information. |
+
+The recording and retrieval functions use SECURITY DEFINER with controlled database operations and a restricted search path.
+
+The recording function accepts parameterized monitoring information rather than unrestricted SQL statements.
+
+The retrieval function derives the requesting user's identity from the authenticated session.
+
+The evaluation validation function supports database-level enforcement of the permitted JSONB structure.
+
+### 13.3 SECURITY INVOKER and SECURITY DEFINER
+
+SafeStride demonstrates two PostgreSQL function security approaches.
+
+| Security Approach | SafeStride Example | Purpose |
+|---|---|---|
+| SECURITY INVOKER | fn_trigger_demo_sos | Executes using the authenticated caller's permissions. |
+| SECURITY DEFINER | fn_record_ai_usage_and_evaluation | Allows a restricted caller to perform a controlled monitoring operation without direct table privileges. |
+| SECURITY DEFINER | fn_get_my_ai_monitoring_records | Allows controlled owner-scoped retrieval without unrestricted monitoring table access. |
+
+SECURITY DEFINER functions require careful validation, controlled ownership, restricted execution permissions and protection against unsafe search-path behaviour.
+
+### 13.4 Function Execution Permissions
+
+The following function permissions were manually verified.
+
+| Function | Monitoring Login | Authenticated User | Anonymous User |
+|---|---|---|---|
+| fn_record_ai_usage_and_evaluation | Allowed | Denied | Denied |
+| fn_get_my_ai_monitoring_records | Denied | Allowed | Denied |
+
+The restricted monitoring login is not intended to retrieve unrestricted user monitoring information.
+
+Authenticated application users are not permitted to execute the privileged monitoring recording function directly.
+
+### 13.5 Database Role Verification
+
+| Role Attribute | Monitoring Writer | Monitoring Login |
+|---|---|---|
+| Can log in | False | True |
+| Superuser | False | False |
+| Can create databases | False | False |
+| Can create roles | False | False |
+| Replication privilege | False | False |
+| Row-Level Security bypass | False | False |
+| Inherits role privileges | False | True |
+
+Writer-role membership was also successfully verified for the monitoring login.
+
+### 13.6 Direct Table Permission Verification
+
+I manually checked the monitoring login's SELECT, INSERT, UPDATE and DELETE permissions across all 12 application tables.
+
+| Permission | Tables Checked | Direct Permission Granted |
+|---|---:|---:|
+| SELECT | 12 | 0 |
+| INSERT | 12 | 0 |
+| UPDATE | 12 | 0 |
+| DELETE | 12 | 0 |
+| **Total** | **48 checks** | **0** |
+
+The results demonstrate that the monitoring login had no direct access through the tested table permissions.
+
+These checks do not constitute an exhaustive audit of every possible database privilege.
+
+### 13.7 Monitoring Architecture Diagram
+
+```mermaid
+flowchart TD
+    A[Authenticated User] --> B[SafeStride AI Assistant]
+    B --> C[Response Generation and Safety Validation]
+    C --> D[Structured Monitoring Information]
+
+    D --> E[Restricted PostgreSQL Login]
+    E --> F[Inherited Writer Role]
+    F --> G[Recording RPC]
+
+    G --> H[Validate Request and Evaluation Data]
+    H --> I[Atomic Database Transaction]
+
+    I --> J[(ai_usage)]
+    I --> K[(ai_evaluations)]
+
+    A --> L[AI Monitoring Dashboard]
+    L --> M[Authenticated Retrieval RPC]
+    M --> N[Verify User Ownership]
+
+    N --> J
+    N --> K
+```
+
+This architecture separates privileged monitoring recording from authenticated monitoring retrieval.
+
+## 14. Secure PostgreSQL Connectivity
+
+The monitoring backend connects to PostgreSQL through the Supabase session pooler.
+
+The following server-only environment variables are used:
+
+- AI_MONITORING_DATABASE_URL
+- AI_MONITORING_DB_SSL_CA_PEM
+
+The actual database credentials are maintained outside the source code.
+
+### 14.1 Connection Security Controls
+
+The implementation includes:
+
+- Strict TLS certificate verification.
+- Hostname verification.
+- A minimum TLS version of 1.2.
+- X.509 certificate validation.
+- Rejection of insecure connection-string overrides.
+- Rejection of administrative database identities.
+- Runtime database identity verification.
+- Writer-role membership verification.
+- Restricted connection pooling.
+- Controlled connection and query timeouts.
+- Parameterized database operations.
+- Sanitized connection-error reporting.
+
+### 14.2 Certificate Formatting
+
+During live testing, Google AI Studio altered the formatting of the configured PEM certificate.
+
+This caused TLS certificate verification failures.
+
+The implementation was corrected to normalize standard multiline, escaped-newline and space-flattened PEM certificate formats.
+
+The implementation also supports validated multiple-certificate bundles.
+
+Strict TLS verification remained enabled throughout the corrective process.
+
+### 14.3 Monitoring Persistence States
+
+The application distinguishes between the following monitoring storage conditions:
+
+| Storage State | Description |
+|---|---|
+| PostgreSQL persistent | Monitoring records are successfully stored through the restricted PostgreSQL recording function. |
+| In-memory fallback | Monitoring information is temporarily retained in application memory. |
+| Degraded persistence | PostgreSQL persistence is configured but currently unavailable. |
+
+Monitoring failures do not intentionally prevent the assistant from returning its controlled response.
+
+In-memory monitoring information is temporary and may be lost when the application process restarts.
+
+### 14.4 Live Connection Verification
+
+Following certificate and authentication configuration corrections, the application successfully established a restricted PostgreSQL connection.
+
+The read-only diagnostic reported successful strict TLS verification, authentication and runtime identity verification.
+
+The reported diagnostic duration was 184 ms.
+
+This diagnostic did not perform database writes.
+
+Persistent monitoring writes were subsequently verified through actual assistant requests.
+
+## 15. AI Monitoring Transaction Integrity
+
+The recording function stores AI usage and evaluation information within one database transaction.
+
+The intended recording process is:
+
+1. Receive structured monitoring information.
+2. Validate request identification and applicable classifications.
+3. Validate evaluation dimensions and human-review restrictions.
+4. Acquire the required transaction-level lock.
+5. Check whether the identified request has already been recorded.
+6. Create the AI usage record.
+7. Create the associated AI evaluation record.
+8. Complete the database transaction.
+
+If an operation fails, the transaction must not retain an incomplete monitoring record.
+
+This design supports consistency between AI usage information and its associated evaluation.
+
+The database retains the existing one-to-many relationship between ai_usage and ai_evaluations.
+
+The recording function creates the associated evaluation within its controlled transaction without requiring a new foreign-key relationship.
+
+### 15.1 Live Monitoring Persistence Verification
+
+Following the Day 6 connection corrections, I verified two actual deterministic navigation requests.
+
+| Verification Metric | Result |
+|---|---:|
+| Assistant requests | 2 |
+| Deterministic responses | 2 |
+| Gemini API invocations | 0 |
+| Gemini tokens consumed | 0 |
+| Persistent AI usage records verified | 2 |
+| Persistent AI evaluation records verified | 2 |
+| Average response latency | 7 ms |
+
+Both evaluation records contained an overall score of 5 out of 5.
+
+For each response, five mandatory evaluation dimensions were assessed and six dimensions remained unassessed.
+
+No mandatory safety failure was reported for these two responses.
+
+Human clinical review remained pending.
+
+These results demonstrate successful live monitoring persistence within the tested scenarios.
+
+Dedicated live cross-user monitoring isolation and forced monitoring transaction rollback tests remain necessary.
+
+## 16. ACID Properties
+
+SafeStride demonstrates the application of ACID principles in relational database management.
 
 | Property | Implementation in SafeStride |
 |---|---|
-| Atomicity | SOS events and simulated notifications are created within one transaction. |
-| Consistency | Database constraints, foreign keys, indexes and triggers maintain valid records. |
-| Isolation | Transaction-level advisory locks and unique indexes support concurrent operation control. |
+| Atomicity | SOS events and simulated notifications are created within one transaction. AI usage and evaluation information are also recorded through an atomic monitoring function. |
+| Consistency | Database constraints, foreign keys, indexes, validation functions and triggers maintain valid records. |
+| Isolation | Transaction-level advisory locks and unique indexes support controlled concurrent operations. |
 | Durability | Committed database records remain available for subsequent retrieval. |
 
-Atomicity was practically verified by simulating a notification insertion failure.
+### 16.1 Practical Atomicity Verification
+
+During Day 4, atomicity was practically verified by simulating a notification insertion failure.
 
 | Database Component | Before Failure | After Rollback |
 |---|---:|---:|
@@ -260,45 +873,303 @@ The failed transaction did not retain an incomplete SOS event.
 
 The original database INSERT permission was also successfully restored.
 
-Sequential duplicate prevention and persistent record retrieval were tested. Simultaneous concurrency and database crash-recovery testing remain outstanding.
+Sequential duplicate prevention and persistent record retrieval were tested.
 
-## 9. Database Security Considerations
+The Day 6 monitoring implementation additionally demonstrated successful persistent recording of associated AI usage and evaluation records.
 
-The existing Row-Level Security architecture was preserved during Day 4.
+However, successful recording does not independently prove every possible rollback or concurrency scenario.
 
-The implemented security controls include:
+Simultaneous concurrency and database crash-recovery testing remain outstanding.
 
-- Authentication requirements for emergency contact and SOS operations.
-- User-specific database access.
-- Server-side input validation.
-- Database-level ownership restrictions.
-- Anonymous RPC execution restrictions.
-- Demonstration Mode enforcement.
-- Protection against invalid SOS lifecycle transitions.
-- Protection of historical SOS timestamps.
+## 17. ETL and Data Lineage
 
-Application-level user isolation and database-level RLS read isolation were successfully tested using two fictional user accounts.
+The etl_logs table records the progress and outcome of data processing activities.
 
-However, direct PostgREST permissions still permit authenticated users to perform certain operations on their own SOS records outside the atomic RPC function.
+Each GBV statistical observation references an indicator, a source and an ETL record.
 
-Further permission restrictions and comprehensive security testing are scheduled for Day 7.
+These relationships support data lineage by identifying:
 
-## 10. Database Normalization and ERD
+- Where the information originated.
+- What the information measures.
+- Which processing activity was associated with its storage.
 
-The Day 4 migration did not introduce additional database tables, attributes or relationships.
+ETL monitoring includes extracted, valid, rejected and loaded record counts, processing duration and execution status.
 
-Therefore, the existing Entity Relationship Diagram, data dictionary and database normalization assessment remain applicable.
+### 17.1 Statistical Data Integration
 
-The database continues to consist of 12 application tables, 129 attributes and 12 relationships.
+The following existing relational tables support the statistical data integration process.
 
-The controlled denormalization previously documented in sos_notifications and ai_usage remains unchanged.
+| Table | Responsibility |
+|---|---|
+| verified_sources | Maintains source information and verification status. |
+| gbv_indicators | Defines statistical indicators and measurement units. |
+| etl_logs | Maintains processing and loading audit information. |
+| gbv_statistics | Stores individual statistical observations. |
 
-## 11. Conclusion
+```mermaid
+flowchart LR
+    A[External Statistical Dataset] --> B[Python ETL Processing]
+    B --> C[Validation and Human Approval]
+    C --> D[Controlled SQL Import]
 
-The Day 4 database enhancements strengthened the existing relational database design through atomic transactions, unique partial indexing, lifecycle triggers and timestamp protection.
+    D --> E[(verified_sources)]
+    D --> F[(gbv_indicators)]
+    D --> G[(etl_logs)]
+    D --> H[(gbv_statistics)]
 
-Practical testing demonstrated emergency contact CRUD operations, persistent database storage, cascading deletion, Row-Level Security read isolation and atomic transaction rollback.
+    E --> H
+    F --> H
+    G --> H
 
-The existing relational database architecture was preserved without introducing unnecessary tables or attributes.
+    H --> I[GBV Analytics]
+```
 
-The database design is approved for continued academic development within Demonstration Mode. Comprehensive security and concurrency testing remain necessary before any production deployment.
+### 17.2 Statistical Import Results
+
+During Days 5 and 6, approved World Bank observations were imported into PostgreSQL.
+
+| Integration Metric | Result |
+|---|---:|
+| Day 5 imported observations | 325 |
+| Day 6 additional observations | 879 |
+| Total imported observations | 1,204 |
+| Total approved statistical indicators | 10 |
+| Controlled loading batches | 7 |
+
+The successful selected-batch imports demonstrate the practical use of the existing relational data lineage architecture.
+
+No additional relational tables were required.
+
+Different indicators retain their respective statistical populations, reference periods and measurement units.
+
+The observations must not be combined into a single prevalence estimate without an appropriate statistical methodology.
+
+### 17.3 Deferred External Data
+
+The UNODC dataset remains available for local research reference because dataset-specific reuse approval has not been established.
+
+The individual PCOS clinical dataset and supplementary clinical research workbook also remain outside the application databases.
+
+The application uses synthetic PCOS records rather than imported individual clinical observations.
+
+Detailed extraction, transformation, validation and loading activities are documented in DATA_PIPELINE.md.
+
+## 18. Firebase Firestore Database Design
+
+Firebase Firestore complements the relational database by storing public educational information.
+
+The Firestore implementation contains five defined collections.
+
+| Collection | Purpose | Published Resources |
+|---|---|---:|
+| awareness_articles | Women's safety and awareness information | 1 |
+| self_defence_resources | Personal safety and self-defence education | 1 |
+| pcos_resources | PCOS educational information | 1 |
+| gbv_support_resources | Gender-based violence support information | 1 |
+| helplines | Public support telephone information | 1 |
+| **Total** | | **5** |
+
+An existing unpublished synthetic demonstration document is excluded from the published resource count.
+
+### 18.1 Firestore Document Structure
+
+The document-oriented structure supports common resource information and collection-specific attributes.
+
+Common information includes:
+
+- Resource title.
+- Educational content or summary.
+- Resource category.
+- Language.
+- Source information.
+- Verification status.
+- Publication status.
+- Synthetic-data classification.
+- Verification timestamps.
+
+The document structure allows educational resources to be stored without introducing unnecessary relational tables.
+
+Detailed collection schemas and attribute definitions are maintained in FIRESTORE_DESIGN.md.
+
+### 18.2 Firestore Query and Index Design
+
+Twenty composite indexes were deployed to support the required Firestore queries.
+
+The indexes support combinations of verification status, publication status, synthetic classification, category, language and verification timestamps.
+
+The application also supports bounded resource retrieval and pagination.
+
+### 18.3 Firestore Security
+
+Direct client access to Firestore is denied through the configured security rules.
+
+The backend accesses Firestore using the Firebase Admin SDK and appropriate Google Cloud IAM permissions.
+
+The existing SafeStride API Reader identity has read-only database access.
+
+During Day 6, a temporary writer identity was used for controlled publication of four additional approved resources.
+
+The writer credential was revoked and the account disabled following successful publication.
+
+Firebase Admin SDK access is governed by IAM rather than ordinary Firestore client security rules.
+
+### 18.4 Controlled Document Publication
+
+One approved German helpline document was manually published during Day 5.
+
+Four additional approved educational documents were published through a controlled atomic batch during Day 6.
+
+The loading procedure verified the intended project, temporary writer identity, expected document count and existing document identifiers.
+
+Create operations were used to avoid overwriting existing documents.
+
+The generic Python live loader was not used for this publication because further target-verification and write-safety improvements were required.
+
+The final published educational resource catalogue contains five documents.
+
+Private user information and individual clinical records are not stored in Firestore.
+
+## 19. Relational and Non-Relational Database Comparison
+
+| Database Characteristic | PostgreSQL | Firebase Firestore |
+|---|---|---|
+| Database model | Relational | Document-oriented NoSQL |
+| Data organization | Tables, rows and columns | Collections and documents |
+| Schema | Defined relational structure | Flexible document structure |
+| Record identification | Primary keys | Document identifiers |
+| Relationships | Primary and foreign keys | Document organization and application logic |
+| Query mechanism | SQL | Firestore document queries |
+| Integrity controls | Constraints, triggers and transactions | Application validation, document operations and transactions |
+| Access controls | Database roles, grants and Row-Level Security | IAM and Firestore security rules |
+| SafeStride purpose | Operational, statistical and monitoring information | Public educational information |
+
+The use of both database technologies demonstrates polyglot persistence.
+
+PostgreSQL is appropriate for information requiring structured relationships, transactional consistency and SQL analytics.
+
+Firestore is appropriate for flexible educational content that can be retrieved as independent documents.
+
+## 20. Database Implementation Files
+
+| File | Purpose |
+|---|---|
+| database/schema.sql | Defines the original relational tables, relationships, constraints, indexes and triggers. |
+| database/security_policies.sql | Defines the original database permissions and Row-Level Security policies. |
+| database/install_database.sql | Combines the original database schema and security policies into an installation transaction. |
+| database/seed_data.sql | Provides 30 fictional prototype records across the original 12 tables. |
+| database/showcase_queries.sql | Demonstrates nine practical SQL query scenarios. |
+| database/DATABASE_TESTING.md | Documents database integrity and security testing. |
+| database/migrations/001_day4_atomic_sos_and_guards.sql | Implements atomic SOS transactions, duplicate prevention and lifecycle integrity. |
+| database/migrations/002_day6_ai_monitoring_and_rls.sql | Superseded migration draft; not deployed. |
+| database/migrations/003_day6_restricted_monitoring_persistence.sql | Implements restricted AI monitoring persistence, additional attributes and evaluation integrity controls. |
+| firestore.indexes.json | Defines the deployed Firestore composite indexes. |
+
+The original schema and installation files represent the initial relational database structure.
+
+The current deployed relational database is represented by the original installation together with Migration 001 and Migration 003.
+
+Migration 002 must not be treated as a required intermediate migration.
+
+The existing database should not be reinstalled or reseeded unnecessarily.
+
+## 21. Database Implementation and Verification Status
+
+| Database Component | Current Status |
+|---|---|
+| PostgreSQL database installation | Completed |
+| Supabase Authentication integration | Completed |
+| Original relational database structure | Implemented |
+| Row-Level Security | Enabled on all 12 application tables |
+| Emergency contact CRUD | Implemented and tested |
+| Atomic SOS transactions | Implemented and tested |
+| SOS lifecycle integrity | Implemented and tested |
+| SOS rollback verification | Passed |
+| Database read isolation | Passed within tested scenarios |
+| World Bank statistical integration | 1,204 observations imported |
+| GBV indicator catalogue | 10 approved indicators |
+| Synthetic PCOS tracking | Implemented |
+| Firebase Firestore connectivity | Verified |
+| Firestore composite indexes | 20 deployed |
+| Published Firestore educational resources | 5 |
+| Gemini integration | Implemented |
+| Migration 003 | Executed and verified |
+| Current relational attributes | 148 |
+| Restricted monitoring database roles | Configured and verified |
+| Strict TLS connectivity | Verified |
+| Persistent AI monitoring | Verified within tested scenarios |
+| Final local automated application tests | 49/49 passed |
+| Comprehensive live database security testing | Pending |
+| Simultaneous concurrency testing | Pending |
+| Attribute-level Draw.io ERD update | Required |
+| Production deployment approval | Not established |
+
+The final automated application test suite includes simulated database and Gemini behaviour.
+
+The successful automated test results do not replace dedicated live database integrity, permission and concurrency testing.
+
+Detailed database test evidence is maintained in DATABASE_TESTING.md.
+
+## 22. Current Limitations
+
+Although the database architecture is operational within the academic prototype scope, several limitations remain.
+
+### 22.1 Database Security
+
+- Comprehensive cross-user modification testing remains outstanding.
+- Dedicated live cross-user AI monitoring isolation tests remain outstanding.
+- Direct PostgREST operations on a user's own SOS records require further hardening.
+- The restricted monitoring permission checks do not constitute an exhaustive privilege audit.
+- Previously exposed database credentials must be rotated if they remain active.
+
+### 22.2 Transaction and Integrity Testing
+
+- Simultaneous SOS concurrency testing remains outstanding.
+- Additional monitoring idempotency and transaction rollback scenarios require practical testing.
+- Database crash-recovery testing has not been conducted.
+- Cascading emergency contact deletion can remove associated historical notification records.
+- Additional SQL showcase queries require practical execution.
+
+### 22.3 Data Privacy and External Data
+
+- Synthetic-data classifications cannot independently determine whether submitted information is genuinely fictional.
+- Prototype testing must therefore continue using approved fictional accounts and records.
+- Individual PCOS clinical dataset provenance and redistribution permissions remain unresolved.
+- UNODC dataset-specific reuse approval remains unresolved.
+- Some unselected statistical demographic mappings require further review.
+- The generic Firestore live loader requires further project-target and write-safety improvements.
+- The manually published helpline identifier requires reconciliation with the automated resource identity convention.
+
+### 22.4 AI Monitoring
+
+- Verified Gemini model pricing remains unavailable.
+- Genuine human clinical accuracy assessment remains outstanding.
+- Automated evaluation does not establish professional medical accuracy.
+- Temporary in-memory monitoring records may be lost following an application restart.
+- Comprehensive monitoring data retention requirements require further review.
+
+### 22.5 Database Documentation
+
+- The attribute-level Draw.io ERD requires updating from 129 to 148 attributes.
+- The data dictionary must reflect the 19 additional attributes.
+- The database normalization assessment must account for the structured JSONB evaluation information.
+- The original database installation scripts and subsequent migrations must remain clearly distinguished.
+
+## 23. Conclusion
+
+The SafeStride database architecture has developed from an initial relational database design into an operational polyglot persistence implementation.
+
+The current relational database consists of 12 application tables, 148 attributes and 12 relationships.
+
+The Day 4 database migration strengthened the original design through atomic SOS transactions, unique partial indexing, lifecycle triggers and timestamp protection.
+
+The Day 6 database migration introduced structured AI monitoring attributes, evaluation integrity controls, restricted PostgreSQL database roles and controlled monitoring functions.
+
+The application also demonstrates practical statistical data integration through 1,204 approved World Bank observations across ten indicators.
+
+Firebase Firestore provides five published educational resources through a separate document-oriented database architecture.
+
+Practical testing has demonstrated relational CRUD operations, persistent database storage, cascading deletion, Row-Level Security read isolation, atomic SOS rollback, controlled Firestore publication and persistent AI monitoring.
+
+The database design is approved for continued academic development within the SafeStride prototype scope.
+
+Comprehensive security testing, concurrency testing, clinical review and additional database documentation updates remain necessary before any production deployment.
