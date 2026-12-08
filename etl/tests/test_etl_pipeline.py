@@ -845,6 +845,244 @@ class SafeStrideEtlTests(unittest.TestCase):
             with self.assertRaises(PermissionError):
                 _assert_not_reader_service_account(str(reader_cred))
 
+    def test_prompt28_fgm_sex_scope_classification_and_non_inference(self) -> None:
+        from etl.adapters.world_bank_gbv import _extract_demographic_cues
+
+        # Subject-only FGM without population cue must NOT guess Female
+        sex_subj, age_subj, _, conflict_subj = _extract_demographic_cues(
+            "Prevalence of female genital mutilation (%)"
+        )
+        self.assertIsNone(sex_subj)
+        self.assertIsNone(age_subj)
+        self.assertIsNone(conflict_subj)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            v_path = tmp_dir / "violence.csv"
+            m_path = tmp_dir / "Metadata.csv"
+
+            m_path.write_text(
+                "\n".join([
+                    "Indicator Code,Indicator Name,Long Definition,Unit of Measure,License Type",
+                    'SH.FGM.MALE.ATT,"Men who believe female genital mutilation should continue (%)","Attitudinal FGM indicator among men respondents.",%,CC BY-4.0',
+                    'SH.FGM.BOYS.ATT,"Female genital mutilation beliefs among boys (%)","Attitudinal FGM indicator among boys and men.",% of men ages 15-49,CC BY-4.0',
+                    'SH.STA.FGMS.ZS,"Women who underwent female genital mutilation (%)","Female genital mutilation prevalence among women 15-49.",% of women ages 15-49,CC BY-4.0',
+                    'SG.VAW.BOTH,"Violence awareness among both sexes (%)","Survey awareness covering both sexes ages 18-34.",% of both sexes ages 18-34,CC BY-4.0',
+                    'SG.VAW.W_M,"Partner attitudes among women and men (%)","Survey covering women and men explicitly.",% of women and men,CC BY-4.0',
+                    'SG.VAW.ALLPOP,"Community safety perception (%)","Survey across total population ages 65+.",% of total population ages 65+,CC BY-4.0',
+                    'SG.FGM.UNSPEC,"Female genital mutilation prevalence (%)","Subject-only FGM without population sex specified.",%,CC BY-4.0',
+                ]) + "\n",
+                encoding="utf-8",
+            )
+            v_path.write_text(
+                "\n".join([
+                    "Indicator Name,Indicator Code,Country Name,Country Code,Year,Value",
+                    '"Men who believe female genital mutilation should continue (%)",SH.FGM.MALE.ATT,Kenya,KEN,2022,18.4',
+                    '"Female genital mutilation beliefs among boys (%)",SH.FGM.BOYS.ATT,Kenya,KEN,2022,14.2',
+                    '"Women who underwent female genital mutilation (%)",SH.STA.FGMS.ZS,Kenya,KEN,2022,14.8',
+                    '"Violence awareness among both sexes (%)",SG.VAW.BOTH,Kenya,KEN,2022,55.0',
+                    '"Partner attitudes among women and men (%)",SG.VAW.W_M,Kenya,KEN,2022,61.0',
+                    '"Community safety perception (%)",SG.VAW.ALLPOP,Kenya,KEN,2022,49.5',
+                    '"Female genital mutilation prevalence (%)",SG.FGM.UNSPEC,Kenya,KEN,2022,15.0',
+                ]) + "\n",
+                encoding="utf-8",
+            )
+
+            report, bundle = run_world_bank_gbv_dry_run(
+                v_path,
+                m_path,
+                human_source_verified=True,
+                license_verified=True,
+                verification_date_iso="2026-12-08",
+            )
+            self.assertEqual(report.records_prepared_for_loading, 7)
+            self.assertEqual(report.records_awaiting_human_review, 0)
+            self.assertTrue(reconcile_etl_report(report)["reconciled"])
+
+            stats_by_code = {s["indicator_code"]: s for s in bundle["db_payload"]["gbv_statistics"]}
+            self.assertEqual(stats_by_code["SH.FGM.MALE.ATT"]["sex_scope"], "Male")
+            self.assertEqual(stats_by_code["SH.FGM.BOYS.ATT"]["sex_scope"], "Male")
+            self.assertEqual(stats_by_code["SH.FGM.BOYS.ATT"]["age_group"], "15-49")
+            self.assertEqual(stats_by_code["SH.STA.FGMS.ZS"]["sex_scope"], "Female")
+            self.assertEqual(stats_by_code["SH.STA.FGMS.ZS"]["age_group"], "15-49")
+            self.assertEqual(stats_by_code["SG.VAW.BOTH"]["sex_scope"], "Both sexes")
+            self.assertEqual(stats_by_code["SG.VAW.BOTH"]["age_group"], "18-34")
+            self.assertEqual(stats_by_code["SG.VAW.W_M"]["sex_scope"], "Both sexes")
+            self.assertEqual(stats_by_code["SG.VAW.ALLPOP"]["sex_scope"], "All")
+            self.assertEqual(stats_by_code["SG.VAW.ALLPOP"]["age_group"], "65+")
+            self.assertIsNone(stats_by_code["SG.FGM.UNSPEC"]["sex_scope"])
+
+    def test_prompt28_age_group_extraction_open_ended_ranges_and_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            v_path = tmp_dir / "violence.csv"
+            m_path = tmp_dir / "Metadata.csv"
+
+            with m_path.open("w", encoding="utf-8", newline="") as f:
+                csv.writer(f).writerows([
+                    ["Indicator Code", "Indicator Name", "Long Definition", "Unit of Measure", "License Type"],
+                    ["AG.ELDER.65P.EOS", "Elder support access (%)", "Open-ended 65+ at end of unit string.", "% of population ages 65+", "CC BY-4.0"],
+                    ["AG.ELDER.65P.MID", "Women aged 65+ reporting safety (%)", "Open-ended 65+ followed by punctuation.", "percentage", "CC BY-4.0"],
+                    ["AG.ELDER.65P.TXT", "Abuse prevalence among adults 65 years and older (%)", "Textual 65+ older-adult phrasing.", "percentage", "CC BY-4.0"],
+                    ["AG.ADULT.15P", "Population ages 15+ reporting violence (%)", "Open-ended 15+ youth/adult scope.", "% of female population ages 15+", "CC BY-4.0"],
+                    ["AG.RANGE.1834", "Young women safety (%)", "Standard age bracket 18-34.", "% of women ages 18-34", "CC BY-4.0"],
+                    ["AG.UNSPEC", "General GBV indicator (%)", "No age range or open-ended group provided.", "percentage", "CC BY-4.0"],
+                ])
+
+            with v_path.open("w", encoding="utf-8", newline="") as f:
+                csv.writer(f).writerows([
+                    ["Indicator Name", "Indicator Code", "Country Name", "Country Code", "Year", "Value"],
+                    ["Elder support access (%)", "AG.ELDER.65P.EOS", "Kenya", "KEN", "2022", "31.0"],
+                    ["Women aged 65+ reporting safety (%)", "AG.ELDER.65P.MID", "Kenya", "KEN", "2022", "42.5"],
+                    ["Abuse prevalence among adults 65 years and older (%)", "AG.ELDER.65P.TXT", "Kenya", "KEN", "2022", "11.2"],
+                    ["Population ages 15+ reporting violence (%)", "AG.ADULT.15P", "Kenya", "KEN", "2022", "19.8"],
+                    ["Young women safety (%)", "AG.RANGE.1834", "Kenya", "KEN", "2022", "28.0"],
+                    ["General GBV indicator (%)", "AG.UNSPEC", "Kenya", "KEN", "2022", "22.0"],
+                ])
+
+            report, bundle = run_world_bank_gbv_dry_run(
+                v_path,
+                m_path,
+                human_source_verified=True,
+                license_verified=True,
+                verification_date_iso="2026-12-08",
+            )
+            self.assertEqual(report.records_prepared_for_loading, 6)
+            self.assertTrue(reconcile_etl_report(report)["reconciled"])
+            stats_by_code = {s["indicator_code"]: s for s in bundle["db_payload"]["gbv_statistics"]}
+            self.assertEqual(stats_by_code["AG.ELDER.65P.EOS"]["age_group"], "65+")
+            self.assertIsNone(stats_by_code["AG.ELDER.65P.EOS"]["sex_scope"])
+            self.assertEqual(stats_by_code["AG.ELDER.65P.MID"]["age_group"], "65+")
+            self.assertEqual(stats_by_code["AG.ELDER.65P.MID"]["sex_scope"], "Female")
+            self.assertEqual(stats_by_code["AG.ELDER.65P.TXT"]["age_group"], "65+")
+            self.assertEqual(stats_by_code["AG.ADULT.15P"]["age_group"], "15+")
+            self.assertEqual(stats_by_code["AG.ADULT.15P"]["sex_scope"], "Female")
+            self.assertEqual(stats_by_code["AG.RANGE.1834"]["age_group"], "18-34")
+            self.assertIsNone(stats_by_code["AG.UNSPEC"]["age_group"])
+
+    def test_prompt28_ambiguous_demographics_quarantined_for_human_review(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            v_path = tmp_dir / "violence.csv"
+            m_path = tmp_dir / "Metadata.csv"
+
+            with m_path.open("w", encoding="utf-8", newline="") as f:
+                csv.writer(f).writerows([
+                    ["Indicator Code", "Indicator Name", "Long Definition", "Unit of Measure", "License Type"],
+                    ["AMB.UNIT.SEX", "Men who support helpline access (%)", "Sex conflict between Metadata unit and Indicator Name.", "% of women ages 15-49", "CC BY-4.0"],
+                    ["AMB.MIXED.TEXT", "Men who support shelters for women (%)", "Mixed un-paired female and male mentions in name.", "%", "CC BY-4.0"],
+                    ["AMB.AGE.CONFLICT", "Partner violence among women ages 65+ (%)", "Age conflict between unit 15-49 and name 65+.", "% of women ages 15-49", "CC BY-4.0"],
+                    ["AMB.CSV.CONFLICT", "Women experiencing violence (%)", "CSV row sex_scope disagrees with metadata.", "% of women ages 15-49", "CC BY-4.0"],
+                ])
+
+            with v_path.open("w", encoding="utf-8", newline="") as f:
+                csv.writer(f).writerows([
+                    ["Indicator Name", "Indicator Code", "Country Name", "Country Code", "Year", "Value", "Sex Scope", "Age Group"],
+                    ["Men who support helpline access (%)", "AMB.UNIT.SEX", "Kenya", "KEN", "2022", "30.0", "", ""],
+                    ["Men who support shelters for women (%)", "AMB.MIXED.TEXT", "Kenya", "KEN", "2022", "45.0", "", ""],
+                    ["Partner violence among women ages 65+ (%)", "AMB.AGE.CONFLICT", "Kenya", "KEN", "2022", "12.0", "", ""],
+                    ["Women experiencing violence (%)", "AMB.CSV.CONFLICT", "Kenya", "KEN", "2022", "20.0", "Male", "15-49"],
+                ])
+
+            report, bundle = run_world_bank_gbv_dry_run(
+                v_path,
+                m_path,
+                human_source_verified=True,
+                license_verified=True,
+                verification_date_iso="2026-12-08",
+            )
+            self.assertEqual(report.records_extracted, 4)
+            self.assertEqual(report.records_awaiting_human_review, 4)
+            self.assertEqual(report.records_prepared_for_loading, 0)
+            self.assertEqual(report.records_rejected_data_quality, 0)
+            self.assertEqual(
+                report.validation_failure_categories["ambiguous_demographic_metadata_requires_review"],
+                4,
+            )
+            self.assertEqual(bundle["db_payload"]["gbv_statistics"], [])
+            self.assertTrue(reconcile_etl_report(report)["reconciled"])
+
+    def test_prompt28_numeric_boundaries_missing_vs_zero_duplicates_and_approved_preservation(self) -> None:
+        from etl.validate import validate_gbv_metric_value
+
+        # Boundary unit assertions
+        self.assertEqual(validate_gbv_metric_value(0, "percentage"), (True, 0.0, None))
+        self.assertEqual(validate_gbv_metric_value("0.0", "percentage"), (True, 0.0, None))
+        self.assertEqual(validate_gbv_metric_value(100, "percentage"), (True, 100.0, None))
+        self.assertEqual(validate_gbv_metric_value(100.1, "percentage")[2], "percentage_exceeds_100")
+        self.assertEqual(validate_gbv_metric_value(-0.01, "percentage")[2], "negative_metric_value")
+        self.assertEqual(validate_gbv_metric_value("", "percentage")[2], "missing_or_invalid_numeric_value")
+        self.assertEqual(validate_gbv_metric_value(None, "percentage")[2], "missing_or_invalid_numeric_value")
+        self.assertEqual(validate_gbv_metric_value("inf", "rate_per_100k")[2], "missing_or_invalid_numeric_value")
+        self.assertEqual(validate_gbv_metric_value(250.5, "rate_per_100k"), (True, 250.5, None))
+        self.assertEqual(validate_gbv_metric_value(1500, "count"), (True, 1500.0, None))
+        self.assertEqual(validate_gbv_metric_value(120.0, "index_score"), (True, 120.0, None))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            v_path = tmp_dir / "violence.csv"
+            m_path = tmp_dir / "Metadata.csv"
+
+            with m_path.open("w", encoding="utf-8", newline="") as f:
+                csv.writer(f).writerows([
+                    ["Indicator Code", "Indicator Name", "Long Definition", "Unit of Measure", "License Type"],
+                    ["SG.VAW.1549.ME.ZS", "Partner violence (%)", "Existing approved IPV prevalence indicator.", "% of women ages 15-49", "CC BY-4.0"],
+                    ["SG.VAW.1549.LT.ME.ZS", "Lifetime partner violence (%)", "Existing approved lifetime IPV indicator.", "% of women ages 20-24", "CC BY-4.0"],
+                    ["SH.HOM.FE", "Female homicide rate", "Verified female homicide rate per 100k.", "Per 100,000 female population", "CC BY-4.0"],
+                    ["SH.HOM.MA", "Male homicide rate", "Verified male homicide rate per 100k.", "Per 100,000 male population", "CC BY-4.0"],
+                    ["VC.IHR.PSRC.P5", "Intentional homicide rate", "Rate per 100,000 population exceeding 100 permitted.", "Rate per 100,000 population", "CC BY-4.0"],
+                    ["SG.NULL.DUP", "Unspecified demographics prevalence (%)", "Tests NULL demographic natural key deduplication.", "percentage", "CC BY-4.0"],
+                ])
+
+            with v_path.open("w", encoding="utf-8", newline="") as f:
+                csv.writer(f).writerows([
+                    ["Indicator Name", "Indicator Code", "Country Name", "Country Code", "Year", "Value"],
+                    # Preserved approved priority indicators (including genuine 0)
+                    ["Partner violence (%)", "SG.VAW.1549.ME.ZS", "Kenya", "KEN", "2022", "0"],
+                    ["Lifetime partner violence (%)", "SG.VAW.1549.LT.ME.ZS", "Kenya", "KEN", "2022", "38.1"],
+                    ["Female homicide rate", "SH.HOM.FE", "Kenya", "KEN", "2022", "105.5"],
+                    ["Male homicide rate", "SH.HOM.MA", "Kenya", "KEN", "2022", "210.0"],
+                    ["Intentional homicide rate", "VC.IHR.PSRC.P5", "Kenya", "KEN", "2022", "142.5"],
+                    # Missing numeric value (blank) -> rejected cleanly (must not become 0)
+                    ["Partner violence (%)", "SG.VAW.1549.ME.ZS", "Ghana", "GHA", "2022", ""],
+                    # Duplicate with NULL age_group & NULL sex_scope -> first kept, second rejected
+                    ["Unspecified demographics prevalence (%)", "SG.NULL.DUP", "Kenya", "KEN", "2022", "12.0"],
+                    ["Unspecified demographics prevalence (%)", "SG.NULL.DUP", "Kenya", "KEN", "2022", "12.0"],
+                ])
+
+            report, bundle = run_world_bank_gbv_dry_run(
+                v_path,
+                m_path,
+                human_source_verified=True,
+                license_verified=True,
+                verification_date_iso="2026-12-08",
+            )
+            self.assertEqual(report.records_extracted, 8)
+            self.assertEqual(report.records_prepared_for_loading, 6)
+            self.assertEqual(report.records_rejected_data_quality, 2)
+            self.assertEqual(report.validation_failure_categories["missing_or_invalid_numeric_value"], 1)
+            self.assertEqual(report.validation_failure_categories["duplicate_observation"], 1)
+            self.assertEqual(report.duplicate_counts["natural_key_duplicates"], 1)
+            self.assertTrue(reconcile_etl_report(report)["reconciled"])
+
+            # All prepared observations must remain non-synthetic and pass DB schema checks
+            stats_by_code = {s["indicator_code"]: s for s in bundle["db_payload"]["gbv_statistics"]}
+            self.assertEqual(stats_by_code["SG.VAW.1549.ME.ZS"]["metric_value"], 0.0)
+            self.assertEqual(stats_by_code["SH.HOM.FE"]["metric_value"], 105.5)
+            self.assertEqual(stats_by_code["SH.HOM.MA"]["metric_value"], 210.0)
+            self.assertEqual(stats_by_code["VC.IHR.PSRC.P5"]["metric_value"], 142.5)
+            self.assertIsNone(stats_by_code["SG.NULL.DUP"]["age_group"])
+            self.assertIsNone(stats_by_code["SG.NULL.DUP"]["sex_scope"])
+            self.assertTrue(all(s["is_synthetic_data"] is False for s in bundle["db_payload"]["gbv_statistics"]))
+
+            ok_db, db_errs = validate_db_payload_integrity(
+                bundle["db_payload"],
+                pipeline_name=report.pipeline_name,
+                source_file=report.source_file,
+                source_format="csv",
+            )
+            self.assertTrue(ok_db, db_errs)
+
 
 if __name__ == "__main__":
     unittest.main()

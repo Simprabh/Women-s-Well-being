@@ -195,6 +195,7 @@ export function createAssistantRouter(
         insufficientVerifiedContext: params.payload.insufficientVerifiedContext,
         piiRedacted: params.piiRedacted,
         hadUnredactedSensitiveInput: params.hadUnredactedSensitiveInput,
+        providerDiagnostics: params.payload.providerDiagnostics ?? null,
       });
 
       const event = createMonitoringEventRecord({
@@ -219,6 +220,7 @@ export function createAssistantRouter(
         retrievedResourceCount: params.payload.retrievedResourceCount,
         piiRedacted: params.piiRedacted,
         evaluation,
+        providerDiagnostics: params.payload.providerDiagnostics ?? null,
         pricingCatalog: deps.pricingCatalog,
         freeTierConfigured: deps.freeTierConfigured,
       });
@@ -658,6 +660,7 @@ export function createAssistantRouter(
           retrievedResourceCount: ragContext.resources.length,
           insufficientVerifiedContext: ragContext.insufficientVerifiedContext,
           model: geminiResult.model,
+          providerDiagnostics: geminiResult.diagnostics,
           tokenUsage: geminiResult.tokenUsage,
           latencyMs: Date.now() - startedAt,
           retrievedAt: new Date().toISOString(),
@@ -723,6 +726,7 @@ export function createAssistantRouter(
           retrievedResourceCount: ragContext.resources.length,
           insufficientVerifiedContext: ragContext.insufficientVerifiedContext,
           model: geminiResult.model,
+          providerDiagnostics: geminiResult.diagnostics,
           tokenUsage: geminiResult.tokenUsage,
           latencyMs: Date.now() - startedAt,
           retrievedAt: new Date().toISOString(),
@@ -773,6 +777,7 @@ export function createAssistantRouter(
         retrievedResourceCount: ragContext.resources.length,
         insufficientVerifiedContext: ragContext.insufficientVerifiedContext,
         model: geminiResult.model,
+        providerDiagnostics: geminiResult.diagnostics,
         tokenUsage: geminiResult.tokenUsage,
         latencyMs: Date.now() - startedAt,
         retrievedAt: new Date().toISOString(),

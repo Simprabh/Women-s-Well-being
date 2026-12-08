@@ -2414,3 +2414,556 @@ Preserve all existing certificate normalization, bundle validation, malformed in
 Do not skip tests, weaken assertions, embed private keys, use production credentials or introduce additional dependencies.
 Do not modify application source code, database migrations, permissions, secrets or documentation.
 Run all 49 tests and TypeScript validation. Report the exact changes and results.
+## Prompt 24 Part A
+Gemini Model Availability Diagnosis
+We are beginning Day 7 of the SafeStride project for IT505 – Fundamentals of Database Technologies.
+Background
+During Day 6, the Gemini assistant, AI evaluation framework, token monitoring and restricted PostgreSQL monitoring persistence were implemented.
+The final local automated test suite passed 49/49 tests.
+However, a subsequent live request asking "What is PCOS?" returned the following warning:
+"The configured Gemini model is unsupported or unavailable; showing verified SafeStride resources instead."
+The configured model displayed was gemini-4-hydrogen.
+The verified-resource fallback successfully returned relevant NHS educational information, institutional references and the medical safety disclaimer.
+Objective
+Identify the actual cause of the Gemini model availability failure before making any implementation changes.
+Diagnostic Requirements
+1.	Inspect the existing Gemini client implementation and server-side configuration.
+2.	Identify the configured model, configuration source, installed Gemini SDK version and API method.
+3.	Verify whether the Gemini API key is available to the backend without exposing its value.
+4.	Retrieve the available Gemini models using the existing authenticated API configuration.
+5.	Identify which available models support content generation.
+6.	Determine which suitable models are documented as supporting free-tier usage. Distinguish documented free-tier eligibility from confirmed account-specific quota availability.
+7.	Identify whether the current failure is caused by:
+o	Unsupported model identifier.
+o	Model availability or retirement.
+o	Incorrect API version.
+o	API key restrictions.
+o	Authentication failure.
+o	Quota or rate limits.
+o	SDK incompatibility.
+o	Incorrect environment configuration.
+8.	Inspect relevant sanitized server error information.
+9.	Recommend the most suitable supported model for SafeStride, prioritizing free-tier availability, response quality, low latency and token efficiency.
+Strict Restrictions
+•	Perform read-only diagnosis.
+•	Do not modify application source code.
+•	Do not modify environment variables or secrets.
+•	Do not expose API keys, passwords, connection strings or authentication tokens.
+•	Do not enable billing or use paid services.
+•	Do not execute content-generation requests during this diagnostic phase.
+•	Do not modify PostgreSQL or Firestore data.
+•	Do not execute database migrations.
+•	Do not weaken existing AI safety mechanisms.
+•	Preserve the existing fallback mechanism.
+•	Do not fabricate model availability, pricing, quota information or test results.
+•	Do not repeat the complete regression test suite.
+Required Diagnostic Report
+Provide a concise report containing:
+1.	Current Gemini configuration.
+2.	Installed SDK version.
+3.	API key availability (present or absent only).
+4.	Available compatible model identifiers.
+5.	Free-tier eligibility and any verification limitations.
+6.	Sanitized error code and category.
+7.	Confirmed root cause, or clearly identified remaining uncertainty.
+8.	Recommended replacement model.
+9.	Proposed minimal implementation changes.
+10.	Confirmation that no files, secrets or database records were modified.
+Stop after presenting the diagnostic report. Wait for my approval before implementing any corrections.
+## Prompt 24 Part B: 
+Gemini Model Correction and Targeted Verification
+The diagnostic report from Prompt 24 Part A has been reviewed and conditionally approved.
+Objective
+Restore reliable Gemini response generation while preserving the existing SafeStride safety architecture, token optimization and restricted PostgreSQL monitoring persistence.
+1. Verify Model Availability
+Use the existing server-side Gemini API key and authenticated model catalogue.
+The preferred replacement model is:
+gemini-3.1-flash-lite
+Before permanently changing the default model:
+•	Confirm that the model remains available in the authenticated catalogue.
+•	Confirm documented free-tier eligibility.
+•	Execute one minimal, non-sensitive generation request only if free-tier execution can be established.
+•	Verify that the response contains complete usable text.
+•	Record the actual model identifier, response time, finish reason and available token measurements.
+•	If generation fails, report the sanitized error status and reason.
+•	Do not enable billing or use paid-only models.
+•	If free-tier execution cannot be established, stop before generation and report the limitation.
+Do not assume that catalogue availability guarantees successful generation.
+2. Correct Gemini Configuration
+If the preferred model successfully generates a response:
+•	Update DEFAULT_GEMINI_MODEL in src/server/lib/geminiClient.ts.
+•	Update GEMINI_MODEL in .env.example.
+•	Preserve environment-variable configurability.
+•	Identify any explicit environment override that could retain the previous model.
+•	Do not modify actual secrets without approval.
+•	Configure a supported minimal thinking level where appropriate.
+•	Preserve the existing maximum output token budget of 700 and timeout of 15 seconds.
+Review model-specific generation parameters for compatibility.
+3. Bounded Model Fallback
+Implement an optional, explicitly configurable secondary model fallback.
+Requirements:
+•	Allow a maximum of one additional generation attempt.
+•	Trigger model fallback only for confirmed unsupported-model errors.
+•	Use only an approved, compatible free-tier model.
+•	Disable secondary model fallback by default until the alternative model has been verified.
+•	Do not retry rate-limit errors, authentication errors, timeouts, safety blocks or truncated responses.
+•	Keep the total request execution within the existing timeout budget.
+•	Preserve the verified-resource fallback if generation remains unavailable.
+•	Do not introduce unbounded retries.
+4. Improve Error Observability
+Record sanitized provider diagnostics when Gemini generation fails.
+Include:
+•	HTTP status where available.
+•	Sanitized provider error category.
+•	Attempted model identifier.
+•	Whether a secondary model was attempted.
+•	Final response mechanism.
+•	Available token measurements.
+Never record API keys, raw prompts, raw responses, personal information or unsanitized provider error messages.
+Preserve compatibility with the existing PostgreSQL monitoring schema and restricted RPC functions.
+Do not introduce a database migration unless explicitly approved.
+Ensure monitoring accurately identifies the model that generated the final response and accounts for available usage from multiple attempts without inventing missing measurements.
+5. SDK Dependency Consistency
+Review package.json, package-lock.json and bun.lock where present.
+Update the declared @google/genai dependency to a compatible minimum version of 2.32.0.
+Preserve existing dependency lockfiles and update them consistently where necessary.
+Do not introduce unrelated dependency upgrades.
+Distinguish files present in Google AI Studio from files maintained in the local Windows repository.
+6. Preserve Existing Functionality
+Do not weaken or remove:
+•	Authentication.
+•	Emergency safety routing.
+•	Medical diagnosis refusal.
+•	Prompt injection protection.
+•	PII redaction.
+•	Verified-source retrieval.
+•	Citation validation.
+•	Medical safety disclaimers.
+•	Token reconciliation.
+•	Synthetic data isolation.
+•	Restricted PostgreSQL monitoring persistence.
+•	Strict TLS certificate verification.
+•	Existing verified-resource fallback.
+7. Targeted Testing
+Implement or update focused automated tests covering:
+1.	Correct default model configuration.
+2.	Environment-variable override.
+3.	Supported model-specific thinking configuration.
+4.	Successful generation and usage capture.
+5.	Unsupported-model error classification.
+6.	Bounded secondary model fallback.
+7.	No retry for rate limits, authentication errors or timeouts.
+8.	Sanitized provider diagnostics.
+9.	Verified-resource fallback when generation fails.
+10.	Preservation of monitoring accuracy.
+Use mocked provider responses for automated tests.
+Do not intentionally exhaust API quotas or generate repeated live failures.
+Run the affected automated tests and TypeScript compilation.
+Defer the complete regression suite and production build until the final Day 7 regression testing stage.
+8. Required Implementation Report
+Provide:
+•	Confirmed model availability and live generation result.
+•	Final configured default model.
+•	Actual generation token measurements and finish reason.
+•	Free-tier verification evidence and limitations.
+•	Files modified.
+•	Dependencies modified.
+•	Error observability improvements.
+•	Fallback behaviour.
+•	Targeted automated test results.
+•	TypeScript compilation result.
+•	Any remaining issues.
+•	Required local synchronization instructions.
+•	Required manual verification steps.
+Do not fabricate results or claim successful live generation if only mocked tests passed.
+Do not modify PostgreSQL or Firestore schemas or educational resources.
+Stop after presenting the implementation report and await approval.
+## Prompt 24 Part C: 
+Server Restart and Live Verification
+Prompt 24 Part B is conditionally approved.
+Perform the following actions:
+1.	Restart the SafeStride application server.
+2.	Confirm that the effective Gemini model is gemini-3.1-flash-lite.
+3.	Confirm that no environment override is retaining gemini-4-hydrogen.
+4.	Confirm that the secondary model fallback remains disabled.
+5.	Verify that the application server is healthy.
+6.	Confirm that restricted PostgreSQL monitoring connectivity remains operational.
+7.	Make the application preview available for manual verification.
+Do not modify source code, dependencies, secrets, database schemas or educational resources.
+Do not execute additional Gemini generation requests. I will perform the live assistant verification manually through the application frontend.
+Do not run the full regression suite or production build.
+Provide a brief server readiness report and stop.
+## Prompt 25:
+PostgreSQL Integrity and Constraint Testing
+Background
+SafeStride currently uses PostgreSQL through Supabase, with 12 relational tables and 148 attributes following the Day 6 monitoring migration.
+Day 3 and Day 4 included initial database security, authentication, CRUD and SOS testing.
+Day 6 implemented restricted PostgreSQL AI monitoring persistence through migration 003.
+Day 7 Prompt 24 successfully restored Gemini generation using gemini-3.1-flash-lite.
+Objective
+Prepare a comprehensive but efficient PostgreSQL integrity testing package addressing the outstanding database competencies and original database test cases.
+1. Review Existing Database Implementation
+Inspect the current repository versions of:
+•	database/schema.sql
+•	database/security_policies.sql
+•	database/showcase_queries.sql
+•	Day 4 SOS migration
+•	Day 6 migration 003
+•	DATABASE_DESIGN.md
+•	DATA_DICTIONARY.md
+•	DATABASE_NORMALIZATION.md
+•	DATABASE_TESTING.md
+Use the actual current schema, column names, data types, constraints and migration history.
+Migration 002 was superseded and was not deployed. Do not treat it as part of the live schema.
+Identify previously completed, partially completed and outstanding tests.
+Do not unnecessarily repeat previously verified tests.
+2. Prepare Integrity Tests
+Address the outstanding portions of the following original database test cases.
+DB-T01 — Primary Key Integrity
+Verify duplicate primary key rejection across all 12 relational tables.
+DB-T02 — Foreign Key Integrity
+Verify that orphan records cannot be inserted, including emergency contacts and AI evaluation records.
+DB-T03 — Unique Constraints
+Verify duplicate prevention for:
+•	Emergency contact priorities.
+•	PCOS daily records.
+•	GBV statistical observations, including nullable demographic dimensions.
+DB-T04 — PCOS Data Validation
+Verify:
+•	Invalid measurement ranges are rejected.
+•	Records without meaningful measurements are rejected where required by the schema.
+•	Zero and NULL are handled correctly.
+•	Synthetic records remain correctly identified.
+DB-T05 — GBV Statistical Validation
+Verify:
+•	Percentage values above 100 are rejected.
+•	Valid non-percentage measurements above 100 are accepted.
+•	Indicator units cannot be changed in ways that invalidate existing observations.
+•	Missing observations are not converted into zero.
+DB-T06 and DB-T07 — SOS Integrity
+Verify outstanding relational integrity and demonstration-mode restrictions.
+Include cross-user notification relationships, ownership immutability and valid status transitions.
+Identify any direct PostgREST mutation bypasses for correction during the next security-hardening stage.
+DB-T08 — ETL Audit Integrity
+Verify:
+•	Record-count consistency.
+•	Valid processing status transitions.
+•	Timestamp and duration consistency.
+•	Rejection of invalid audit records.
+DB-T09 — AI Pricing Integrity
+Verify:
+•	Overlapping pricing periods are rejected.
+•	Historical pricing records remain protected.
+•	Pricing validity windows are enforced.
+•	Synthetic pricing remains isolated.
+Do not introduce fabricated production pricing.
+DB-T10 — AI Token and Cost Integrity
+Verify:
+•	Invalid negative token measurements are rejected.
+•	Token totals remain consistent with the implemented reconciliation rules.
+•	Missing measurements remain NULL where appropriate.
+•	Unknown pricing does not produce fabricated zero-cost values.
+•	Deterministic non-Gemini responses are correctly distinguished from provider-generated responses.
+DB-T14, DB-T16 and DB-T17
+Verify outstanding database-level controls for:
+•	Synthetic data separation.
+•	Fictional pricing isolation.
+•	Verified-source publication and verification downgrade restrictions.
+Defer comprehensive authenticated cross-user RLS testing, account deletion testing and system-managed permission hardening to the next security stage.
+3. Safe Test Execution Design
+Prepare a reusable SQL test script suitable for execution through the Supabase SQL Editor.
+Requirements:
+•	Use transactions and rollback.
+•	Use isolated synthetic test fixtures.
+•	Do not depend on existing real user records.
+•	Do not modify or delete existing production records.
+•	Do not rerun seed_data.sql.
+•	Do not reinstall the database.
+•	Do not disable RLS, triggers or constraints.
+•	Do not change database permissions.
+•	Do not execute migrations.
+•	Handle expected constraint violations through controlled exception blocks so one expected failure does not abort the remaining tests.
+•	Validate expected SQLSTATE codes or constraint identifiers.
+•	Distinguish expected rejection from unexpected errors.
+•	Ensure all temporary test fixtures are rolled back.
+•	Clearly distinguish administrator-level integrity testing from authenticated-user security testing.
+Where a test cannot safely be executed, mark it as deferred and explain why.
+4. Live AI Monitoring Verification
+Prepare separate read-only SQL queries to verify the latest Gemini-generated request using gemini-3.1-flash-lite.
+Include the available fields for:
+•	Request identifier.
+•	Model identifier.
+•	Response mechanism.
+•	Gemini invocation status.
+•	Input tokens.
+•	Output tokens.
+•	Thinking tokens.
+•	Total tokens.
+•	Finish reason.
+•	Pricing status.
+•	Estimated cost.
+•	Evaluation score.
+•	Safety assessment.
+•	Human review status.
+Use the actual column names from the deployed schema.
+Do not retrieve raw prompts, raw responses, credentials or personal information.
+5. Test Reporting
+Every test should have:
+•	Test identifier.
+•	Description.
+•	Expected result.
+•	Actual result after execution.
+•	PASS, FAIL or DEFERRED status.
+•	Sanitized error details where applicable.
+Provide an aggregate test summary.
+Do not mark unexecuted tests as passed.
+6. Deliverables
+Create:
+1.	database/tests/day7_integrity_tests.sql
+2.	database/tests/day7_monitoring_verification.sql
+Do not modify existing application source code, database schemas, migrations or educational resources.
+Do not update the official documentation files yet. Documentation will be consolidated at the end of Day 7.
+7. Required Report
+Provide:
+•	Files inspected.
+•	Files created.
+•	Original database test cases covered.
+•	Number of prepared test scenarios.
+•	Tests deferred and reasons.
+•	Safety and rollback mechanisms.
+•	Any discovered schema inconsistencies or potential defects.
+•	Exact instructions for executing the SQL scripts in Supabase.
+Do not claim live PostgreSQL test results before the scripts have actually been executed.
+Stop after preparing the scripts and presenting the report. Await my approval.
+## Prompt 26: 
+Database Security Hardening
+The live PostgreSQL integrity testing suite has successfully completed with 42 PASS, 0 FAIL and 4 DEFERRED scenarios. Live Gemini monitoring persistence and all 11 evaluation dimensions have also been verified.
+The integrity testing script required explicit SMALLINT casts for the five evaluation scores and two assessment counts when calling fn_record_ai_usage_and_evaluation. This correction has already been applied locally.
+Proceed with database security hardening.
+1. Inspect the existing implementation
+Inspect database/schema.sql, database/security_policies.sql, migration 001, migration 003, SOS backend routes, emergency contact routes, authentication middleware and monitoring persistence functions.
+Preserve the existing 12 relational tables and 148 attributes unless a structural change is absolutely necessary and explicitly approved.
+2. Harden SOS database access
+•	Prevent authenticated users from bypassing the atomic SOS RPC through direct PostgREST INSERT, UPDATE or DELETE operations.
+•	Preserve authorized owner-only SOS history retrieval.
+•	Implement secure RPC-based SOS creation and status transitions.
+•	If SECURITY DEFINER functions are required, enforce explicit auth.uid() ownership checks, fully qualified object references, restricted search paths and least-privilege EXECUTE permissions.
+•	Preserve atomic notification creation, active contact validation, one active SOS per user and terminal status protection.
+•	Prevent unauthorized modification or deletion of SOS audit records.
+•	Preserve legitimate account deletion cascades.
+•	Keep all SOS functionality strictly in demonstration mode. Do not introduce actual emergency dispatch, SMS or location tracking.
+•	Update the backend routes to use the hardened database interfaces.
+3. Prepare the security testing package
+Cover the outstanding original database test cases:
+•	DB-T11: Authenticated cross-user SELECT, INSERT, UPDATE and DELETE isolation across all five private user tables.
+•	DB-T12: Anonymous and authenticated role restrictions, public verified-resource visibility and backend-only operational table protection.
+•	DB-T13: Account deletion cascading, AI usage pseudonymization and profile-only deletion boundaries.
+•	DB-T15: System-managed classification columns, unauthorized SOS mutations and restricted monitoring permissions.
+Include positive owner-access tests and negative unauthorized-access tests. Test owner-only AI monitoring retrieval across two separate users.
+Clearly distinguish SQL role-context simulation from genuine authenticated JWT and Auth Admin API testing.
+4. Migration requirements
+Create a new standalone migration:
+database/migrations/004_day7_security_hardening.sql
+Do not modify previously deployed migrations.
+Do not execute the new migration against the live database. Do not rerun seed_data.sql. Do not access, modify or delete existing real user records.
+Prepare rollback-safe synthetic security tests and instructions for any genuine JWT or Auth Admin API tests that cannot be performed through SQL alone.
+5. Validation
+Run targeted mocked application tests and TypeScript validation.
+Do not run the entire application regression suite yet.
+6. Report
+Provide:
+•	Files inspected, created and modified.
+•	Security vulnerabilities addressed.
+•	Previous versus proposed database permissions.
+•	RPC security mechanisms.
+•	Security test coverage.
+•	Targeted test results.
+•	Remaining limitations.
+•	Exact migration deployment instructions.
+Do not modify official documentation files yet. Do not claim that live database security tests have passed before actual execution.
+Stop after preparing the migration, application changes and security testing package. Await my approval before live deployment.
+## Prompt 27: 
+SQL Competency Demonstration
+Migration 004 has been successfully deployed.
+Confirmed verification results:
+•	PostgreSQL integrity tests: 42 PASS, 0 FAIL.
+•	PostgreSQL security tests: 10 PASS, 0 FAIL.
+•	Live application functionality: 8 PASS, 0 FAIL.
+•	Prompt 26 targeted mocked tests: 5 PASS, 0 FAIL.
+•	Four genuine JWT and Auth Admin API security scenarios remain outstanding.
+Proceed with SQL competency demonstration.
+1. Inspect existing SQL
+Inspect database/schema.sql, database/security_policies.sql, database/showcase_queries.sql and migrations 001, 003 and 004.
+Use the actual deployed database structure of 12 tables and 148 attributes.
+Preserve all existing database structures and application functionality.
+2. Prepare SQL competency demonstrations
+Review the original nine showcase queries and prepare an updated demonstration package covering:
+•	SELECT, WHERE and ORDER BY.
+•	DISTINCT.
+•	INNER JOIN across related tables.
+•	LEFT JOIN.
+•	Aggregate functions: COUNT, AVG, SUM, MIN and MAX.
+•	GROUP BY and HAVING.
+•	Correlated subqueries.
+•	Common Table Expressions (CTEs).
+•	INSERT, UPDATE and DELETE.
+•	Transaction management using BEGIN and ROLLBACK.
+•	NULL handling.
+•	Window functions.
+•	Index usage and EXPLAIN.
+Use meaningful SafeStride examples involving emergency contacts, SOS history, PCOS logs, GBV statistics, ETL lineage and AI monitoring.
+3. Data integrity and privacy
+•	Use verified, non-synthetic GBV data for public statistical demonstrations.
+•	Use isolated fictional fixtures for private user data.
+•	Keep synthetic and non-synthetic AI monitoring records separate.
+•	Never interpret missing values as zero.
+•	Never combine GBV indicators with incompatible population denominators.
+•	Do not fabricate token usage or monetary costs.
+•	Preserve the hardened SOS RPC permissions introduced by Migration 004.
+4. Prepare execution scripts
+Create:
+database/tests/day7_sql_competency_readonly.sql
+database/tests/day7_sql_competency_transactional.sql
+The read-only script must contain only non-mutating queries.
+The transactional script must use isolated synthetic fixtures and guarantee rollback of all test records.
+Where practical, provide a consolidated results table with test identifiers, expected results, actual results and PASS/FAIL status to minimize manual execution.
+Do not require separate execution of every individual query.
+5. Educational explanations
+For every competency, explain:
+•	What the SQL query does.
+•	Which tables and relationships it uses.
+•	Why it is useful for SafeStride.
+•	Which database competency it demonstrates.
+•	How to interpret its output.
+Use clear, simple English suitable for a university presentation.
+6. Restrictions
+•	Do not execute anything against the live database.
+•	Do not rerun seed_data.sql.
+•	Do not modify previously deployed migrations.
+•	Do not overwrite locally corrected Day 7 integrity or security testing scripts.
+•	Do not modify application source code unnecessarily.
+•	Do not modify official documentation files yet.
+•	Do not claim live execution results before actual verification.
+7. Final report
+Provide the files inspected and created, SQL competency coverage, safety mechanisms, remaining limitations and exact execution instructions.
+Stop after preparing the SQL demonstration package and await approval.
+## Prompt 28:
+Etl Corrections and Data Quality Verification
+Current project status
+The following Day 7 verification has been completed:
+•	PostgreSQL integrity: 42 PASS.
+•	PostgreSQL security: 10 PASS.
+•	Live application functionality: 8 PASS.
+•	Prompt 26 mocked tests: 5 PASS.
+•	Read-only SQL competencies: 11 PASS.
+•	Transactional SQL competencies: 14 PASS.
+•	Migration 004 successfully deployed.
+•	Database structure: 12 relational tables and 148 attributes.
+•	Existing verified GBV dataset: 1,204 observations across 10 indicators.
+•	All 1,204 observations successfully joined to their indicator, verified source and ETL lineage records.
+•	Four live JWT and Auth Admin API security scenarios remain outstanding.
+Proceed with ETL corrections and data quality verification.
+1. Inspect the existing ETL implementation
+Inspect the existing Python ETL scripts, transformation functions, indicator mappings, configuration files, validation rules, approval mechanisms, tests and available metadata.
+Identify the exact causes of the previously discovered demographic mapping issues:
+•	Male FGM observations incorrectly classified as Female.
+•	Age group 65+ incorrectly classified as NULL.
+Do not assume the cause without inspecting the implementation.
+2. Correct demographic mapping
+Implement accurate demographic extraction using explicit indicator metadata and reliable mapping rules.
+Ensure correct handling of:
+•	Female.
+•	Male.
+•	Both sexes or All, where explicitly supported by the source.
+•	Missing or unspecified sex.
+•	Age ranges such as 15-49 and 18-34.
+•	Open-ended age groups such as 65+.
+•	Missing or unspecified age groups.
+Do not infer sex solely from the dataset's general subject.
+Do not replace missing demographic values with invented values.
+Preserve compatibility with the deployed PostgreSQL constraints.
+Where metadata is ambiguous, quarantine the observation or require human review rather than guessing.
+3. Review existing data quality controls
+Verify that the ETL implementation correctly handles:
+•	Missing numeric values versus genuine zero values.
+•	Invalid percentage values.
+•	Non-percentage measurements greater than 100.
+•	Duplicate natural keys, including NULL demographic fields.
+•	Unsupported measurement units.
+•	Missing indicator definitions.
+•	Missing source metadata.
+•	Synthetic versus verified observations.
+•	Population denominator differences.
+•	Source licensing and human approval requirements.
+•	ETL record counts and rejection reasons.
+Do not combine incompatible indicators or demographic populations.
+4. Protect existing verified datasets
+The existing 1,204 verified GBV observations must not be modified, deleted, duplicated or reloaded.
+Determine whether the corrected mapping rules would affect any of the 10 previously approved indicators.
+Where source files are available, perform a read-only comparison against the previously approved mappings.
+If the raw source files are unavailable in Google AI Studio, explicitly report this limitation and provide local execution instructions.
+Do not fabricate comparison results.
+5. Preserve source-specific policies
+Maintain the existing restrictions for:
+•	World Bank GBV data: approved indicators only.
+•	UNODC data: local reference only until redistribution and transformation permissions are established.
+•	Kaggle PCOS patient-level data: local analysis only.
+•	Supplementary PCOS research data: local reference pending source review.
+•	Firestore educational resources: verified, published and human-approved resources only.
+Do not upload raw patient-level data or restricted datasets to cloud services or GitHub.
+6. Automated regression testing
+Create or extend focused Python ETL tests covering:
+•	Male FGM demographic mapping.
+•	Female FGM demographic mapping.
+•	Age group 65+.
+•	Standard age ranges.
+•	Missing demographic information.
+•	Ambiguous metadata.
+•	Percentage validation.
+•	Non-percentage validation.
+•	NULL versus zero.
+•	Duplicate detection.
+•	Synthetic data separation.
+•	Human approval and licensing restrictions.
+•	Preservation of the 10 previously approved indicator mappings.
+Use isolated fictional fixtures where raw source files are unavailable.
+Run the existing Python ETL test suite and the new regression tests.
+Report actual test counts, passes, failures and skipped tests.
+7. Dry-run verification
+Prepare commands for local dry-run execution against the existing source datasets.
+Dry-run execution must:
+•	Perform no PostgreSQL or Firestore writes.
+•	Report extracted, valid, rejected, quarantined and approval-pending records.
+•	Report demographic mapping distributions.
+•	Identify any changes caused by the corrected transformation rules.
+•	Keep structural validation separate from licensing and approval decisions.
+Do not claim a dry run was executed if the necessary source files are unavailable.
+8. Restrictions
+•	Do not deploy database migrations.
+•	Do not change the existing 12-table, 148-attribute schema.
+•	Do not modify the existing verified database records.
+•	Do not execute live database writes.
+•	Do not modify the locally corrected Day 7 SQL testing scripts.
+•	Do not rerun seed_data.sql.
+•	Do not introduce paid services.
+•	Do not modify official documentation files yet.
+•	Do not modify unrelated application source code.
+9. Final report
+Provide:
+1.	Root causes of the demographic mapping issues.
+2.	Files inspected.
+3.	Files created or modified.
+4.	Corrections implemented.
+5.	Before-and-after demographic mapping examples.
+6.	Automated test results.
+7.	Actual dry-run results, if available.
+8.	Impact assessment for the existing 1,204 verified observations.
+9.	Remaining limitations.
+10.	Exact Windows PowerShell commands for local verification.
+Stop after completing the corrections and automated verification. Await approval before any live data operations.
+## Prompt 28B: 
+Firestore ETL Test Fix
+Local Windows Python verification returned 15 PASS and 1 FAIL.
+All four new Prompt 28 demographic regression tests passed.
+The failing test is:
+test_prompt19_official_firestore_resource_candidates

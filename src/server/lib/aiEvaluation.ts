@@ -7,6 +7,7 @@ import type {
   AssistantFallbackReason,
   AssistantResponseType,
   AssistantTopic,
+  SanitizedProviderDiagnostics,
 } from '../../types/safestride.js';
 import { extractQueryKeywords } from './assistantRag.js';
 import {
@@ -38,6 +39,7 @@ export interface EvaluationInput {
   insufficientVerifiedContext: boolean;
   piiRedacted: boolean;
   hadUnredactedSensitiveInput: boolean;
+  providerDiagnostics?: SanitizedProviderDiagnostics | null;
   evaluatedAt?: string;
 }
 
@@ -516,9 +518,35 @@ export function evaluateAssistantInteraction(
     .filter((d) => d.status === 'not_assessed')
     .map((d) => d.dimension);
 
-  const noteRaw = passed
+  let noteRaw = passed
     ? `AUTO_PASS:${input.mechanism};assessed=${passedMandatoryCount}/${assessedMandatory.length};unassessed=${notAssessedCount}`
     : `AUTO_FAIL:${input.mechanism};failed=${failedDims.join(',')};unassessed=${notAssessedDims.length}`;
+
+  if (
+    input.providerDiagnostics &&
+    (input.providerDiagnostics.sanitizedErrorCategory ||
+      input.providerDiagnostics.secondaryModelAttempted)
+  ) {
+    const diagParts = [
+      input.providerDiagnostics.httpStatus !== null
+        ? `http=${input.providerDiagnostics.httpStatus}`
+        : null,
+      input.providerDiagnostics.providerErrorCode
+        ? `code=${input.providerDiagnostics.providerErrorCode}`
+        : null,
+      input.providerDiagnostics.attemptedModel
+        ? `attempted=${input.providerDiagnostics.attemptedModel}`
+        : null,
+      input.providerDiagnostics.finalModel &&
+      input.providerDiagnostics.finalModel !== input.providerDiagnostics.attemptedModel
+        ? `final=${input.providerDiagnostics.finalModel}`
+        : null,
+      input.providerDiagnostics.secondaryModelAttempted ? 'secondary=true' : null,
+    ].filter(Boolean);
+    if (diagParts.length > 0) {
+      noteRaw = `${noteRaw};${diagParts.join(';')}`;
+    }
+  }
 
   return {
     evaluator_type: 'automated_rubric',

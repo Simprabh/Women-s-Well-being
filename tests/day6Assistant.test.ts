@@ -4,7 +4,7 @@ import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import express, { type NextFunction, type Request, type Response } from 'express';
-import type { GenerateContentResponse } from '@google/genai';
+import { ThinkingLevel, type GenerateContentResponse } from '@google/genai';
 import { createAssistantRouter } from '../src/server/routes/assistant.js';
 import type { AuthenticatedRequest } from '../src/server/middleware/requireAuth.js';
 import type {
@@ -13,6 +13,13 @@ import type {
   FirestoreDocSnapshotLike,
   FirestoreQueryLike,
 } from '../src/server/lib/firestoreValidation.js';
+import { AiMonitoringStore } from '../src/server/lib/aiMonitoringStore.js';
+import {
+  DEFAULT_GEMINI_MODEL,
+  generateGroundedGeminiReply,
+  resolveGeminiConfig,
+  resolveThinkingLevelForModel,
+} from '../src/server/lib/geminiClient.js';
 import { AuthContext, type AuthContextValue } from '../src/context/AuthContext.js';
 import { AiAssistantPage } from '../src/features/ai-assistant/AiAssistantPage.js';
 import type { AssistantChatResponse } from '../src/types/safestride.js';
@@ -1062,3 +1069,338 @@ test('Prompt 21 Part B: classifies Gemini missing/invalid credentials, unsupport
     }
   });
 });
+
+test('Prompt 24 Part B: verifies default model, env overrides, model-specific thinking levels, and live usage capture', async () => {
+  // 1. Default model configuration & disabled secondary fallback by default
+  assert.equal(DEFAULT_GEMINI_MODEL, 'gemini-3.1-flash-lite');
+  const defaultCfg = resolveGeminiConfig({ GEMINI_API_KEY: 'AIzaTestDefaultCfgKey123456' });
+  assert.equal(defaultCfg.model, 'gemini-3.1-flash-lite');
+  assert.equal(defaultCfg.modelUnsupported, false);
+  assert.equal(defaultCfg.secondaryModel, null);
+  assert.equal(defaultCfg.maxOutputTokens, 700);
+  assert.equal(defaultCfg.timeoutMs, 15000);
+
+  // 2. Environment-variable overrides & secondary model safety gating
+  const overrideCfg = resolveGeminiConfig({
+    GEMINI_API_KEY: 'AIzaTestOverrideCfgKey123456',
+    GEMINI_MODEL: 'models/gemini-3.8-flash',
+    GEMINI_SECONDARY_MODEL: 'gemini-3.1-flash-lite',
+  });
+  assert.equal(overrideCfg.model, 'gemini-3.8-flash');
+  assert.equal(overrideCfg.secondaryModel, 'gemini-3.1-flash-lite');
+
+  const paidSecondaryRejected = resolveGeminiConfig({
+    GEMINI_API_KEY: 'AIzaTestOverrideCfgKey123456',
+    GEMINI_SECONDARY_MODEL: 'gemini-4-carbon',
+  });
+  assert.equal(paidSecondaryRejected.secondaryModel, null);
+  assert.equal(paidSecondaryRejected.secondaryModelRejectedReason, 'UNAPPROVED_OR_PAID_SECONDARY_MODEL');
+
+  const sameSecondaryRejected = resolveGeminiConfig({
+    GEMINI_API_KEY: 'AIzaTestOverrideCfgKey123456',
+    GEMINI_SECONDARY_MODEL: 'gemini-3.1-flash-lite',
+  });
+  assert.equal(sameSecondaryRejected.secondaryModel, null);
+  assert.equal(sameSecondaryRejected.secondaryModelRejectedReason, 'SAME_AS_PRIMARY_MODEL');
+
+  // 3. Model-specific thinking configuration
+  assert.equal(resolveThinkingLevelForModel('gemini-3.1-flash-lite'), ThinkingLevel.MINIMAL);
+  assert.equal(resolveThinkingLevelForModel('gemini-3.8-flash'), ThinkingLevel.LOW);
+  assert.equal(resolveThinkingLevelForModel('gemini-4-hydrogen'), ThinkingLevel.LOW);
+  assert.equal(resolveThinkingLevelForModel('gemini-2.5-flash'), null);
+
+  // 4. Successful generation and usage capture on default model
+  const capturedThinkingLevels: Array<ThinkingLevel | null> = [];
+  const capturedModels: string[] = [];
+  const monitoringStore = new AiMonitoringStore();
+
+  const app = express();
+  app.use(express.json());
+  app.use(
+    '/api/assistant',
+    createAssistantRouter({
+      authMiddleware: createInjectedAuthMiddleware(),
+      getDb: () => createMockFirestoreDb(makeVerifiedFirestoreFixtures()),
+      monitoringStore,
+      env: { GEMINI_API_KEY: 'AIzaTestDefaultSuccessKey123456' },
+      generateFn: async ({ model, thinkingLevel }) => {
+        capturedModels.push(model);
+        capturedThinkingLevels.push(thinkingLevel);
+        return {
+          text: 'Polycystic ovary syndrome (PCOS) involves hormonal imbalance and irregular menstrual cycles (https://www.nhs.uk/conditions/polycystic-ovary-syndrome-pcos/). Please consult a qualified clinician.',
+          candidates: [{ finishReason: 'STOP' }],
+          usageMetadata: {
+            promptTokenCount: 140,
+            candidatesTokenCount: 28,
+            totalTokenCount: 168,
+          },
+        } as unknown as GenerateContentResponse;
+      },
+    })
+  );
+
+  await withServer(app, async (baseUrl) => {
+    const res = await fetch(`${baseUrl}/api/assistant/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer tok' },
+      body: JSON.stringify({
+        topic: 'PCOS Education',
+        message: 'What is PCOS?',
+        requestId: 'req_p24_default_ok',
+      }),
+    });
+    assert.equal(res.status, 200);
+    const body = (await res.json()) as AssistantChatResponse;
+    assert.equal(body.responseType, 'gemini_grounded');
+    assert.equal(body.model, 'gemini-3.1-flash-lite');
+    assert.equal(body.finishReason, 'STOP');
+    assert.equal(body.tokenUsage.inputTokens, 140);
+    assert.equal(body.tokenUsage.outputTokens, 28);
+    assert.equal(body.tokenUsage.thoughtsTokens, null);
+    assert.equal(body.tokenUsage.totalTokens, 168);
+    assert.deepEqual(capturedModels, ['gemini-3.1-flash-lite']);
+    assert.deepEqual(capturedThinkingLevels, [ThinkingLevel.MINIMAL]);
+    assert.equal(body.providerDiagnostics?.attemptCount, 1);
+    assert.equal(body.providerDiagnostics?.secondaryModelAttempted, false);
+    assert.equal(body.providerDiagnostics?.finalModel, 'gemini-3.1-flash-lite');
+
+    const dash = monitoringStore.buildDashboardForUser('auth-user-1');
+    assert.equal(dash.recentEvents[0]?.modelId, 'gemini-3.1-flash-lite');
+    assert.equal(dash.recentEvents[0]?.inputTokens, 140);
+    assert.equal(dash.recentEvents[0]?.thinkingTokens, null);
+  });
+});
+
+test('Prompt 24 Part B: bounded secondary fallback runs once on unsupported model only, skips non-retryable errors, and preserves monitoring accuracy', async () => {
+  // 5 & 6. Bounded secondary model fallback triggers ONCE on GEMINI_UNSUPPORTED_MODEL only
+  const attempts: Array<{ model: string; thinkingLevel: ThinkingLevel | null }> = [];
+  const monitoringStore = new AiMonitoringStore();
+
+  const appFallbackSuccess = express();
+  appFallbackSuccess.use(express.json());
+  appFallbackSuccess.use(
+    '/api/assistant',
+    createAssistantRouter({
+      authMiddleware: createInjectedAuthMiddleware(),
+      getDb: () => createMockFirestoreDb(makeVerifiedFirestoreFixtures()),
+      monitoringStore,
+      env: {
+        GEMINI_API_KEY: 'AIzaTestSecretKeyShouldNotAppear123',
+        GEMINI_MODEL: 'gemini-4-hydrogen',
+        GEMINI_SECONDARY_MODEL: 'gemini-3.1-flash-lite',
+      },
+      generateFn: async ({ model, thinkingLevel }) => {
+        attempts.push({ model, thinkingLevel });
+        if (model === 'gemini-4-hydrogen') {
+          const err = new Error(
+            'models/gemini-4-hydrogen is not found for API version v1beta key=AIzaTestSecretKeyShouldNotAppear123'
+          ) as Error & { status: number; code: string };
+          err.status = 404;
+          err.code = 'NOT_FOUND';
+          throw err;
+        }
+        return {
+          text: 'PCOS is a hormonal condition affecting ovarian function (https://www.nhs.uk/conditions/polycystic-ovary-syndrome-pcos/). Consult a qualified clinician for assessment.',
+          candidates: [{ finishReason: 'STOP' }],
+          usageMetadata: {
+            promptTokenCount: 155,
+            candidatesTokenCount: 31,
+            totalTokenCount: 186,
+          },
+        } as unknown as GenerateContentResponse;
+      },
+    })
+  );
+
+  await withServer(appFallbackSuccess, async (baseUrl) => {
+    const res = await fetch(`${baseUrl}/api/assistant/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer tok' },
+      body: JSON.stringify({
+        topic: 'PCOS Education',
+        message: 'What is PCOS?',
+        requestId: 'req_p24_secondary_ok',
+      }),
+    });
+    assert.equal(res.status, 200);
+    const body = (await res.json()) as AssistantChatResponse;
+    assert.equal(body.responseType, 'gemini_grounded');
+    assert.equal(body.model, 'gemini-3.1-flash-lite');
+    assert.deepEqual(attempts, [
+      { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.LOW },
+      { model: 'gemini-3.1-flash-lite', thinkingLevel: ThinkingLevel.MINIMAL },
+    ]);
+    assert.equal(body.providerDiagnostics?.attemptedModel, 'gemini-4-hydrogen');
+    assert.equal(body.providerDiagnostics?.finalModel, 'gemini-3.1-flash-lite');
+    assert.equal(body.providerDiagnostics?.secondaryModelAttempted, true);
+    assert.equal(body.providerDiagnostics?.attemptCount, 2);
+    assert.equal(body.providerDiagnostics?.providerErrorCode, 'NOT_FOUND');
+    assert.equal(JSON.stringify(body).includes('AIzaTestSecretKeyShouldNotAppear123'), false);
+
+    // 10. Monitoring preserves final winning model & aggregated usage without inventing missing fields
+    const dash = monitoringStore.buildDashboardForUser('auth-user-1');
+    const ev = dash.recentEvents[0];
+    assert.equal(ev?.modelId, 'gemini-3.1-flash-lite');
+    assert.equal(ev?.responseMechanism, 'gemini_grounded');
+    assert.equal(ev?.inputTokens, 155);
+    assert.equal(ev?.outputTokens, 31);
+    assert.equal(ev?.thinkingTokens, null);
+    assert.equal(ev?.providerDiagnostics?.secondaryModelAttempted, true);
+    assert.ok((ev?.evaluation.evaluation_notes ?? '').includes('secondary=true'));
+  });
+
+  // 7. Never retry rate limits, auth errors, timeouts, safety blocks, or truncated outputs even when secondary is configured
+  const nonRetryableCases: Array<{
+    name: string;
+    expectedReason: AssistantChatResponse['fallbackReason'];
+    expectedStatus: number | null;
+    fn: () => Promise<GenerateContentResponse>;
+  }> = [
+    {
+      name: 'rate_limit',
+      expectedReason: 'GEMINI_RATE_LIMIT',
+      expectedStatus: 429,
+      fn: async () => {
+        const err = new Error('429 RESOURCE_EXHAUSTED') as Error & { status: number };
+        err.status = 429;
+        throw err;
+      },
+    },
+    {
+      name: 'auth_error',
+      expectedReason: 'GEMINI_INVALID_CREDENTIALS',
+      expectedStatus: 403,
+      fn: async () => {
+        const err = new Error('PERMISSION_DENIED AIzaSecretDoNotLeak') as Error & { status: number };
+        err.status = 403;
+        throw err;
+      },
+    },
+    {
+      name: 'timeout',
+      expectedReason: 'GEMINI_TIMEOUT',
+      expectedStatus: 504,
+      fn: async () => {
+        throw new Error('GEMINI_TIMEOUT');
+      },
+    },
+    {
+      name: 'safety_block',
+      expectedReason: 'GEMINI_SAFETY_BLOCKED',
+      expectedStatus: null,
+      fn: async () =>
+        ({
+          text: '',
+          candidates: [{ finishReason: 'SAFETY' }],
+        }) as unknown as GenerateContentResponse,
+    },
+    {
+      name: 'truncated',
+      expectedReason: 'GEMINI_RESPONSE_TRUNCATED',
+      expectedStatus: null,
+      fn: async () =>
+        ({
+          text: 'PCOS involves',
+          candidates: [{ finishReason: 'MAX_TOKENS' }],
+          usageMetadata: { promptTokenCount: 120, candidatesTokenCount: 10, totalTokenCount: 130 },
+        }) as unknown as GenerateContentResponse,
+    },
+  ];
+
+  for (const tc of nonRetryableCases) {
+    let callCount = 0;
+    const res = await generateGroundedGeminiReply(
+      {
+        sanitizedMessage: 'What is PCOS?',
+        topic: 'PCOS Education',
+        detectedCountry: null,
+        medicalQuestion: true,
+        sanitizedHistory: [],
+        verifiedContextBlock: '[VERIFIED_RESOURCE_DATA]\nNHS PCOS\n[/VERIFIED_RESOURCE_DATA]',
+        insufficientVerifiedContext: false,
+      },
+      {
+        env: {
+          GEMINI_API_KEY: 'AIzaSecretDoNotLeak',
+          GEMINI_MODEL: 'gemini-3.1-flash-lite',
+          GEMINI_SECONDARY_MODEL: 'gemini-3.8-flash',
+        },
+        generateFn: async () => {
+          callCount += 1;
+          return tc.fn();
+        },
+      }
+    );
+    assert.equal(callCount, 1, `Expected zero retry for ${tc.name}`);
+    assert.equal(res.ok, false);
+    if (!res.ok) {
+      assert.equal(res.reason, tc.expectedReason);
+      assert.equal(res.diagnostics.secondaryModelAttempted, false);
+      assert.equal(res.diagnostics.attemptCount, 1);
+      assert.equal(res.diagnostics.httpStatus, tc.expectedStatus);
+      assert.equal(JSON.stringify(res.diagnostics).includes('AIzaSecretDoNotLeak'), false);
+    }
+  }
+
+  // 8 & 9. If both primary and secondary return 404, cap at 2 attempts, record sanitized diagnostics, and return verified-resource fallback
+  let doubleFailCount = 0;
+  const doubleFailStore = new AiMonitoringStore();
+  const appDoubleFail = express();
+  appDoubleFail.use(express.json());
+  appDoubleFail.use(
+    '/api/assistant',
+    createAssistantRouter({
+      authMiddleware: createInjectedAuthMiddleware(),
+      getDb: () => createMockFirestoreDb(makeVerifiedFirestoreFixtures()),
+      monitoringStore: doubleFailStore,
+      env: {
+        GEMINI_API_KEY: 'AIzaSecretDoubleFail123',
+        GEMINI_MODEL: 'gemini-4-hydrogen',
+        GEMINI_SECONDARY_MODEL: 'gemini-3.8-flash',
+      },
+      generateFn: async ({ model }) => {
+        doubleFailCount += 1;
+        const err = new Error(`Model ${model} unavailable`) as Error & { status: number; code: string };
+        err.status = 404;
+        err.code = 'NOT_FOUND';
+        throw err;
+      },
+    })
+  );
+
+  await withServer(appDoubleFail, async (baseUrl) => {
+    const res = await fetch(`${baseUrl}/api/assistant/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer tok' },
+      body: JSON.stringify({
+        topic: 'PCOS Education',
+        message: 'What is PCOS?',
+        requestId: 'req_p24_double_404',
+      }),
+    });
+    assert.equal(res.status, 200);
+    assert.equal(doubleFailCount, 2);
+    const body = (await res.json()) as AssistantChatResponse;
+    assert.equal(body.responseType, 'deterministic_fallback');
+    assert.equal(body.fallbackUsed, true);
+    assert.equal(body.fallbackReason, 'GEMINI_UNSUPPORTED_MODEL');
+    assert.equal(body.safetyNotice.medicalDisclaimerApplied, true);
+    assert.equal(body.citations.length, 1);
+    assert.equal(body.providerDiagnostics?.attemptedModel, 'gemini-4-hydrogen');
+    assert.equal(body.providerDiagnostics?.finalModel, 'gemini-3.8-flash');
+    assert.equal(body.providerDiagnostics?.httpStatus, 404);
+    assert.equal(body.providerDiagnostics?.providerErrorCode, 'NOT_FOUND');
+    assert.equal(body.providerDiagnostics?.secondaryModelAttempted, true);
+    assert.equal(body.providerDiagnostics?.attemptCount, 2);
+    assert.equal(JSON.stringify(body).includes('AIzaSecretDoubleFail123'), false);
+
+    const dash = doubleFailStore.buildDashboardForUser('auth-user-1');
+    const ev = dash.recentEvents[0];
+    assert.equal(ev?.sanitizedErrorCategory, 'GEMINI_UNSUPPORTED_MODEL');
+    assert.equal(ev?.modelId, 'gemini-3.8-flash');
+    assert.equal(ev?.inputTokens, null);
+    assert.ok((ev?.evaluation.evaluation_notes ?? '').includes('http=404'));
+    assert.ok((ev?.evaluation.evaluation_notes ?? '').includes('code=NOT_FOUND'));
+  });
+});
+

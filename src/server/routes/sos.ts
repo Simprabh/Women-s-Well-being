@@ -1,11 +1,13 @@
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
 import {
   requireSupabaseAuth,
   type AuthenticatedRequest,
 } from '../middleware/requireAuth.js';
 import type { CoarseAreaLabel, SosEventStatus } from '../../types/safestride.js';
 
-const router = Router();
+export interface SosRouterOptions {
+  authMiddleware?: RequestHandler;
+}
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -120,13 +122,17 @@ function isRpcMissingError(error: { code?: string; message?: string }): boolean 
   );
 }
 
-router.use(requireSupabaseAuth);
+export function createSosRouter(options: SosRouterOptions = {}) {
+  const router = Router();
+  const authMiddleware = options.authMiddleware ?? requireSupabaseAuth;
 
-/**
- * GET /api/sos/events
- * Retrieves the authenticated user's SOS events and simulated notifications under RLS.
- */
-router.get('/events', async (req: AuthenticatedRequest, res) => {
+  router.use(authMiddleware);
+
+  /**
+   * GET /api/sos/events
+   * Retrieves the authenticated user's SOS events and simulated notifications under RLS.
+   */
+  router.get('/events', async (req: AuthenticatedRequest, res) => {
   const auth = req.auth;
   if (!auth) {
     res.status(401).json({ error: 'Authentication required.' });
@@ -329,117 +335,118 @@ router.post('/trigger', async (req: AuthenticatedRequest, res) => {
   }
 });
 
-/**
- * PATCH /api/sos/events/:id
- * Transitions an active SOS event to 'resolved' or 'cancelled' with resolved_at timestamp.
- * Never mutates sos_notifications (UPDATE is prohibited by RLS & grants).
- */
-router.patch('/events/:id', async (req: AuthenticatedRequest, res) => {
-  const auth = req.auth;
-  if (!auth) {
-    res.status(401).json({ error: 'Authentication required.' });
-    return;
-  }
+  /**
+   * PATCH /api/sos/events/:id
+   * Transitions an active SOS event to 'resolved' or 'cancelled' atomically via
+   * the hardened fn_transition_demo_sos_status PostgreSQL RPC.
+   * Direct table UPDATE/DELETE on sos_events is revoked by migration 004.
+   */
+  router.patch('/events/:id', async (req: AuthenticatedRequest, res) => {
+    const auth = req.auth;
+    if (!auth) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
 
-  const eventId = req.params.id;
-  if (!UUID_REGEX.test(eventId)) {
-    res.status(400).json({ error: 'Invalid SOS event identifier.' });
-    return;
-  }
+    const eventId = req.params.id;
+    if (!UUID_REGEX.test(eventId)) {
+      res.status(400).json({ error: 'Invalid SOS event identifier.' });
+      return;
+    }
 
-  const body = req.body as Record<string, unknown> | undefined;
-  if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    res.status(400).json({ error: 'Invalid request payload.' });
-    return;
-  }
+    const body = req.body as Record<string, unknown> | undefined;
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      res.status(400).json({ error: 'Invalid request payload.' });
+      return;
+    }
 
-  const forbidden = [
-    'id',
-    'user_id',
-    'is_demo_mode',
-    'triggered_at',
-    'resolved_at',
-    'coarse_area_label',
-  ];
-  for (const field of forbidden) {
-    if (Object.prototype.hasOwnProperty.call(body, field)) {
-      res.status(403).json({
-        error: `Field "${field}" cannot be supplied or modified directly by the client.`,
+    const forbidden = [
+      'id',
+      'user_id',
+      'is_demo_mode',
+      'triggered_at',
+      'resolved_at',
+      'coarse_area_label',
+    ];
+    for (const field of forbidden) {
+      if (Object.prototype.hasOwnProperty.call(body, field)) {
+        res.status(403).json({
+          error: `Field "${field}" cannot be supplied or modified directly by the client.`,
+        });
+        return;
+      }
+    }
+
+    const nextStatus = body.status;
+    if (nextStatus !== 'resolved' && nextStatus !== 'cancelled') {
+      res.status(400).json({
+        error: 'SOS status can only be updated to "resolved" or "cancelled".',
       });
       return;
     }
-  }
 
-  const nextStatus = body.status;
-  if (nextStatus !== 'resolved' && nextStatus !== 'cancelled') {
-    res.status(400).json({
-      error: 'SOS status can only be updated to "resolved" or "cancelled".',
-    });
-    return;
-  }
+    const { data: rpcData, error: rpcError } = await auth.supabase.rpc(
+      'fn_transition_demo_sos_status',
+      {
+        p_sos_event_id: eventId,
+        p_next_status: nextStatus,
+      }
+    );
 
-  const { data: existing, error: fetchError } = await auth.supabase
-    .from('sos_events')
-    .select(SOS_EVENT_COLUMNS)
-    .eq('id', eventId)
-    .eq('user_id', auth.user.id)
-    .maybeSingle();
+    if (rpcError) {
+      if (isRpcMissingError(rpcError)) {
+        res.status(503).json({
+          error:
+            'Hardened SOS status transitions require migration 004 (fn_transition_demo_sos_status), which has not been installed yet.',
+          code: 'SOS_HARDENING_MIGRATION_NOT_INSTALLED',
+        });
+        return;
+      }
 
-  if (fetchError) {
-    res.status(500).json({ error: 'Unable to look up SOS event.' });
-    return;
-  }
+      if (
+        rpcError.code === '23514' ||
+        (rpcError.message || '').includes('INVALID_STATUS_TRANSITION')
+      ) {
+        res.status(409).json({
+          error: 'Invalid status transition: SOS event is already closed or cannot transition to that state.',
+          code: 'INVALID_STATUS_TRANSITION',
+        });
+        return;
+      }
 
-  if (!existing) {
-    res.status(404).json({
-      error: 'SOS event not found or you do not have access to modify it.',
-    });
-    return;
-  }
+      if (rpcError.code === '42501') {
+        res.status(403).json({
+          error: 'You do not have permission to update this Demonstration SOS event.',
+          code: 'SOS_PERMISSION_DENIED',
+        });
+        return;
+      }
 
-  if (existing.status !== 'active') {
-    res.status(409).json({
-      error: `Invalid status transition: SOS event is already ${existing.status}.`,
-      code: 'INVALID_STATUS_TRANSITION',
-    });
-    return;
-  }
+      res.status(500).json({ error: 'Unable to update SOS event status.' });
+      return;
+    }
 
-  // Ensure resolved_at >= triggered_at even if clock skew exists between API and DB
-  const triggeredMs = new Date(existing.triggered_at).getTime();
-  const resolvedAtIso = new Date(Math.max(Date.now(), triggeredMs)).toISOString();
+    const updated = (Array.isArray(rpcData) ? rpcData[0] : rpcData) as
+      | RawEventRow
+      | undefined
+      | null;
 
-  const { data: updated, error: updateError } = await auth.supabase
-    .from('sos_events')
-    .update({
-      status: nextStatus,
-      resolved_at: resolvedAtIso,
-    })
-    .eq('id', eventId)
-    .eq('user_id', auth.user.id)
-    .eq('status', 'active')
-    .select(SOS_EVENT_COLUMNS)
-    .maybeSingle();
+    if (!updated) {
+      res.status(404).json({
+        error: 'SOS event not found or you do not have access to modify it.',
+      });
+      return;
+    }
 
-  if (updateError) {
-    res.status(500).json({ error: 'Unable to update SOS event status.' });
-    return;
-  }
+    try {
+      const [enriched] = await attachNotificationsToEvents(req, [updated]);
+      res.json({ event: enriched });
+    } catch {
+      res.json({ event: { ...updated, notifications: [] } });
+    }
+  });
 
-  if (!updated) {
-    res.status(409).json({
-      error: 'SOS event status was already updated.',
-      code: 'INVALID_STATUS_TRANSITION',
-    });
-    return;
-  }
+  return router;
+}
 
-  try {
-    const [enriched] = await attachNotificationsToEvents(req, [updated as RawEventRow]);
-    res.json({ event: enriched });
-  } catch {
-    res.json({ event: { ...(updated as RawEventRow), notifications: [] } });
-  }
-});
-
-export default router;
+export default createSosRouter();

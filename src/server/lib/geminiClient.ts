@@ -7,11 +7,13 @@ import type {
   AssistantConversationTurn,
   AssistantTokenUsage,
   AssistantTopic,
+  SanitizedProviderDiagnostics,
 } from '../../types/safestride.js';
 
-export const DEFAULT_GEMINI_MODEL = 'gemini-4-hydrogen';
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.1-flash-lite';
 export const DEFAULT_GEMINI_MAX_OUTPUT_TOKENS = 700;
 export const DEFAULT_GEMINI_TIMEOUT_MS = 15000;
+const MIN_SECONDARY_ATTEMPT_BUDGET_MS = 250;
 
 const DEPRECATED_OR_UNSUPPORTED_MODELS = new Set([
   'gemini-1.5-flash',
@@ -20,6 +22,17 @@ const DEPRECATED_OR_UNSUPPORTED_MODELS = new Set([
   'gemini-2.0-flash',
   'gemini-2.0-pro',
   'gemini-2.0-flash-thinking',
+]);
+
+// Explicitly approved free-tier eligible models usable as an optional secondary fallback
+export const APPROVED_SECONDARY_FREE_TIER_MODELS = new Set([
+  'gemini-3.1-flash-lite',
+  'gemini-3.8-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-3.6-flash',
+  'gemini-3.7-flash',
+  'gemini-flash-latest',
+  'gemini-flash-lite-latest',
 ]);
 
 const PLACEHOLDER_API_KEY_MARKERS = [
@@ -42,8 +55,24 @@ export interface ResolvedGeminiConfig {
   apiKey: string | null;
   model: string;
   modelUnsupported: boolean;
+  secondaryModel: string | null;
+  secondaryModelRejectedReason: string | null;
   maxOutputTokens: number;
   timeoutMs: number;
+}
+
+export function resolveThinkingLevelForModel(model: string): ThinkingLevel | null {
+  const normalized = model.trim().replace(/^models\//, '').toLowerCase();
+  if (
+    normalized === 'gemini-3.1-flash-lite' ||
+    normalized.startsWith('gemini-3.1-flash-lite-')
+  ) {
+    return ThinkingLevel.MINIMAL;
+  }
+  if (normalized.startsWith('gemini-3') || normalized.startsWith('gemini-4')) {
+    return ThinkingLevel.LOW;
+  }
+  return null;
 }
 
 export function resolveGeminiConfig(
@@ -57,6 +86,24 @@ export function resolveGeminiConfig(
   const rawModel = env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
   const normalizedModel = rawModel.replace(/^models\//, '');
   const modelUnsupported = DEPRECATED_OR_UNSUPPORTED_MODELS.has(normalizedModel);
+
+  // Secondary model fallback is disabled by default unless explicitly configured with an approved free-tier model
+  const rawSecondary = env.GEMINI_SECONDARY_MODEL?.trim() ?? '';
+  const normalizedSecondary = rawSecondary ? rawSecondary.replace(/^models\//, '') : '';
+  let secondaryModel: string | null = null;
+  let secondaryModelRejectedReason: string | null = null;
+
+  if (normalizedSecondary) {
+    if (normalizedSecondary === normalizedModel) {
+      secondaryModelRejectedReason = 'SAME_AS_PRIMARY_MODEL';
+    } else if (DEPRECATED_OR_UNSUPPORTED_MODELS.has(normalizedSecondary)) {
+      secondaryModelRejectedReason = 'DEPRECATED_SECONDARY_MODEL';
+    } else if (!APPROVED_SECONDARY_FREE_TIER_MODELS.has(normalizedSecondary)) {
+      secondaryModelRejectedReason = 'UNAPPROVED_OR_PAID_SECONDARY_MODEL';
+    } else {
+      secondaryModel = normalizedSecondary;
+    }
+  }
 
   const parsedTokens = Number(env.GEMINI_MAX_OUTPUT_TOKENS);
   const maxOutputTokens =
@@ -75,6 +122,8 @@ export function resolveGeminiConfig(
     apiKey: isPlaceholder ? null : rawKey,
     model: normalizedModel,
     modelUnsupported,
+    secondaryModel,
+    secondaryModelRejectedReason,
     maxOutputTokens,
     timeoutMs,
   };
@@ -110,6 +159,7 @@ export type GeminiGenerationResult =
       finishReason: string | null;
       tokenUsage: AssistantTokenUsage;
       latencyMs: number;
+      diagnostics: SanitizedProviderDiagnostics;
     }
   | {
       ok: false;
@@ -119,6 +169,7 @@ export type GeminiGenerationResult =
       finishReason: string | null;
       tokenUsage: AssistantTokenUsage;
       latencyMs: number;
+      diagnostics: SanitizedProviderDiagnostics;
     };
 
 export type GeminiGenerateFn = (params: {
@@ -127,6 +178,7 @@ export type GeminiGenerateFn = (params: {
   systemInstruction: string;
   maxOutputTokens: number;
   supportsThinkingConfig: boolean;
+  thinkingLevel: ThinkingLevel | null;
 }) => Promise<GenerateContentResponse>;
 
 const SYSTEM_INSTRUCTION = [
@@ -209,8 +261,25 @@ export function extractTokenUsage(
   };
 }
 
-function isGemini3Or4Model(model: string): boolean {
-  return model.startsWith('gemini-3') || model.startsWith('gemini-4');
+function sumNullableTokens(a: number | null | undefined, b: number | null | undefined): number | null {
+  const aValid = typeof a === 'number' && Number.isFinite(a);
+  const bValid = typeof b === 'number' && Number.isFinite(b);
+  if (!aValid && !bValid) return null;
+  return (aValid ? (a as number) : 0) + (bValid ? (b as number) : 0);
+}
+
+export function combineAttemptTokenUsage(
+  first: AssistantTokenUsage,
+  second: AssistantTokenUsage
+): AssistantTokenUsage {
+  return {
+    inputTokens: sumNullableTokens(first.inputTokens, second.inputTokens),
+    cachedInputTokens: sumNullableTokens(first.cachedInputTokens, second.cachedInputTokens),
+    outputTokens: sumNullableTokens(first.outputTokens, second.outputTokens),
+    thoughtsTokens: sumNullableTokens(first.thoughtsTokens, second.thoughtsTokens),
+    totalTokens: sumNullableTokens(first.totalTokens, second.totalTokens),
+    estimated: false,
+  };
 }
 
 const SAFETY_BLOCK_FINISH_REASONS = new Set([
@@ -301,6 +370,93 @@ export function detectTruncatedGeminiResponse(params: {
   return { truncated: false, reason: null };
 }
 
+const SAFE_PROVIDER_ERROR_CODES = new Set([
+  'NOT_FOUND',
+  'RESOURCE_EXHAUSTED',
+  'PERMISSION_DENIED',
+  'UNAUTHENTICATED',
+  'API_KEY_INVALID',
+  'INVALID_ARGUMENT',
+  'FAILED_PRECONDITION',
+  'DEADLINE_EXCEEDED',
+  'UNAVAILABLE',
+  'ABORTED',
+  'INTERNAL',
+  'GEMINI_TIMEOUT',
+  'DEPRECATED_MODEL',
+  'MODEL_NOT_FOUND',
+]);
+
+export function extractSanitizedProviderErrorDetails(err: unknown): {
+  httpStatus: number | null;
+  providerErrorCode: string | null;
+} {
+  if (err instanceof Error && err.message === 'GEMINI_TIMEOUT') {
+    return { httpStatus: 504, providerErrorCode: 'DEADLINE_EXCEEDED' };
+  }
+
+  const errObj = (err && typeof err === 'object' ? err : {}) as {
+    status?: unknown;
+    statusCode?: unknown;
+    code?: unknown;
+    error?: { status?: unknown; code?: unknown; statusCode?: unknown };
+    message?: unknown;
+  };
+
+  const rawStatus =
+    typeof errObj.status === 'number'
+      ? errObj.status
+      : typeof errObj.statusCode === 'number'
+        ? errObj.statusCode
+        : typeof errObj.error?.code === 'number'
+          ? errObj.error.code
+          : null;
+  const httpStatus =
+    rawStatus !== null && Number.isInteger(rawStatus) && rawStatus >= 100 && rawStatus <= 599
+      ? rawStatus
+      : null;
+
+  const rawCodeCandidates = [
+    errObj.code,
+    errObj.error?.status,
+  ];
+  let providerErrorCode: string | null = null;
+  for (const candidate of rawCodeCandidates) {
+    if (typeof candidate === 'string') {
+      const normalized = candidate.trim().toUpperCase();
+      if (SAFE_PROVIDER_ERROR_CODES.has(normalized)) {
+        providerErrorCode = normalized;
+        break;
+      }
+    }
+  }
+
+  if (!providerErrorCode) {
+    const msg =
+      err instanceof Error
+        ? err.message
+        : typeof errObj.message === 'string'
+          ? errObj.message
+          : '';
+    for (const knownCode of SAFE_PROVIDER_ERROR_CODES) {
+      if (new RegExp(`\\b${knownCode}\\b`).test(msg)) {
+        providerErrorCode = knownCode;
+        break;
+      }
+    }
+    if (!providerErrorCode) {
+      if (httpStatus === 404) providerErrorCode = 'NOT_FOUND';
+      else if (httpStatus === 429) providerErrorCode = 'RESOURCE_EXHAUSTED';
+      else if (httpStatus === 401) providerErrorCode = 'UNAUTHENTICATED';
+      else if (httpStatus === 403) providerErrorCode = 'PERMISSION_DENIED';
+      else if (httpStatus === 400) providerErrorCode = 'INVALID_ARGUMENT';
+      else if (httpStatus === 503) providerErrorCode = 'UNAVAILABLE';
+    }
+  }
+
+  return { httpStatus, providerErrorCode };
+}
+
 export function classifyGeminiError(err: unknown): GeminiFailureReason {
   if (err instanceof Error && err.message === 'GEMINI_TIMEOUT') {
     return 'GEMINI_TIMEOUT';
@@ -373,7 +529,7 @@ export function createDefaultGeminiGenerateFn(apiKey: string): GeminiGenerateFn 
     contents,
     systemInstruction,
     maxOutputTokens,
-    supportsThinkingConfig,
+    thinkingLevel,
   }) => {
     return ai.models.generateContent({
       model,
@@ -381,12 +537,155 @@ export function createDefaultGeminiGenerateFn(apiKey: string): GeminiGenerateFn 
       config: {
         systemInstruction,
         maxOutputTokens,
-        ...(supportsThinkingConfig
-          ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
-          : {}),
+        ...(thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {}),
       },
     });
   };
+}
+
+interface SingleAttemptOutcome {
+  ok: boolean;
+  text: string;
+  reason: GeminiFailureReason | null;
+  geminiInvoked: boolean;
+  finishReason: string | null;
+  tokenUsage: AssistantTokenUsage;
+  httpStatus: number | null;
+  providerErrorCode: string | null;
+}
+
+async function executeSingleGeminiAttempt(params: {
+  model: string;
+  prompt: string;
+  maxOutputTokens: number;
+  remainingTimeoutMs: number;
+  runGenerate: GeminiGenerateFn;
+}): Promise<SingleAttemptOutcome> {
+  const { model, prompt, maxOutputTokens, remainingTimeoutMs, runGenerate } = params;
+  const thinkingLevel = resolveThinkingLevelForModel(model);
+  let timeoutHandle: NodeJS.Timeout | undefined;
+
+  try {
+    const timeoutPromise = new Promise<never>((_resolve, reject) => {
+      timeoutHandle = setTimeout(() => {
+        reject(new Error('GEMINI_TIMEOUT'));
+      }, remainingTimeoutMs);
+    });
+
+    const response = await Promise.race([
+      runGenerate({
+        model,
+        contents: prompt,
+        systemInstruction: SYSTEM_INSTRUCTION,
+        maxOutputTokens,
+        supportsThinkingConfig: thinkingLevel !== null,
+        thinkingLevel,
+      }),
+      timeoutPromise,
+    ]);
+
+    const tokenUsage = extractTokenUsage(response);
+    const finishReason = extractFinishReason(response);
+
+    if (isSafetyBlockedResponse(response)) {
+      return {
+        ok: false,
+        text: '',
+        reason: 'GEMINI_SAFETY_BLOCKED',
+        geminiInvoked: true,
+        finishReason,
+        tokenUsage,
+        httpStatus: null,
+        providerErrorCode: 'SAFETY_BLOCKED',
+      };
+    }
+
+    const rawText = typeof response?.text === 'string' ? response.text.trim() : '';
+
+    if (!rawText) {
+      return {
+        ok: false,
+        text: '',
+        reason: finishReason === 'MAX_TOKENS' ? 'GEMINI_RESPONSE_TRUNCATED' : 'EMPTY_RESPONSE',
+        geminiInvoked: true,
+        finishReason,
+        tokenUsage,
+        httpStatus: null,
+        providerErrorCode: finishReason === 'MAX_TOKENS' ? 'MAX_TOKENS' : 'EMPTY_RESPONSE',
+      };
+    }
+
+    const truncationCheck = detectTruncatedGeminiResponse({
+      rawText,
+      finishReason,
+      tokenUsage,
+      maxOutputTokens,
+    });
+
+    if (truncationCheck.truncated) {
+      return {
+        ok: false,
+        text: '',
+        reason: 'GEMINI_RESPONSE_TRUNCATED',
+        geminiInvoked: true,
+        finishReason: finishReason ?? 'MAX_TOKENS',
+        tokenUsage,
+        httpStatus: null,
+        providerErrorCode: 'RESPONSE_TRUNCATED',
+      };
+    }
+
+    return {
+      ok: true,
+      text: rawText,
+      reason: null,
+      geminiInvoked: true,
+      finishReason,
+      tokenUsage,
+      httpStatus: 200,
+      providerErrorCode: null,
+    };
+  } catch (err) {
+    const reason = classifyGeminiError(err);
+    const { httpStatus, providerErrorCode } = extractSanitizedProviderErrorDetails(err);
+    return {
+      ok: false,
+      text: '',
+      reason,
+      geminiInvoked: true,
+      finishReason: null,
+      tokenUsage: { ...NULL_TOKEN_USAGE },
+      httpStatus,
+      providerErrorCode,
+    };
+  } finally {
+    if (timeoutHandle) {
+      clearTimeout(timeoutHandle);
+    }
+  }
+}
+
+function logSanitizedProviderDiagnostic(
+  diagnostics: SanitizedProviderDiagnostics,
+  latencyMs: number
+): void {
+  if (process.env.NODE_ENV === 'test' || Boolean(process.env.NODE_TEST_CONTEXT)) {
+    return;
+  }
+  console.warn(
+    '[SafeStride Gemini Diagnostic]',
+    JSON.stringify({
+      attemptedModel: diagnostics.attemptedModel,
+      finalModel: diagnostics.finalModel,
+      secondaryModelAttempted: diagnostics.secondaryModelAttempted,
+      secondaryModel: diagnostics.secondaryModel,
+      httpStatus: diagnostics.httpStatus,
+      providerErrorCode: diagnostics.providerErrorCode,
+      sanitizedErrorCategory: diagnostics.sanitizedErrorCategory,
+      attemptCount: diagnostics.attemptCount,
+      latencyMs,
+    })
+  );
 }
 
 export async function generateGroundedGeminiReply(
@@ -398,8 +697,21 @@ export async function generateGroundedGeminiReply(
 ): Promise<GeminiGenerationResult> {
   const startedAt = Date.now();
   const config = resolveGeminiConfig(options.env);
+  const deadlineMs = startedAt + config.timeoutMs;
 
   if (!config.configured && !options.generateFn) {
+    const diagnostics: SanitizedProviderDiagnostics = {
+      attemptedModel: null,
+      finalModel: null,
+      secondaryModelAttempted: false,
+      secondaryModel: config.secondaryModel,
+      httpStatus: null,
+      providerErrorCode: 'MISSING_CREDENTIALS',
+      sanitizedErrorCategory: 'GEMINI_MISSING_CREDENTIALS',
+      attemptCount: 0,
+    };
+    const latencyMs = Date.now() - startedAt;
+    logSanitizedProviderDiagnostic(diagnostics, latencyMs);
     return {
       ok: false,
       reason: 'GEMINI_MISSING_CREDENTIALS',
@@ -407,19 +719,8 @@ export async function generateGroundedGeminiReply(
       geminiInvoked: false,
       finishReason: null,
       tokenUsage: { ...NULL_TOKEN_USAGE },
-      latencyMs: Date.now() - startedAt,
-    };
-  }
-
-  if (config.modelUnsupported) {
-    return {
-      ok: false,
-      reason: 'GEMINI_UNSUPPORTED_MODEL',
-      model: config.model,
-      geminiInvoked: false,
-      finishReason: null,
-      tokenUsage: { ...NULL_TOKEN_USAGE },
-      latencyMs: Date.now() - startedAt,
+      latencyMs,
+      diagnostics,
     };
   }
 
@@ -427,97 +728,145 @@ export async function generateGroundedGeminiReply(
     options.generateFn ?? createDefaultGeminiGenerateFn(config.apiKey as string);
   const prompt = buildGroundedPrompt(input);
 
-  let timeoutHandle: NodeJS.Timeout | undefined;
-  try {
-    const timeoutPromise = new Promise<never>((_resolve, reject) => {
-      timeoutHandle = setTimeout(() => {
-        reject(new Error('GEMINI_TIMEOUT'));
-      }, config.timeoutMs);
-    });
-
-    const response = await Promise.race([
-      runGenerate({
-        model: config.model,
-        contents: prompt,
-        systemInstruction: SYSTEM_INSTRUCTION,
-        maxOutputTokens: config.maxOutputTokens,
-        supportsThinkingConfig: isGemini3Or4Model(config.model),
-      }),
-      timeoutPromise,
-    ]);
-
-    const latencyMs = Date.now() - startedAt;
-    const tokenUsage = extractTokenUsage(response);
-    const finishReason = extractFinishReason(response);
-
-    if (isSafetyBlockedResponse(response)) {
-      return {
-        ok: false,
-        reason: 'GEMINI_SAFETY_BLOCKED',
-        model: config.model,
-        geminiInvoked: true,
-        finishReason,
-        tokenUsage,
-        latencyMs,
-      };
-    }
-
-    const rawText = typeof response?.text === 'string' ? response.text.trim() : '';
-
-    if (!rawText) {
-      return {
-        ok: false,
-        reason: finishReason === 'MAX_TOKENS' ? 'GEMINI_RESPONSE_TRUNCATED' : 'EMPTY_RESPONSE',
-        model: config.model,
-        geminiInvoked: true,
-        finishReason,
-        tokenUsage,
-        latencyMs,
-      };
-    }
-
-    const truncationCheck = detectTruncatedGeminiResponse({
-      rawText,
-      finishReason,
-      tokenUsage,
-      maxOutputTokens: config.maxOutputTokens,
-    });
-
-    if (truncationCheck.truncated) {
-      return {
-        ok: false,
-        reason: 'GEMINI_RESPONSE_TRUNCATED',
-        model: config.model,
-        geminiInvoked: true,
-        finishReason: finishReason ?? 'MAX_TOKENS',
-        tokenUsage,
-        latencyMs,
-      };
-    }
-
-    return {
-      ok: true,
-      text: rawText,
-      model: config.model,
-      geminiInvoked: true,
-      finishReason,
-      tokenUsage,
-      latencyMs,
-    };
-  } catch (err) {
-    const latencyMs = Date.now() - startedAt;
-    return {
+  // Attempt 1 (primary configured model)
+  let firstAttempt: SingleAttemptOutcome;
+  if (config.modelUnsupported) {
+    firstAttempt = {
       ok: false,
-      reason: classifyGeminiError(err),
-      model: config.model,
-      geminiInvoked: true,
+      text: '',
+      reason: 'GEMINI_UNSUPPORTED_MODEL',
+      geminiInvoked: false,
       finishReason: null,
       tokenUsage: { ...NULL_TOKEN_USAGE },
-      latencyMs,
+      httpStatus: null,
+      providerErrorCode: 'DEPRECATED_MODEL',
     };
-  } finally {
-    if (timeoutHandle) {
-      clearTimeout(timeoutHandle);
-    }
+  } else {
+    firstAttempt = await executeSingleGeminiAttempt({
+      model: config.model,
+      prompt,
+      maxOutputTokens: config.maxOutputTokens,
+      remainingTimeoutMs: Math.max(50, deadlineMs - Date.now()),
+      runGenerate,
+    });
   }
+
+  if (firstAttempt.ok) {
+    const latencyMs = Date.now() - startedAt;
+    return {
+      ok: true,
+      text: firstAttempt.text,
+      model: config.model,
+      geminiInvoked: true,
+      finishReason: firstAttempt.finishReason,
+      tokenUsage: firstAttempt.tokenUsage,
+      latencyMs,
+      diagnostics: {
+        attemptedModel: config.model,
+        finalModel: config.model,
+        secondaryModelAttempted: false,
+        secondaryModel: config.secondaryModel,
+        httpStatus: 200,
+        providerErrorCode: null,
+        sanitizedErrorCategory: null,
+        attemptCount: 1,
+      },
+    };
+  }
+
+  // Bounded Attempt 2: ONLY if primary failed with GEMINI_UNSUPPORTED_MODEL AND an approved
+  // free-tier secondary model is explicitly configured AND timeout budget remains.
+  const remainingForSecondaryMs = deadlineMs - Date.now();
+  const shouldAttemptSecondary =
+    firstAttempt.reason === 'GEMINI_UNSUPPORTED_MODEL' &&
+    Boolean(config.secondaryModel) &&
+    remainingForSecondaryMs >= MIN_SECONDARY_ATTEMPT_BUDGET_MS;
+
+  if (!shouldAttemptSecondary || !config.secondaryModel) {
+    const latencyMs = Date.now() - startedAt;
+    const failureReason = firstAttempt.reason ?? 'GEMINI_SERVICE_FAILURE';
+    const diagnostics: SanitizedProviderDiagnostics = {
+      attemptedModel: config.model,
+      finalModel: config.model,
+      secondaryModelAttempted: false,
+      secondaryModel: config.secondaryModel,
+      httpStatus: firstAttempt.httpStatus,
+      providerErrorCode: firstAttempt.providerErrorCode,
+      sanitizedErrorCategory: failureReason,
+      attemptCount: firstAttempt.geminiInvoked ? 1 : 0,
+    };
+    logSanitizedProviderDiagnostic(diagnostics, latencyMs);
+    return {
+      ok: false,
+      reason: failureReason,
+      model: config.model,
+      geminiInvoked: firstAttempt.geminiInvoked,
+      finishReason: firstAttempt.finishReason,
+      tokenUsage: firstAttempt.tokenUsage,
+      latencyMs,
+      diagnostics,
+    };
+  }
+
+  const secondaryModel = config.secondaryModel;
+  const secondAttempt = await executeSingleGeminiAttempt({
+    model: secondaryModel,
+    prompt,
+    maxOutputTokens: config.maxOutputTokens,
+    remainingTimeoutMs: Math.max(50, remainingForSecondaryMs),
+    runGenerate,
+  });
+
+  const combinedTokens = combineAttemptTokenUsage(
+    firstAttempt.tokenUsage,
+    secondAttempt.tokenUsage
+  );
+  const latencyMs = Date.now() - startedAt;
+
+  if (secondAttempt.ok) {
+    return {
+      ok: true,
+      text: secondAttempt.text,
+      model: secondaryModel,
+      geminiInvoked: true,
+      finishReason: secondAttempt.finishReason,
+      tokenUsage: combinedTokens,
+      latencyMs,
+      diagnostics: {
+        attemptedModel: config.model,
+        finalModel: secondaryModel,
+        secondaryModelAttempted: true,
+        secondaryModel,
+        httpStatus: 200,
+        providerErrorCode: firstAttempt.providerErrorCode,
+        sanitizedErrorCategory: null,
+        attemptCount: (firstAttempt.geminiInvoked ? 1 : 0) + 1,
+      },
+    };
+  }
+
+  const finalFailureReason = secondAttempt.reason ?? 'GEMINI_SERVICE_FAILURE';
+  const diagnostics: SanitizedProviderDiagnostics = {
+    attemptedModel: config.model,
+    finalModel: secondaryModel,
+    secondaryModelAttempted: true,
+    secondaryModel,
+    httpStatus: secondAttempt.httpStatus ?? firstAttempt.httpStatus,
+    providerErrorCode: secondAttempt.providerErrorCode ?? firstAttempt.providerErrorCode,
+    sanitizedErrorCategory: finalFailureReason,
+    attemptCount: (firstAttempt.geminiInvoked ? 1 : 0) + 1,
+  };
+  logSanitizedProviderDiagnostic(diagnostics, latencyMs);
+
+  return {
+    ok: false,
+    reason: finalFailureReason,
+    model: secondaryModel,
+    geminiInvoked: true,
+    finishReason: secondAttempt.finishReason,
+    tokenUsage: combinedTokens,
+    latencyMs,
+    diagnostics,
+  };
 }
+

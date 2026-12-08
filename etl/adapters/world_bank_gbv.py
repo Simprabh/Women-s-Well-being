@@ -97,14 +97,69 @@ UNAMBIGUOUS_EXPLICIT_UNIT_MAP = {
 }
 
 RATE_100K_EXPLICIT_RE = re.compile(
-    r"^(?:rate\s+)?per\s+100(?:,000|k)(?:\s+(?:female|male|women|men|adult|total)?\s*(?:population|women|men))?$",
+    r"^(?:rate\s+)?per\s+100(?:,000|k)"
+    r"(?:\s+(?:(?:women\s+and\s+men|men\s+and\s+women|girls\s+and\s+boys|both\s+sexes|all\s+sexes|female|male|women|men|girls|boys|adult|total|all)\s*)*"
+    r"(?:population|women|men|girls|boys|persons|people|residents|sexes)?"
+    r"(?:\s+(?:ages?|aged)\s*(?:\d{1,2}\s*-\s*\d{1,2}|\d{1,2}\s*\+))?)?$",
     re.IGNORECASE,
 )
 PERCENT_OF_DEMO_RE = re.compile(
-    r"^(?:%|percent(?:age)?)\s+of\s+(?:ever[- ]partnered\s+|currently[- ]partnered\s+)?(women|female|females|men|male|males|girls|boys|population|respondents)(.*)$",
+    r"^(?:%|percent(?:age)?)\s+of\s+"
+    r"(?:(?:ever[- ]partnered|currently[- ]partnered|ever[- ]married|never[- ]married|adolescent|total|all)\s+)*"
+    r"(women\s+and\s+men|men\s+and\s+women|girls\s+and\s+boys|boys\s+and\s+girls|females?\s+and\s+males?|males?\s+and\s+females?|both\s+sexes|all\s+sexes|women|female|females|men|male|males|girls|boys|population|respondents|adults|youth)"
+    r"(.*)$",
     re.IGNORECASE,
 )
-AGE_RANGE_RE = re.compile(r"\bages?\s*(\d{1,2}\s*-\s*\d{1,2}|\d{1,2}\+)\b", re.IGNORECASE)
+AGE_RANGE_RE = re.compile(
+    r"(?:\bages?|\baged)\s*(\d{1,2}\s*-\s*\d{1,2}|\d{1,2}\s*\+)(?=$|[\s,;)\].:])",
+    re.IGNORECASE,
+)
+AGE_PAREN_RE = re.compile(r"\(\s*(\d{1,2}\s*-\s*\d{1,2}|\d{1,2}\s*\+)\s*\)")
+AGE_YEARS_OLDER_RE = re.compile(
+    r"(?:\b(?:ages?|aged)\s+|\b)(\d{1,2})\s+years?\s+(?:of\s+age\s+)?(?:and\s+)?(?:older|over|above)(?=$|[\s,;)\].:])",
+    re.IGNORECASE,
+)
+AGE_PREFIX_OLDER_RE = re.compile(
+    r"\b(?:ages?|aged)\s*(\d{1,2})\s+(?:and\s+)?(?:older|over|above)(?=$|[\s,;)\].:])",
+    re.IGNORECASE,
+)
+
+# Subject-matter phrases where 'female' describes the practice/condition rather than target population sex
+SUBJECT_PHRASE_MASK_RE = re.compile(
+    r"\b(?:"
+    r"female\s+genital\s+mutilation(?:\s*/\s*cutting)?"
+    r"|female\s+genital\s+cutting"
+    r"|female\s+circumcision"
+    r")\b",
+    re.IGNORECASE,
+)
+PAIRED_BOTH_SEXES_RE = re.compile(
+    r"\b(?:"
+    r"both\s+sexes"
+    r"|women\s+and\s+men"
+    r"|men\s+and\s+women"
+    r"|girls\s+and\s+boys"
+    r"|boys\s+and\s+girls"
+    r"|females?\s+and\s+males?"
+    r"|males?\s+and\s+females?"
+    r")\b",
+    re.IGNORECASE,
+)
+ALL_SEXES_RE = re.compile(
+    r"\b(?:"
+    r"total\s+population"
+    r"|all\s+population"
+    r"|all\s+sexes"
+    r"|all\s+adults"
+    r"|all\s+respondents"
+    r")\b",
+    re.IGNORECASE,
+)
+FEMALE_CUE_RE = re.compile(r"\b(women|female|females|girls)\b", re.IGNORECASE)
+MALE_CUE_RE = re.compile(r"\b(men|male|males|boys)\b", re.IGNORECASE)
+PAREN_DENOM_RE = re.compile(r"\((%\s+of\s+[^)]+|per\s+100(?:,000|k)[^)]*)\)", re.IGNORECASE)
+
+UNSPECIFIED_DEMO_MARKERS = frozenset({"", "na", "n/a", "null", "none", "unspecified", "unknown"})
 
 RESTRICTIVE_LICENSE_KEYWORDS = (
     "all rights reserved",
@@ -115,38 +170,143 @@ RESTRICTIVE_LICENSE_KEYWORDS = (
 )
 
 
-def _extract_demographic_cues(text: str | None) -> tuple[str | None, str | None, str | None]:
+def _canonicalize_age_token(raw_token: str) -> str | None:
+    compact = re.sub(r"\s+", "", raw_token)
+    if "-" in compact:
+        left, right = compact.split("-", 1)
+        if left.isdigit() and right.isdigit():
+            a, b = int(left), int(right)
+            if 0 <= a < b <= 120:
+                return f"{a}-{b}"
+        return None
+    if compact.endswith("+") and compact[:-1].isdigit():
+        a = int(compact[:-1])
+        if 0 <= a <= 120:
+            return f"{a}+"
+    return None
+
+
+def _extract_age_from_text(cleaned: str) -> tuple[str | None, str | None]:
+    found: list[str] = []
+
+    def _add(val: str | None) -> None:
+        if val and val not in found:
+            found.append(val)
+
+    for m in AGE_RANGE_RE.finditer(cleaned):
+        _add(_canonicalize_age_token(m.group(1)))
+    for m in AGE_PAREN_RE.finditer(cleaned):
+        _add(_canonicalize_age_token(m.group(1)))
+    for m in AGE_YEARS_OLDER_RE.finditer(cleaned):
+        num = int(m.group(1))
+        if 0 <= num <= 120:
+            _add(f"{num}+")
+    for m in AGE_PREFIX_OLDER_RE.finditer(cleaned):
+        num = int(m.group(1))
+        if 0 <= num <= 120:
+            _add(f"{num}+")
+
+    if len(found) > 1:
+        return None, f"Ambiguous multiple age groups {found} in {cleaned!r}"
+    return (found[0] if found else None), None
+
+
+def _extract_sex_from_text(cleaned: str) -> tuple[str | None, str | None]:
+    masked = SUBJECT_PHRASE_MASK_RE.sub(" ", cleaned)
+    masked_norm = normalize_whitespace(masked)
+    if not masked_norm:
+        return None, None
+    lower = masked_norm.lower()
+
+    has_paired = bool(PAIRED_BOTH_SEXES_RE.search(lower))
+    without_paired = normalize_whitespace(PAIRED_BOTH_SEXES_RE.sub(" ", lower)) or ""
+    has_all = bool(ALL_SEXES_RE.search(without_paired))
+    has_female = bool(FEMALE_CUE_RE.search(without_paired))
+    has_male = bool(MALE_CUE_RE.search(without_paired))
+
+    active_claims = int(has_paired) + int(has_all) + int(has_female) + int(has_male)
+    if active_claims == 0:
+        return None, None
+    if active_claims > 1:
+        return None, f"Ambiguous or conflicting sex references in {cleaned!r}"
+    if has_paired:
+        return "Both sexes", None
+    if has_all:
+        return "All", None
+    if has_female:
+        return "Female", None
+    return "Male", None
+
+
+def _normalize_explicit_csv_sex(raw: str | None) -> tuple[str | None, str | None]:
+    cleaned = normalize_whitespace(raw)
+    if cleaned is None:
+        return None, None
+    low = cleaned.lower()
+    if low in UNSPECIFIED_DEMO_MARKERS:
+        return None, None
+    if low in {"female", "females", "f", "women", "girls"}:
+        return "Female", None
+    if low in {"male", "males", "m", "men", "boys"}:
+        return "Male", None
+    if low in {
+        "both sexes", "both", "women and men", "men and women",
+        "girls and boys", "boys and girls", "female and male", "male and female",
+    }:
+        return "Both sexes", None
+    if low in {"all", "all sexes", "total", "total population", "all population"}:
+        return "All", None
+    return None, f"Unrecognized CSV sex_scope {cleaned!r} requires human review"
+
+
+def _normalize_explicit_csv_age(raw: str | None) -> tuple[str | None, str | None]:
+    cleaned = normalize_whitespace(raw)
+    if cleaned is None:
+        return None, None
+    low = cleaned.lower()
+    if low in UNSPECIFIED_DEMO_MARKERS:
+        return None, None
+    canonical = _canonicalize_age_token(cleaned)
+    if canonical is not None:
+        return canonical, None
+    extracted, age_err = _extract_age_from_text(cleaned)
+    if age_err:
+        return None, age_err
+    if extracted is not None:
+        return extracted, None
+    return cleaned, None
+
+
+def _extract_demographic_cues(text: str | None) -> tuple[str | None, str | None, str | None, str | None]:
     """
-    Conservatively extract (sex_scope, age_group, population_denominator) from
-    explicit measurement-unit text or indicator names without guessing.
+    Conservatively extract (sex_scope, age_group, population_denominator, conflict_reason)
+    from explicit measurement-unit text or indicator names without guessing.
+    Masks subject-matter compounds (such as female genital mutilation) so topic names
+    never overwrite target-population sex, and flags conflicting sex/age cues for human review.
     """
     if not text:
-        return None, None, None
+        return None, None, None, None
 
     cleaned = normalize_whitespace(text) or ""
+    if not cleaned:
+        return None, None, None, None
     lower = cleaned.lower()
 
-    sex_scope: str | None = None
-    if re.search(r"\b(women|female|females|girls)\b", lower):
-        sex_scope = "Female"
-    elif re.search(r"\b(men|male|males|boys)\b", lower):
-        sex_scope = "Male"
-    elif re.search(r"\b(total population|all population|both sexes)\b", lower):
-        sex_scope = "Total"
-
-    age_group: str | None = None
-    age_match = AGE_RANGE_RE.search(cleaned)
-    if age_match:
-        age_group = re.sub(r"\s+", "", age_match.group(1))
+    sex_scope, sex_conflict = _extract_sex_from_text(cleaned)
+    age_group, age_conflict = _extract_age_from_text(cleaned)
 
     denominator: str | None = None
-    pct_match = PERCENT_OF_DEMO_RE.match(cleaned)
-    if pct_match:
+    if PERCENT_OF_DEMO_RE.match(cleaned) or RATE_100K_EXPLICIT_RE.match(cleaned):
         denominator = cleaned
     elif "100,000" in lower or "100k" in lower:
         denominator = cleaned
+    else:
+        paren_match = PAREN_DENOM_RE.search(cleaned)
+        if paren_match:
+            denominator = normalize_whitespace(paren_match.group(1))
 
-    return sex_scope, age_group, denominator
+    conflict = sex_conflict or age_conflict
+    return sex_scope, age_group, denominator, conflict
 
 
 def _infer_unambiguous_unit(
@@ -156,7 +316,7 @@ def _infer_unambiguous_unit(
     """
     Map measurement_unit strictly from explicit Metadata.csv units or unambiguous
     parenthetical/rate markers in indicator_name, while extracting preserved
-    demographic cues (sex_scope, age_group, population_denominator).
+    demographic cues (sex_scope, age_group, population_denominator, demographic_conflict).
     Detects conflicts between explicit unit and indicator_name markers.
     Returns (proposed_unit, conflict_reason, demographics_dict).
     """
@@ -181,12 +341,28 @@ def _infer_unambiguous_unit(
         elif "per 100,000" in lower_name or "per 100k" in lower_name:
             name_signal = "rate_per_100k"
 
-    unit_sex, unit_age, unit_denom = _extract_demographic_cues(explicit_unit)
-    name_sex, name_age, name_denom = _extract_demographic_cues(indicator_name)
-    demographics = {
-        "sex_scope": unit_sex or name_sex,
-        "age_group": unit_age or name_age,
+    unit_sex, unit_age, unit_denom, unit_demo_conflict = _extract_demographic_cues(explicit_unit)
+    name_sex, name_age, name_denom, name_demo_conflict = _extract_demographic_cues(indicator_name)
+
+    demo_conflicts: list[str] = []
+    if unit_demo_conflict:
+        demo_conflicts.append(unit_demo_conflict)
+    if name_demo_conflict:
+        demo_conflicts.append(name_demo_conflict)
+    if unit_sex and name_sex and unit_sex != name_sex:
+        demo_conflicts.append(
+            f"Explicit unit sex_scope {unit_sex!r} conflicts with indicator name sex_scope {name_sex!r}"
+        )
+    if unit_age and name_age and unit_age != name_age:
+        demo_conflicts.append(
+            f"Explicit unit age_group {unit_age!r} conflicts with indicator name age_group {name_age!r}"
+        )
+
+    demographics: dict[str, str | None] = {
+        "sex_scope": None if demo_conflicts else (unit_sex or name_sex),
+        "age_group": None if demo_conflicts else (unit_age or name_age),
         "population_denominator": unit_denom or name_denom,
+        "demographic_conflict": "; ".join(demo_conflicts) if demo_conflicts else None,
     }
 
     if explicit_mapped and name_signal and explicit_mapped != name_signal:
@@ -459,19 +635,38 @@ def run_world_bank_gbv_dry_run(
         country_code = normalize_whitespace(row.get("country_code"))
         raw_year = row.get("year")
         raw_value = row.get("value")
-        row_age = normalize_whitespace(row.get("age_group") or row.get("age"))
-        row_sex = normalize_whitespace(row.get("sex_scope") or row.get("sex"))
+        row_age_raw = normalize_whitespace(row.get("age_group") or row.get("age"))
+        row_sex_raw = normalize_whitespace(row.get("sex_scope") or row.get("sex"))
+        row_age, row_age_err = _normalize_explicit_csv_age(row_age_raw)
+        row_sex, row_sex_err = _normalize_explicit_csv_sex(row_sex_raw)
 
         meta = metadata_by_code.get(ind_code or "", {})
         explicit_unit = meta.get("explicit_unit")
         proposed_unit, unit_conflict, demographics = _infer_unambiguous_unit(explicit_unit, ind_name)
+
+        row_demo_conflicts: list[str] = []
+        if demographics.get("demographic_conflict"):
+            row_demo_conflicts.append(str(demographics["demographic_conflict"]))
+        if row_sex_err:
+            row_demo_conflicts.append(row_sex_err)
+        if row_age_err:
+            row_demo_conflicts.append(row_age_err)
+        if row_sex and demographics.get("sex_scope") and row_sex != demographics["sex_scope"]:
+            row_demo_conflicts.append(
+                f"CSV sex_scope {row_sex!r} conflicts with indicator metadata sex_scope {demographics['sex_scope']!r}"
+            )
+        if row_age and demographics.get("age_group") and row_age != demographics["age_group"]:
+            row_demo_conflicts.append(
+                f"CSV age_group {row_age!r} conflicts with indicator metadata age_group {demographics['age_group']!r}"
+            )
+        demographic_conflict_msg = "; ".join(row_demo_conflicts) if row_demo_conflicts else None
 
         if unit_conflict or meta.get("has_conflict"):
             mapping_status = "conflicting_metadata"
         elif proposed_unit is None:
             mapping_status = "missing_unit"
         elif proposed_unit in {"percentage", "rate_per_100k", "count", "index_score"}:
-            mapping_status = "mapped"
+            mapping_status = "ambiguous_demographics" if demographic_conflict_msg else "mapped"
         else:
             mapping_status = "unsupported_unit"
 
@@ -481,8 +676,8 @@ def run_world_bank_gbv_dry_run(
             ind_name or "(missing)",
             proposed_unit if mapping_status == "mapped" else None,
             mapping_status,
-            row_sex or demographics.get("sex_scope"),
-            row_age or demographics.get("age_group"),
+            None if demographic_conflict_msg else (row_sex or demographics.get("sex_scope")),
+            None if demographic_conflict_msg else (row_age or demographics.get("age_group")),
         )
         unit_freq[uf_key] = unit_freq.get(uf_key, 0) + 1
 
@@ -528,7 +723,7 @@ def run_world_bank_gbv_dry_run(
             )
             continue
 
-        # 4. Conflicting metadata check
+        # 4. Conflicting metadata & ambiguous demographic check
         if meta.get("has_conflict"):
             records_awaiting_review += 1
             record_issue(
@@ -540,6 +735,14 @@ def run_world_bank_gbv_dry_run(
         if unit_conflict:
             records_awaiting_review += 1
             record_issue("conflicting_indicator_unit_metadata", idx, unit_conflict)
+            continue
+        if demographic_conflict_msg:
+            records_awaiting_review += 1
+            record_issue(
+                "ambiguous_demographic_metadata_requires_review",
+                idx,
+                f"Indicator {ind_code}: {demographic_conflict_msg}",
+            )
             continue
 
         # 5. Measurement unit check — distinguish unmapped/missing units awaiting review from invalid data
@@ -743,6 +946,10 @@ def run_world_bank_gbv_dry_run(
     if metadata_conflicts:
         outstanding_reviews.append(
             f"{len(metadata_conflicts)} indicator(s) have conflicting Metadata.csv definitions/units requiring human resolution."
+        )
+    if failure_categories.get("ambiguous_demographic_metadata_requires_review", 0) > 0:
+        outstanding_reviews.append(
+            "Indicators with ambiguous or conflicting sex/age cues were held in awaiting_human_review for manual verification rather than guessing."
         )
     if failure_categories.get("unsupported_measurement_unit_requires_review", 0) > 0:
         outstanding_reviews.append(

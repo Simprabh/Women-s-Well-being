@@ -15,6 +15,7 @@ import type {
   AssistantResponseType,
   AssistantTokenUsage,
   AssistantTopic,
+  SanitizedProviderDiagnostics,
 } from '../../types/safestride.js';
 import {
   COST_FORMULA_DOCUMENTATION,
@@ -186,6 +187,7 @@ export interface CreateMonitoringEventInput {
   retrievedResourceCount: number;
   piiRedacted: boolean;
   evaluation: AiEvaluationResult;
+  providerDiagnostics?: SanitizedProviderDiagnostics | null;
   pricingCatalog?: readonly AiModelPricingRecord[];
   freeTierConfigured?: boolean;
   isSyntheticData?: boolean;
@@ -254,6 +256,24 @@ export function createMonitoringEventRecord(
     tokenReconciliationStatus: tokens.tokenReconciliationStatus,
     responseTimeMs: Math.max(0, Math.round(input.responseTimeMs)),
     sanitizedErrorCategory: input.fallbackReason ?? null,
+    providerDiagnostics: input.providerDiagnostics
+      ? {
+          attemptedModel: input.providerDiagnostics.attemptedModel ?? null,
+          finalModel: input.providerDiagnostics.finalModel ?? null,
+          secondaryModelAttempted: Boolean(
+            input.providerDiagnostics.secondaryModelAttempted
+          ),
+          secondaryModel: input.providerDiagnostics.secondaryModel ?? null,
+          httpStatus:
+            typeof input.providerDiagnostics.httpStatus === 'number'
+              ? input.providerDiagnostics.httpStatus
+              : null,
+          providerErrorCode: input.providerDiagnostics.providerErrorCode ?? null,
+          sanitizedErrorCategory:
+            input.providerDiagnostics.sanitizedErrorCategory ?? null,
+          attemptCount: Math.max(0, input.providerDiagnostics.attemptCount ?? 0),
+        }
+      : null,
     citationCount: Math.max(0, input.citationCount),
     retrievedResourceCount: Math.max(0, input.retrievedResourceCount),
     safetyIntervention,

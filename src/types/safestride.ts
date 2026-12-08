@@ -575,6 +575,17 @@ export type AiUsageTopicCategory =
 
 export type AiDetectedDomain = AiUsageTopicCategory | 'multi_domain' | 'ambiguous';
 
+export interface SanitizedProviderDiagnostics {
+  attemptedModel: string | null;
+  finalModel: string | null;
+  secondaryModelAttempted: boolean;
+  secondaryModel: string | null;
+  httpStatus: number | null;
+  providerErrorCode: string | null;
+  sanitizedErrorCategory: AssistantFallbackReason | null;
+  attemptCount: number;
+}
+
 export interface AssistantChatResponse {
   reply: string;
   responseType: AssistantResponseType;
@@ -602,6 +613,7 @@ export interface AssistantChatResponse {
   retrievedResourceCount: number;
   insufficientVerifiedContext: boolean;
   model: string | null;
+  providerDiagnostics?: SanitizedProviderDiagnostics | null;
   tokenUsage: AssistantTokenUsage;
   latencyMs: number;
   retrievedAt: string;
@@ -731,6 +743,7 @@ export interface AiMonitoringEventRecord {
   tokenReconciliationStatus: TokenReconciliationStatus;
   responseTimeMs: number;
   sanitizedErrorCategory: AssistantFallbackReason | null;
+  providerDiagnostics?: SanitizedProviderDiagnostics | null;
   citationCount: number;
   retrievedResourceCount: number;
   safetyIntervention: boolean;

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 from typing import Any
 from urllib.parse import urlparse, urlunparse
@@ -28,16 +29,17 @@ def parse_float(value: Any) -> float | None:
     if value is None or isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
-        if value != value:  # NaN check
+        num_val = float(value)
+        if not math.isfinite(num_val):
             return None
-        return float(value)
+        return num_val
     text = normalize_whitespace(value)
     if text is None:
         return None
     cleaned = text.replace(",", "")
     try:
         num = float(cleaned)
-        if num != num:
+        if not math.isfinite(num):
             return None
         return num
     except ValueError:
