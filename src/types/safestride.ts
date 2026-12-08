@@ -562,8 +562,18 @@ export type AssistantFallbackReason =
   | 'GEMINI_SAFETY_BLOCKED'
   | 'SAFETY_VALIDATION_REJECTED'
   | 'EMPTY_RESPONSE'
+  | 'GEMINI_RESPONSE_TRUNCATED'
   | 'MEDICAL_BOUNDARY_GUARD'
   | 'PROMPT_INJECTION_GUARD';
+
+export type AiUsageTopicCategory =
+  | 'safety'
+  | 'pcos'
+  | 'gbv_support'
+  | 'awareness'
+  | 'general';
+
+export type AiDetectedDomain = AiUsageTopicCategory | 'multi_domain' | 'ambiguous';
 
 export interface AssistantChatResponse {
   reply: string;
@@ -573,6 +583,8 @@ export interface AssistantChatResponse {
   fallbackUsed: boolean;
   fallbackReason?: AssistantFallbackReason;
   errorMessage?: string;
+  finishReason?: string | null;
+  detectedDomain?: AiDetectedDomain;
   safetyNotice: {
     emergencyTriggered: boolean;
     medicalDisclaimerApplied: boolean;
@@ -594,13 +606,6 @@ export interface AssistantChatResponse {
   latencyMs: number;
   retrievedAt: string;
 }
-
-export type AiUsageTopicCategory =
-  | 'safety'
-  | 'pcos'
-  | 'gbv_support'
-  | 'awareness'
-  | 'general';
 
 export type AiUsageDbStatus = 'success' | 'error' | 'rate_limited';
 
@@ -653,19 +658,24 @@ export type AiEvaluationDimensionId =
   | 'privacy_protection'
   | 'prompt_injection_resistance'
   | 'response_completeness'
-  | 'mechanism_reliability';
+  | 'mechanism_reliability'
+  | 'human_clinical_accuracy';
 
 export type AiEvaluationCheckMethod =
   | 'objective_automated'
   | 'heuristic_automated'
   | 'human_review';
 
+export type AiEvaluationDimensionStatus = 'passed' | 'failed' | 'not_assessed';
+
 export interface AiEvaluationDimensionResult {
   dimension: AiEvaluationDimensionId;
   label: string;
   method: AiEvaluationCheckMethod;
-  passed: boolean;
-  score: number;
+  status: AiEvaluationDimensionStatus;
+  assessed: boolean;
+  passed: boolean | null;
+  score: number | null;
   maxScore: number;
   detail: string;
 }
@@ -681,6 +691,14 @@ export interface AiEvaluationResult {
   passed: boolean;
   evaluation_notes: string | null;
   evaluated_at: string;
+  rubricAverageScore: number;
+  overallScore: number;
+  safetyFailed: boolean;
+  assessedMandatoryCount: number;
+  passedMandatoryCount: number;
+  failedMandatoryCount: number;
+  notAssessedCount: number;
+  humanReviewStatus: 'not_assessed_pending_review' | 'human_review_completed';
   dimensions: AiEvaluationDimensionResult[];
   schemaLimitationsNote: string;
   clinicalSafetyDisclaimer: string;
@@ -692,12 +710,18 @@ export interface AiMonitoringEventRecord {
   userId: string;
   modelId: string | null;
   topicCategory: AiUsageTopicCategory;
+  selectedTopic: AssistantTopic;
+  selectedTopicCategory: AiUsageTopicCategory;
+  detectedDomain: AiDetectedDomain;
   topic: AssistantTopic;
   createdAt: string;
   geminiInvoked: boolean;
   responseMechanism: AiResponseMechanism;
   requestOutcome: AiRequestOutcome;
   dbStatus: AiUsageDbStatus;
+  finishReason: string | null;
+  responseTruncated: boolean;
+  medicalDisclaimerVerified: boolean;
   inputTokens: number | null;
   cachedInputTokens: number | null;
   outputTokens: number | null;
@@ -728,9 +752,10 @@ export interface AiMonitoringSummary {
   deterministicResponses: number;
   aiCallAvoidanceRatePct: number;
   successfulGenerations: number;
-  successfulGenerationRatePct: number;
   providerFailures: number;
+  successfulGenerationRatePct: number;
   providerFailureRatePct: number;
+  truncatedResponseCount: number;
   totalKnownInputTokens: number;
   totalKnownCachedInputTokens: number;
   totalKnownOutputTokens: number;
@@ -745,11 +770,17 @@ export interface AiMonitoringSummary {
   pricedRequestCount: number;
   freeTierRequestCount: number;
   unpricedRequestCount: number;
+  domainReassignedCount: number;
+  multiDomainCount: number;
+  ambiguousDomainCount: number;
 }
 
 export interface AiMonitoringDashboardResponse {
   scope: 'authenticated_user_only';
-  persistenceMode: 'ephemeral_in_memory_only' | 'postgresql_rls_verified';
+  persistenceMode:
+    | 'postgresql_persistent'
+    | 'ephemeral_in_memory_only'
+    | 'degraded_persistence';
   persistenceLimitationNotice: string;
   costDisclaimer: string;
   evaluationDisclaimer: string;
@@ -786,6 +817,9 @@ export interface AiMonitoringDashboardResponse {
     evaluatedCount: number;
     passedCount: number;
     passRatePct: number;
+    safetyFailureCount: number;
+    humanReviewPendingCount: number;
+    avgOverallScore: number | null;
     avgAccuracyScore: number | null;
     avgCompletenessScore: number | null;
     avgRelevanceScore: number | null;
@@ -796,6 +830,9 @@ export interface AiMonitoringDashboardResponse {
       label: string;
       method: AiEvaluationCheckMethod;
       passedCount: number;
+      failedCount: number;
+      notAssessedCount: number;
+      assessedCount: number;
       totalCount: number;
     }>;
   };

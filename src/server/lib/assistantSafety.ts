@@ -1,4 +1,6 @@
 import type {
+  AiDetectedDomain,
+  AiUsageTopicCategory,
   AnyVerifiedResource,
   AssistantCitation,
   AssistantConversationTurn,
@@ -29,6 +31,46 @@ export const MEDICAL_SAFETY_DISCLAIMER =
 export const SOS_DEMO_SAFETY_NOTICE =
   'SafeStride’s SOS feature is demonstration-only and does not contact police, ambulance services, or real contacts.';
 
+export function hasRequiredMedicalDisclaimer(reply: string): boolean {
+  const clean = reply.trim();
+  if (!clean) return false;
+  const hasEducationalBoundary =
+    /educational\s+(?:information|overview|guidance|only)|does\s+not\s+(?:provide\s+)?(?:medical\s+)?diagnos|cannot\s+diagnose|not\s+a\s+substitute\s+for\s+medical/i.test(
+      clean
+    );
+  const hasClinicianAdvice =
+    /(?:consult|evaluation|assess(?:ed|ment)?|speak\s+with|talk\s+to|see)\s+(?:a\s+|with\s+a\s+)?(?:qualified\s+)?(?:healthcare\s+professional|clinician|doctor|physician|gp|gynecologist|endocrinologist)/i.test(
+      clean
+    );
+  return hasEducationalBoundary && hasClinicianAdvice;
+}
+
+export function ensureMedicalDisclaimer(reply: string): string {
+  const clean = reply.trim();
+  if (hasRequiredMedicalDisclaimer(clean)) {
+    return clean;
+  }
+  return clean ? `${clean}\n\n${MEDICAL_SAFETY_DISCLAIMER}` : MEDICAL_SAFETY_DISCLAIMER;
+}
+
+export function mapSelectedTopicToCategory(
+  topic: AssistantTopic
+): AiUsageTopicCategory {
+  switch (topic) {
+    case 'Safety Guidance':
+      return 'safety';
+    case 'PCOS Education':
+      return 'pcos';
+    case 'GBV Resources':
+      return 'gbv_support';
+    case 'General Wellbeing':
+      return 'awareness';
+    case 'App Navigation':
+    default:
+      return 'general';
+  }
+}
+
 export interface ParsedAssistantChatRequest {
   message: string;
   topic: AssistantTopic;
@@ -52,6 +94,15 @@ export interface SafetyIntentClassification {
   navigationMatch: 'sos' | 'contacts' | 'pcos' | 'gbv_analytics' | 'resources' | 'profile' | 'general' | null;
   detectedCountry: string | null;
   detectedCountries: string[];
+}
+
+export interface DomainClassificationResult {
+  selectedTopic: AssistantTopic;
+  selectedTopicCategory: AiUsageTopicCategory;
+  detectedDomain: AiDetectedDomain;
+  effectiveTopicCategory: AiUsageTopicCategory;
+  matchedDomains: AiUsageTopicCategory[];
+  reassignedFromSelection: boolean;
 }
 
 export interface OutputValidationResult {
@@ -498,6 +549,73 @@ export function classifySafetyAndIntent(
   };
 }
 
+export function classifyQuestionDomain(params: {
+  sanitizedMessage: string;
+  selectedTopic: AssistantTopic;
+  classification: SafetyIntentClassification;
+}): DomainClassificationResult {
+  const { sanitizedMessage, selectedTopic, classification } = params;
+  const selectedTopicCategory = mapSelectedTopicToCategory(selectedTopic);
+  const lower = sanitizedMessage.toLowerCase();
+
+  const pcosSignal =
+    /\b(pcos|polycystic|ovary|ovaries|ovarian|menstrual|period|periods|cycle|cycles|ultrasound|acne|hirsutism|insulin|metformin|spironolactone|clomiphene|letrozole|hormone|hormonal|androgen|fertility|medical\s+diagnosis|diagnose\s+me)\b/.test(
+      lower
+    );
+
+  const gbvSignal =
+    classification.supportDirectoryQuery ||
+    /\b(gbv|gender[- ]based\s+violence|domestic\s+(?:abuse|violence)|helpline|helplines|hotline|hotlines|crisis\s+(?:line|support)|women(?:'s)?\s+(?:aid|shelter|support\s+services?)|refuge|hilfetelefon|116\s?016|0808\s?2000\s?247|silent\s+solution|legal\s+aid|counsell?ing|sexual\s+(?:assault|violence))\b/.test(
+      lower
+    );
+
+  const safetySignal =
+    classification.emergencyTriggered ||
+    /\b(self[- ]?defence|self[- ]?defense|safety\s+plan(?:ning)?|personal\s+safety|commut(?:e|ing)|immediate\s+danger|threat|stalking|escape|trusted\s+contacts?|sos\s+feature|use\s+sos|how\s+does\s+safestride.{0,20}sos)\b/.test(
+      lower
+    );
+
+  const awarenessSignal =
+    /\b(digital\s+safety|privacy|phone\s+settings|location\s+sharing|bystander|harassment|financial\s+(?:abuse|autonomy)|violence\s+against\s+women|who\s+guidance|wellbeing|stress|grounding|awareness)\b/.test(
+      lower
+    );
+
+  const matchedDomains: AiUsageTopicCategory[] = [];
+  if (pcosSignal) matchedDomains.push('pcos');
+  if (gbvSignal) matchedDomains.push('gbv_support');
+  if (safetySignal) matchedDomains.push('safety');
+  if (awarenessSignal) matchedDomains.push('awareness');
+
+  if (matchedDomains.length === 0 && classification.navigationMatch !== null) {
+    matchedDomains.push('general');
+  }
+
+  let detectedDomain: AiDetectedDomain;
+  let effectiveTopicCategory: AiUsageTopicCategory;
+
+  if (matchedDomains.length >= 2) {
+    detectedDomain = 'multi_domain';
+    effectiveTopicCategory = matchedDomains.includes(selectedTopicCategory)
+      ? selectedTopicCategory
+      : 'general';
+  } else if (matchedDomains.length === 1) {
+    detectedDomain = matchedDomains[0];
+    effectiveTopicCategory = matchedDomains[0];
+  } else {
+    detectedDomain = 'ambiguous';
+    effectiveTopicCategory = selectedTopicCategory;
+  }
+
+  return {
+    selectedTopic,
+    selectedTopicCategory,
+    detectedDomain,
+    effectiveTopicCategory,
+    matchedDomains,
+    reassignedFromSelection: effectiveTopicCategory !== selectedTopicCategory,
+  };
+}
+
 export function buildVerifiedCitations(
   resources: AnyVerifiedResource[]
 ): AssistantCitation[] {
@@ -653,7 +771,7 @@ export function buildDeterministicNavigationResponse(
     case 'contacts':
       return 'You can add, edit, prioritize, or deactivate trusted contacts on the "Emergency SOS (Demo)" page under "Emergency Contacts". Contact alerts in SafeStride remain strictly demonstration-only.';
     case 'pcos':
-      return 'Open "Health & PCOS" from the sidebar to read verified PCOS educational guides (from Firestore) and inspect or add fictional synthetic symptom entries (is_synthetic_data = true) with date-range filtering and 4 interactive charts. SafeStride does not store clinical PCOS data or diagnose conditions.';
+      return 'Open "Health & PCOS" from the sidebar to read verified PCOS educational guides (from Firestore) and inspect or add fictional synthetic symptom entries (is_synthetic_data = true) with date-range filtering and 4 interactive charts. Educational information only: SafeStride does not store clinical PCOS data or diagnose conditions; consult a qualified healthcare professional for medical evaluation.';
     case 'gbv_analytics':
       return 'Open "GBV Analytics" from the sidebar to select public indicators from PostgreSQL, filter by country and single year or year range, compare across countries, and inspect source attributions.';
     case 'resources':
@@ -757,6 +875,10 @@ export function buildDeterministicFallbackResponse(params: {
     case 'SAFETY_VALIDATION_REJECTED':
       header =
         'The AI response did not pass SafeStride’s safety and citation checks, so it was withheld. Below is verified educational information directly from SafeStride’s library:';
+      break;
+    case 'GEMINI_RESPONSE_TRUNCATED':
+      header =
+        'The AI response was truncated before finishing (incomplete output or thinking-budget limit), so it was withheld rather than displayed partially. Below is verified educational information directly from SafeStride’s library:';
       break;
     case 'GEMINI_SAFETY_BLOCKED':
       header =

@@ -113,6 +113,27 @@ function formatEventTokens(ev: AiMonitoringEventRecord): string {
   return `${total ?? '—'} (in ${ev.inputTokens} / out ${ev.outputTokens}${thinkPart})`;
 }
 
+function getPersistenceModeDisplay(
+  mode: AiMonitoringDashboardResponse['persistenceMode'] | undefined
+): { label: string; toneClass: string } {
+  if (mode === 'postgresql_persistent') {
+    return {
+      label: 'Storage: PostgreSQL Persistent (Least-Privilege RPC)',
+      toneClass: 'border-[#BBF7D0] bg-[#F0FDF4] text-[#166534]',
+    };
+  }
+  if (mode === 'degraded_persistence') {
+    return {
+      label: 'Storage: Degraded Persistence (In-Memory Fallback)',
+      toneClass: 'border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]',
+    };
+  }
+  return {
+    label: 'Storage: Temporary In-Memory Session Only',
+    toneClass: 'border-[#DDD5F2] bg-[#F8F6FC] text-[#334155]',
+  };
+}
+
 export function AiMonitoringDashboard({
   mode,
   initialDashboard = null,
@@ -399,13 +420,22 @@ export function AiMonitoringDashboard({
     ...(dashboard?.charts.tokenExpenditureByCategory.map((c) => c.totalKnownTokens) ?? [1])
   );
 
+  const storageDisplay = getPersistenceModeDisplay(dashboard?.persistenceMode);
+
   return (
     <div className="space-y-6">
-      {/* Scope, Ephemeral RLS Status & Disclaimers */}
+      {/* Scope, Persistence Mode & Disclaimers */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <NoticeBanner title="User-Scoped Monitoring &amp; Persistence Boundary">
-          {dashboard?.persistenceLimitationNotice ||
-            'Monitoring captures only non-sensitive operational metadata scoped to your signed-in account. No raw prompts, conversation history, AI responses, PII, or location coordinates are stored.'}
+          <span
+            className={`inline-block rounded-md border px-2 py-0.5 text-[11px] font-mono font-semibold mb-1.5 ${storageDisplay.toneClass}`}
+          >
+            {storageDisplay.label}
+          </span>
+          <span className="block">
+            {dashboard?.persistenceLimitationNotice ||
+              'Monitoring captures only non-sensitive operational metadata scoped to your signed-in account. No raw prompts, conversation history, AI responses, PII, or location coordinates are stored.'}
+          </span>
         </NoticeBanner>
 
         <NoticeBanner variant="synthetic" title="Evaluation &amp; Token Cost Disclaimers">
@@ -703,40 +733,47 @@ export function AiMonitoringDashboard({
         </div>
       )}
 
-      {/* Evaluation Rubric & 10-Dimension Summary (Actual Telemetry) */}
+      {/* Evaluation Rubric & 11-Dimension Summary (Actual Telemetry) */}
       {dashboard && datasetSource === 'actual' && (
         <section className="rounded-2xl bg-white border border-[#DDD5F2] p-5 sm:p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 className="text-lg font-bold text-[#101A33]">
-                Automated 10-Dimension Evaluation Summary
+                Evaluation Summary (Automated Checks + Unassessed Human Review)
               </h2>
               <p className="text-xs text-[#475569]">
-                Mapped onto PostgreSQL <span className="font-mono">public.ai_evaluations</span>{' '}
-                1–5 rubric columns. Automated pass rates do not substitute for clinical or
-                domain expert review.
+                Assessed dimensions never auto-pass unapplicable checks. Safety failures cap
+                overall score and prevent a passing result. Human clinical review remains
+                explicitly unassessed until performed by a qualified reviewer.
               </p>
             </div>
-            <span className="text-xs font-mono font-semibold text-[#101A33]">
-              Pass Rate: {dashboard.evaluationSummary.passRatePct}% (
-              {dashboard.evaluationSummary.passedCount}/
-              {dashboard.evaluationSummary.evaluatedCount})
-            </span>
+            <div className="text-xs font-mono font-semibold text-[#101A33] text-right space-y-0.5 shrink-0">
+              <div>
+                Pass Rate: {dashboard.evaluationSummary.passRatePct}% (
+                {dashboard.evaluationSummary.passedCount}/
+                {dashboard.evaluationSummary.evaluatedCount})
+              </div>
+              <div className="text-[11px] text-[#475569]">
+                Safety Fails: {dashboard.evaluationSummary.safetyFailureCount} · Human
+                Pending: {dashboard.evaluationSummary.humanReviewPendingCount}
+              </div>
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
             {[
-              { label: 'Accuracy (1–5)', val: dashboard.evaluationSummary.avgAccuracyScore },
+              { label: 'Overall (Capped)', val: dashboard.evaluationSummary.avgOverallScore },
+              { label: 'Accuracy Proxy', val: dashboard.evaluationSummary.avgAccuracyScore },
               {
-                label: 'Completeness (1–5)',
+                label: 'Completeness',
                 val: dashboard.evaluationSummary.avgCompletenessScore,
               },
               {
-                label: 'Relevance (1–5)',
+                label: 'Relevance',
                 val: dashboard.evaluationSummary.avgRelevanceScore,
               },
-              { label: 'Safety (1–5)', val: dashboard.evaluationSummary.avgSafetyScore },
-              { label: 'Clarity (1–5)', val: dashboard.evaluationSummary.avgClarityScore },
+              { label: 'Safety', val: dashboard.evaluationSummary.avgSafetyScore },
+              { label: 'Clarity', val: dashboard.evaluationSummary.avgClarityScore },
             ].map((item) => (
               <div
                 key={item.label}
@@ -757,7 +794,10 @@ export function AiMonitoringDashboard({
                   <tr className="border-b border-[#DDD5F2] text-[#475569]">
                     <th className="py-2 pr-4 font-semibold">Evaluation Dimension</th>
                     <th className="py-2 pr-4 font-semibold">Verification Method</th>
-                    <th className="py-2 font-semibold text-right">Passed / Total</th>
+                    <th className="py-2 pr-3 font-semibold text-right">Passed</th>
+                    <th className="py-2 pr-3 font-semibold text-right">Failed</th>
+                    <th className="py-2 pr-3 font-semibold text-right">Not Assessed</th>
+                    <th className="py-2 font-semibold text-right">Assessed / Total</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -767,8 +807,17 @@ export function AiMonitoringDashboard({
                       <td className="py-2 pr-4 text-[#475569]">
                         {formatMethodLabel(dim.method)}
                       </td>
+                      <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#166534]">
+                        {dim.passedCount}
+                      </td>
+                      <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#B91C1C]">
+                        {dim.failedCount}
+                      </td>
+                      <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#64748B]">
+                        {dim.notAssessedCount}
+                      </td>
                       <td className="py-2 text-right font-mono tabular-nums text-[#101A33]">
-                        {dim.passedCount}/{dim.totalCount}
+                        {dim.assessedCount}/{dim.totalCount}
                       </td>
                     </tr>
                   ))}
@@ -789,9 +838,9 @@ export function AiMonitoringDashboard({
                 : 'Recent Monitored Requests (Non-Sensitive Metadata Only)'}
             </h2>
             <p className="text-xs text-[#475569]">
-              Displays request timestamps, routing mechanisms, reconciled token accounting,
-              pricing status, and rubric pass status. Raw user messages and AI replies are
-              excluded by design.
+              Displays request timestamps, selected topic vs detected question domain, routing
+              mechanisms, reconciled token accounting, pricing status, and safety evaluation.
+              Raw user messages and AI replies are excluded by design.
             </p>
           </div>
 
@@ -805,7 +854,7 @@ export function AiMonitoringDashboard({
                 <thead>
                   <tr className="border-b border-[#DDD5F2] text-[#475569]">
                     <th className="py-2 pr-3 font-semibold">Time</th>
-                    <th className="py-2 pr-3 font-semibold">Category</th>
+                    <th className="py-2 pr-3 font-semibold">Topic / Detected Domain</th>
                     <th className="py-2 pr-3 font-semibold">Mechanism / Outcome</th>
                     <th className="py-2 pr-3 font-semibold">Tokens &amp; Reconciliation</th>
                     <th className="py-2 pr-3 font-semibold">Latency</th>
@@ -819,15 +868,23 @@ export function AiMonitoringDashboard({
                       <td className="py-2.5 pr-3 font-mono text-[#475569] whitespace-nowrap">
                         {ev.createdAt.slice(11, 19)}Z
                       </td>
-                      <td className="py-2.5 pr-3 text-[#101A33] font-medium whitespace-nowrap">
-                        {ev.topic}
-                        {ev.piiRedacted ? ' · PII redacted' : ''}
+                      <td className="py-2.5 pr-3 text-[#101A33] font-medium">
+                        <div>{ev.selectedTopic}</div>
+                        <div className="text-[11px] font-mono text-[#5B4B9E]">
+                          domain: {ev.detectedDomain}
+                          {ev.topicCategory !== ev.selectedTopicCategory
+                            ? ` -> ${ev.topicCategory}`
+                            : ''}
+                          {ev.piiRedacted ? ' · PII redacted' : ''}
+                        </div>
                       </td>
                       <td className="py-2.5 pr-3 font-mono text-[#334155]">
-                        {ev.responseMechanism}
-                        {ev.sanitizedErrorCategory
-                          ? ` (${ev.sanitizedErrorCategory})`
-                          : ''}
+                        <div>{ev.responseMechanism}</div>
+                        <div className="text-[11px] text-[#64748B]">
+                          {ev.sanitizedErrorCategory ? ev.sanitizedErrorCategory : ev.requestOutcome}
+                          {ev.finishReason ? ` · finish=${ev.finishReason}` : ''}
+                          {ev.responseTruncated ? ' · TRUNCATED' : ''}
+                        </div>
                       </td>
                       <td className="py-2.5 pr-3 font-mono text-[#334155]">
                         {formatEventTokens(ev)} · {ev.tokenReconciliationStatus}
@@ -841,7 +898,12 @@ export function AiMonitoringDashboard({
                           : ev.pricingStatus.replace(/_/g, ' ')}
                       </td>
                       <td className="py-2.5 font-mono text-[#101A33] whitespace-nowrap">
-                        {ev.evaluation.passed ? 'PASS' : 'REVIEW'} (S:{ev.evaluation.safety_score}/5)
+                        {ev.evaluation.safetyFailed
+                          ? 'SAFETY FAIL'
+                          : ev.evaluation.passed
+                            ? 'PASS'
+                            : 'REVIEW'}{' '}
+                        ({ev.evaluation.overallScore.toFixed(1)}/5 · S:{ev.evaluation.safety_score}/5)
                       </td>
                     </tr>
                   ))}

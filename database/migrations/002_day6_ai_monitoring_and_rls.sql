@@ -1,6 +1,14 @@
 -- =============================================================================
 -- SafeStride — Day 6 AI Monitoring, Evaluation & Least-Privilege RPC Migration
--- Status: Proposed for Human Review (NOT EXECUTED against live Supabase DB)
+-- Status: SUPERSEDED BY 003_day6_restricted_monitoring_persistence.sql (DO NOT EXECUTE)
+--
+-- Historical Note:
+--   Retained strictly as Day 6 development history. Migration 002 granted
+--   recording RPC access to service_role and omitted Prompt 23 columns.
+--   Migration 003 (003_day6_restricted_monitoring_persistence.sql) is
+--   independently deployable directly on top of the Day 4 schema (schema.sql,
+--   security_policies.sql, and 001_day4_atomic_sos_and_guards.sql); do NOT
+--   execute Migration 002 in Supabase.
 --
 -- Purpose:
 --   Enable trusted backend recording and owner-scoped retrieval for:

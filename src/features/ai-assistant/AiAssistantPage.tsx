@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useRef, useState, type FormEvent } from 'react';
 import {
   AlertTriangle,
   BarChart3,
@@ -21,7 +21,12 @@ import type {
   AssistantTopic,
 } from '../../types/safestride';
 import { NoticeBanner } from '../../components/common/NoticeBanner';
-import { AiMonitoringDashboard } from './AiMonitoringDashboard';
+
+const LazyAiMonitoringDashboard = lazy(() =>
+  import('./AiMonitoringDashboard').then((mod) => ({
+    default: mod.AiMonitoringDashboard,
+  }))
+);
 
 const MAX_MESSAGE_CHARS = 1200;
 
@@ -136,6 +141,9 @@ function getOriginLabel(turn: ChatMessageItem): string {
     }
     if (turn.fallbackReason === 'PROMPT_INJECTION_GUARD') {
       return 'Safety Boundary Guard (Deterministic · No AI Call)';
+    }
+    if (turn.fallbackReason === 'GEMINI_RESPONSE_TRUNCATED') {
+      return 'Verified Resource Fallback (Incomplete AI Output Withheld)';
     }
     if (turn.geminiInvoked) {
       return 'Verified Resource Fallback (Gemini Call Did Not Complete)';
@@ -368,10 +376,17 @@ export function AiAssistantPage() {
         </div>
       </section>
 
-      {workspaceTab === 'monitoring' ? (
-        <AiMonitoringDashboard mode="monitoring" />
-      ) : workspaceTab === 'benchmarks' ? (
-        <AiMonitoringDashboard mode="benchmarks" />
+      {workspaceTab === 'monitoring' || workspaceTab === 'benchmarks' ? (
+        <Suspense
+          fallback={
+            <div className="rounded-2xl bg-white border border-[#DDD5F2] p-8 flex items-center justify-center gap-2 text-sm text-[#5B4B9E]">
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              <span>Loading telemetry view...</span>
+            </div>
+          }
+        >
+          <LazyAiMonitoringDashboard mode={workspaceTab} />
+        </Suspense>
       ) : (
         <>
           {/* Privacy & Safety Disclosures */}

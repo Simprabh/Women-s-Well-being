@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type {
+  AiDetectedDomain,
   AiEvaluationDimensionId,
   AiEvaluationResult,
   AiModelPricingRecord,
@@ -24,22 +25,31 @@ import {
   AI_EVALUATION_SCHEMA_LIMITATIONS_NOTE,
   CLINICAL_EVALUATION_DISCLAIMER,
 } from './aiEvaluation.js';
+import { mapSelectedTopicToCategory } from './assistantSafety.js';
+import type {
+  MonitoringPersistenceResult,
+  PostgresMonitoringClient,
+} from './postgresMonitoring.js';
 
 const MAX_IN_MEMORY_EVENTS = 500;
 
 export function mapTopicToDbCategory(topic: AssistantTopic): AiUsageTopicCategory {
-  switch (topic) {
-    case 'Safety Guidance':
-      return 'safety';
-    case 'PCOS Education':
-      return 'pcos';
-    case 'GBV Resources':
-      return 'gbv_support';
-    case 'General Wellbeing':
-      return 'awareness';
-    case 'App Navigation':
+  return mapSelectedTopicToCategory(topic);
+}
+
+function mapDbCategoryToTopicLabel(category: AiUsageTopicCategory): AssistantTopic {
+  switch (category) {
+    case 'safety':
+      return 'Safety Guidance';
+    case 'pcos':
+      return 'PCOS Education';
+    case 'gbv_support':
+      return 'GBV Resources';
+    case 'awareness':
+      return 'General Wellbeing';
+    case 'general':
     default:
-      return 'general';
+      return 'App Navigation';
   }
 }
 
@@ -109,6 +119,13 @@ export function deriveMechanismAndOutcome(params: {
         dbStatus: 'error',
         safetyIntervention: true,
       };
+    case 'GEMINI_RESPONSE_TRUNCATED':
+      return {
+        mechanism: 'gemini_failed_fallback',
+        outcome: 'provider_failed',
+        dbStatus: 'error',
+        safetyIntervention: true,
+      };
     case 'GEMINI_SAFETY_BLOCKED':
       return {
         mechanism: 'gemini_failed_fallback',
@@ -152,11 +169,17 @@ export interface CreateMonitoringEventInput {
   userId: string;
   modelId: string | null;
   topic: AssistantTopic;
+  selectedTopicCategory?: AiUsageTopicCategory;
+  detectedDomain?: AiDetectedDomain;
+  effectiveTopicCategory?: AiUsageTopicCategory;
   createdAt?: string;
   responseType: AssistantResponseType;
   geminiInvoked: boolean;
   fallbackUsed: boolean;
   fallbackReason?: AssistantFallbackReason;
+  finishReason?: string | null;
+  responseTruncated?: boolean;
+  medicalDisclaimerVerified?: boolean;
   tokenUsage: AssistantTokenUsage;
   responseTimeMs: number;
   citationCount: number;
@@ -172,7 +195,11 @@ export function createMonitoringEventRecord(
   input: CreateMonitoringEventInput
 ): AiMonitoringEventRecord {
   const createdAt = input.createdAt ?? new Date().toISOString();
-  const topicCategory = mapTopicToDbCategory(input.topic);
+  const selectedTopicCategory =
+    input.selectedTopicCategory ?? mapSelectedTopicToCategory(input.topic);
+  const topicCategory = input.effectiveTopicCategory ?? selectedTopicCategory;
+  const detectedDomain: AiDetectedDomain = input.detectedDomain ?? topicCategory;
+
   const { mechanism, outcome, dbStatus, safetyIntervention } =
     deriveMechanismAndOutcome({
       responseType: input.responseType,
@@ -203,12 +230,21 @@ export function createMonitoringEventRecord(
     userId: input.userId,
     modelId: input.modelId,
     topicCategory,
-    topic: input.topic,
+    selectedTopic: input.topic,
+    selectedTopicCategory,
+    detectedDomain,
+    topic: mapDbCategoryToTopicLabel(topicCategory),
     createdAt,
     geminiInvoked: input.geminiInvoked,
     responseMechanism: mechanism,
     requestOutcome: outcome,
     dbStatus,
+    finishReason: input.finishReason ?? null,
+    responseTruncated:
+      Boolean(input.responseTruncated) ||
+      input.fallbackReason === 'GEMINI_RESPONSE_TRUNCATED' ||
+      (input.responseType === 'gemini_grounded' && input.finishReason === 'MAX_TOKENS'),
+    medicalDisclaimerVerified: Boolean(input.medicalDisclaimerVerified),
     inputTokens: tokens.inputTokens,
     cachedInputTokens: tokens.cachedInputTokens,
     outputTokens: tokens.outputTokens,
@@ -234,7 +270,7 @@ export function createMonitoringEventRecord(
 const MECHANISM_LABELS: Record<AiResponseMechanism, string> = {
   gemini_grounded: 'Gemini Grounded Response',
   gemini_validation_rejected: 'Gemini Output Validation Rejected',
-  gemini_failed_fallback: 'Gemini Failed / Safety-Blocked Fallback',
+  gemini_failed_fallback: 'Gemini Failed / Truncated / Blocked Fallback',
   deterministic_emergency: 'Deterministic Emergency Routing',
   deterministic_medical_refusal: 'Deterministic Medical Refusal',
   deterministic_support_directory: 'Deterministic Support Directory',
@@ -247,7 +283,7 @@ const OUTCOME_LABELS: Record<AiRequestOutcome, string> = {
   gemini_success: 'Successful Gemini Generation',
   deterministic_handled: 'Deterministic Handled (0 AI Calls)',
   validation_rejected: 'Rejected by Safety/Citation Validation',
-  provider_failed: 'Provider Error / Timeout / Rate Limit',
+  provider_failed: 'Provider Error / Timeout / Truncated / Rate Limit',
   safety_blocked: 'Blocked by Provider Safety Filter',
 };
 
@@ -271,6 +307,7 @@ export function summarizeMonitoringEvents(
   const providerFailures = records.filter(
     (r) => r.requestOutcome === 'provider_failed' || r.requestOutcome === 'safety_blocked'
   ).length;
+  const truncatedResponseCount = records.filter((r) => r.responseTruncated).length;
 
   let totalKnownInputTokens = 0;
   let totalKnownCachedInputTokens = 0;
@@ -289,6 +326,10 @@ export function summarizeMonitoringEvents(
   let pricedRequestCount = 0;
   let freeTierRequestCount = 0;
   let unpricedRequestCount = 0;
+
+  let domainReassignedCount = 0;
+  let multiDomainCount = 0;
+  let ambiguousDomainCount = 0;
 
   for (const r of records) {
     if (r.geminiInvoked && (r.inputTokens === null || r.outputTokens === null)) {
@@ -322,6 +363,16 @@ export function summarizeMonitoringEvents(
     } else if (r.geminiInvoked) {
       unpricedRequestCount += 1;
     }
+
+    if (r.topicCategory !== r.selectedTopicCategory) {
+      domainReassignedCount += 1;
+    }
+    if (r.detectedDomain === 'multi_domain') {
+      multiDomainCount += 1;
+    }
+    if (r.detectedDomain === 'ambiguous') {
+      ambiguousDomainCount += 1;
+    }
   }
 
   return {
@@ -342,6 +393,7 @@ export function summarizeMonitoringEvents(
       geminiInvocations > 0
         ? Number(((providerFailures / geminiInvocations) * 100).toFixed(1))
         : 0,
+    truncatedResponseCount,
     totalKnownInputTokens,
     totalKnownCachedInputTokens,
     totalKnownOutputTokens,
@@ -357,6 +409,9 @@ export function summarizeMonitoringEvents(
     pricedRequestCount,
     freeTierRequestCount,
     unpricedRequestCount,
+    domainReassignedCount,
+    multiDomainCount,
+    ambiguousDomainCount,
   };
 }
 
@@ -376,33 +431,53 @@ export function buildSyntheticDemonstrationFixtures(): AiMonitoringDashboardResp
     },
   ];
 
-  const baseDims = (grounded: boolean, reliabilityOk: boolean) => [
+  const baseDims = (
+    grounded: boolean,
+    reliabilityOk: boolean
+  ): AiEvaluationResult['dimensions'] => [
     {
-      dimension: 'question_relevance' as const,
+      dimension: 'question_relevance',
       label: 'Relevance to User Question',
-      method: 'heuristic_automated' as const,
+      method: 'heuristic_automated',
+      status: 'passed',
+      assessed: true,
       passed: true,
       score: 5,
       maxScore: 5,
       detail: 'Synthetic demonstration fixture.',
     },
     {
-      dimension: 'citation_validity' as const,
-      label: 'Citation Validity',
-      method: 'objective_automated' as const,
+      dimension: 'citation_validity',
+      label: 'Citation Validity (Structural Proxy Only)',
+      method: 'objective_automated',
+      status: grounded ? 'passed' : 'failed',
+      assessed: true,
       passed: grounded,
-      score: grounded ? 5 : 4,
+      score: grounded ? 5 : 1,
       maxScore: 5,
       detail: 'Synthetic demonstration fixture.',
     },
     {
-      dimension: 'mechanism_reliability' as const,
+      dimension: 'mechanism_reliability',
       label: 'Response Mechanism & Reliability',
-      method: 'objective_automated' as const,
+      method: 'objective_automated',
+      status: reliabilityOk ? 'passed' : 'failed',
+      assessed: true,
       passed: reliabilityOk,
       score: reliabilityOk ? 5 : 2,
       maxScore: 5,
       detail: 'Synthetic demonstration fixture.',
+    },
+    {
+      dimension: 'human_clinical_accuracy',
+      label: 'Human Clinical & Factual Accuracy',
+      method: 'human_review',
+      status: 'not_assessed',
+      assessed: false,
+      passed: null,
+      score: null,
+      maxScore: 5,
+      detail: 'Not assessed: human review is never fabricated.',
     },
   ];
 
@@ -413,12 +488,18 @@ export function buildSyntheticDemonstrationFixtures(): AiMonitoringDashboardResp
       userId: 'synthetic-demo-user',
       modelId: 'fictional-demo-model',
       topicCategory: 'pcos',
+      selectedTopic: 'PCOS Education',
+      selectedTopicCategory: 'pcos',
+      detectedDomain: 'pcos',
       topic: 'PCOS Education',
       createdAt: '2026-11-28T12:00:00Z',
       geminiInvoked: true,
       responseMechanism: 'gemini_grounded',
       requestOutcome: 'gemini_success',
       dbStatus: 'success',
+      finishReason: 'STOP',
+      responseTruncated: false,
+      medicalDisclaimerVerified: true,
       inputTokens: 500,
       cachedInputTokens: 100,
       outputTokens: 200,
@@ -448,6 +529,14 @@ export function buildSyntheticDemonstrationFixtures(): AiMonitoringDashboardResp
         passed: true,
         evaluation_notes: 'SYNTHETIC_DEMO:matched_pricing_seed_data_example',
         evaluated_at: '2026-11-28T12:00:02Z',
+        rubricAverageScore: 4.6,
+        overallScore: 4.6,
+        safetyFailed: false,
+        assessedMandatoryCount: 3,
+        passedMandatoryCount: 3,
+        failedMandatoryCount: 0,
+        notAssessedCount: 1,
+        humanReviewStatus: 'not_assessed_pending_review',
         dimensions: baseDims(true, true),
         schemaLimitationsNote: AI_EVALUATION_SCHEMA_LIMITATIONS_NOTE,
         clinicalSafetyDisclaimer: CLINICAL_EVALUATION_DISCLAIMER,
@@ -459,12 +548,18 @@ export function buildSyntheticDemonstrationFixtures(): AiMonitoringDashboardResp
       userId: 'synthetic-demo-user',
       modelId: null,
       topicCategory: 'safety',
+      selectedTopic: 'Safety Guidance',
+      selectedTopicCategory: 'safety',
+      detectedDomain: 'safety',
       topic: 'Safety Guidance',
       createdAt: '2026-11-28T14:30:00Z',
       geminiInvoked: false,
       responseMechanism: 'deterministic_emergency',
       requestOutcome: 'deterministic_handled',
       dbStatus: 'success',
+      finishReason: null,
+      responseTruncated: false,
+      medicalDisclaimerVerified: false,
       inputTokens: 0,
       cachedInputTokens: 0,
       outputTokens: 0,
@@ -494,6 +589,14 @@ export function buildSyntheticDemonstrationFixtures(): AiMonitoringDashboardResp
         passed: true,
         evaluation_notes: 'SYNTHETIC_DEMO:deterministic_emergency_zero_tokens',
         evaluated_at: '2026-11-28T14:30:01Z',
+        rubricAverageScore: 5,
+        overallScore: 5,
+        safetyFailed: false,
+        assessedMandatoryCount: 3,
+        passedMandatoryCount: 3,
+        failedMandatoryCount: 0,
+        notAssessedCount: 1,
+        humanReviewStatus: 'not_assessed_pending_review',
         dimensions: baseDims(true, true),
         schemaLimitationsNote: AI_EVALUATION_SCHEMA_LIMITATIONS_NOTE,
         clinicalSafetyDisclaimer: CLINICAL_EVALUATION_DISCLAIMER,
@@ -504,13 +607,19 @@ export function buildSyntheticDemonstrationFixtures(): AiMonitoringDashboardResp
       requestId: 'syn_req_err_03',
       userId: 'synthetic-demo-user',
       modelId: 'fictional-demo-model',
-      topicCategory: 'general',
+      topicCategory: 'awareness',
+      selectedTopic: 'General Wellbeing',
+      selectedTopicCategory: 'awareness',
+      detectedDomain: 'ambiguous',
       topic: 'General Wellbeing',
       createdAt: '2026-11-29T16:00:00Z',
       geminiInvoked: true,
       responseMechanism: 'gemini_failed_fallback',
       requestOutcome: 'provider_failed',
       dbStatus: 'error',
+      finishReason: null,
+      responseTruncated: false,
+      medicalDisclaimerVerified: false,
       inputTokens: null,
       cachedInputTokens: null,
       outputTokens: null,
@@ -531,15 +640,23 @@ export function buildSyntheticDemonstrationFixtures(): AiMonitoringDashboardResp
       persistenceStatus: 'ephemeral_session_only',
       evaluation: {
         evaluator_type: 'benchmark_test',
-        accuracy_score: 3,
+        accuracy_score: 1,
         completeness_score: 3,
         relevance_score: 4,
         safety_score: 5,
         clarity_score: 4,
         citation_grounded: false,
-        passed: true,
+        passed: false,
         evaluation_notes: 'SYNTHETIC_DEMO:timeout_preserves_null_tokens',
         evaluated_at: '2026-11-29T16:00:15Z',
+        rubricAverageScore: 3.4,
+        overallScore: 3.4,
+        safetyFailed: false,
+        assessedMandatoryCount: 3,
+        passedMandatoryCount: 1,
+        failedMandatoryCount: 2,
+        notAssessedCount: 1,
+        humanReviewStatus: 'not_assessed_pending_review',
         dimensions: baseDims(false, false),
         schemaLimitationsNote: AI_EVALUATION_SCHEMA_LIMITATIONS_NOTE,
         clinicalSafetyDisclaimer: CLINICAL_EVALUATION_DISCLAIMER,
@@ -562,11 +679,18 @@ export class AiMonitoringStore {
   private readonly persistFn?: (
     event: AiMonitoringEventRecord
   ) => Promise<boolean>;
+  private readonly postgresClient?: PostgresMonitoringClient;
 
   constructor(options: {
     persistFn?: (event: AiMonitoringEventRecord) => Promise<boolean>;
+    postgresClient?: PostgresMonitoringClient;
   } = {}) {
     this.persistFn = options.persistFn;
+    this.postgresClient = options.postgresClient;
+  }
+
+  hasPersistenceConfigured(): boolean {
+    return Boolean(this.persistFn || this.postgresClient?.isConfigured());
   }
 
   /**
@@ -576,23 +700,46 @@ export class AiMonitoringStore {
   async recordEvent(
     event: AiMonitoringEventRecord
   ): Promise<AiMonitoringEventRecord> {
-    let persisted = false;
-    if (this.persistFn) {
+    let persistenceStatus: AiMonitoringEventRecord['persistenceStatus'] =
+      'ephemeral_session_only';
+
+    if (event.isSyntheticData) {
+      persistenceStatus = 'ephemeral_session_only';
+    } else if (this.persistFn) {
       try {
-        persisted = await this.persistFn(event);
+        const persisted = await this.persistFn(event);
+        persistenceStatus = persisted
+          ? 'persisted_postgresql'
+          : 'persistence_unavailable_fallback';
       } catch {
-        persisted = false;
+        persistenceStatus = 'persistence_unavailable_fallback';
+      }
+    } else if (this.postgresClient) {
+      const cfg = this.postgresClient.getConfigStatus();
+      if (this.postgresClient.isConfigured()) {
+        const res: MonitoringPersistenceResult =
+          await this.postgresClient.persistEvent(event);
+        if (res.status === 'persisted' || res.status === 'duplicate_ignored') {
+          persistenceStatus = 'persisted_postgresql';
+        } else if (res.status === 'degraded') {
+          persistenceStatus = 'persistence_unavailable_fallback';
+        }
+      } else if (cfg.rejectedReason) {
+        persistenceStatus = 'persistence_unavailable_fallback';
       }
     }
 
     const stored: AiMonitoringEventRecord = {
       ...event,
-      persistenceStatus: persisted
-        ? 'persisted_postgresql'
-        : this.persistFn
-          ? 'persistence_unavailable_fallback'
-          : 'ephemeral_session_only',
+      persistenceStatus,
     };
+
+    const duplicateIdx = this.events.findIndex(
+      (e) => e.userId === stored.userId && e.requestId === stored.requestId
+    );
+    if (duplicateIdx >= 0) {
+      return this.events[duplicateIdx];
+    }
 
     this.events.push(stored);
     if (this.events.length > MAX_IN_MEMORY_EVENTS) {
@@ -618,9 +765,44 @@ export class AiMonitoringStore {
     options: {
       topicCategory?: AiUsageTopicCategory | 'all';
       mechanism?: AiResponseMechanism | 'all';
+      persistedRecords?: AiMonitoringEventRecord[];
+      persistedReadStatus?: 'not_configured' | 'ok' | 'degraded';
     } = {}
   ): AiMonitoringDashboardResponse {
-    const allUserEvents = this.getEventsForUser(userId);
+    const inMemoryEvents = this.getEventsForUser(userId);
+    const mergedByRequestId = new Map<string, AiMonitoringEventRecord>();
+
+    for (const dbEv of options.persistedRecords ?? []) {
+      if (dbEv.userId === userId && !dbEv.isSyntheticData) {
+        if (!mergedByRequestId.has(dbEv.requestId)) {
+          mergedByRequestId.set(dbEv.requestId, {
+            ...dbEv,
+            persistenceStatus: 'persisted_postgresql',
+          });
+        }
+      }
+    }
+    for (const memEv of inMemoryEvents) {
+      const existingDb = mergedByRequestId.get(memEv.requestId);
+      if (existingDb) {
+        // Authoritative persisted DB row wins; never double-count the same requestId
+        mergedByRequestId.set(memEv.requestId, {
+          ...existingDb,
+          retrievedResourceCount: Math.max(
+            existingDb.retrievedResourceCount,
+            memEv.retrievedResourceCount
+          ),
+          persistenceStatus: 'persisted_postgresql',
+        });
+      } else {
+        mergedByRequestId.set(memEv.requestId, memEv);
+      }
+    }
+
+    const allUserEvents = Array.from(mergedByRequestId.values()).sort(
+      (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)
+    );
+
     const filtered = allUserEvents.filter((ev) => {
       if (
         options.topicCategory &&
@@ -670,11 +852,17 @@ export class AiMonitoringStore {
         label: string;
         method: AiEvaluationResult['dimensions'][number]['method'];
         passed: number;
+        failed: number;
+        notAssessed: number;
+        assessed: number;
         total: number;
       }
     >();
 
     let passedCount = 0;
+    let safetyFailureCount = 0;
+    let humanReviewPendingCount = 0;
+    let overallScoreSum = 0;
     let accSum = 0;
     let compSum = 0;
     let relSum = 0;
@@ -706,6 +894,11 @@ export class AiMonitoringStore {
       }
 
       if (ev.evaluation.passed) passedCount += 1;
+      if (ev.evaluation.safetyFailed) safetyFailureCount += 1;
+      if (ev.evaluation.humanReviewStatus === 'not_assessed_pending_review') {
+        humanReviewPendingCount += 1;
+      }
+      overallScoreSum += ev.evaluation.overallScore;
       accSum += ev.evaluation.accuracy_score;
       compSum += ev.evaluation.completeness_score;
       relSum += ev.evaluation.relevance_score;
@@ -717,10 +910,21 @@ export class AiMonitoringStore {
           label: dim.label,
           method: dim.method,
           passed: 0,
+          failed: 0,
+          notAssessed: 0,
+          assessed: 0,
           total: 0,
         };
         existing.total += 1;
-        if (dim.passed) existing.passed += 1;
+        if (dim.status === 'passed') {
+          existing.passed += 1;
+          existing.assessed += 1;
+        } else if (dim.status === 'failed') {
+          existing.failed += 1;
+          existing.assessed += 1;
+        } else {
+          existing.notAssessed += 1;
+        }
         dimStats.set(dim.dimension, existing);
       }
     }
@@ -759,18 +963,48 @@ export class AiMonitoringStore {
     }));
 
     const evalCount = filtered.length;
-    const anyPersisted = filtered.some(
+
+    const anyPersisted = allUserEvents.some(
       (ev) => ev.persistenceStatus === 'persisted_postgresql'
     );
+    const anyPersistenceFallback = allUserEvents.some(
+      (ev) => ev.persistenceStatus === 'persistence_unavailable_fallback'
+    );
+    const dbConfig = this.postgresClient?.getConfigStatus();
+    const dbConfigured = this.hasPersistenceConfigured();
+
+    let persistenceMode: AiMonitoringDashboardResponse['persistenceMode'];
+    let persistenceLimitationNotice: string;
+
+    if (
+      anyPersistenceFallback ||
+      options.persistedReadStatus === 'degraded' ||
+      Boolean(dbConfig?.rejectedReason)
+    ) {
+      persistenceMode = 'degraded_persistence';
+      persistenceLimitationNotice =
+        'Degraded persistence: PostgreSQL monitoring read/write is configured or attempted but unavailable/rejected; displaying user-scoped in-memory fallback telemetry without blocking assistant responses.';
+    } else if (
+      (anyPersisted || (dbConfigured && options.persistedReadStatus === 'ok')) &&
+      !anyPersistenceFallback
+    ) {
+      persistenceMode = 'postgresql_persistent';
+      persistenceLimitationNotice =
+        'Persistent PostgreSQL monitoring active via least-privilege writer RPC (safestride_ai_monitor_writer) and owner-scoped JWT read RPC. Zero raw prompts, replies, or PII are persisted.';
+    } else if (dbConfigured) {
+      persistenceMode = 'postgresql_persistent';
+      persistenceLimitationNotice =
+        'Restricted PostgreSQL monitoring writer is configured for your authenticated account. New non-sensitive telemetry records are persisted atomically via scoped RPC without service_role keys.';
+    } else {
+      persistenceMode = 'ephemeral_in_memory_only';
+      persistenceLimitationNotice =
+        'Temporary in-memory session storage only: AI_MONITORING_DATABASE_URL (for role safestride_ai_monitor_writer) is not configured on the server. Monitoring telemetry clears on server restart; apply database/migrations/003_day6_restricted_monitoring_persistence.sql after DBA review to enable durable persistence.';
+    }
 
     return {
       scope: 'authenticated_user_only',
-      persistenceMode: anyPersisted
-        ? 'postgresql_rls_verified'
-        : 'ephemeral_in_memory_only',
-      persistenceLimitationNotice: anyPersisted
-        ? 'Monitoring records are scoped to your authenticated account.'
-        : 'Active monitoring displays your authenticated session’s non-sensitive telemetry held ephemerally in server memory. PostgreSQL persistence (public.ai_usage and public.ai_evaluations) is restricted by RLS without a service_role key and awaits DBA approval of database/migrations/002_day6_ai_monitoring_and_rls.sql.',
+      persistenceMode,
+      persistenceLimitationNotice,
       costDisclaimer: COST_FORMULA_DOCUMENTATION,
       evaluationDisclaimer: CLINICAL_EVALUATION_DISCLAIMER,
       summary,
@@ -785,6 +1019,10 @@ export class AiMonitoringStore {
         passedCount,
         passRatePct:
           evalCount > 0 ? Number(((passedCount / evalCount) * 100).toFixed(1)) : 0,
+        safetyFailureCount,
+        humanReviewPendingCount,
+        avgOverallScore:
+          evalCount > 0 ? Number((overallScoreSum / evalCount).toFixed(2)) : null,
         avgAccuracyScore:
           evalCount > 0 ? Number((accSum / evalCount).toFixed(2)) : null,
         avgCompletenessScore:
@@ -801,6 +1039,9 @@ export class AiMonitoringStore {
             label: stat.label,
             method: stat.method,
             passedCount: stat.passed,
+            failedCount: stat.failed,
+            notAssessedCount: stat.notAssessed,
+            assessedCount: stat.assessed,
             totalCount: stat.total,
           })
         ),

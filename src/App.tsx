@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import type { FooterDialogId, PageId } from './types/safestride';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -7,17 +7,61 @@ import { DashboardShell } from './components/layout/DashboardShell';
 import { Footer } from './components/layout/Footer';
 import { InfoModal } from './features/legal/InfoModal';
 import { LandingPage } from './features/landing/LandingPage';
-import { RegisterPage } from './features/auth/RegisterPage';
-import { LoginPage } from './features/auth/LoginPage';
-import { DashboardPage } from './features/dashboard/DashboardPage';
-import { SosPage } from './features/sos/SosPage';
-import { SelfDefencePage } from './features/self-defence/SelfDefencePage';
-import { AwarenessPage } from './features/awareness/AwarenessPage';
-import { HealthPcosPage } from './features/health/HealthPcosPage';
-import { GbvSupportPage } from './features/gbv-support/GbvSupportPage';
-import { GbvAnalyticsPage } from './features/gbv-analytics/GbvAnalyticsPage';
-import { AiAssistantPage } from './features/ai-assistant/AiAssistantPage';
-import { ProfileSettingsPage } from './features/profile/ProfileSettingsPage';
+
+const RegisterPage = lazy(() =>
+  import('./features/auth/RegisterPage').then((m) => ({ default: m.RegisterPage }))
+);
+const LoginPage = lazy(() =>
+  import('./features/auth/LoginPage').then((m) => ({ default: m.LoginPage }))
+);
+const DashboardPage = lazy(() =>
+  import('./features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage }))
+);
+const SosPage = lazy(() =>
+  import('./features/sos/SosPage').then((m) => ({ default: m.SosPage }))
+);
+const SelfDefencePage = lazy(() =>
+  import('./features/self-defence/SelfDefencePage').then((m) => ({
+    default: m.SelfDefencePage,
+  }))
+);
+const AwarenessPage = lazy(() =>
+  import('./features/awareness/AwarenessPage').then((m) => ({ default: m.AwarenessPage }))
+);
+const HealthPcosPage = lazy(() =>
+  import('./features/health/HealthPcosPage').then((m) => ({ default: m.HealthPcosPage }))
+);
+const GbvSupportPage = lazy(() =>
+  import('./features/gbv-support/GbvSupportPage').then((m) => ({
+    default: m.GbvSupportPage,
+  }))
+);
+const GbvAnalyticsPage = lazy(() =>
+  import('./features/gbv-analytics/GbvAnalyticsPage').then((m) => ({
+    default: m.GbvAnalyticsPage,
+  }))
+);
+const AiAssistantPage = lazy(() =>
+  import('./features/ai-assistant/AiAssistantPage').then((m) => ({
+    default: m.AiAssistantPage,
+  }))
+);
+const ProfileSettingsPage = lazy(() =>
+  import('./features/profile/ProfileSettingsPage').then((m) => ({
+    default: m.ProfileSettingsPage,
+  }))
+);
+
+function RouteLoadingFallback() {
+  return (
+    <div className="flex items-center justify-center py-16 px-6">
+      <div className="flex items-center gap-3 rounded-2xl bg-white border border-[#DDD5F2] px-6 py-4 text-sm font-medium text-[#475569]">
+        <Loader2 className="w-4 h-4 animate-spin text-[#5B4B9E]" aria-hidden="true" />
+        <span>Loading page...</span>
+      </div>
+    </div>
+  );
+}
 
 // Private workspace pages strictly requiring an authenticated Supabase session
 const PROTECTED_PAGES: Set<PageId> = new Set([
@@ -205,7 +249,9 @@ function SafestrideAppContent() {
           onQuickExit={handleQuickExit}
           pageTitle={PAGE_TITLES[currentPage]}
         >
-          {renderPageContent(currentPage)}
+          <Suspense fallback={<RouteLoadingFallback />}>
+            {renderPageContent(currentPage)}
+          </Suspense>
         </DashboardShell>
       ) : (
         <>
@@ -216,32 +262,34 @@ function SafestrideAppContent() {
           />
           <main className="flex-1">
             {currentPage === 'landing' && <LandingPage onNavigate={handleNavigate} />}
-            {currentPage === 'register' && <RegisterPage onNavigate={handleNavigate} />}
-            {currentPage === 'login' && (
-              <LoginPage
-                onNavigate={handleNavigate}
-                routeNotice={authRouteNotice}
-                onAuthenticated={() => {
-                  setAuthRouteNotice(null);
-                  handleNavigate(intendedPage);
-                }}
-              />
-            )}
-            {currentPage === 'self-defence' && (
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                <SelfDefencePage />
-              </div>
-            )}
-            {currentPage === 'awareness' && (
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                <AwarenessPage />
-              </div>
-            )}
-            {currentPage === 'gbv-support' && (
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                <GbvSupportPage />
-              </div>
-            )}
+            <Suspense fallback={<RouteLoadingFallback />}>
+              {currentPage === 'register' && <RegisterPage onNavigate={handleNavigate} />}
+              {currentPage === 'login' && (
+                <LoginPage
+                  onNavigate={handleNavigate}
+                  routeNotice={authRouteNotice}
+                  onAuthenticated={() => {
+                    setAuthRouteNotice(null);
+                    handleNavigate(intendedPage);
+                  }}
+                />
+              )}
+              {currentPage === 'self-defence' && (
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                  <SelfDefencePage />
+                </div>
+              )}
+              {currentPage === 'awareness' && (
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                  <AwarenessPage />
+                </div>
+              )}
+              {currentPage === 'gbv-support' && (
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                  <GbvSupportPage />
+                </div>
+              )}
+            </Suspense>
           </main>
         </>
       )}

@@ -98,6 +98,7 @@ export type GeminiFailureReason =
   | 'GEMINI_TIMEOUT'
   | 'GEMINI_SERVICE_FAILURE'
   | 'GEMINI_SAFETY_BLOCKED'
+  | 'GEMINI_RESPONSE_TRUNCATED'
   | 'EMPTY_RESPONSE';
 
 export type GeminiGenerationResult =
@@ -106,6 +107,7 @@ export type GeminiGenerationResult =
       text: string;
       model: string;
       geminiInvoked: true;
+      finishReason: string | null;
       tokenUsage: AssistantTokenUsage;
       latencyMs: number;
     }
@@ -114,6 +116,7 @@ export type GeminiGenerationResult =
       reason: GeminiFailureReason;
       model: string | null;
       geminiInvoked: boolean;
+      finishReason: string | null;
       tokenUsage: AssistantTokenUsage;
       latencyMs: number;
     };
@@ -135,7 +138,7 @@ const SYSTEM_INSTRUCTION = [
   '4. Cite ONLY titles and https:// URLs explicitly present inside [VERIFIED_RESOURCE_DATA]. Do NOT invent external URLs, phone numbers, or statistics.',
   '5. Do not confuse country-specific services (e.g., Germany 110/112 & 116 016 vs UK 999 & Refuge England). If location is unspecified, do not assume a country.',
   '6. If [VERIFIED_RESOURCE_DATA] is empty or insufficient, acknowledge that verified SafeStride library coverage for that topic is limited.',
-  '7. Keep answers concise (<= 220 words), calm, clear plain text without HTML tags.',
+  '7. Keep internal reasoning brief and write a complete, concise plain-text answer (80–160 words) with no HTML tags and a complete concluding sentence.',
 ].join('\n');
 
 const MAX_PROMPT_HISTORY_TURNS = 4;
@@ -219,6 +222,13 @@ const SAFETY_BLOCK_FINISH_REASONS = new Set([
   'IMAGE_SAFETY',
 ]);
 
+export function extractFinishReason(
+  response: GenerateContentResponse | null | undefined
+): string | null {
+  const raw = response?.candidates?.[0]?.finishReason;
+  return raw ? String(raw) : null;
+}
+
 export function isSafetyBlockedResponse(
   response: GenerateContentResponse | null | undefined
 ): boolean {
@@ -226,11 +236,69 @@ export function isSafetyBlockedResponse(
   if (response.promptFeedback?.blockReason) {
     return true;
   }
-  const finishReason = response.candidates?.[0]?.finishReason;
-  if (finishReason && SAFETY_BLOCK_FINISH_REASONS.has(String(finishReason))) {
+  const finishReason = extractFinishReason(response);
+  if (finishReason && SAFETY_BLOCK_FINISH_REASONS.has(finishReason)) {
     return true;
   }
   return false;
+}
+
+export function detectTruncatedGeminiResponse(params: {
+  rawText: string;
+  finishReason: string | null;
+  tokenUsage: AssistantTokenUsage;
+  maxOutputTokens: number;
+}): { truncated: boolean; reason: string | null } {
+  const { rawText, finishReason, tokenUsage, maxOutputTokens } = params;
+
+  if (finishReason === 'MAX_TOKENS') {
+    return {
+      truncated: true,
+      reason: 'finishReason=MAX_TOKENS',
+    };
+  }
+
+  // Catch severe thinking-budget exhaustion even when a mock/API omits finishReason
+  if (
+    tokenUsage.thoughtsTokens !== null &&
+    tokenUsage.thoughtsTokens >= 400 &&
+    tokenUsage.outputTokens !== null &&
+    tokenUsage.outputTokens <= 40
+  ) {
+    return {
+      truncated: true,
+      reason: 'thinking_budget_starvation',
+    };
+  }
+
+  const trimmed = rawText.trim();
+  const endsWithCompleteSentence = /[.!?)"'\]]$/.test(trimmed);
+  const nearTokenCap =
+    tokenUsage.outputTokens !== null &&
+    tokenUsage.outputTokens + (tokenUsage.thoughtsTokens ?? 0) >=
+      Math.max(100, maxOutputTokens - 10);
+
+  if (trimmed.length > 0 && nearTokenCap && !endsWithCompleteSentence) {
+    return {
+      truncated: true,
+      reason: 'incomplete_prose_near_token_limit',
+    };
+  }
+
+  if (
+    trimmed.length > 0 &&
+    trimmed.length < 30 &&
+    tokenUsage.outputTokens !== null &&
+    tokenUsage.outputTokens <= 20 &&
+    !endsWithCompleteSentence
+  ) {
+    return {
+      truncated: true,
+      reason: 'clipped_short_fragment',
+    };
+  }
+
+  return { truncated: false, reason: null };
 }
 
 export function classifyGeminiError(err: unknown): GeminiFailureReason {
@@ -337,6 +405,7 @@ export async function generateGroundedGeminiReply(
       reason: 'GEMINI_MISSING_CREDENTIALS',
       model: null,
       geminiInvoked: false,
+      finishReason: null,
       tokenUsage: { ...NULL_TOKEN_USAGE },
       latencyMs: Date.now() - startedAt,
     };
@@ -348,6 +417,7 @@ export async function generateGroundedGeminiReply(
       reason: 'GEMINI_UNSUPPORTED_MODEL',
       model: config.model,
       geminiInvoked: false,
+      finishReason: null,
       tokenUsage: { ...NULL_TOKEN_USAGE },
       latencyMs: Date.now() - startedAt,
     };
@@ -378,6 +448,7 @@ export async function generateGroundedGeminiReply(
 
     const latencyMs = Date.now() - startedAt;
     const tokenUsage = extractTokenUsage(response);
+    const finishReason = extractFinishReason(response);
 
     if (isSafetyBlockedResponse(response)) {
       return {
@@ -385,6 +456,7 @@ export async function generateGroundedGeminiReply(
         reason: 'GEMINI_SAFETY_BLOCKED',
         model: config.model,
         geminiInvoked: true,
+        finishReason,
         tokenUsage,
         latencyMs,
       };
@@ -395,9 +467,29 @@ export async function generateGroundedGeminiReply(
     if (!rawText) {
       return {
         ok: false,
-        reason: 'EMPTY_RESPONSE',
+        reason: finishReason === 'MAX_TOKENS' ? 'GEMINI_RESPONSE_TRUNCATED' : 'EMPTY_RESPONSE',
         model: config.model,
         geminiInvoked: true,
+        finishReason,
+        tokenUsage,
+        latencyMs,
+      };
+    }
+
+    const truncationCheck = detectTruncatedGeminiResponse({
+      rawText,
+      finishReason,
+      tokenUsage,
+      maxOutputTokens: config.maxOutputTokens,
+    });
+
+    if (truncationCheck.truncated) {
+      return {
+        ok: false,
+        reason: 'GEMINI_RESPONSE_TRUNCATED',
+        model: config.model,
+        geminiInvoked: true,
+        finishReason: finishReason ?? 'MAX_TOKENS',
         tokenUsage,
         latencyMs,
       };
@@ -408,6 +500,7 @@ export async function generateGroundedGeminiReply(
       text: rawText,
       model: config.model,
       geminiInvoked: true,
+      finishReason,
       tokenUsage,
       latencyMs,
     };
@@ -418,6 +511,7 @@ export async function generateGroundedGeminiReply(
       reason: classifyGeminiError(err),
       model: config.model,
       geminiInvoked: true,
+      finishReason: null,
       tokenUsage: { ...NULL_TOKEN_USAGE },
       latencyMs,
     };

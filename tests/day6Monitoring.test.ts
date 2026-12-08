@@ -726,7 +726,7 @@ test('6. End-to-end execution of all 12 synthetic evaluation scenarios (0 paid A
         true,
         `Scenario ${scenario.id} failed: ${check.failures.join('; ')}`
       );
-      assert.equal(recorded.evaluation.dimensions.length, 10);
+      assert.equal(recorded.evaluation.dimensions.length, 11);
       assert.ok((recorded.evaluation.evaluation_notes ?? '').length <= 250);
     }
 

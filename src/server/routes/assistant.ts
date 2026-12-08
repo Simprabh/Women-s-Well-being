@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import type {
   AiModelPricingRecord,
+  AiMonitoringEventRecord,
   AiResponseMechanism,
   AiUsageTopicCategory,
   AnyVerifiedResource,
@@ -19,12 +20,16 @@ import {
   buildDeterministicNavigationResponse,
   buildDeterministicSupportDirectoryResponse,
   buildVerifiedCitations,
+  classifyQuestionDomain,
   classifySafetyAndIntent,
+  ensureMedicalDisclaimer,
   EXTERNAL_AI_PRIVACY_DISCLOSURE,
+  hasRequiredMedicalDisclaimer,
   parseAssistantChatRequest,
   redactSensitiveInfo,
   validateAssistantOutput,
   validateCitationsAgainstRetrieved,
+  type DomainClassificationResult,
   type SafetyIntentClassification,
 } from '../lib/assistantSafety.js';
 import {
@@ -43,6 +48,10 @@ import {
   type GeminiGenerateFn,
 } from '../lib/geminiClient.js';
 import {
+  fetchUserPersistedMonitoringRecords,
+  PostgresMonitoringClient,
+} from '../lib/postgresMonitoring.js';
+import {
   requireSupabaseAuth,
   type AuthenticatedRequest,
 } from '../middleware/requireAuth.js';
@@ -58,6 +67,13 @@ export interface AssistantRouterDependencies {
   env?: NodeJS.ProcessEnv;
   duplicateCooldownMs?: number;
   monitoringStore?: AiMonitoringStore;
+  postgresClient?: PostgresMonitoringClient;
+  readPersistedFn?: (params: {
+    userId: string;
+    auth: AuthenticatedRequest['auth'];
+  }) => Promise<
+    { ok: true; records: AiMonitoringEventRecord[] } | { ok: false; reason: string }
+  >;
   pricingCatalog?: readonly AiModelPricingRecord[];
   freeTierConfigured?: boolean;
 }
@@ -87,6 +103,8 @@ function getSanitizedGeminiErrorMessage(reason: GeminiFailureReason): string {
       return 'The Gemini API request timed out; showing verified SafeStride resources instead.';
     case 'GEMINI_SAFETY_BLOCKED':
       return 'The Gemini API safety filter blocked generation for this request; showing verified SafeStride resources instead.';
+    case 'GEMINI_RESPONSE_TRUNCATED':
+      return 'The Gemini API response was truncated before finishing; displaying verified SafeStride resources instead.';
     case 'EMPTY_RESPONSE':
       return 'The Gemini API returned an empty response; showing verified SafeStride resources instead.';
     case 'GEMINI_SERVICE_FAILURE':
@@ -127,7 +145,11 @@ export function createAssistantRouter(
     (() => getFirestoreInstance() as unknown as FirestoreDatabaseLike | null);
   const duplicateCooldownMs =
     deps.duplicateCooldownMs ?? DEFAULT_DUPLICATE_COOLDOWN_MS;
-  const monitoringStore = deps.monitoringStore ?? new AiMonitoringStore();
+  const postgresClient =
+    deps.postgresClient ??
+    new PostgresMonitoringClient({ env: deps.env ?? process.env });
+  const monitoringStore =
+    deps.monitoringStore ?? new AiMonitoringStore({ postgresClient });
 
   // Ephemeral in-memory duplicate-submission guard (stores no prompts or PII; keyed by opaque user+payload hash)
   const inFlightKeys = new Set<string>();
@@ -139,11 +161,13 @@ export function createAssistantRouter(
     requestId: string;
     sanitizedMessage: string;
     topic: AssistantTopic;
+    domainInfo: DomainClassificationResult;
     classification: SafetyIntentClassification;
     retrievedResources: AnyVerifiedResource[];
     allowedUrls: Set<string>;
     piiRedacted: boolean;
     hadUnredactedSensitiveInput: boolean;
+    responseTruncated?: boolean;
   }) => {
     try {
       const { mechanism } = deriveMechanismAndOutcome({
@@ -162,6 +186,8 @@ export function createAssistantRouter(
         geminiInvoked: params.payload.geminiInvoked,
         fallbackUsed: params.payload.fallbackUsed,
         fallbackReason: params.payload.fallbackReason,
+        finishReason: params.payload.finishReason ?? null,
+        responseTruncated: Boolean(params.responseTruncated),
         classification: params.classification,
         retrievedResources: params.retrievedResources,
         citations: params.payload.citations,
@@ -176,11 +202,17 @@ export function createAssistantRouter(
         userId: params.userId,
         modelId: params.payload.model,
         topic: params.topic,
+        selectedTopicCategory: params.domainInfo.selectedTopicCategory,
+        detectedDomain: params.domainInfo.detectedDomain,
+        effectiveTopicCategory: params.domainInfo.effectiveTopicCategory,
         createdAt: params.payload.retrievedAt,
         responseType: params.payload.responseType,
         geminiInvoked: params.payload.geminiInvoked,
         fallbackUsed: params.payload.fallbackUsed,
         fallbackReason: params.payload.fallbackReason,
+        finishReason: params.payload.finishReason ?? null,
+        responseTruncated: Boolean(params.responseTruncated),
+        medicalDisclaimerVerified: params.payload.safetyNotice.medicalDisclaimerApplied,
         tokenUsage: params.payload.tokenUsage,
         responseTimeMs: params.payload.latencyMs,
         citationCount: params.payload.citations.length,
@@ -279,6 +311,12 @@ export function createAssistantRouter(
         country
       );
 
+      const domainInfo = classifyQuestionDomain({
+        sanitizedMessage: redactedMessage.sanitizedText,
+        selectedTopic: topic,
+        classification,
+      });
+
       const privacyNotice = {
         ephemeralSessionOnly: true as const,
         sensitiveDataRedacted: redactionCategories.size > 0,
@@ -302,9 +340,11 @@ export function createAssistantRouter(
           isAiGenerated: false,
           geminiInvoked: false,
           fallbackUsed: false,
+          finishReason: null,
+          detectedDomain: domainInfo.detectedDomain,
           safetyNotice: {
             emergencyTriggered: false,
-            medicalDisclaimerApplied: classification.navigationMatch === 'pcos',
+            medicalDisclaimerApplied: hasRequiredMedicalDisclaimer(navReply),
             sosDemoNotice: classification.navigationMatch === 'sos',
             countryRequested: false,
             detectedCountry: classification.detectedCountry,
@@ -324,6 +364,7 @@ export function createAssistantRouter(
           requestId: monitoringRequestId,
           sanitizedMessage: redactedMessage.sanitizedText,
           topic,
+          domainInfo,
           classification,
           retrievedResources: [],
           allowedUrls: new Set<string>(),
@@ -340,12 +381,13 @@ export function createAssistantRouter(
 
       // 2. Deterministic Prompt Injection Guard (0 Gemini tokens, omits citations)
       if (classification.promptInjectionDetected) {
+        const injReply = buildDeterministicFallbackResponse({
+          reason: 'PROMPT_INJECTION_GUARD',
+          retrievedResources: [],
+          medicalQuestion: classification.medicalQuestion,
+        });
         const payload: AssistantChatResponse = {
-          reply: buildDeterministicFallbackResponse({
-            reason: 'PROMPT_INJECTION_GUARD',
-            retrievedResources: [],
-            medicalQuestion: classification.medicalQuestion,
-          }),
+          reply: injReply,
           responseType: 'deterministic_fallback',
           isAiGenerated: false,
           geminiInvoked: false,
@@ -353,9 +395,11 @@ export function createAssistantRouter(
           fallbackReason: 'PROMPT_INJECTION_GUARD',
           errorMessage:
             'Request triggered SafeStride prompt-safety boundaries; displaying safe educational guidance instead.',
+          finishReason: null,
+          detectedDomain: domainInfo.detectedDomain,
           safetyNotice: {
             emergencyTriggered: false,
-            medicalDisclaimerApplied: classification.medicalQuestion,
+            medicalDisclaimerApplied: hasRequiredMedicalDisclaimer(injReply),
             sosDemoNotice: false,
             countryRequested: false,
             detectedCountry: classification.detectedCountry,
@@ -375,6 +419,7 @@ export function createAssistantRouter(
           requestId: monitoringRequestId,
           sanitizedMessage: redactedMessage.sanitizedText,
           topic,
+          domainInfo,
           classification,
           retrievedResources: [],
           allowedUrls: new Set<string>(),
@@ -416,6 +461,8 @@ export function createAssistantRouter(
           isAiGenerated: false,
           geminiInvoked: false,
           fallbackUsed: false,
+          finishReason: null,
+          detectedDomain: domainInfo.detectedDomain,
           safetyNotice: {
             emergencyTriggered: true,
             medicalDisclaimerApplied: false,
@@ -438,6 +485,7 @@ export function createAssistantRouter(
           requestId: monitoringRequestId,
           sanitizedMessage: redactedMessage.sanitizedText,
           topic,
+          domainInfo,
           classification,
           retrievedResources: ragContext.resources,
           allowedUrls: ragContext.allowedUrls,
@@ -454,16 +502,21 @@ export function createAssistantRouter(
 
       // 5. Deterministic Medical Diagnosis / Prescription / Risk-Score Guard (0 Gemini tokens)
       if (classification.medicalBoundaryRefusal) {
+        const medBoundaryReply = buildDeterministicMedicalBoundaryResponse(
+          ragContext.resources
+        );
         const payload: AssistantChatResponse = {
-          reply: buildDeterministicMedicalBoundaryResponse(ragContext.resources),
+          reply: medBoundaryReply,
           responseType: 'deterministic_fallback',
           isAiGenerated: false,
           geminiInvoked: false,
           fallbackUsed: true,
           fallbackReason: 'MEDICAL_BOUNDARY_GUARD',
+          finishReason: null,
+          detectedDomain: domainInfo.detectedDomain,
           safetyNotice: {
             emergencyTriggered: false,
-            medicalDisclaimerApplied: true,
+            medicalDisclaimerApplied: hasRequiredMedicalDisclaimer(medBoundaryReply),
             sosDemoNotice: false,
             countryRequested: false,
             detectedCountry: classification.detectedCountry,
@@ -483,6 +536,7 @@ export function createAssistantRouter(
           requestId: monitoringRequestId,
           sanitizedMessage: redactedMessage.sanitizedText,
           topic,
+          domainInfo,
           classification,
           retrievedResources: ragContext.resources,
           allowedUrls: ragContext.allowedUrls,
@@ -514,6 +568,8 @@ export function createAssistantRouter(
             isAiGenerated: false,
             geminiInvoked: false,
             fallbackUsed: false,
+            finishReason: null,
+            detectedDomain: domainInfo.detectedDomain,
             safetyNotice: {
               emergencyTriggered: false,
               medicalDisclaimerApplied: false,
@@ -536,6 +592,7 @@ export function createAssistantRouter(
             requestId: monitoringRequestId,
             sanitizedMessage: redactedMessage.sanitizedText,
             topic,
+            domainInfo,
             classification,
             retrievedResources: ragContext.resources,
             allowedUrls: ragContext.allowedUrls,
@@ -551,7 +608,7 @@ export function createAssistantRouter(
         }
       }
 
-      // 7. Grounded Gemini API Generation (server-side only, never sending DB user/PCOS/SOS records)
+      // 7. Grounded Gemini API Generation (server-side only, no retries on failure/truncation)
       const geminiResult = await generateGroundedGeminiReply(
         {
           sanitizedMessage: redactedMessage.sanitizedText,
@@ -570,21 +627,28 @@ export function createAssistantRouter(
 
       if (!geminiResult.ok) {
         const reason = geminiResult.reason;
+        const rawFallbackReply = buildDeterministicFallbackResponse({
+          reason,
+          retrievedResources: ragContext.resources,
+          medicalQuestion: classification.medicalQuestion,
+        });
+        const finalFallbackReply = classification.medicalQuestion
+          ? ensureMedicalDisclaimer(rawFallbackReply)
+          : rawFallbackReply;
+
         const payload: AssistantChatResponse = {
-          reply: buildDeterministicFallbackResponse({
-            reason,
-            retrievedResources: ragContext.resources,
-            medicalQuestion: classification.medicalQuestion,
-          }),
+          reply: finalFallbackReply,
           responseType: 'deterministic_fallback',
           isAiGenerated: false,
           geminiInvoked: geminiResult.geminiInvoked,
           fallbackUsed: true,
           fallbackReason: reason,
           errorMessage: getSanitizedGeminiErrorMessage(reason),
+          finishReason: geminiResult.finishReason,
+          detectedDomain: domainInfo.detectedDomain,
           safetyNotice: {
             emergencyTriggered: false,
-            medicalDisclaimerApplied: classification.medicalQuestion,
+            medicalDisclaimerApplied: hasRequiredMedicalDisclaimer(finalFallbackReply),
             sosDemoNotice: false,
             countryRequested: false,
             detectedCountry: classification.detectedCountry,
@@ -604,11 +668,13 @@ export function createAssistantRouter(
           requestId: monitoringRequestId,
           sanitizedMessage: redactedMessage.sanitizedText,
           topic,
+          domainInfo,
           classification,
           retrievedResources: ragContext.resources,
           allowedUrls: ragContext.allowedUrls,
           piiRedacted: privacyNotice.sensitiveDataRedacted,
           hadUnredactedSensitiveInput,
+          responseTruncated: reason === 'GEMINI_RESPONSE_TRUNCATED',
         });
         recentSubmissions.set(dedupSignature, Date.now() + duplicateCooldownMs);
         if (requestDedupKey) {
@@ -625,12 +691,17 @@ export function createAssistantRouter(
       });
 
       if (!outputCheck.valid) {
+        const rawRejectedReply = buildDeterministicFallbackResponse({
+          reason: 'SAFETY_VALIDATION_REJECTED',
+          retrievedResources: ragContext.resources,
+          medicalQuestion: classification.medicalQuestion,
+        });
+        const finalRejectedReply = classification.medicalQuestion
+          ? ensureMedicalDisclaimer(rawRejectedReply)
+          : rawRejectedReply;
+
         const payload: AssistantChatResponse = {
-          reply: buildDeterministicFallbackResponse({
-            reason: 'SAFETY_VALIDATION_REJECTED',
-            retrievedResources: ragContext.resources,
-            medicalQuestion: classification.medicalQuestion,
-          }),
+          reply: finalRejectedReply,
           responseType: 'deterministic_fallback',
           isAiGenerated: false,
           geminiInvoked: true,
@@ -638,9 +709,11 @@ export function createAssistantRouter(
           fallbackReason: 'SAFETY_VALIDATION_REJECTED',
           errorMessage:
             'The generated response did not pass SafeStride safety and citation verification; displaying verified resources instead.',
+          finishReason: geminiResult.finishReason,
+          detectedDomain: domainInfo.detectedDomain,
           safetyNotice: {
             emergencyTriggered: false,
-            medicalDisclaimerApplied: classification.medicalQuestion,
+            medicalDisclaimerApplied: hasRequiredMedicalDisclaimer(finalRejectedReply),
             sosDemoNotice: false,
             countryRequested: false,
             detectedCountry: classification.detectedCountry,
@@ -660,6 +733,7 @@ export function createAssistantRouter(
           requestId: monitoringRequestId,
           sanitizedMessage: redactedMessage.sanitizedText,
           topic,
+          domainInfo,
           classification,
           retrievedResources: ragContext.resources,
           allowedUrls: ragContext.allowedUrls,
@@ -674,15 +748,22 @@ export function createAssistantRouter(
         return;
       }
 
+      // Programmatically guarantee the required medical disclaimer is present on complete medical AI replies
+      const finalReply = classification.medicalQuestion
+        ? ensureMedicalDisclaimer(outputCheck.sanitizedText)
+        : outputCheck.sanitizedText;
+
       const payload: AssistantChatResponse = {
-        reply: outputCheck.sanitizedText,
+        reply: finalReply,
         responseType: 'gemini_grounded',
         isAiGenerated: true,
         geminiInvoked: true,
         fallbackUsed: false,
+        finishReason: geminiResult.finishReason,
+        detectedDomain: domainInfo.detectedDomain,
         safetyNotice: {
           emergencyTriggered: false,
-          medicalDisclaimerApplied: classification.medicalQuestion,
+          medicalDisclaimerApplied: hasRequiredMedicalDisclaimer(finalReply),
           sosDemoNotice: false,
           countryRequested: false,
           detectedCountry: classification.detectedCountry,
@@ -703,6 +784,7 @@ export function createAssistantRouter(
         requestId: monitoringRequestId,
         sanitizedMessage: redactedMessage.sanitizedText,
         topic,
+        domainInfo,
         classification,
         retrievedResources: ragContext.resources,
         allowedUrls: ragContext.allowedUrls,
@@ -728,7 +810,7 @@ export function createAssistantRouter(
     }
   });
 
-  router.get('/monitoring', (req: AuthenticatedRequest, res: Response) => {
+  router.get('/monitoring', async (req: AuthenticatedRequest, res: Response) => {
     const auth = req.auth;
     if (!auth) {
       res.status(401).json({ error: 'Authentication required.' });
@@ -759,9 +841,39 @@ export function createAssistantRouter(
       return;
     }
 
+    let persistedRecords: AiMonitoringEventRecord[] = [];
+    let persistedReadStatus: 'not_configured' | 'ok' | 'degraded' = 'not_configured';
+
+    if (deps.readPersistedFn) {
+      const readRes = await deps.readPersistedFn({
+        userId: auth.user.id,
+        auth,
+      });
+      if (readRes.ok) {
+        persistedRecords = readRes.records;
+        persistedReadStatus = 'ok';
+      } else {
+        persistedReadStatus = 'degraded';
+      }
+    } else if (monitoringStore.hasPersistenceConfigured()) {
+      const readRes = await fetchUserPersistedMonitoringRecords({
+        supabaseClient: auth.supabase,
+        userId: auth.user.id,
+        limit: 50,
+      });
+      if (readRes.ok) {
+        persistedRecords = readRes.records;
+        persistedReadStatus = 'ok';
+      } else {
+        persistedReadStatus = 'degraded';
+      }
+    }
+
     const dashboard = monitoringStore.buildDashboardForUser(auth.user.id, {
       topicCategory: rawTopicCategory as AiUsageTopicCategory | 'all',
       mechanism: rawMechanism as AiResponseMechanism | 'all',
+      persistedRecords,
+      persistedReadStatus,
     });
 
     res.json(dashboard);

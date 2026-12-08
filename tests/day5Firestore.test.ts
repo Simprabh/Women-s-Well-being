@@ -719,7 +719,7 @@ test('Proposed firestore.indexes.json defines 20 valid collection-scoped composi
   }
 });
 
-test('Prompt 19 JSON resources remain blocked until human approval and match TS schema validation once approved', () => {
+test('Firestore validation blocks unapproved/synthetic resources, accepts independent approved fixtures, and supports both legitimate approval states in etl/resources', () => {
   const collections = [
     'awareness_articles',
     'self_defence_resources',
@@ -728,32 +728,217 @@ test('Prompt 19 JSON resources remain blocked until human approval and match TS 
     'helplines',
   ] as const;
 
+  // 1. Independent test fixtures (decoupled from local JSON approval progress)
+  const independentDraftFixtures: Record<(typeof collections)[number], Record<string, unknown>> = {
+    awareness_articles: {
+      title: 'Independent Awareness Fixture',
+      summary: 'WHO public health overview of violence against women and health consequences.',
+      content: 'Educational awareness summary grounded in WHO guidance for survivor-centred support.',
+      category: 'personal_safety',
+      source_name: 'World Health Organization (WHO)',
+      source_url: 'https://www.who.int/news-room/fact-sheets/detail/violence-against-women',
+      language: 'en',
+      tags: ['who', 'awareness'],
+      key_takeaways: ['Educational awareness only'],
+      read_minutes: 3,
+      verification_status: 'unverified',
+      is_published: false,
+      is_synthetic: false,
+      human_verified: false,
+      created_at: '2026-12-07T14:30:00Z',
+      updated_at: '2026-12-07T14:30:00Z',
+      last_verified_at: null,
+    },
+    self_defence_resources: {
+      title: 'Independent Safety Planning Fixture',
+      summary: 'Preventive personal safety planning focused on trusted contacts and support.',
+      content: 'Preventive safety planning suggestions distinct from WHO health-system guidance.',
+      category: 'safety_planning',
+      source_name: 'World Health Organization (WHO)',
+      source_url: 'https://www.who.int/health-topics/violence-against-women',
+      language: 'en',
+      tags: ['safety_planning'],
+      skill_level: 'all_levels',
+      steps: ['Choose two trusted contacts for check-ins'],
+      safety_note: 'Contact local emergency services if in immediate danger.',
+      duration_minutes: 8,
+      verification_status: 'unverified',
+      is_published: false,
+      is_synthetic: false,
+      human_verified: false,
+      created_at: '2026-12-07T14:30:00Z',
+      updated_at: '2026-12-07T14:30:00Z',
+      last_verified_at: null,
+    },
+    pcos_resources: {
+      title: 'Independent PCOS Overview Fixture',
+      summary: 'NHS educational overview explaining PCOS features and clinical assessment.',
+      content: 'Ultrasound is not always necessary; diagnosis requires assessment by a qualified clinician.',
+      category: 'overview',
+      source_name: 'National Health Service (NHS)',
+      source_url: 'https://www.nhs.uk/conditions/polycystic-ovary-syndrome-pcos/',
+      language: 'en',
+      tags: ['pcos', 'nhs'],
+      medical_disclaimer: 'Educational information only; consult a qualified healthcare professional.',
+      key_points: ['Diagnosis requires clinical assessment'],
+      verification_status: 'unverified',
+      is_published: false,
+      is_synthetic: false,
+      human_verified: false,
+      created_at: '2026-12-07T14:30:00Z',
+      updated_at: '2026-12-07T14:30:00Z',
+      last_verified_at: null,
+    },
+    gbv_support_resources: {
+      title: 'Independent GBV Support Fixture',
+      summary: 'UK-specific GOV.UK guidance distinct from Germany services.',
+      content: 'UK emergency 999 and Refuge National Domestic Abuse Helpline serving England.',
+      category: 'crisis_support',
+      source_name: 'UK Government (GOV.UK)',
+      source_url: 'https://www.gov.uk/guidance/domestic-abuse-how-to-get-help',
+      language: 'en',
+      tags: ['uk', 'support'],
+      region: 'United Kingdom',
+      support_scope: 'UK services only, serving England via Refuge helpline.',
+      access_url: 'https://www.gov.uk/guidance/domestic-abuse-how-to-get-help',
+      verification_status: 'unverified',
+      is_published: false,
+      is_synthetic: false,
+      human_verified: false,
+      created_at: '2026-12-07T14:30:00Z',
+      updated_at: '2026-12-07T14:30:00Z',
+      last_verified_at: null,
+    },
+    helplines: {
+      title: 'Independent Helpline Fixture',
+      summary: 'Germany federal 24/7 confidential helpline.',
+      content: 'Call 116 016 for free anonymous 24/7 counselling in Germany.',
+      category: 'national_hotline',
+      source_name: 'Hilfetelefon Gewalt gegen Frauen (BAFzA, Germany)',
+      source_url: 'https://www.hilfetelefon.de/en.html',
+      language: 'en',
+      tags: ['germany', 'helpline'],
+      country_or_region: 'Germany',
+      phone_number: '116 016',
+      availability: '24/7, 365 days a year',
+      is_toll_free: true,
+      chat_url: 'https://www.hilfetelefon.de/en.html',
+      verification_status: 'unverified',
+      is_published: false,
+      is_synthetic: false,
+      human_verified: false,
+      created_at: '2026-12-07T14:30:00Z',
+      updated_at: '2026-12-07T14:30:00Z',
+      last_verified_at: null,
+    },
+  };
+
+  for (const col of collections) {
+    const draft = independentDraftFixtures[col];
+    // Unverified + unpublished fixture MUST remain blocked
+    assert.equal(validateAndNormalizeResourceDoc(col, `${col}_draft`, draft).ok, false);
+
+    // Unpublished even if verified MUST remain blocked
+    assert.equal(
+      validateAndNormalizeResourceDoc(col, `${col}_unpub`, {
+        ...draft,
+        verification_status: 'verified',
+        is_published: false,
+        last_verified_at: '2026-12-07T14:35:00.000Z',
+      }).ok,
+      false
+    );
+
+    // Synthetic even if verified + published MUST remain blocked
+    assert.equal(
+      validateAndNormalizeResourceDoc(col, `${col}_synth`, {
+        ...draft,
+        verification_status: 'verified',
+        is_published: true,
+        is_synthetic: true,
+        last_verified_at: '2026-12-07T14:35:00.000Z',
+      }).ok,
+      false
+    );
+
+    // Properly approved fixture MUST pass validation
+    assert.equal(
+      validateAndNormalizeResourceDoc(col, `${col}_approved`, {
+        ...draft,
+        verification_status: 'verified',
+        is_published: true,
+        is_synthetic: false,
+        human_verified: true,
+        last_verified_at: '2026-12-07T14:35:00.000Z',
+      }).ok,
+      true,
+      `Approved fixture failed validation for ${col}`
+    );
+  }
+
+  // 2. Verify actual etl/resources/*.json files support BOTH legitimate approval states without mutating files
   for (const col of collections) {
     const filePath = path.resolve(process.cwd(), 'etl', 'resources', `${col}.json`);
     assert.equal(fs.existsSync(filePath), true, `Missing ${filePath}`);
     const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as Array<Record<string, unknown>>;
-    assert.equal(parsed.length, 1, `Expected 1 candidate resource in ${col}.json`);
+    assert.equal(parsed.length, 1, `Expected 1 resource record in ${col}.json`);
 
-    const candidate = parsed[0];
-    assert.equal(candidate.verification_status, 'unverified');
-    assert.equal(candidate.is_published, false);
-    assert.equal(candidate.is_synthetic, false);
-    assert.equal(candidate.human_verified, false);
-    assert.equal(candidate.last_verified_at, null);
+    const doc = parsed[0];
+    assert.equal(doc.is_synthetic, false, `${col}.json must never be synthetic`);
 
-    // Must be rejected prior to human verification/publication approval
-    const preApproval = validateAndNormalizeResourceDoc(col, `${col}_candidate_id`, candidate);
-    assert.equal(preApproval.ok, false);
+    const isLegitimateDraft =
+      doc.verification_status === 'unverified' &&
+      doc.is_published === false &&
+      doc.human_verified === false &&
+      doc.last_verified_at === null;
 
-    // Simulated post-approval copy must satisfy TypeScript runtime validation completely
-    const approvedCopy = {
-      ...candidate,
-      verification_status: 'verified',
-      is_published: true,
-      last_verified_at: '2026-12-07T14:35:00.000Z',
-    };
-    const postApproval = validateAndNormalizeResourceDoc(col, `${col}_candidate_id`, approvedCopy);
-    assert.equal(postApproval.ok, true, `Failed TS validation for ${col}`);
+    const isLegitimateApproved =
+      doc.verification_status === 'verified' &&
+      doc.is_published === true &&
+      doc.human_verified === true &&
+      typeof doc.last_verified_at === 'string' &&
+      doc.last_verified_at.trim().length > 0;
+
+    assert.equal(
+      isLegitimateDraft || isLegitimateApproved,
+      true,
+      `${col}.json has an inconsistent approval/publication flag combination`
+    );
+
+    if (isLegitimateDraft) {
+      assert.equal(
+        validateAndNormalizeResourceDoc(col, `${col}_file_id`, doc).ok,
+        false,
+        `Unapproved ${col}.json must remain blocked`
+      );
+      const simulatedApproved = {
+        ...doc,
+        verification_status: 'verified',
+        is_published: true,
+        human_verified: true,
+        last_verified_at: '2026-12-07T14:35:00.000Z',
+      };
+      assert.equal(
+        validateAndNormalizeResourceDoc(col, `${col}_file_id`, simulatedApproved).ok,
+        true,
+        `Approved copy of ${col}.json failed TS validation`
+      );
+    } else {
+      assert.equal(
+        validateAndNormalizeResourceDoc(col, `${col}_file_id`, doc).ok,
+        true,
+        `Manually approved ${col}.json must pass TS validation`
+      );
+      assert.equal(
+        validateAndNormalizeResourceDoc(col, `${col}_file_id`, {
+          ...doc,
+          verification_status: 'unverified',
+          is_published: false,
+        }).ok,
+        false
+      );
+    }
   }
 });
+
 
