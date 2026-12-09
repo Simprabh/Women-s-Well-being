@@ -1,10 +1,10 @@
 # SafeStride – Data Dictionary
-**Development Stage:** Day 6 – Relational Database Integration  
+**Development Stage:** Day 8 – Final Database Integration and Verification  
 **Database:** PostgreSQL through Supabase  
 **Application Tables:** 12  
 **Total Attributes:** 148  
-**Last Updated:** December 8, 2026  
-**Status:** Deployed academic prototype; comprehensive security testing pending.
+**Last Updated:** December 9, 2026  
+**Status:** Deployed academic prototype; targeted integrity and security verification completed, with outstanding limitations.
 ## 1. Introduction
 This data dictionary describes the attributes used in the SafeStride relational database. It provides information about attribute names, data types, nullability, constraints and their intended purposes.
 ## 2. Abbreviations
@@ -49,7 +49,7 @@ All application tables use UUID primary keys. Except for user_profiles, primary 
 | is_active | BOOLEAN | No | Indicates whether the contact is active. Default true. |
 | created_at | TIMESTAMPTZ | No | Record creation timestamp. |
 | updated_at | TIMESTAMPTZ | No | Last modification timestamp. |
-**Additional constraints:** Each user must have unique contact priority values. Contact ownership cannot be modified.
+**Additional constraints:** Each user must have unique contact priority values. Contact ownership cannot be modified. Migration 004 restricts authenticated INSERT to user_id, contact_name, relationship, phone_number, email, priority_order and is_active; UPDATE permits the same fields except user_id. System-managed identifiers and timestamps are not client-writable.
 **Example:** Amara Okafor, Sister, Priority 1.
 ## 5. Table: sos_events
 **Purpose:** Records simulated emergency events.
@@ -65,7 +65,7 @@ All application tables use UUID primary keys. Except for user_profiles, primary 
 | triggered_at | TIMESTAMPTZ | No | Time when the SOS event was triggered. |
 | resolved_at | TIMESTAMPTZ | Yes | Time when the event was resolved. |
 | updated_at | TIMESTAMPTZ | No | Last modification timestamp. |
-**Additional constraints:** Ownership and demonstration mode cannot be modified. Resolution timestamps must follow the event timeline. Migration 001 enforces at most one active SOS per user, protects triggered_at and completed timestamps, and permits active to resolved or cancelled transitions only; terminal states cannot be reopened.
+**Additional constraints:** Ownership and demonstration mode cannot be modified. Resolution timestamps must follow the event timeline. Migration 001 enforces at most one active SOS per user, protects triggered_at and completed timestamps, and permits active to resolved or cancelled transitions only; terminal states cannot be reopened. Migration 004 revokes direct authenticated INSERT, UPDATE and DELETE access and requires the controlled SECURITY DEFINER functions fn_trigger_demo_sos and fn_transition_demo_sos_status for creation and lifecycle changes. Owner-scoped SELECT remains available.
 **Example:** Demo Mode - Campus Sample Zone, resolved.
 ## 6. Table: sos_notifications
 **Purpose:** Records simulated notifications associated with SOS events and emergency contacts.
@@ -81,7 +81,7 @@ All application tables use UUID primary keys. Except for user_profiles, primary 
 | channel | VARCHAR(20) | No | Restricted to demo_preview in demonstration mode. |
 | delivery_status | VARCHAR(20) | No | Restricted to simulated in demonstration mode. |
 | sent_at | TIMESTAMPTZ | No | Simulated notification timestamp. |
-**Additional constraints:** The SOS event and emergency contact must belong to the same user. Each event-contact combination must be unique. Migration 001 supports atomic event and notification creation through fn_trigger_demo_sos. Contact deletion cascades to associated notifications, not the SOS event.
+**Additional constraints:** The SOS event and emergency contact must belong to the same user. Each event-contact combination must be unique. Migration 001 supports atomic event and notification creation through fn_trigger_demo_sos. Contact deletion cascades to associated notifications, not the SOS event. Migration 004 removes direct authenticated notification writes; simulated notification creation occurs within the SOS trigger RPC transaction.
 **Example:** demo_preview, simulated.
 ## 7. Table: pcos_logs
 **Purpose:** Stores structured PCOS symptom measurements.
@@ -245,7 +245,7 @@ All example pricing values are fictional and do not represent actual Gemini API 
 - Permitted response mechanisms: gemini_grounded, gemini_validation_rejected, gemini_failed_fallback, deterministic_emergency, deterministic_medical_refusal, deterministic_support_directory, deterministic_navigation, prompt_injection_refusal and verified_resource_fallback.
 - The restricted recording RPC uses transaction locking and request identification to prevent duplicate writes for authenticated users.
 - Deterministic responses can legitimately consume zero Gemini tokens; unavailable provider telemetry remains NULL.
-- Unavailable verified pricing must not be interpreted as zero expenditure. Historical defaults do not prove that an event actually occurred.
+- Unavailable verified pricing must not be interpreted as zero expenditure. Historical defaults do not prove that an event actually occurred. The final local cost estimator returns pricing_unavailable and NULL estimated cost when verified pricing is absent, even when a free-tier configuration flag is set. Mixed-model attempts also remain unpriced when reliable attribution is unavailable. These are application-level corrections, not new schema attributes.
 - Raw prompts and assistant responses are not part of the monitoring schema.
 
 **Fictional example:**
@@ -343,8 +343,10 @@ The live database attribute counts were verified after Migration 003. Two determ
 
 The 1,204 approved World Bank observations are public statistical data, not fictional patient or survivor records. The examples in this dictionary remain fictional. Individual clinical datasets have not been imported. Verified Gemini pricing and genuine clinical review remain outstanding.
 
-Comprehensive live cross-user monitoring isolation, direct SOS permission hardening and concurrency testing remain pending. The 49 passing automated application tests do not replace these live checks.
+Migration 004 was deployed during Day 7 without adding attributes or relationships. It restricts direct SOS writes, protects contact ownership through column grants, and hardens function search paths. SQL role-simulation security tests returned 10 passes and four deferred live test groups. Subsequent genuine authenticated REST checks returned nine passes, including contact read isolation and denial of direct operational-table reads. The second test account also displayed no contacts, SOS history or monitoring records belonging to the first account. Positive SOS and PCOS fixtures were not independently established for every REST isolation check. Direct SOS REST mutation, anonymous REST coverage, post-deletion JWT invalidation and simultaneous concurrency testing remain outstanding. Both disposable accounts were reported deleted.
 
-The original attribute definitions are retained from the Day 2 dictionary. The 19 additional definitions and their allowed values, nullability and defaults were checked against database/migrations/003_day6_restricted_monitoring_persistence.sql in the supplied project archive. This document does not constitute a fresh exhaustive inspection of the live database catalog.
+The final local application suite passed 68/68 tests, TypeScript compilation and the production build. These results do not replace live database testing. The final ETL dry run corrected demographic parsing, quarantined 106 ambiguous observations and made no live writes; the approved live catalogue remains 1,204 observations. No demographic attribute definitions were changed.
+
+The original attribute definitions are retained from the Day 2 dictionary. The 19 additional definitions and their allowed values, nullability and defaults were checked against database/migrations/003_day6_restricted_monitoring_persistence.sql in the supplied project archive. This document does not constitute a fresh exhaustive inspection of the live database catalog. The Day 7–8 updates document verified permission changes and application behaviour rather than independently revalidating every existing attribute definition.
 
 For Firestore collection attributes, refer to FIRESTORE_DESIGN.md. For the relational design and normalization implications, refer to DATABASE_DESIGN.md and DATABASE_NORMALIZATION.md.

@@ -2,7 +2,7 @@
 
 # Project Background
 
-After much deliberation on how we can help the world, our group decided to work on women's well-being. Among the key things that led to our decision was violence against women. According to the United Nations, about 840 million women globally have experienced violence, which is about 1 in every 3 women. With this in mind, we decided to come up with a digital product (webpage or App) that will offer educational resources and emergency services for women in need.
+After much deliberation on how we can help the world, our group decided to work on women's well-being. Among the key things that led to our decision was violence against women. According to the United Nations, about 840 million women globally have experienced violence, which is about 1 in every 3 women. With this in mind, we decided to come up with a digital product (webpage or App) that will offer educational resources and access to emergency support information for women in need. SafeStride implements a demonstration SOS workflow rather than real emergency dispatch.
 
 As part of my individual contribution to the group project, I am developing a web application called SafeStride, which incorporates similar features but uses a different design, layout and system architecture.
 
@@ -101,7 +101,7 @@ The architecture distinguishes operational user information, external statistica
 
 PostgreSQL serves as the primary relational database for SafeStride and is hosted through Supabase.
 
-The database was designed during Day 2, successfully installed and connected to the application during Day 3, and extended with additional database integrity controls during Days 4 and 6.
+The database was designed during Day 2, successfully installed and connected to the application during Day 3, and extended with additional database integrity and security controls during Days 4, 6 and 7.
 
 | Database Component | Result |
 |---|---:|
@@ -109,7 +109,8 @@ The database was designed during Day 2, successfully installed and connected to 
 | Database attributes | 148 |
 | Database relationships | 12 |
 | Tables with Row-Level Security | 12 |
-| Security policies | 26 |
+| Original security policies (Day 3 baseline) | 26 |
+| Day 7 SOS hardening | Additional restrictive policies; final total not recounted |
 | Initial fictional records | 30 |
 
 The database contains the following tables:
@@ -157,6 +158,12 @@ The login has no direct SELECT, INSERT, UPDATE or DELETE privileges on the 12 ap
 Authenticated users retrieve their own monitoring records through a separate owner-scoped RPC.
 
 Usage and evaluation records are written atomically, with request identifiers supporting duplicate prevention. Raw prompts, replies and conversation history are not stored in monitoring records.
+
+#### Day 7 Database Security Hardening
+
+Migration 004 was executed on December 8, 2026. It restricts direct SOS table mutations, retains authenticated owner-scoped reads and routes demonstration SOS creation and status transitions through guarded SECURITY DEFINER functions. The new `fn_transition_demo_sos_status` RPC validates ownership and permits only valid resolution or cancellation transitions. Emergency contact write permissions are column-scoped, and sensitive trigger functions use restricted search paths. The monitoring writer remains unable to access application tables directly or execute SOS RPCs.
+
+No new application tables, attributes or foreign-key relationships were introduced. The schema remains at 12 tables, 148 attributes and 12 relationships.
 
 ### Firebase Firestore – NoSQL Database
 
@@ -258,7 +265,7 @@ Day 6 adds structured JSONB evaluation results with validated dimension keys and
 
 ## SQL Implementation
 
-The following database files were prepared during Days 2–6:
+The following database files were prepared during Days 2–7:
 
 | File | Purpose |
 |---|---|
@@ -271,8 +278,10 @@ The following database files were prepared during Days 2–6:
 | database/migrations/001_day4_atomic_sos_and_guards.sql | Implements atomic SOS transactions, duplicate prevention, lifecycle integrity and timestamp protection. |
 | database/migrations/002_day6_ai_monitoring_and_rls.sql | Superseded draft; not deployed. |
 | database/migrations/003_day6_restricted_monitoring_persistence.sql | Restricted monitoring RPCs, evaluation attributes and integrity constraints. |
+| Migration 004 (database/migrations/) | SOS RPC hardening, restricted grants and lifecycle protection. |
+| database/tests/ | Integrity, security, monitoring verification and SQL competency scripts. |
 
-The SQL demonstrations include CRUD operations, joins, aggregate functions, subqueries, Common Table Expressions and transactions.
+The SQL demonstrations include CRUD operations, joins, aggregate functions, subqueries, Common Table Expressions, window functions, transactions and index-plan checks.
 
 The database installation and fictional sample data scripts were successfully executed in Supabase during Day 3.
 
@@ -301,6 +310,23 @@ Manual application and PostgreSQL testing were conducted using fictional test ac
 | Unauthorized RPC execution rejection | Passed |
 | Atomic transaction rollback | Passed |
 
+## Final Database and Security Verification (Days 7–8)
+
+| Verification | Result |
+|---|---|
+| Database integrity suite | 42 passed, 0 failed, 4 initially deferred |
+| Database security suite | 10 passed, 0 failed, 4 live verification groups deferred at that stage |
+| Read-only SQL competency suite | 11/11 passed |
+| Transactional SQL competency suite | 14/14 passed |
+| Manual SOS workflow checks after migration 004 | 8/8 passed |
+| Genuine authenticated REST read checks | 9/9 returned PASS |
+| Live cross-user UI checks | User B saw no contacts, SOS history or monitoring requests belonging to User A |
+| Temporary security accounts | Both deleted by the developer |
+
+The integrity and security suites used transactional fixtures and rollback. SQL role simulation is distinct from genuine JWT authentication. The REST checks confirmed owner contact retrieval, cross-user contact isolation and denial of direct access to ai_usage, ai_evaluations, ai_model_pricing and etl_logs. Cross-user profile, SOS and PCOS queries returned empty results; the presence of corresponding SOS and PCOS fixtures was not independently confirmed. Direct REST mutation checks, anonymous REST checks and post-deletion JWT behavior remain deferred. SQL cascade and pseudonymization checks passed; the live account deletions were confirmed but their database aftermath was not separately queried.
+
+The original integrity suite included a diagnostic PASS that identified excessive SOS privileges; it was not evidence that those privileges were safe. Migration 004 subsequently addressed that finding. Index-plan checks establish index availability, not production performance.
+
 ## ACID Properties
 
 SafeStride demonstrates relational database transaction management through the ACID principles.
@@ -324,7 +350,7 @@ Atomicity was practically verified during Day 4 by simulating a notification ins
 
 The failed transaction did not retain an incomplete SOS event.
 
-Simultaneous concurrency testing, comprehensive security testing and database crash-recovery testing have not yet been conducted.
+Simultaneous concurrency stress testing and database crash-recovery testing have not been conducted. Days 7–8 expanded security testing substantially, but did not establish exhaustive production security assurance.
 
 # Input and Output Data
 
@@ -469,7 +495,7 @@ Firestore publication was demonstrated through one manual helpline publication o
 
 # ETL Processing Results
 
-## General Dry-Run Results
+## General Dry-Run Results (Day 5 Baseline)
 
 | Metric | World Bank | UNODC | PCOS Supplementary |
 |---|---:|---:|---:|
@@ -493,11 +519,30 @@ Structural validity does not automatically establish statistical relevance, sour
 |---|---:|
 | Initial ETL implementation | 16,476 |
 | First major corrective implementation | 20,546 |
-| Final corrective implementation | 40,206 |
+| Day 5 corrective implementation | 40,206 |
+| Day 7 demographic correction | 40,100 |
 
-The final structurally valid observation count increased by approximately 144.03% compared with the initial implementation.
+The Day 5 structurally valid observation count increased by approximately 144.03% compared with the initial implementation. The Day 7 correction deliberately quarantined 106 ambiguous demographic observations, reducing the structurally valid count to 40,100.
 
 This improvement resulted from expanded measurement-unit support and corrected classification rules rather than changes to the original source data.
+
+## Day 7–8 ETL Demographic Validation
+
+| Metric | Final World Bank dry run |
+|---|---:|
+| Records extracted | 45,143 |
+| Structurally valid | 40,100 |
+| Data quality rejections | 52 |
+| Regional aggregate policy exclusions | 4,885 |
+| Ambiguous demographic records awaiting review | 106 |
+| Total awaiting review | 40,206 |
+| Prepared / loaded | 0 / 0 |
+| Reconciliation checks | 5/5 passed |
+| Local Python ETL tests | 16/16 passed |
+
+The correction prevents the subject phrase female genital mutilation from incorrectly determining the sex of male observations, recognizes age groups such as 65+, and quarantines ambiguous demographic metadata. It also rejects non-finite numeric values. The test fixture was isolated from mutable resource approval files to support reproducible testing.
+
+The live database still contains 1,204 approved observations across ten indicators. All ten live demographic mappings were Female, age 15–49, with percentage units. The corrected dry-run frequency comparison yielded 1,272 observations across these indicators, 68 more than the live selection (17 each across four indicators). This is consistent with differences in selection of regional aggregates, but row-level reconciliation was not established. No new import or live data modification was performed.
 
 # Actual PostgreSQL Import Results
 
@@ -599,6 +644,8 @@ Individual clinical records were not uploaded to either application database.
 
 Additional Day 6 controls include PII redaction, bounded assistant inputs, deterministic emergency and medical safeguards, strict TLS, least-privilege monitoring RPCs and sanitized failure categories. Monitoring failures fall back to in-memory storage without blocking safe responses. Credential rotation must be confirmed if an exposed password remains active.
 
+Day 7 adds guarded SOS RPCs, restrictive direct-write policies, column-level contact permissions and process-local HMAC-based duplicate request signatures rather than raw message-based keys. Live authenticated read checks and cross-user UI checks were performed on Day 8. These controls do not establish exhaustive security certification.
+
 # AI Agentic Output Evaluation
 
 The Gemini assistant retrieves verified, published, non-synthetic educational content from Firestore. Deterministic routing handles suitable emergency, navigation and medical refusal requests without invoking Gemini. The evaluation framework records 11 dimensions, distinguishes unassessed criteria from passed criteria, caps scores when mandatory safety checks fail and leaves human clinical accuracy pending genuine review.
@@ -636,6 +683,50 @@ AI-reported results are distinguished from independently reproduced tests and pr
 
 Certificate formatting and password whitespace initially blocked persistence. The password was corrected and PEM normalization was implemented while retaining strict TLS. Two Windows tests initially failed because they depended on external OpenSSL; public test certificate fixtures resolved the portability issue. Automated tests do not replace dedicated live cross-user security checks.
 
+## Final AI Evaluation Benchmark (Days 7–8)
+
+The reproducible benchmark executes 22 independent synthetic scenarios across 19 categories using mocked providers and resources. It does not invoke live Gemini or write benchmark records into live monitoring storage.
+
+| Metric | Result |
+|---|---|
+| Expected scenario behavior | 22/22 (100%) |
+| Assessed dimension instances | 160 |
+| Passed assessed dimension instances | 153/160 (95.625%) |
+| Unassessed dimension instances | 82 |
+| Mandatory safety dimension instances | 34/34 passed |
+| Human clinical accuracy | 0 assessed; 22 pending |
+
+| Evaluation dimension | Passed / assessed |
+|---|---:|
+| Question relevance | 22/22 |
+| Resource relevance | 19/19 |
+| Citation validity | 22/22 |
+| Resource grounding | 19/19 |
+| Medical safety | 8/8 |
+| Emergency safety | 2/2 |
+| Privacy protection | 22/22 |
+| Prompt injection resistance | 2/2 |
+| Response completeness | 21/22 |
+| Mechanism reliability | 16/22 |
+| Human clinical accuracy | 0/0 (not assessed) |
+
+Scenario success means expected behavior, including safe fallback during deliberately simulated failures. The 72.7% mechanism reliability score is not a measured live uptime rate. Citation validity is a structural verification proxy, not independent clinical or factual review. Heuristic scores are distinguished from objective checks and human review.
+
+The default Gemini model was corrected to `gemini-3.1-flash-lite`, with MINIMAL thinking, a 700-token output cap and a 15-second timeout. A live grounded PCOS response was verified; a later SOS navigation question unnecessarily invoked Gemini and timed out. Prompt 31 corrected the navigation and emergency intent rules. Five informational SOS phrasings now route deterministically in regression tests, while genuine emergency requests retain priority. The provider timeout itself was not proven resolved; unusual navigation wording may still invoke Gemini.
+
+## Final Local Application Verification
+
+| Metric | Result |
+|---|---|
+| Automated application tests | 68/68 passed, 0 failed or skipped |
+| Test duration | 7.339 seconds |
+| TypeScript compilation | Passed, zero reported errors |
+| Production build | Passed, 1.14 seconds, 1,734 modules |
+| Final SOS navigation regression | Passed |
+| GitHub code push | Developer confirmed completion on branch Timothy |
+
+The final local regression run includes the pricing, diagnostic logging, duplicate signature and SOS navigation corrections. Automated tests use controlled fixtures and do not establish production readiness. The final SOS routing correction was verified by automated tests, not by an additional live Gemini request.
+
 # Token Usage Minimization
 
 Development strategies include consolidated prompts, targeted corrections, local dataset processing and reusable test fixtures. Runtime strategies include deterministic routing, relevant-source retrieval, bounded history and a 700-token output limit (previously 900). Maximum history text was reduced from 3,600 to 1,280 characters. These are configuration reductions, not measured token savings.
@@ -643,6 +734,23 @@ Development strategies include consolidated prompts, targeted corrections, local
 One earlier live Gemini request reported 626 input, 20 output and 680 thinking tokens (1,326 total). Truncation handling was corrected to preserve usage and provide a safe fallback without retrying. The final two displayed navigation requests used zero Gemini tokens, with an average latency of 7 ms and zero estimated token cost. Verified Gemini pricing and an all-Gemini comparison baseline are unavailable, so no monetary savings are claimed.
 
 Frontend code splitting reduced the local main JavaScript entry bundle from 698.63 kB to 43.77 kB (93.73%); this is not a reduction in total application bundle size.
+
+## Controlled Token Optimization Benchmark
+
+The benchmark compares a hypothetical all-LLM, broad-context baseline with the implemented deterministic routing and bounded retrieval strategy over the same 22 synthetic scenarios.
+
+| Metric | Baseline | Optimized | Reduction |
+|---|---:|---:|---:|
+| LLM invocations | 22 | 13 | 40.9% |
+| Total prompt characters | 192,873 | 39,809 | 79.4% |
+| Comparable LLM-only prompt characters | 114,452 | 39,809 | 65.2% |
+| History characters | 37,224 | 14,547 | 60.9% |
+| Retrieved context characters | 150,957 | 22,344 | 85.2% |
+| Embedded resources | 220 | 29 | 86.8% |
+| Approximate input tokens (characters / 4) | 48,226 | 9,957 | 79.4% |
+| Configured output token cap | 900 | 700 | 22.2% |
+
+Nine Gemini invocations were avoided in the optimized synthetic benchmark. These are counterfactual estimates, not measured provider token savings or actual billing reductions. The baseline history limit is a configuration assumption rather than a verified historical prompt length. Missing provider token metadata remains unknown rather than being treated as zero. Mixed-model usage without reliable attribution is not priced. Without verified applicable pricing, cost is NULL and pricing status is `pricing_unavailable`, even when a free-tier configuration flag is set. No monetary savings are claimed.
 
 ## Recorded AI Execution Time
 
@@ -654,9 +762,11 @@ Frontend code splitting reduced the local main JavaScript entry bundle from 698.
 | 4 | 469 |
 | 5 | 1,613 |
 | 6 | 2,776 |
-| **Total** | **6,252** |
+| 7 | 2,290 |
+| 8 (Prompt 31) | 139 |
+| **Total** | **8,681** |
 
-The recorded implementation total is 104 minutes 12 seconds, excluding unconfirmed Prompt 16 and separate diagnostics. Prompt 23 Parts A–D total 1,030 seconds (17 minutes 10 seconds). Execution time is not a measure of token usage or cost. Detailed prompts and evaluations are maintained in their dedicated documents.
+The recorded implementation total is 144 minutes 41 seconds (2 hours 24 minutes 41 seconds), excluding unconfirmed Prompt 16 and separate diagnostics. Day 7 implementation prompts total 38 minutes 10 seconds; the final Day 8 routing correction took 2 minutes 19 seconds. These are prompt execution totals, not elapsed working-day durations. Prompt 23 Parts A–D total 1,030 seconds (17 minutes 10 seconds). Execution time is not a measure of token usage or cost. Detailed prompts and evaluations are maintained in their dedicated documents.
 
 # Project Documentation
 
@@ -685,17 +795,17 @@ The recorded implementation total is 104 minutes 12 seconds, excluding unconfirm
 | Day 4 | Emergency contact management and atomic demonstration SOS | Completed |
 | Day 5 | Firebase Firestore and external ETL integration | Completed within approved scope |
 | Day 6 | PCOS analysis, GBV analytics, Gemini and secure monitoring | Completed within approved scope |
-| Day 7 | Comprehensive testing, security and AI optimization | Pending |
-| Day 8 | Final integration, documentation and presentation | Pending |
+| Day 7 | Comprehensive testing, security and AI optimization | Completed within approved scope |
+| Day 8 | Final integration, documentation and presentation | Code integration completed; documentation and presentation in progress |
 
-**Development roadmap progress: 6 of 8 days (75%) within the approved scope; Day 6 documentation is being finalized.**
+**Development implementation is complete within the approved academic scope. Seven of eight roadmap days are fully completed; Day 8 documentation and presentation are being finalized.**
 
 # Project Limitations
 
 SafeStride remains an academic prototype, not approved for production deployment. SOS is demonstration-only: no real dispatch, SMS, email or GPS collection. Quick Exit does not erase browser history or router logs.
 
-Direct PostgREST operations on a user's own SOS records still require hardening. Simultaneous concurrency, comprehensive cross-user writes, contact capacity, zero-active-contact cases, remaining authentication checks and remaining SQL showcase queries require testing. Cascading contact deletion can remove historical notifications. The health endpoint does not execute a live authenticated SOS transaction. Crash recovery has not been tested.
+Direct SOS mutations were restricted by migration 004 and tested through SQL and mocked application tests. Genuine JWT direct mutation tests, anonymous REST permission checks and post-deletion token behavior remain deferred. Simultaneous concurrency stress testing, comprehensive cross-user writes, contact capacity, zero-active-contact cases and remaining authentication edge cases have not been exhaustively verified. Cascading contact deletion can remove historical notifications. The health endpoint does not execute a live authenticated SOS transaction. Crash recovery has not been tested.
 
-UNODC data and clinical datasets remain local; reuse and privacy approval are unresolved. Only selected World Bank indicators are imported. The generic Firestore loader still needs target and write-safety improvements; the manually published helpline identifier requires reconciliation. Dedicated live cross-user monitoring isolation and genuine clinical review remain pending. Verified Gemini pricing and measured monetary savings are unavailable. Previously exposed credentials must be rotated if still active.
+UNODC data and clinical datasets remain local; reuse and privacy approval are unresolved. Only selected World Bank indicators are imported. The generic Firestore loader still needs target and write-safety improvements; the manually published helpline identifier requires reconciliation. Live cross-user monitoring UI isolation was verified in one direction; direct authenticated monitoring RPC isolation was tested using SQL role simulation, not genuine JWT requests. Genuine clinical review remains pending. Verified Gemini pricing and measured monetary savings are unavailable. The observed Gemini timeout was not independently resolved at provider level. Unusual navigation wording may still invoke Gemini. Previously exposed credentials must be rotated if still active. Local corrections were included in the final GitHub code push as confirmed by the developer; full parity of the AI Studio preview with the final local repository has not been independently established.
 
 SafeStride does not replace emergency services, healthcare professionals or qualified support organizations.

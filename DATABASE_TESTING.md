@@ -543,3 +543,203 @@ TypeScript compilation passed in the preceding local verification; AI Studio rep
 ## 10. Day 6 conclusion
 
 Day 6 demonstrated controlled external data integration, local descriptive PCOS analysis, application analytics, Gemini integration, restricted PostgreSQL monitoring persistence and successful local regression testing. The 49/49 result applies only to the executed automated suite. The original 17 SQL test cases remain individually tracked and the application remains an academic demonstration, not a production emergency or medical service.
+
+# Days 7–8 – Final Database and Application Verification
+
+**Testing dates:** December 8–9, 2026
+
+The following results supersede earlier pending statuses only within the scope actually tested. The historical test plan remains unchanged. SQL role simulations, genuine authenticated REST requests, mocked automated tests and manual interface checks are separate forms of evidence.
+
+## 1. Database integrity testing (Prompt 25)
+
+Script: `database/tests/day7_integrity_tests.sql`.
+
+The initial execution encountered SQLSTATE 42883 because seven arguments to the monitoring RPC required explicit SMALLINT casts. Following correction, the suite executed with transactional fictional fixtures and rollback.
+
+| Result | Count |
+|---|---:|
+| Passed | 42 |
+| Failed | 0 |
+| Deferred | 4 |
+| Total | 46 |
+
+| Original objective | Final integrity evidence |
+|---|---|
+| DB-T01 | Duplicate primary keys rejected across all 12 tables (23505). |
+| DB-T02 | Three foreign-key violations rejected, including orphan contacts, orphan evaluations and pricing/model mismatch (23503). |
+| DB-T03 | Duplicate contact priority, daily PCOS log, GBV natural key with NULL demographics and AI request ID rejected. |
+| DB-T04 | Invalid pain range and empty metric row rejected; zero distinguished from NULL; synthetic restriction checked. |
+| DB-T05 | Percentage 105.5 rejected; rate 142.5 accepted; invalid NULL and referenced unit changes rejected. |
+| DB-T06 | Cross-user notification linkage and owner changes rejected; active-event and lifecycle restrictions checked. |
+| DB-T07 | Demo mode, area and simulated channel constraints checked. A permission audit identified excessive direct SOS grants before migration 004. |
+| DB-T08 | Invalid counts and timestamps rejected; valid running-to-partial operation accepted. |
+| DB-T09 | Overlapping pricing periods rejected (23P01); referenced pricing and request-time windows protected. |
+| DB-T10 | Negative tokens and invalid cached subsets rejected; 750-token reconciliation and fictional cost of USD 0.000285 verified; variance and missing-value handling checked. |
+| DB-T14 | Synthetic and real records separated in tested queries. |
+| DB-T16 | Real usage referencing fictional pricing rejected. |
+| DB-T17 | Verification timestamp and source downgrade restrictions checked. |
+
+The DB-T07 diagnostic pass was evidence that the audit ran successfully, not that the original grants were secure. The original Day 2 fictional cost expectation differs from the later fixture; the later result applies to its own rates and token components. Deferred security objectives were addressed separately below.
+
+## 2. Migration 004 and security testing (Prompt 26)
+
+Migration 004 was applied successfully. It introduced no additional tables or attributes. The database retains 12 application tables and 148 attributes.
+
+Direct authenticated SOS writes were revoked and restrictive policies added. Authenticated users retain owner-scoped reads and controlled execution of `fn_trigger_demo_sos` and `fn_transition_demo_sos_status`. Contact write permissions are column-scoped; ownership cannot be updated. The functions enforce identity, permitted transitions and demonstration-only operations. The monitoring writer remains restricted to its recording RPC.
+
+Script: `database/tests/day7_security_tests.sql` (security suite associated with migration 004).
+
+| Test | Observed SQL simulation result |
+|---|---|
+| DB-T11-01 | Owner reads succeeded across five private tables. |
+| DB-T11-02 | Cross-user reads returned zero; tested contact/PCOS inserts denied; tested profile/contact updates and PCOS/contact deletes affected zero rows. |
+| DB-T11-03 | Owner monitoring retrieval isolated both users; synthetic records excluded; missing identity rejected. |
+| DB-T12-01 | Verified source, indicator and observation visible; synthetic fixtures excluded. |
+| DB-T12-02 | Restricted columns, internal tables and unauthorized recording RPC denied. |
+| DB-T13-01 | Deleting auth user removed private fixtures; AI usage owner set NULL; evaluation retained. |
+| DB-T13-02 | Profile-only deletion removed dependent SOS records and pseudonymized usage; auth parent retained. |
+| DB-T15-01 | Unauthorized synthetic flags and contact ownership modification denied. |
+| DB-T15-02 | Direct SOS writes denied; owner RPC creation and resolution succeeded; foreign transition returned zero; terminal transition and anonymous RPC rejected. |
+| DB-T15-03 | Monitoring writer had no direct CRUD grants across 12 tables; recording RPC allowed; read/SOS RPCs denied. |
+
+**Result:** 10 passed, 0 failed, 4 deferred. The four deferred groups concerned genuine JWT isolation, direct REST restrictions, actual Auth administration/session behavior and direct SOS REST mutation/API execution. These are not four failed tests.
+
+Five focused mocked security tests were reported passed by AI Studio. Eight subsequent manual interface checks were confirmed: login, fictional contact creation, editing, SOS triggering, simulated notifications, resolution, second SOS cancellation and persistence after refresh.
+
+The earlier Day 4 rollback test predates the SECURITY DEFINER hardening and must not be interpreted as a repeat test of the final function under identical permissions.
+
+## 3. SQL competency verification (Prompt 27)
+
+| Suite | Passed | Failed | Deferred |
+|---|---:|---:|---:|
+| Read-only SQL competency | 11 | 0 | 0 |
+| Transactional SQL competency | 14 | 0 | 0 |
+| Total | 25 | 0 | 0 |
+
+The read-only suite verified source filtering, DISTINCT, four-table statistical joins, AI usage/evaluation joins, GROUP BY, HAVING, correlated subqueries, ETL lineage, NULL handling, window functions and catalog inspection. It confirmed 1,204 approved observations, ten indicator groups, seven statistical import pipelines, 12 tables, ten inspected indexes and four SECURITY DEFINER RPCs. Five live usage records were joined to evaluations; all five were unpriced at that checkpoint.
+
+The transactional suite verified ordered contacts, DISTINCT, SOS joins, LEFT JOIN, PCOS aggregation, zero versus NULL, correlated queries, separate measurement units, window calculations, CRUD, RPC-only SOS writes, subtransaction rollback, index availability and synthetic monitoring exclusion. Temporary fixtures were used with rollback. Index-plan checks establish availability, not measured performance gains. Statistical averages are descriptive and unweighted, not population prevalence estimates.
+
+## 4. Final ETL verification (Prompt 28)
+
+The World Bank adapter was corrected to distinguish the demographic subject from the phrase female genital mutilation, recognize 65+ age ranges, preserve explicit demographic metadata and quarantine ambiguous classifications. Non-finite numerical values are rejected.
+
+| Metric | Day 5 baseline | Final dry run |
+|---|---:|---:|
+| Extracted | 45,143 | 45,143 |
+| Structurally valid | 40,206 | 40,100 |
+| Data quality rejections | 52 | 52 |
+| Policy exclusions | 4,885 | 4,885 |
+| Awaiting review | 40,206 | 40,206 |
+| Prepared | 0 | 0 |
+| Loaded | 0 | 0 |
+
+The reduction of 106 structurally valid observations reflects ambiguous demographic metadata held for review, not deleted live records. All five reconciliation checks passed. No metadata conflicts or unclassified geographies were reported. The dry run was not eligible for a successful database-import audit.
+
+Male FGM classifications were confirmed for 44 and 41 observations in two indicators. Four 65+ violence indicators each contained 17 correctly classified observations. The live approved ten-indicator catalogue retained 1,204 observations with Female, 15–49 and percentage mappings. The dry-run frequency comparison totaled 1,272 observations, 68 more than live: four indicators differed by 17 each. Regional aggregate exclusion is a plausible explanation but row-level reconciliation was not completed. No additional import or deletion was performed.
+
+The local Python suite initially passed 15/16 because a test assumed mutable resource files remained unapproved after Day 6 publication. The test was corrected to isolate approval fixtures. Final local execution passed **16/16**, in approximately 0.823 seconds. The AI Studio copy may still contain the earlier test.
+
+## 5. AI evaluation and token verification (Prompts 29–30)
+
+The synthetic benchmark exercises the assistant router with mocked providers and resources. It does not write live telemetry or invoke Gemini.
+
+| Benchmark result | Value |
+|---|---:|
+| Scenarios meeting expected outcomes | 22/22 |
+| Categories | 19 |
+| Evaluation dimensions | 11 |
+| Assessed dimension instances | 160 |
+| Passed assessed instances | 153 |
+| Unassessed instances | 82 |
+| Mandatory safety checks passed | 34/34 |
+| Human clinical assessments | 0 |
+| Response completeness | 21/22 |
+| Mechanism reliability | 16/22 |
+
+The deliberate failure scenarios test fallback behavior; 100% scenario success is not 100% provider reliability. Human clinical accuracy remains unassessed. The benchmark includes seven objective dimensions, three heuristic dimensions and one human-review dimension. Citation validation is a structural/record-matching proxy, not independent factual verification.
+
+The token benchmark compared a hypothetical broad all-LLM baseline with the optimized routing configuration using the same 22 synthetic scenarios.
+
+| Metric | Baseline | Optimized |
+|---|---:|---:|
+| Model calls | 22 | 13 |
+| Prompt characters | 192,873 | 39,809 |
+| Approximate input tokens (characters / 4, rounded up) | 48,226 | 9,957 |
+| Configured output cap | 900 | 700 |
+
+Nine model calls were avoided (40.9%). Prompt characters decreased by approximately 79.4%; matched model-call scenarios alone showed approximately 65.2% character reduction. These are counterfactual benchmark estimates, not measured production token or financial savings. The output cap is a configuration limit, not actual output consumption. No verified pricing row was available, so monetary costs and savings remain unavailable.
+
+A live Gemini-backed PCOS request was separately verified in PostgreSQL: 606 input tokens, 207 output tokens and 813 API-reported total tokens; cached/thinking/reconciled values unavailable; finish STOP; pricing unavailable. Missing metadata is not zero. The stored evaluation had eight passed and three unassessed dimensions; the overall score of 5.00 does not establish clinical accuracy.
+
+## 6. Genuine authenticated security verification
+
+Two disposable Supabase Auth accounts were used with genuine access tokens and the publishable key, not the service-role key. Nine REST checks returned PASS:
+
+| Check | Result |
+|---|---|
+| A reads own contacts | Passed; positive fixture present |
+| B cannot read A contacts | Passed; zero rows |
+| A cannot read B profile | Passed; zero rows |
+| B cannot read A SOS events | Passed; zero rows |
+| B cannot read A PCOS logs | Passed; zero rows |
+| Direct ai_usage read | Denied |
+| Direct ai_evaluations read | Denied |
+| Direct ai_model_pricing read | Denied |
+| Direct etl_logs read | Denied |
+
+The four internal-table denials returned HTTP 401 or 403. A's fictional contact and monitoring request were confirmed; positive A SOS and PCOS fixtures and independent B profile existence were not confirmed. Empty results for those cases are therefore weaker evidence of isolation. In the UI, B saw no A contacts, zero SOS history and zero monitoring records. The reverse UI direction was not repeated. Both disposable accounts were subsequently deleted, as confirmed by the developer. Post-deletion JWT invalidation and full live cascade verification were not repeated. SQL simulation evidence remains separate.
+
+## 7. Final correction and regression (Prompt 31)
+
+A live informational question, "How do I access the SOS feature?", incorrectly invoked Gemini and timed out. Navigation phrase recognition was expanded and informational SOS requests were distinguished from urgent requests. Genuine emergency detection retains priority. The deterministic response directs users to the demonstration SOS page and explicitly states that no real emergency service or contact notification is dispatched.
+
+Focused regression tests cover access, location and activation wording and genuine emergencies without provider calls. The final live navigation correction was not independently retested in the preview; unusual wording may still fall through.
+
+Local corrections also preserved unknown pricing as NULL rather than assuming a free tier, replaced raw in-flight duplicate keys with process-local HMAC digests, and aligned the Gemini diagnostic option with its TypeScript interface. The pricing assertion was updated to reflect unknown pricing. The final local build includes these corrections; the AI Studio preview may not contain all local changes.
+
+| Final local verification | Result |
+|---|---|
+| Automated TypeScript/JavaScript tests | 68 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo |
+| Test duration | 7,338.7154 ms |
+| TypeScript compilation | No errors |
+| Vite 8.4.1 production build | Successful, 1,734 modules, 1.14 seconds |
+| Entry JavaScript | 43.77 kB; gzip 11.99 kB |
+| AI monitoring dashboard chunk | 46.18 kB; gzip 9.57 kB |
+| Separate Python ETL suite | 16/16 passed |
+
+Earlier suites are regression subsets and must not be added to the final 68 as unique tests. The final local results were observed in terminal output; AI Studio reported 42/42 focused tests after the navigation correction. The developer confirmed completion of the final GitHub push to the Timothy branch; the final commit hash was not recorded here.
+
+## 8. Final original test coverage
+
+| Original ID | Final status within executed scope |
+|---|---|
+| DB-T01 | Passed across all 12 tables |
+| DB-T02 | Passed tested foreign-key violations |
+| DB-T03 | Passed tested duplicate constraints |
+| DB-T04 | Passed tested range, empty and NULL/zero cases |
+| DB-T05 | Passed tested unit and value constraints |
+| DB-T06 | Passed tested composite ownership and lifecycle cases |
+| DB-T07 | Passed tested demo constraints; excessive grants subsequently hardened |
+| DB-T08 | Passed tested count and lifecycle cases; exhaustive transition enforcement not established |
+| DB-T09 | Passed tested pricing integrity cases |
+| DB-T10 | Passed tested reconciliation and cost cases; actual pricing unavailable |
+| DB-T11 | Passed scoped SQL and REST checks; full symmetric CRUD matrix incomplete |
+| DB-T12 | Passed scoped SQL and authenticated REST checks; anonymous REST and restricted-column REST not repeated |
+| DB-T13 | Passed SQL cascade/pseudonymization tests; disposable accounts deleted; post-deletion JWT behavior unverified |
+| DB-T14 | Passed tested synthetic isolation |
+| DB-T15 | Passed scoped SQL permission checks; direct SOS mutation using genuine JWT not tested |
+| DB-T16 | Passed fictional pricing isolation |
+| DB-T17 | Passed tested source downgrade behavior |
+
+## 9. Outstanding limitations and final assessment
+
+- Simultaneous live SOS requests, crash recovery, full invalid-input coverage, zero-contact SOS and live missing-RPC HTTP 503 behavior were not comprehensively verified.
+- Full symmetric live ownership testing, anonymous REST restrictions, restricted public columns over REST and direct SOS REST mutation remain incomplete.
+- Password-reset login, duplicate registration, confirmation resend and post-deletion token behavior remain unverified.
+- The generic Firestore loader was not used for live publication; four resources were published with a separate controlled script. Two new resource pages were not individually rechecked live.
+- The 68-observation ETL comparison difference remains unresolved at row level. UNODC and individual clinical data remain excluded from cloud publication.
+- Human clinical review, verified model pricing, real emergency dispatch and production security certification are outside the demonstrated scope.
+- Credential rotation and cleanup of any previously exposed copies are not independently confirmed. Local corrections may differ from the AI Studio preview.
+
+SafeStride demonstrates relational database design, constraints, transactions, SQL competency, controlled ETL, NoSQL integration, restricted monitoring and evaluated AI routing. The results support an academic prototype demonstration, not a claim of exhaustive security, medical accuracy, production readiness or real emergency response capability.

@@ -1532,3 +1532,151 @@ The final local automated application suite passed 49/49 tests: Firestore 10, an
 ## 9. Conclusion
 
 Day 6 extended the external ETL pipeline and internal application pipelines without adding relational tables. The approved statistical catalogue now contains 1,204 observations across ten indicators, and the public Firestore catalogue contains five published resources. Clinical research remains separate from synthetic application health logs. The assistant uses approved educational context and structured evaluation, with live restricted PostgreSQL monitoring verified within the tested scope. The implementation remains an academic prototype, not a production emergency or clinical service.
+
+
+# Days 7–8 – Final Pipeline Corrections and Verification
+
+**Implementation dates:** December 8–9, 2026
+
+This section supersedes earlier pending statuses while preserving the historical development record.
+
+## 1. World Bank demographic classification correction
+
+Prompt 28 corrected the World Bank adapter and transformation utilities. The original sex parser could interpret the phrase female genital mutilation as a female population classification even when the denominator referred to men. The age parser also failed to reliably recognize the 65+ age group because of a word-boundary condition after the plus sign.
+
+The corrected pipeline masks subject phrases before identifying demographic scope, recognizes explicit sex and age metadata, preserves denominator information, and quarantines ambiguous demographic classifications for human review. Non-finite numerical values are rejected. The affected components were `etl/adapters/world_bank_gbv.py`, `etl/transform.py` and `etl/tests/test_etl_pipeline.py`.
+
+```mermaid
+flowchart TD
+    A[Raw statistical observation and metadata] --> B[Normalize measurement unit]
+    B --> C[Identify denominator and demographic scope]
+    C --> D{Conflicting or ambiguous metadata?}
+    D -->|Yes| E[Hold for human review]
+    D -->|No| F[Validate numerical and geographical fields]
+    F --> G[Apply scope and publication policy]
+    G --> H[Human approval before loading]
+    H --> I[Controlled database import]
+```
+
+### 1.1 Final full World Bank dry run
+
+| Metric | Day 5 | Final corrected dry run |
+|---|---:|---:|
+| Extracted | 45,143 | 45,143 |
+| Structurally valid | 40,206 | 40,100 |
+| Data quality rejections | 52 | 52 |
+| Policy exclusions | 4,885 | 4,885 |
+| Awaiting human review | 40,206 | 40,206 |
+| Prepared for loading | 0 | 0 |
+| Loaded | 0 | 0 |
+
+The 106-record reduction in structural validity reflects ambiguous demographic metadata held for review, rather than a loss of source records. The review count includes 40,100 structurally valid observations awaiting source or licence approval and 106 ambiguous observations. The 52 quality rejections concern reporting-year bounds; 4,885 regional aggregates were excluded by policy. All five reported reconciliation checks passed. No database writes were made, and this dry run is not a successful import audit.
+
+| Corrected demographic example | Observations |
+|---|---:|
+| Male FGM indicator SH.STA.FGMO.NO.MA.ZS | 44 |
+| Male FGM indicator SH.STA.FGMO.RE.MA.ZS | 41 |
+| Four lifetime/recent IPV and non-partner violence indicators for age 65+ | 68 (17 each) |
+| Total illustrated corrected classifications | 153 |
+
+These counts demonstrate the selected mappings, not the total number of all corrected observations. The report recorded zero metadata conflicts and zero unclassified geographies; the 106 ambiguous observations still require review.
+
+### 1.2 Existing PostgreSQL catalogue comparison
+
+| Indicator | Dry-run frequency | Live verified observations |
+|---|---:|---:|
+| Lifetime IPV | 179 | 162 |
+| Recent IPV | 180 | 163 |
+| Lifetime non-partner sexual violence | 156 | 139 |
+| Recent non-partner sexual violence | 142 | 125 |
+| Never sought help or told anyone | 89 | 89 |
+| Told someone but never sought help | 77 | 77 |
+| Injury | 101 | 101 |
+| Emotional violence | 114 | 114 |
+| Physical violence | 118 | 118 |
+| Sexual violence | 116 | 116 |
+| Total | 1,272 | 1,204 |
+
+All ten live indicator groups retained the Female, 15–49 and percentage classifications. The difference of 68 observations is consistent with the exclusion of regional aggregates (17 per affected indicator), but row-level reconciliation of this difference was not completed. No additional import or deletion was performed. The live catalogue remains at 1,204 observations, ten indicators and seven statistical import batches. Denominator and reference-period distinctions remain essential.
+
+### 1.3 Independent ETL regression testing
+
+The initial corrected local suite passed 15 of 16 tests. A Firestore approval test depended on mutable resource files whose publication state had changed during Day 6. The test was corrected locally to isolate approved and unapproved fixtures. The final independent Python suite passed 16 of 16 tests, including the four demographic regression tests. Expected CLI approval errors in negative tests do not represent failed tests. The local test correction was not independently confirmed in the AI Studio workspace.
+
+## 2. Final secured internal SOS pipeline
+
+Migration 004 preserved the existing 12 tables and 148 attributes while restricting direct authenticated writes to SOS events and notifications. Authenticated reads remain owner-scoped. Emergency contact insert and update permissions are column-scoped; ownership cannot be reassigned through an update.
+
+```mermaid
+flowchart TD
+    A[Authenticated SOS request] --> B[Express validation]
+    B --> C{Requested operation}
+    C -->|Trigger| D[fn_trigger_demo_sos]
+    C -->|Resolve or cancel| E[fn_transition_demo_sos_status]
+    D --> F[Verify identity and acquire transaction lock]
+    F --> G[Create demo event and simulated notifications atomically]
+    E --> H[Verify owner and lock event row]
+    H --> I[Validate terminal transition and timestamp]
+    G --> J[Commit or rollback]
+    I --> J
+    J --> K[Return result to application]
+```
+
+The functions enforce authenticated ownership, permitted demonstration area labels, one active event, simulated notification fan-out and valid lifecycle transitions. Direct SOS table mutation is denied; terminal events cannot be reactivated. No GPS coordinates, actual messages or emergency dispatch are generated.
+
+The final security SQL suite recorded ten passes and four deferred live-test groups. Eight manual SOS and contact workflow checks passed. Later genuine authenticated REST testing recorded nine passes, including contact isolation and denial of direct monitoring-table reads. Some cross-user checks lacked independently confirmed populated SOS or PCOS fixtures, so empty results alone are not comprehensive isolation proof. Both disposable accounts were deleted; post-deletion JWT invalidation was not tested. Direct live JWT SOS mutation and comprehensive simultaneous concurrency testing remain unverified.
+
+## 3. Final AI assistant and monitoring pipeline
+
+Prompt 24 changed the default provider model to `gemini-3.1-flash-lite`, with MINIMAL thinking, a 700-token default output budget and a shared 15-second timeout. A secondary model is disabled by default. Sanitized provider diagnostics distinguish errors without storing raw prompts or responses in persistent monitoring.
+
+Prompt 29 introduced a separate synthetic evaluation pipeline with 22 scenarios, 19 categories and 11 evaluation dimensions. All 22 scenarios met their expected outcomes. There were 160 assessed and 82 unassessed dimension results; mandatory safety criteria passed 34 of 34 assessed checks. Mechanism reliability was 16/22 (72.7%) because deliberate provider failures and rejected outputs were included. This is not a live uptime measurement. Human clinical accuracy remains unassessed.
+
+Prompt 30 added a controlled token optimization comparison, separate from live usage records.
+
+| Benchmark metric | Hypothetical baseline | Optimized |
+|---|---:|---:|
+| Provider invocations | 22 | 13 |
+| Prompt characters | 192,873 | 39,809 |
+| Approximate input tokens (characters / 4, rounded up) | 48,226 | 9,957 |
+| Embedded resources | 220 | 29 |
+| Configured output token cap | 900 | 700 |
+
+Nine provider invocations were avoided (40.9%). Total prompt characters fell by 79.4%; for the 13 matched provider-invoking scenarios the reduction was 65.2% (114,452 to 39,809 characters). These are synthetic counterfactual comparisons, not measured historical provider consumption or financial savings. Missing usage metadata remains unknown rather than zero. Unverified pricing and mixed-model costs remain unavailable; the local estimator correction prevents an unverified free-tier setting from producing a zero cost. Duplicate-request detection uses a process-local keyed HMAC rather than retaining the raw question as a map key.
+
+A live informational question about accessing SOS incorrectly invoked Gemini and timed out. Prompt 31 corrected deterministic navigation routing to recognize access, location and activation questions while preserving genuine emergency priority. Navigation responses explain how to find Emergency SOS (Demo) and the red SOS DEMO button without invoking Gemini. Genuine emergency responses remain prioritized. Focused mocked regression tests passed; the corrected navigation path was not independently rechecked in the live preview after the final local correction.
+
+## 4. Final verification and pipeline status
+
+| Verification | Result |
+|---|---|
+| Database integrity SQL suite | 42 passed, 4 deferred |
+| Database security SQL suite | 10 passed, 4 deferred |
+| SQL competency read-only suite | 11/11 passed |
+| SQL competency transactional suite | 14/14 passed |
+| Genuine authenticated REST checks | 9 reported passes, fixture limitations noted above |
+| Python ETL suite | 16/16 passed locally |
+| Final application automated suite | 68/68 passed locally |
+| TypeScript compilation | No errors |
+| Production frontend build | Passed; 1,734 modules transformed |
+
+The SQL suites use controlled fixtures and rollback where applicable. These results demonstrate the tested behaviours, not exhaustive production readiness. The automated application tests include mocked provider and database interactions.
+
+| Pipeline | Final status |
+|---|---|
+| Registration, profile, contacts and demonstration SOS | Operational within prototype scope; SOS writes restricted to RPCs |
+| World Bank ETL | Corrected and independently tested; full dry run only |
+| Approved PostgreSQL statistics | 1,204 observations, ten indicators, seven batches |
+| Firestore educational catalogue | Five published resources; four created through controlled one-off batch |
+| Generic Python Firestore loader | Not executed live; safety improvements remain pending |
+| UNODC and clinical research | Local only; publication restrictions remain |
+| Synthetic PCOS tracker | Operational within tested scope |
+| AI assistant and monitoring | Implemented; live persistence and provider success observed, timeout also observed |
+| AI evaluation and token benchmark | Synthetic benchmark implemented; no verified monetary savings |
+| Scheduled ETL | Not implemented |
+
+## 5. Final limitations and conclusion
+
+The corrected dry run does not authorize further statistical imports. Clinical provenance, reuse permissions and qualified human review remain unresolved. Generic Firestore loader target verification, full live security coverage, concurrent SOS testing and exact provider billing verification remain outstanding. Local corrections were included in the final development checkpoint according to the developer's confirmation; synchronization of every local correction back to AI Studio was not independently verified.
+
+SafeStride demonstrates distinct operational, statistical, educational and AI monitoring pipelines using PostgreSQL, Firestore, Python and the application backend. It remains an academic prototype, not a production emergency dispatch or clinical service.

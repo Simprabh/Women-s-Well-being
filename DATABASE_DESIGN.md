@@ -1,9 +1,9 @@
 # SafeStride – Database Design
 
-**Development Stage:** Day 6 – Relational and Non-Relational Database Integration  
+**Development Stage:** Day 8 – Final Database Integration and Security Verification  
 **Database Technologies:** PostgreSQL through Supabase and Firebase Firestore  
-**Last Updated:** December 8, 2026  
-**Status:** Implemented and verified within the academic prototype scope. Comprehensive security testing remains pending.
+**Last Updated:** December 9, 2026  
+**Status:** Implemented and tested within the academic prototype scope. Residual security and production-readiness limitations remain.
 
 ## 1. Introduction
 
@@ -11,7 +11,7 @@ The SafeStride database is designed to support women's safety, health awareness,
 
 The database structure was developed using Google AI Studio and refined through human review to improve data integrity, security, privacy and database performance.
 
-The original relational database design was completed during Day 2, implemented during Day 3 and strengthened through additional database migrations during Days 4 and 6.
+The original relational database design was completed during Day 2, implemented during Day 3 and strengthened through additional database migrations during Days 4, 6 and 7.
 
 The current relational database consists of 12 application tables, 148 attributes and 12 relationships.
 
@@ -67,17 +67,17 @@ flowchart TD
 
 ### 2.2 Database Structure Summary
 
-| Database Component | Day 2 | Day 4 | Day 6 |
-|---|---:|---:|---:|
-| PostgreSQL application tables | 12 | 12 | 12 |
-| PostgreSQL attributes | 129 | 129 | 148 |
-| Database relationships | 12 | 12 | 12 |
-| Tables with Row-Level Security | 12 | 12 | 12 |
-| Original Row-Level Security policies | 26 | 26 | 26 |
+| Database Component | Day 2 | Day 4 | Day 6 | Day 8 |
+|---|---:|---:|---:|---:|
+| PostgreSQL application tables | 12 | 12 | 12 | 12 |
+| PostgreSQL attributes | 129 | 129 | 148 | 148 |
+| Database relationships | 12 | 12 | 12 | 12 |
+| Tables with Row-Level Security | 12 | 12 | 12 | 12 |
+| Original Row-Level Security policy baseline | 26 | 26 | 26 | 26 |
 
 The Day 6 migration introduced 19 additional attributes without introducing additional application tables or foreign-key relationships.
 
-The original 26 Row-Level Security policies remain the baseline policy count. Additional security controls are implemented through restricted database roles, function permissions and database constraints.
+The original 26 policies are a historical baseline, not the final policy count. Migration 004 adds restrictive SOS policies and changes grants and function permissions. The final total policy count was not independently recounted.
 
 ## 3. Database Entities
 
@@ -309,7 +309,7 @@ Row-Level Security and ownership-related database constraints provide additional
 
 Initial application-level user isolation and database-level read isolation were successfully tested using fictional user accounts.
 
-Comprehensive cross-user modification testing remains outstanding.
+Day 7 SQL role simulations tested selected cross-user modifications. Day 8 authenticated REST checks extended read-isolation evidence. Exhaustive live cross-user CRUD testing remains outstanding.
 
 ## 10. Emergency Contact and SOS Database Design
 
@@ -368,7 +368,7 @@ If any operation fails, the transaction is rolled back and incomplete SOS record
 
 The application backend uses this function through a Remote Procedure Call (RPC).
 
-The function operates using SECURITY INVOKER, meaning that it executes using the permissions of the authenticated database role.
+Originally, Migration 001 used SECURITY INVOKER. Migration 004 replaced this with a restricted SECURITY DEFINER function that validates auth.uid(), the area label and profile existence, and forces demonstration mode. Direct authenticated SOS writes are denied.
 
 ```mermaid
 flowchart TD
@@ -435,15 +435,13 @@ However, it also means that deleting an emergency contact removes their associat
 
 This is a documented design trade-off.
 
-### 10.6 Outstanding SOS Security Considerations
+### 10.6 SOS Security Hardening (Day 7)
 
 The existing Row-Level Security architecture was preserved during Day 4.
 
 The implemented security controls include authenticated access, ownership restrictions, server-side validation, anonymous RPC execution restrictions and lifecycle integrity enforcement.
 
-However, direct PostgREST permissions still permit authenticated users to perform certain operations on their own SOS records outside the atomic RPC function.
-
-Further permission restrictions and comprehensive security testing are scheduled for Day 7.
+The Day 4 direct-write permission gap was addressed by Migration 004. Authenticated users retain owner-scoped SELECT access but cannot directly insert, update or delete SOS events or notifications. The controlled trigger and transition RPCs enforce ownership and lifecycle rules. SQL role simulations and live application workflows passed; direct SOS mutation attempts using genuine REST JWTs remain untested.
 
 ## 11. AI Monitoring and Cost Management
 
@@ -657,7 +655,8 @@ SafeStride demonstrates two PostgreSQL function security approaches.
 
 | Security Approach | SafeStride Example | Purpose |
 |---|---|---|
-| SECURITY INVOKER | fn_trigger_demo_sos | Executes using the authenticated caller's permissions. |
+| SECURITY INVOKER (historical) | fn_trigger_demo_sos in Migration 001 | Original caller-permission design, superseded by Migration 004. |
+| SECURITY DEFINER (current) | fn_trigger_demo_sos and fn_transition_demo_sos_status | Controlled authenticated SOS creation and lifecycle changes without direct client writes. |
 | SECURITY DEFINER | fn_record_ai_usage_and_evaluation | Allows a restricted caller to perform a controlled monitoring operation without direct table privileges. |
 | SECURITY DEFINER | fn_get_my_ai_monitoring_records | Allows controlled owner-scoped retrieval without unrestricted monitoring table access. |
 
@@ -847,7 +846,7 @@ Human clinical review remained pending.
 
 These results demonstrate successful live monitoring persistence within the tested scenarios.
 
-Dedicated live cross-user monitoring isolation and forced monitoring transaction rollback tests remain necessary.
+Day 7 SQL role simulations verified owner-scoped monitoring retrieval and synthetic-record exclusion. Day 8 user B saw no monitoring records after user A generated a request. Direct REST access to monitoring tables was denied. Forced monitoring transaction rollback and exhaustive bidirectional live isolation remain unverified.
 
 ## 16. ACID Properties
 
@@ -1062,11 +1061,13 @@ Firestore is appropriate for flexible educational content that can be retrieved 
 | database/migrations/001_day4_atomic_sos_and_guards.sql | Implements atomic SOS transactions, duplicate prevention and lifecycle integrity. |
 | database/migrations/002_day6_ai_monitoring_and_rls.sql | Superseded migration draft; not deployed. |
 | database/migrations/003_day6_restricted_monitoring_persistence.sql | Implements restricted AI monitoring persistence, additional attributes and evaluation integrity controls. |
+| database/migrations/ (Migration 004) | Restricts SOS writes and hardens function permissions and search paths. |
+| database/tests/ | Day 7 integrity, security and SQL competency verification scripts. |
 | firestore.indexes.json | Defines the deployed Firestore composite indexes. |
 
 The original schema and installation files represent the initial relational database structure.
 
-The current deployed relational database is represented by the original installation together with Migration 001 and Migration 003.
+The current deployed relational database is represented by the original installation together with Migrations 001, 003 and 004.
 
 Migration 002 must not be treated as a required intermediate migration.
 
@@ -1097,8 +1098,13 @@ The existing database should not be reinstalled or reseeded unnecessarily.
 | Restricted monitoring database roles | Configured and verified |
 | Strict TLS connectivity | Verified |
 | Persistent AI monitoring | Verified within tested scenarios |
-| Final local automated application tests | 49/49 passed |
-| Comprehensive live database security testing | Pending |
+| Final local automated application tests | 68/68 passed |
+| Migration 004 | Executed; selected security controls verified |
+| Database integrity suite | 42 passed, 0 failed, 4 deferred |
+| Database security suite | 10 passed, 0 failed, 4 deferred at execution |
+| SQL competency suites | 25 passed (11 read-only, 14 transactional) |
+| Authenticated REST checks | 9 passed within tested scope |
+| Planned security verification | Completed within prototype scope; residual live checks deferred |
 | Simultaneous concurrency testing | Pending |
 | Attribute-level Draw.io ERD update | Required |
 | Production deployment approval | Not established |
@@ -1115,9 +1121,9 @@ Although the database architecture is operational within the academic prototype 
 
 ### 22.1 Database Security
 
-- Comprehensive cross-user modification testing remains outstanding.
-- Dedicated live cross-user AI monitoring isolation tests remain outstanding.
-- Direct PostgREST operations on a user's own SOS records require further hardening.
+- Day 7 SQL role simulations tested selected cross-user modifications. Day 8 authenticated REST checks extended read-isolation evidence. Exhaustive live cross-user CRUD testing remains outstanding.
+- Live monitoring isolation was checked in one direction; exhaustive bidirectional checks remain outstanding.
+- Direct SOS writes are restricted by Migration 004; genuine JWT direct-mutation verification remains deferred.
 - The restricted monitoring permission checks do not constitute an exhaustive privilege audit.
 - Previously exposed database credentials must be rotated if they remain active.
 
@@ -1127,7 +1133,7 @@ Although the database architecture is operational within the academic prototype 
 - Additional monitoring idempotency and transaction rollback scenarios require practical testing.
 - Database crash-recovery testing has not been conducted.
 - Cascading emergency contact deletion can remove associated historical notification records.
-- Additional SQL showcase queries require practical execution.
+- SQL competency suites passed; index availability was demonstrated, not production-scale performance.
 
 ### 22.3 Data Privacy and External Data
 
@@ -1135,7 +1141,7 @@ Although the database architecture is operational within the academic prototype 
 - Prototype testing must therefore continue using approved fictional accounts and records.
 - Individual PCOS clinical dataset provenance and redistribution permissions remain unresolved.
 - UNODC dataset-specific reuse approval remains unresolved.
-- Some unselected statistical demographic mappings require further review.
+- Demographic parsing was corrected; 106 ambiguous observations remain quarantined and the corrected full dataset was not loaded.
 - The generic Firestore live loader requires further project-target and write-safety improvements.
 - The manually published helpline identifier requires reconciliation with the automated resource identity convention.
 
@@ -1150,7 +1156,7 @@ Although the database architecture is operational within the academic prototype 
 ### 22.5 Database Documentation
 
 - The attribute-level Draw.io ERD requires updating from 129 to 148 attributes.
-- The data dictionary must reflect the 19 additional attributes.
+- The data dictionary must remain consistent with the 148-attribute schema; Migration 004 adds no attributes.
 - The database normalization assessment must account for the structured JSONB evaluation information.
 - The original database installation scripts and subsequent migrations must remain clearly distinguished.
 
@@ -1172,4 +1178,70 @@ Practical testing has demonstrated relational CRUD operations, persistent databa
 
 The database design is approved for continued academic development within the SafeStride prototype scope.
 
-Comprehensive security testing, concurrency testing, clinical review and additional database documentation updates remain necessary before any production deployment.
+Selected security and integrity checks have passed. Residual live security checks, concurrency testing, clinical review and production-readiness assessment remain necessary before any production deployment.
+
+## 24. Day 7–8 Final Database Design Addendum
+
+### 24.1 Migration 004: Least-Privilege SOS Architecture
+
+Migration 004 was executed successfully in Supabase on December 8, 2026. It changes access controls and functions, not the relational entity structure. The relationship-level ERD remains valid.
+
+| Control | Final design |
+|---|---|
+| SOS events and notifications | Direct authenticated INSERT, UPDATE and DELETE denied; owner-scoped SELECT retained. |
+| fn_trigger_demo_sos | SECURITY DEFINER; authenticated identity, allowed demonstration area, existing profile, advisory lock and active-event guard; atomic simulated notification creation. |
+| fn_transition_demo_sos_status | SECURITY DEFINER; owner-scoped row lock; permits resolved or cancelled only; terminal-state protection; controlled completion timestamp. |
+| Emergency contacts | Column-scoped INSERT and UPDATE grants; ownership cannot be changed through UPDATE. |
+| Anonymous callers | Cannot execute either SOS RPC. |
+| Monitoring writer | No direct CRUD permissions across the 12 application tables; cannot execute SOS RPCs. |
+| Function search paths | Six existing trigger functions hardened with controlled search paths. |
+
+The SOS functions use a controlled search path (pg_catalog, public). The backend validates identifiers and rejects system-managed fields. Missing migration, permission denial, missing/foreign records and invalid transitions receive controlled errors. No real emergency dispatch or contact messaging occurs.
+
+```mermaid
+flowchart TD
+    A[Authenticated user] --> B[Express SOS route]
+    B --> C[Validate request and JWT]
+    C --> D{Operation}
+    D -->|Create| E[fn_trigger_demo_sos]
+    D -->|Resolve or cancel| F[fn_transition_demo_sos_status]
+    E --> G[Ownership and transaction guards]
+    F --> G
+    G --> H[(SOS events)]
+    E --> I[(Simulated notifications)]
+    A --> J[Direct SOS write attempt]
+    J --> K[Denied by grants and restrictive policies]
+```
+
+### 24.2 Final Verification Evidence
+
+| Verification activity | Result | Scope |
+|---|---|---|
+| Database integrity suite | 42 PASS, 0 FAIL, 4 DEFERRED | Constraints, pricing, token integrity, synthetic separation and related controls. |
+| Database security suite | 10 PASS, 0 FAIL, 4 DEFERRED | SQL role simulations, selected ownership and grant checks, deletion cascades and SOS RPC restrictions. |
+| SQL read-only competency suite | 11/11 | Live catalogue, joins, aggregates, lineage, NULL handling and window queries. |
+| SQL transactional competency suite | 14/14 | Fictional fixtures, CRUD, joins, rollback, RPC and index availability. |
+| Live SOS application workflow | 8/8 | Contact management, simulated notifications, resolve/cancel and persistent history. |
+| Authenticated REST checks | 9/9 | Genuine user JWTs; selected private reads and protected table access. |
+| Final local TypeScript application suite | 68/68 | Automated tests including mocked dependencies; TypeScript compilation and production build passed. |
+| Final Python ETL suite | 16/16 | Local ETL regression tests. |
+
+The SQL integrity suite included a diagnostic permission audit that identified the original SOS direct-write gap; it was not itself evidence that the gap was secure. Migration 004 and the subsequent security suite addressed that finding. The suites overlap in coverage and should not be combined into a count of unique independent security controls.
+
+Day 8 REST checks confirmed user A could read their own contact, user B could not read A's contact, A could not read B's profile, and B received no A SOS or PCOS records. Direct reads of ai_usage, ai_evaluations, ai_model_pricing and etl_logs were denied. A's SOS and PCOS fixture existence was not independently confirmed, so those empty results are limited evidence. User B also saw empty contact, SOS and monitoring views. Both disposable accounts were deleted by the developer; post-deletion JWT behaviour was not tested.
+
+### 24.3 Final ETL and Statistical Integrity
+
+The World Bank demographic parser was corrected to distinguish the measured population from indicator topic wording and to recognize age groups such as 65+. Conflicting or ambiguous demographic metadata is quarantined rather than guessed. The final full dry run read 45,143 observations: 40,100 structurally valid, 52 quality rejections, 4,885 policy exclusions and 106 additional demographic-review records. The total awaiting review was 40,206, including the 40,100 structurally valid observations. No records were prepared or loaded by this dry run.
+
+The live database retains 1,204 approved observations across ten indicators and seven loading batches. Selected demographic groupings matched the corrected dry run; four indicator counts differed by 17 observations each. The 68-record difference was not reconciled at individual-row level. No additional import or deletion was performed to force agreement.
+
+### 24.4 Final AI Monitoring Design Implications
+
+The final application retains the existing monitoring schema and restricted persistence architecture. Missing verified pricing is represented by pricing_unavailable and NULL estimated cost, even when a free-tier configuration flag is set. Deterministic requests do not invoke Gemini; missing provider token metadata is not evidence of zero actual consumption. Mixed-model attempts without reliable attribution remain unpriced. Request deduplication uses an in-memory keyed HMAC signature rather than retaining raw question text in the key.
+
+The 22-scenario synthetic benchmark is isolated from live monitoring records. All scenarios met their expected outcomes; this does not establish perfect provider reliability or clinical accuracy. The final SOS navigation correction routes informational questions to deterministic instructions while retaining genuine emergency priority. Its focused regression tests passed without live Gemini calls. The corrected local code was pushed to the Timothy branch; synchronization of every local correction back to the AI Studio preview and live re-verification of the final navigation fix were not confirmed.
+
+### 24.5 Final Deployment Boundary
+
+The final schema remains 12 application tables, 148 attributes and 12 documented relationships. Firestore remains at five published resources. The attribute-level Draw.io ERD still requires updating. The planned academic implementation is complete, but production approval is not established. Genuine JWT direct SOS mutation checks, anonymous/restricted-column REST checks, post-deletion JWT checks, simultaneous concurrency, crash recovery, credential rotation confirmation, verified pricing and qualified clinical review remain outstanding. No real emergency response is provided.

@@ -1,7 +1,7 @@
 # SafeStride – Database Normalization
-**Development Stage:** Day 6 – Relational Database Integration and Monitoring  
+**Development Stage:** Days 7–8 – Final Database Verification  
 **Database:** PostgreSQL through Supabase  
-**Last Updated:** December 8, 2026
+**Last Updated:** December 9, 2026
 **Status:** Operational prototype; design-level normalization assessment updated.
 **Application Tables:** 12
 **Total Attributes:** 148
@@ -220,7 +220,7 @@ Day 4 testing also demonstrated a deliberate cascading deletion trade-off: delet
 
 ### 11.4 Monitoring Consistency
 
-Storing both detailed evaluation dimensions and summary counts creates a potential update anomaly if one changes without the other. Restricted function execution and atomic recording reduce this risk. The monitoring login had no direct SELECT, INSERT, UPDATE or DELETE privileges across the 12 application tables in the 48 tested permission checks. Authenticated retrieval is owner-scoped. Comprehensive live cross-user and rollback testing remains outstanding.
+Storing both detailed evaluation dimensions and summary counts creates a potential update anomaly if one changes without the other. Restricted function execution and atomic recording reduce this risk. The monitoring login had no direct SELECT, INSERT, UPDATE or DELETE privileges across the 12 application tables in the 48 tested permission checks. Authenticated retrieval is owner-scoped. Day 7 SQL role simulations and Day 8 authenticated REST checks provided additional isolation evidence. Exhaustive cross-user mutation and forced monitoring rollback testing remain outstanding.
 ## 12. Benefits of Normalization for SafeStride
 The normalization approach provides several benefits:
 - Reduced repetition of user and reference information.
@@ -232,9 +232,9 @@ The normalization approach provides several benefits:
 - Improved support for database integrity and security controls.
 ## 13. Current Status and Limitations
 
-The original normalization design was implemented in PostgreSQL during Day 3. Migration 001 strengthened SOS integrity during Day 4 without adding attributes. Migration 003 was deployed during Day 6 and added 19 attributes; superseded Migration 002 was not deployed.
+The original normalization design was implemented in PostgreSQL during Day 3. Migration 001 strengthened SOS integrity during Day 4 without adding attributes. Migration 003 was deployed during Day 6 and added 19 attributes; superseded Migration 002 was not deployed. Migration 004 strengthened SOS function permissions and contact column grants without changing attributes or relationships.
 
-| Component | Day 2 | Day 6 |
+| Component | Day 2 | Final (Days 7–8) |
 |---|---:|---:|
 | Application tables | 12 | 12 |
 | Attributes | 129 | 148 |
@@ -242,11 +242,21 @@ The original normalization design was implemented in PostgreSQL during Day 3. Mi
 | Tables provisionally assessed as 3NF | 10 | 9 |
 | Tables with controlled denormalization | 2 | 3 |
 
-Practical verification includes emergency contact CRUD, SOS rollback, cascading deletion, and persistent recording of two deterministic assistant requests with their associated evaluations. Each of the two evaluations had five assessed mandatory dimensions and six unassessed dimensions. The final local application suite passed 49 of 49 automated tests; these include mocked behaviour and are not a formal normalization proof.
+Practical verification includes emergency contact CRUD, SOS rollback, cascading deletion, and persistent recording of two deterministic assistant requests with their associated evaluations. Each of the two evaluations had five assessed mandatory dimensions and six unassessed dimensions. The final local application suite passed 68 of 68 automated tests; these include mocked behaviour and are not a formal normalization proof.
 
 Firestore uses a document-oriented model for public educational resources. Relational normal forms are not directly imposed on its five collections. Document validation, stable resource identifiers and controlled publication address consistency in that separate store.
 
-The assessment remains based on identified dependencies and the reviewed design. A UUID primary key alone does not establish 3NF; alternate candidate keys, conditional dependencies and derived values must also be considered. In particular, the nine unchanged table assessments have not been independently re-proven against every live constraint. Comprehensive concurrency, monitoring rollback and cross-user security tests remain pending. No schema changes are proposed for immediate deployment by this document.
+The assessment remains based on identified dependencies and the reviewed design. A UUID primary key alone does not establish 3NF; alternate candidate keys, conditional dependencies and derived values must also be considered. In particular, the nine unchanged table assessments have not been independently re-proven against every live constraint. Simultaneous concurrency, forced monitoring rollback and remaining cross-user security scenarios remain pending. No schema changes are proposed for immediate deployment by this document.
+
+### 13.1 Final integrity and normalization verification
+
+Migration 004 restricts direct authenticated SOS mutations and routes creation and terminal status transitions through controlled SECURITY DEFINER functions. Contact column grants protect ownership. These controls strengthen consistency without changing functional dependencies or normal forms.
+
+Day 7 database integrity testing reported 42 passed, zero failed and four deferred scenarios. The security suite reported ten passed, zero failed and four deferred scenarios using SQL role simulations. SQL competency testing passed all 25 scenarios (11 read-only and 14 transactional), including joins, aggregation, NULL handling, CRUD and rollback. Day 8 additionally passed nine authenticated REST checks; some empty-result checks lacked independently confirmed target fixtures. These results support the tested integrity controls, not a formal proof of normalization or exhaustive security.
+
+The final application cost estimator retains NULL for unavailable verified pricing rather than assuming zero expenditure from a free-tier configuration. Mixed-model requests without attributable pricing also remain unpriced. Missing token measurements are not replaced with zero. The 22 synthetic AI benchmark scenarios are separate from live monitoring records and do not require new relational tables.
+
+The final ETL dry run corrected demographic classification without changing the gbv_statistics schema or writing new records. The existing 1,204 approved observations remain stored. Ambiguous demographic metadata is quarantined for review; the dry run does not establish row-level reconciliation of all imported observations.
 
 ## 14. Conclusion
 

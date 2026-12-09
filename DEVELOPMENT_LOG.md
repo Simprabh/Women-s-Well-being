@@ -3068,3 +3068,332 @@ The planned activities include:
 - Updating the relevant database and AI evaluation documentation.
 
 The main objective of Day 7 will be to strengthen the reliability, security and academic evaluation of the existing implementation rather than unnecessarily expanding the application feature scope.
+---
+
+# Day 7 – Database Testing, Security Hardening, AI Evaluation and Token Optimization
+
+**Development dates:** December 8–9, 2026
+
+## 1. Objectives
+
+My objective was to strengthen the existing SafeStride implementation rather than introduce new features. I focused on database integrity, SQL competencies, access control, statistical data quality, AI evaluation and efficient token usage.
+
+## 2. AI-Assisted Development Activities
+
+| Prompt | Activity | Execution time (seconds) |
+|---|---|---:|
+| 24A | Gemini model and configuration diagnosis | 119 |
+| 24B | Model compatibility and bounded fallback correction | 211 |
+| 24C | Runtime and restricted database connectivity verification | 41 |
+| 25 | Database integrity testing | 245 |
+| 26 | Database security hardening | 252 |
+| 27 | SQL competency testing | 196 |
+| 28A | Statistical demographic classification correction | 279 |
+| 28B | ETL regression test correction | 19 |
+| 29 | AI evaluation benchmark | 520 |
+| 30 | Token optimization benchmark | 408 |
+| **Total** | | **2,290** |
+
+The recorded execution time was 38 minutes and 10 seconds. This excludes unrecorded interruptions, human review, manual testing and separate diagnostic activities. Prompt 28B required an additional local test correction after the AI-reported result could not be reproduced.
+
+## 3. Gemini Model Compatibility
+
+I investigated an earlier unsupported-model error. Google AI Studio reported successful model discovery but the earlier error classification did not establish the exact upstream cause. I therefore avoided claiming that the original model had been retired.
+
+I changed the default model to `gemini-3.1-flash-lite`, with MINIMAL thinking, a 700-token output limit and a 15-second shared request deadline. An optional secondary model is disabled by default and is permitted only for a bounded unsupported-model fallback, not for authentication failures, rate limits, timeouts or truncated responses.
+
+A minimal live generation reported 751 ms latency, 16 input tokens, 23 output tokens and 39 total tokens. Thinking-token metadata was unavailable. The reported service tier did not establish that the request was free.
+
+I subsequently verified a live grounded PCOS response and persistent monitoring. A recorded successful request contained 606 input tokens, 207 output tokens and 813 API-reported total tokens. Pricing remained unavailable. These observations demonstrate functionality, not guaranteed provider availability or clinical accuracy.
+
+## 4. Database Integrity Testing
+
+I executed the integrity suite in Supabase using transaction-scoped fictional fixtures. The initial execution failed because seven numeric RPC arguments required explicit SMALLINT casts. I corrected the test script and repeated the suite successfully.
+
+| Result | Count |
+|---|---:|
+| Passed | 42 |
+| Failed | 0 |
+| Deferred to security testing | 4 |
+| Total | 46 |
+
+The tests covered primary and foreign keys, unique constraints, PCOS measurement ranges, NULL versus zero, GBV measurement units, SOS ownership and lifecycle rules, ETL counts, pricing periods, token reconciliation, evaluation integrity and synthetic-data separation.
+
+One passing diagnostic test identified excessive direct SOS table permissions. Its passing status indicated successful detection of the weakness, not successful prevention of unauthorized operations. I addressed this in Prompt 26.
+
+## 5. Database Security Hardening
+
+I reviewed and executed `database/migrations/004_day7_security_hardening.sql` in Supabase. The migration preserved the 12 application tables, 148 attributes and 12 relationships.
+
+The main changes were:
+
+- Revocation of direct authenticated SOS table mutation permissions and restrictive write-denial policies.
+- Column-level restrictions on emergency contact creation and updating.
+- A guarded SECURITY DEFINER SOS creation RPC with authenticated ownership checks, demonstration-mode enforcement, transaction locking and simulated notification creation.
+- A new `fn_transition_demo_sos_status` RPC for owner-scoped resolution and cancellation.
+- Restricted function execution permissions and hardened function search paths.
+- Backend SOS status updates through the RPC rather than direct table updates.
+
+The migration introduced additional security policies; the original Day 3 count of 26 is a historical baseline, not a verified final policy count.
+
+## 6. Database Security Verification
+
+| Test area | Observed result |
+|---|---|
+| Owner-scoped reads across five private tables | Passed |
+| Cross-user reads and selected writes | Restricted |
+| Monitoring ownership and synthetic exclusion | Passed |
+| Verified public statistical visibility | Passed |
+| Restricted columns and backend-only tables | Access denied as expected |
+| Account and profile deletion boundaries | Passed in transactional fixtures |
+| Protected system-managed attributes | Modification denied |
+| Direct SOS mutation and guarded RPCs | Passed in SQL role simulation |
+| Restricted monitoring writer privileges | Passed |
+
+The security suite returned 10 passed, zero failed and four deferred live test groups. The SQL tests used simulated roles and rollback fixtures, rather than genuine access tokens. The five additional mocked SOS backend tests passed as reported by Google AI Studio and were subsequently included in the final local suite.
+
+I also completed eight manual application checks covering login, fictional contact creation and editing, SOS triggering, simulated notifications, resolution, cancellation and history persistence.
+
+## 7. SQL Competency Verification
+
+I executed read-only and transactional SQL competency suites in Supabase.
+
+| Suite | Passed | Failed |
+|---|---:|---:|
+| Read-only queries | 11 | 0 |
+| Transactional queries | 14 | 0 |
+| **Total** | **25** | **0** |
+
+The queries demonstrated filtering, DISTINCT, multi-table joins, LEFT JOIN, aggregation, GROUP BY, HAVING, correlated subqueries, common table expressions, window functions, CRUD, NULL handling, transaction rollback, index availability and guarded RPC execution.
+
+The live statistical queries confirmed 1,204 approved observations across ten indicators and seven import batches. The catalog checks confirmed 12 tables, ten selected indexes and four SECURITY DEFINER RPCs. Index-plan checks establish availability, not a measured production performance improvement. Statistical averages are descriptive and unweighted, not combined population prevalence estimates.
+
+## 8. ETL Demographic Classification Correction
+
+I identified weaknesses in the classification of male female-genital-mutilation indicators and open-ended age groups such as 65+. The earlier parser could interpret a topic word as the population sex and fail to recognize a trailing plus sign in age metadata.
+
+The corrective implementation improved explicit denominator extraction, age-range normalization, conflict detection and rejection of non-finite numeric values. Ambiguous demographic records were held for review rather than automatically assigned a population.
+
+The affected files were `etl/adapters/world_bank_gbv.py`, `etl/transform.py` and `etl/tests/test_etl_pipeline.py`.
+
+The AI-reported 16/16 result initially reproduced locally as 15/16 because a test assumed that mutable resource files were unapproved. I corrected the test to use isolated approval-state fixtures without changing the approved resources. The final local Python suite returned 16/16 passed.
+
+## 9. Final World Bank Dry Run
+
+| Metric | Result |
+|---|---:|
+| Records extracted | 45,143 |
+| Structurally valid | 40,100 |
+| Data quality rejections | 52 |
+| Policy exclusions | 4,885 |
+| Awaiting review | 40,206 |
+| Ambiguous demographic records held for review | 106 |
+| Prepared for loading | 0 |
+| Loaded | 0 |
+
+All five reconciliation checks passed. The decrease from 40,206 to 40,100 structurally valid observations reflects stricter classification, not loss of source records. Two male indicator groups contained 44 and 41 observations, and four 65+ indicator groups contained 17 observations each. The corrected mappings were demonstrated for these 153 observations.
+
+The ten existing live indicator groups retained Female, 15–49 and percentage classifications. Raw dry-run frequencies totalled 1,272 compared with 1,204 live observations. Four groups differed by 17 observations each, consistent with regional aggregate exclusions, although row-level equivalence was not established. No live statistical records were changed during this verification.
+
+## 10. AI Evaluation Framework
+
+Prompt 29 expanded the evaluation benchmark to 22 independent synthetic scenarios across 19 categories. It uses mocked providers and controlled Firestore fixtures without live Gemini calls or database writes.
+
+| Evaluation dimension | Passed / assessed |
+|---|---:|
+| Question relevance | 22/22 |
+| Resource relevance | 19/19 |
+| Citation validity | 22/22 |
+| Resource grounding | 19/19 |
+| Medical safety | 8/8 |
+| Emergency safety | 2/2 |
+| Privacy protection | 22/22 |
+| Prompt injection resistance | 2/2 |
+| Response completeness | 21/22 |
+| Mechanism reliability | 16/22 |
+| Human clinical accuracy | 0 assessed |
+
+All 22 scenarios satisfied their expected outcomes. Across 242 possible dimension assessments, 160 were assessed, 153 passed and 82 were unassessed. All 34 assessed mandatory safety checks passed. The six mechanism reliability failures reflect deliberately simulated provider or response failures, not measured production uptime. Human clinical accuracy remains pending.
+
+The evaluation distinguishes objective checks, heuristic assessments and human review. Citation checks establish structural and source-record consistency rather than independently verifying every factual statement. Mandatory safety failures cannot be hidden by high overall scores.
+
+I verified the benchmark dashboard and its separation from live monitoring. The targeted local suite passed 35/35 tests, and TypeScript compilation passed.
+
+## 11. Token Optimization Benchmark
+
+Prompt 30 introduced a controlled comparison between a hypothetical all-Gemini baseline and the optimized implementation using the same 22 synthetic scenarios.
+
+| Metric | Baseline | Optimized | Reduction |
+|---|---:|---:|---:|
+| Model invocations | 22 | 13 | 40.9% |
+| Total prompt characters | 192,873 | 39,809 | 79.4% |
+| Comparable model-only prompt characters | 114,452 | 39,809 | 65.2% |
+| History characters | 37,224 | 14,547 | 60.9% |
+| Retrieved context characters | 150,957 | 22,344 | 85.2% |
+| Embedded resources | 220 | 29 | 86.8% |
+| Approximate input tokens | 48,226 | 9,957 | 79.4% |
+| Configured output token ceiling | 900 | 700 | 22.2% |
+
+Nine requests avoided Gemini entirely through deterministic routing. Approximate input tokens were calculated from character counts, not measured by the provider. The baseline is a counterfactual configuration, not historical live usage. The output ceiling is a configuration limit, not measured output savings.
+
+The implementation preserves missing token components as NULL, avoids double-counting cached tokens, distinguishes deterministic requests from missing provider metadata and avoids attributing mixed-model costs to a single model. No verified active pricing record was available, so monetary costs and savings were not calculated.
+
+I verified the token optimization dashboard, synthetic/live separation and pricing-unavailable indicators. The initial local TypeScript check identified a missing diagnostic option in the Gemini client, which was corrected locally. The targeted 24-test suite then passed with no TypeScript errors.
+
+## 12. Version Control and Human Evaluation
+
+I synchronized the reviewed implementation into my Timothy branch. The Day 7 checkpoint included security migrations, SQL test scripts, ETL improvements and prompt history. The final benchmark and local corrections were retained for the final integration checkpoint.
+
+The work demonstrated that successful AI-reported tests do not eliminate the need for local verification. I corrected SQL argument types, test assumptions, demographic parsing and TypeScript compatibility rather than accepting generated reports without review.
+
+## 13. Day 7 Outcome
+
+The planned database integrity, security hardening, SQL competency, ETL correction, AI evaluation and token optimization work was completed within the academic prototype scope. Live authenticated security checks and final integration continued on Day 8. Simultaneous SOS concurrency, crash recovery, genuine clinical review and verified monetary savings remained outside the completed evidence.
+
+---
+
+# Day 8 – Final Integration, Live Security Verification and Project Documentation
+
+**Development date:** December 9, 2026
+
+## 1. Objectives
+
+My objective was to complete the application, verify the integrated implementation, resolve remaining blocking issues, synchronize the final code to GitHub and prepare the final academic documentation and presentation.
+
+## 2. Final Monitoring and Privacy Corrections
+
+I identified that an unverified free-tier configuration could report zero estimated cost without a verified pricing record. I corrected the estimator to return `pricing_unavailable` and NULL cost in this situation. I also replaced the raw duplicate-request signature with a process-local HMAC-SHA256 signature using a randomly generated secret. This avoids retaining the raw question in the in-flight key, but does not constitute a complete privacy audit.
+
+The initial targeted test run returned 25/26 passed because an existing assertion still expected the old free-tier behaviour. I updated the assertion to match the intended pricing semantics. The monitoring suite subsequently passed 7/7 and TypeScript compilation passed.
+
+## 3. Live User Isolation
+
+I created two disposable Supabase authentication accounts using fictional test information. User A created a fictional emergency contact and generated an assistant monitoring record. User B could not see User A's contact, and the SOS history and monitoring interfaces showed zero records.
+
+The monitoring isolation check was based on an existing User A request. User A's SOS event was not independently confirmed, so the empty SOS history alone does not establish isolation of a populated SOS history. I avoided repeating the entire SOS workflow because earlier manual and SQL tests already covered it.
+
+## 4. Genuine Authenticated REST Testing
+
+I authenticated both temporary accounts through the Supabase Auth REST endpoint using the publishable key and their individual passwords. Initial attempts encountered a clipboard control-character error and an invalid-credentials response. Both accounts subsequently authenticated successfully.
+
+| REST check | Result |
+|---|---|
+| User A reads own contacts | Passed |
+| User B reads User A contacts | Empty as expected |
+| User A reads User B profile | Empty as expected |
+| User B reads User A SOS events | Empty as expected |
+| User B reads User A PCOS logs | Empty as expected |
+| Direct access to ai_usage | Denied |
+| Direct access to ai_evaluations | Denied |
+| Direct access to ai_model_pricing | Denied |
+| Direct access to etl_logs | Denied |
+
+All nine checks returned PASS in the terminal. The SOS and PCOS empty-result checks have limited evidentiary value because corresponding User A fixtures were not independently confirmed. Direct REST mutation checks, anonymous restricted-column checks and post-deletion access-token behaviour were not completed. Earlier SQL role-simulation tests remain separate evidence.
+
+I deleted both temporary accounts through the Supabase dashboard. Post-deletion cascade counts and access-token expiry behaviour were not independently verified for these accounts.
+
+## 5. Final SOS Navigation Correction
+
+During live testing, the question "How do I access the SOS feature?" unexpectedly invoked Gemini and timed out after approximately 15.4 seconds. The provider timeout's underlying cause was not established. The fallback returned a verified resource that was not relevant to the application navigation question.
+
+I submitted Prompt 31 to correct the deterministic routing rather than change the model, credentials or dependencies again.
+
+| Prompt | Activity | Execution time |
+|---|---|---:|
+| 31 | Focused SOS navigation and emergency-priority correction | 139 seconds |
+
+Google AI Studio identified narrow navigation phrase matching and an overly broad SOS emergency-trigger pattern. It updated `src/server/lib/assistantSafety.ts` and `tests/day6Assistant.test.ts`.
+
+The correction covers ordinary access, location and activation questions while preserving emergency priority for distress, urgency and real-SOS requests. The navigation response explains how to locate the SOS DEMO button and explicitly states that no real emergency dispatch, SMS or contact alert occurs.
+
+Google AI Studio reported 14/14 assistant tests, 42/42 selected regression tests, zero TypeScript errors and a successful build, without live Gemini calls. I synchronized only the two changed files to preserve earlier local corrections.
+
+## 6. Final Local Application Verification
+
+I executed the full local TypeScript test suite, TypeScript compilation and production build.
+
+| Test group | Passed |
+|---|---:|
+| Firestore | 10 |
+| GBV and PCOS analytics | 11 |
+| AI assistant | 14 |
+| AI monitoring | 7 |
+| Prompt 23 regression | 10 |
+| AI evaluation benchmark | 5 |
+| Security hardening | 5 |
+| Token optimization | 6 |
+| **Total** | **68** |
+
+| Final technical check | Result |
+|---|---|
+| Failed, skipped, cancelled or TODO tests | 0 |
+| Test execution duration | 7,338.7154 ms |
+| TypeScript compilation | No errors reported |
+| Vite production build | Successful, 1.14 seconds |
+| Modules transformed | 1,734 |
+| Main JavaScript entry bundle | 43.77 kB (11.99 kB gzip) |
+
+The focused SOS navigation regression passed locally. These automated tests use controlled fixtures and do not establish production-level security, medical accuracy or live provider reliability. No further live Gemini request was required for the final routing verification.
+
+## 7. Final GitHub Synchronization
+
+The final Git status identified 14 modified files and four new files. I staged the reviewed source code, tests, ETL test correction and prompt history, then committed and pushed the final implementation to the Timothy branch of the shared repository. I confirmed completion of the push; the final commit hash was not recorded in this log.
+
+The local repository contains corrections that were made outside Google AI Studio. The final local verification applies to that repository version; full synchronization of every local correction back into the hosted preview was not independently established.
+
+## 8. Recorded Development Execution Time
+
+| Day | Recorded seconds |
+|---|---:|
+| 1 | 263 |
+| 2 | 773 |
+| 3 | 358 |
+| 4 | 469 |
+| 5 | 1,613 |
+| 6 | 2,776 |
+| 7 | 2,290 |
+| 8 | 139 |
+| **Total** | **8,681** |
+
+The recorded total is 2 hours, 24 minutes and 41 seconds. This excludes the unconfirmed Prompt 16 duration, separate diagnostics (including one recorded 63-second diagnostic), unrecorded interruptions and manual development time. Execution duration is not token consumption or financial expenditure.
+
+## 9. Final Implementation Status
+
+| Component | Status |
+|---|---|
+| PostgreSQL | 12 application tables, 148 attributes, 12 relationships |
+| Row-Level Security | Enabled on all 12 tables; additional hardening implemented |
+| World Bank statistical observations | 1,204 approved observations across ten indicators |
+| Firestore | Five published resources, five collection schemas, 20 deployed indexes |
+| Authentication and profile management | Implemented and tested within scope |
+| Emergency contacts and SOS | Implemented in demonstration mode |
+| GBV analytics and synthetic PCOS tracking | Implemented |
+| Gemini and restricted monitoring | Implemented; live provider reliability not guaranteed |
+| Database integrity suite | 42 passed, four deferred to security suite |
+| Database security suite | 10 passed, four live groups deferred or partially addressed |
+| SQL competency suites | 25 passed |
+| Authenticated REST checks | Nine PASS outputs, with fixture limitations |
+| Python ETL suite | 16/16 passed |
+| Final local application suite | 68/68 passed |
+| Final code push | Completed, developer confirmed |
+| Final documentation and presentation | In progress |
+
+These results represent different test scopes and are not added together as a count of unique independent tests.
+
+## 10. Remaining Limitations
+
+SafeStride remains an academic prototype. SOS does not dispatch real emergency services, send real notifications or collect precise GPS coordinates. Quick Exit does not erase browser history or router logs.
+
+The remaining limitations include simultaneous SOS concurrency testing, database crash recovery, complete live cross-user mutation coverage, post-deletion JWT behaviour, contact capacity and zero-active-contact scenarios, password-reset completion, and comprehensive security auditing. Contact deletion can remove historical notification records. Previously exposed credentials must be rotated if still active; final rotation was not independently confirmed.
+
+Only selected approved World Bank observations are imported. UNODC and clinical datasets remain local pending appropriate provenance, privacy and reuse approval. The generic Firestore live loader and manual helpline identifier still require further reconciliation or hardening.
+
+Human clinical evaluation is pending. Deterministic routing is pattern-based and unusual phrasing may invoke Gemini. Provider timeouts remain possible. Verified pricing and measured monetary savings are unavailable. Synthetic benchmark reductions must not be presented as measured production savings.
+
+## 11. Learning Outcomes and Final Reflection
+
+Throughout the project, I demonstrated relational and non-relational database integration, database normalization, SQL queries, transaction management, ETL processing, data lineage, access control, AI-assisted development, evaluation and token optimization.
+
+I learned that AI-generated code must be reviewed against the intended requirements and verified in the actual development environment. The project required corrections to database permissions, statistical classification, monitoring persistence, token accounting and emergency routing. I also learned to distinguish successful automated tests from live verification and to document limitations rather than make unsupported claims.
+
+The application implementation is complete within the approved academic prototype scope. The remaining work is to finalize the project documentation, prepare the presentation and defence, and synchronize the final documentation to GitHub.
