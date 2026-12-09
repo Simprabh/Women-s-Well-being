@@ -41,25 +41,25 @@ export function CycleHistoryChart({ points }: CycleHistoryChartProps) {
   const labelStep = points.length > 10 ? Math.ceil(points.length / 7) : 1;
 
   return (
-    <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 sm:p-5 space-y-4">
+    <div className="rounded-2xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 sm:p-5 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
         <div className="space-y-0.5">
-          <h3 className="text-base font-bold text-[#101A33]">
-            Menstrual Cycle Day History (Synthetic Logs)
+          <h3 className="text-base font-bold text-[#1E293B] dark:text-white">
+            Menstrual Cycle Day History (Sample Wellness Logs)
           </h3>
-          <p className="text-xs text-[#475569]">
+          <p className="text-xs text-[#475569] dark:text-[#C4B5FD]">
             Tracks recorded cycle day progressions over time. Unlogged cycle days remain blank
             rather than zero.
           </p>
         </div>
-        <span className="text-xs font-mono text-[#64748B] shrink-0">
+        <span className="text-xs font-mono tabular-nums text-[#64748B] dark:text-[#A78BFA] shrink-0">
           Scale: Day 1 – {maxCycleDay}
         </span>
       </div>
 
       {cycleValues.length === 0 ? (
-        <div className="rounded-lg bg-white border border-[#EFEBF9] p-6 text-sm text-[#475569] text-center">
-          No cycle day measurements appear within the selected synthetic log range.
+        <div className="rounded-xl bg-white dark:bg-[#201633] border border-[#EDE9FE] dark:border-[#3B2B5E] p-6 text-sm text-[#475569] dark:text-[#C4B5FD] text-center">
+          No cycle day measurements appear within the selected log range.
         </div>
       ) : (
         <>
@@ -67,10 +67,17 @@ export function CycleHistoryChart({ points }: CycleHistoryChartProps) {
             <svg
               viewBox={`0 0 ${width} ${height}`}
               role="img"
-              aria-label="Menstrual cycle day history chart across synthetic PCOS logs"
+              aria-label="Menstrual cycle day history chart across sample PCOS wellness logs"
               className="w-full min-w-[520px] h-auto block select-none"
             >
-              <rect x={0} y={0} width={width} height={height} rx={10} fill="#FFFFFF" />
+              <rect
+                x={0}
+                y={0}
+                width={width}
+                height={height}
+                rx={12}
+                style={{ fill: 'var(--ss-surface)' }}
+              />
 
               {yTicks.map((tick, idx) => {
                 const y = getY(tick);
@@ -81,7 +88,9 @@ export function CycleHistoryChart({ points }: CycleHistoryChartProps) {
                       y1={y}
                       x2={width - padRight}
                       y2={y}
-                      stroke={idx === 0 ? '#94A3B8' : '#EFEBF9'}
+                      style={{
+                        stroke: idx === 0 ? 'var(--ss-axis)' : 'var(--ss-grid)',
+                      }}
                       strokeWidth={idx === 0 ? 1.25 : 1}
                     />
                     <text
@@ -89,7 +98,7 @@ export function CycleHistoryChart({ points }: CycleHistoryChartProps) {
                       y={y + 4}
                       textAnchor="end"
                       fontSize="11"
-                      fill="#475569"
+                      style={{ fill: 'var(--ss-text-muted)' }}
                       className="font-mono"
                     >
                       {tick}
@@ -111,7 +120,7 @@ export function CycleHistoryChart({ points }: CycleHistoryChartProps) {
                           y={height - 14}
                           textAnchor="middle"
                           fontSize="10"
-                          fill="#64748B"
+                          style={{ fill: 'var(--ss-text-muted)' }}
                           className="font-mono"
                         >
                           {pt.date.slice(5)}
@@ -127,8 +136,8 @@ export function CycleHistoryChart({ points }: CycleHistoryChartProps) {
                   pt.pain_level !== null && pt.pain_level >= 7
                     ? '#DC2626'
                     : pt.pain_level !== null && pt.pain_level >= 4
-                      ? '#B45309'
-                      : '#5B4B9E';
+                      ? '#E84C88'
+                      : '#6D28D9';
 
                 return (
                   <g
@@ -156,7 +165,7 @@ export function CycleHistoryChart({ points }: CycleHistoryChartProps) {
                       cy={y}
                       r={isSelected ? 7 : 5}
                       fill={stemColor}
-                      stroke="#FFFFFF"
+                      style={{ stroke: 'var(--ss-surface)' }}
                       strokeWidth={1.75}
                     />
                     {showLabel && (
@@ -165,7 +174,7 @@ export function CycleHistoryChart({ points }: CycleHistoryChartProps) {
                         y={height - 14}
                         textAnchor="middle"
                         fontSize="10"
-                        fill="#475569"
+                        style={{ fill: 'var(--ss-text-muted)' }}
                         className="font-mono"
                       >
                         {pt.date.slice(5)}
@@ -177,19 +186,19 @@ export function CycleHistoryChart({ points }: CycleHistoryChartProps) {
             </svg>
           </div>
 
-          <div className="rounded-lg bg-white border border-[#EFEBF9] px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
+          <div className="rounded-xl bg-white dark:bg-[#201633] border border-[#EDE9FE] dark:border-[#3B2B5E] px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
             {selectedIdx !== null && points[selectedIdx] ? (
-              <div className="flex flex-wrap items-center gap-3 text-[#101A33]">
+              <div className="flex flex-wrap items-center gap-3 text-[#1E293B] dark:text-white">
                 <span className="font-mono font-semibold">{points[selectedIdx].date}</span>
                 <span>
                   Cycle Day:{' '}
-                  <strong className="font-mono">
+                  <strong className="font-mono tabular-nums">
                     {points[selectedIdx].cycle_day ?? 'Not logged (null)'}
                   </strong>
                 </span>
                 <span>
                   Pain:{' '}
-                  <strong className="font-mono">
+                  <strong className="font-mono tabular-nums">
                     {points[selectedIdx].pain_level !== null
                       ? `${points[selectedIdx].pain_level}/10`
                       : 'Not logged (null)'}
@@ -203,9 +212,9 @@ export function CycleHistoryChart({ points }: CycleHistoryChartProps) {
                 </span>
               </div>
             ) : (
-              <span className="text-[#64748B]">
-                Dot color indicates recorded pain level: Lavender (0–3 / unlogged), Amber (4–6),
-                Red (7–10).
+              <span className="text-[#64748B] dark:text-[#C4B5FD]">
+                Marker colour reflects recorded pain level: Royal Purple (0–3 / unlogged), Rose
+                Pink (4–6), Red (7–10).
               </span>
             )}
           </div>

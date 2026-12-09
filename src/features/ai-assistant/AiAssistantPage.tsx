@@ -8,6 +8,7 @@ import {
   MessageSquare,
   Send,
   ShieldAlert,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -66,8 +67,8 @@ const STARTER_PROMPTS: Record<AssistantTopic, string[]> = {
     'How can I prepare clear health questions before visiting a clinician?',
   ],
   'App Navigation': [
-    'How does SafeStride’s demonstration-only SOS feature work?',
-    'Where can I view GBV country analytics and synthetic PCOS charts in SafeStride?',
+    'How do I access the SOS feature?',
+    'Where can I view global GBV insights and PCOS wellness charts in SafeStride?',
   ],
 };
 
@@ -90,6 +91,10 @@ interface ChatMessageItem {
   model?: string | null;
   tokenUsage?: AssistantTokenUsage;
   latencyMs?: number;
+}
+
+export interface AiAssistantPageProps {
+  initialTab?: 'chat' | 'monitoring' | 'benchmarks';
 }
 
 function getSafeHttpsHref(rawUrl: string): string | null {
@@ -124,40 +129,37 @@ function renderPlainTextParagraphs(text: string) {
 function getOriginLabel(turn: ChatMessageItem): string {
   if (turn.role === 'user') return 'You';
   if (turn.responseType === 'gemini_grounded' && turn.isAiGenerated) {
-    return 'AI-Generated · Grounded in Verified Resources';
+    return 'AI Response · Grounded in Verified Guides';
   }
   if (turn.responseType === 'deterministic_emergency') {
-    return 'Immediate Safety Response (Deterministic · No AI Call)';
+    return 'Immediate Safety Guidance';
   }
   if (turn.responseType === 'deterministic_navigation') {
-    return 'SafeStride Navigation Guide (Deterministic · No AI Call)';
+    return 'SafeStride App Guide';
   }
   if (turn.responseType === 'deterministic_support_directory') {
-    return 'Verified Support Directory (Deterministic · No AI Call)';
+    return 'Verified Support Directory';
   }
   if (turn.fallbackUsed) {
     if (turn.fallbackReason === 'MEDICAL_BOUNDARY_GUARD') {
-      return 'Medical Boundary Refusal (Deterministic · No AI Call)';
+      return 'Medical Safety Guidance';
     }
     if (turn.fallbackReason === 'PROMPT_INJECTION_GUARD') {
-      return 'Safety Boundary Guard (Deterministic · No AI Call)';
+      return 'Safety Boundary Guard';
     }
     if (turn.fallbackReason === 'GEMINI_RESPONSE_TRUNCATED') {
-      return 'Verified Resource Fallback (Incomplete AI Output Withheld)';
+      return 'Verified Resource Summary';
     }
-    if (turn.geminiInvoked) {
-      return 'Verified Resource Fallback (Gemini Call Did Not Complete)';
-    }
-    return 'Verified Resource Fallback (No AI Call)';
+    return 'Verified Resource Guidance';
   }
   return 'SafeStride Educational Response';
 }
 
-export function AiAssistantPage() {
+export function AiAssistantPage({ initialTab = 'chat' }: AiAssistantPageProps) {
   const { session, handleSessionExpired } = useAuth();
 
   const [workspaceTab, setWorkspaceTab] = useState<'chat' | 'monitoring' | 'benchmarks'>(
-    'chat'
+    initialTab
   );
   const [topic, setTopic] = useState<AssistantTopic>('Safety Guidance');
   const [selectedCountry, setSelectedCountry] = useState<string>('');
@@ -174,7 +176,7 @@ export function AiAssistantPage() {
     if (!trimmed || inFlightRef.current) return;
 
     if (!session?.access_token) {
-      setRequestError('Please sign in to ask questions in the SafeStride AI Assistant.');
+      setRequestError('Please sign in to ask questions in the SafeStride Assistant.');
       return;
     }
 
@@ -254,7 +256,7 @@ export function AiAssistantPage() {
       if (!response.ok || !payload || !('reply' in payload)) {
         setRequestError(
           (payload as { error?: string } | null)?.error ||
-            'Unable to get a response from the SafeStride Assistant right now.'
+            'Unable to get a response right now. Please try again.'
         );
         return;
       }
@@ -286,7 +288,7 @@ export function AiAssistantPage() {
       setTurns((prev) => [...prev, assistantTurn]);
     } catch {
       setRequestError(
-        'Network error while contacting the SafeStride Assistant API. Please try again.'
+        'Connection issue while reaching the SafeStride Assistant. Please try again.'
       );
     } finally {
       inFlightRef.current = false;
@@ -310,76 +312,84 @@ export function AiAssistantPage() {
   return (
     <div className="space-y-6">
       {/* Page Header & Workspace Switcher */}
-      <section className="rounded-2xl bg-white border border-[#DDD5F2] p-6 sm:p-8 space-y-4">
+      <section className="rounded-2xl bg-gradient-to-br from-[#160F24] via-[#2D1338] to-[#581845] text-white border border-[#3B2B5E] p-6 sm:p-8 space-y-4 shadow-md">
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-[#5B4B9E]">
-            Server-Side Gemini Integration · Grounded in Verified Firestore Resources
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#101A33]">
-            SafeStride Educational AI Assistant
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F9A8D4]">
+            <Sparkles className="w-3.5 h-3.5 text-[#E84C88]" aria-hidden="true" />
+            <span>Private AI Guidance · Grounded in Verified Resources</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-white">
+            {workspaceTab === 'chat'
+              ? 'SafeStride AI Safety & Wellbeing Assistant'
+              : 'Technical & AI Evaluation'}
           </h1>
-          <p className="text-sm sm:text-base text-[#475569] max-w-3xl leading-relaxed">
-            Ask educational questions about women’s safety, GBV support directories, PCOS
-            overview, digital privacy, or navigating SafeStride. Responses are generated on
-            the server, grounded in verified Firestore records, and remain ephemeral in your
-            browser session.
+          <p className="text-sm sm:text-base text-[#E2D9F3] max-w-3xl leading-relaxed">
+            {workspaceTab === 'chat'
+              ? 'Ask questions about personal safety, verified crisis support directories, PCOS education, digital privacy, or navigating SafeStride. Conversations stay strictly in your current session.'
+              : 'Dedicated technical evaluation and session telemetry workspace separated from ordinary user support.'}
           </p>
         </div>
 
         <div
           role="tablist"
           aria-label="AI Assistant workspace sections"
-          className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#EFEBF9]"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-white/15"
         >
           <button
             type="button"
             role="tab"
             aria-selected={workspaceTab === 'chat'}
             onClick={() => setWorkspaceTab('chat')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+            className={`min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer w-fit ${
               workspaceTab === 'chat'
-                ? 'bg-[#101A33] text-white'
-                : 'bg-[#F8F6FC] border border-[#DDD5F2] text-[#475569] hover:text-[#101A33]'
+                ? 'bg-[#E84C88] text-white'
+                : 'bg-white/10 border border-white/20 text-[#E2D9F3] hover:bg-white/15 hover:text-white'
             }`}
           >
             <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Educational Chat</span>
           </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={workspaceTab === 'monitoring'}
-            onClick={() => setWorkspaceTab('monitoring')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-              workspaceTab === 'monitoring'
-                ? 'bg-[#101A33] text-white'
-                : 'bg-[#F8F6FC] border border-[#DDD5F2] text-[#475569] hover:text-[#101A33]'
-            }`}
-          >
-            <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Monitoring &amp; Token Cost</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={workspaceTab === 'benchmarks'}
-            onClick={() => setWorkspaceTab('benchmarks')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-              workspaceTab === 'benchmarks'
-                ? 'bg-[#101A33] text-white'
-                : 'bg-[#F8F6FC] border border-[#DDD5F2] text-[#475569] hover:text-[#101A33]'
-            }`}
-          >
-            <ClipboardCheck className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Evaluation Benchmarks (22)</span>
-          </button>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-[#DDD6FE] mr-1">
+              Technical Evaluation:
+            </span>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={workspaceTab === 'monitoring'}
+              onClick={() => setWorkspaceTab('monitoring')}
+              className={`min-h-[40px] inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                workspaceTab === 'monitoring'
+                  ? 'bg-[#6D28D9] text-white'
+                  : 'bg-white/10 border border-white/20 text-[#E2D9F3] hover:bg-white/15 hover:text-white'
+              }`}
+            >
+              <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Monitoring &amp; Token Cost</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={workspaceTab === 'benchmarks'}
+              onClick={() => setWorkspaceTab('benchmarks')}
+              className={`min-h-[40px] inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                workspaceTab === 'benchmarks'
+                  ? 'bg-[#6D28D9] text-white'
+                  : 'bg-white/10 border border-white/20 text-[#E2D9F3] hover:bg-white/15 hover:text-white'
+              }`}
+            >
+              <ClipboardCheck className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Evaluation Benchmarks (22)</span>
+            </button>
+          </div>
         </div>
       </section>
 
       {workspaceTab === 'monitoring' || workspaceTab === 'benchmarks' ? (
         <Suspense
           fallback={
-            <div className="rounded-2xl bg-white border border-[#DDD5F2] p-8 flex items-center justify-center gap-2 text-sm text-[#5B4B9E]">
+            <div className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-8 flex items-center justify-center gap-2 text-sm text-[#6D28D9] dark:text-[#A78BFA]">
               <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
               <span>Loading telemetry view...</span>
             </div>
@@ -392,305 +402,304 @@ export function AiAssistantPage() {
           {/* Privacy & Safety Disclosures */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <NoticeBanner title="External AI Privacy Notice (Ephemeral Session)">
-              Questions submitted here may be processed by Google’s Gemini API to generate
-              educational answers. <strong>Do not enter names, phone numbers, addresses,
-              credentials, or personal medical details.</strong> SafeStride does not send your
-              profile, emergency contacts, SOS history, or PCOS symptom logs to Gemini and does
-              not store conversations in PostgreSQL or Firestore.
+              Questions submitted here may be processed by an external AI service to
+              provide educational guidance. <strong>Do not enter names, phone numbers,
+              addresses, credentials, or personal medical details.</strong> SafeStride
+              never shares your profile, contacts, SOS history, or wellness logs, and never
+              saves conversations in your account or history.
             </NoticeBanner>
 
             <NoticeBanner variant="synthetic" title="Emergency &amp; Medical Safety Disclaimer">
               In immediate physical danger, contact your local emergency services directly
               (e.g., 110/112 in Germany, 999 in the UK, 911 in the US). SafeStride SOS is{' '}
-              <strong>demonstration-only</strong> and never contacts responders. This assistant
-              does not diagnose conditions, prescribe medications, or replace a clinician.
+              <strong>demonstration-only</strong> and never contacts responders. This
+              assistant does not diagnose conditions, prescribe medications, or replace a
+              clinician.
             </NoticeBanner>
           </div>
 
           {/* Chat Workspace */}
           <section
             aria-label="SafeStride Educational AI Chat"
-            className="rounded-2xl bg-white border border-[#DDD5F2] overflow-hidden flex flex-col"
+            className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] overflow-hidden flex flex-col shadow-xs"
           >
-        {/* Topic Tabs & Optional Country Selector */}
-        <div className="border-b border-[#EFEBF9] px-5 py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3 bg-[#F8F6FC]">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Assistant topic">
-            {TOPICS.map((t) => {
-              const active = topic === t;
-              return (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setTopic(t)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                    active
-                      ? 'bg-[#101A33] text-white'
-                      : 'bg-white border border-[#DDD5F2] text-[#475569] hover:text-[#101A33]'
-                  }`}
-                >
-                  {t}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2">
-              <label
-                htmlFor="assistant-country-select"
-                className="text-xs font-semibold text-[#101A33] whitespace-nowrap"
+            {/* Topic Tabs & Optional Country Selector */}
+            <div className="border-b border-[#DDD6FE] dark:border-[#3B2B5E] px-5 py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3 bg-[#F5F3FF] dark:bg-[#160F24]">
+              <div
+                className="flex flex-wrap items-center gap-1.5"
+                role="group"
+                aria-label="Assistant topic"
               >
-                Country (optional):
-              </label>
-              <select
-                id="assistant-country-select"
-                value={selectedCountry}
-                onChange={(e) => setSelectedCountry(e.target.value)}
-                className="rounded-lg border border-[#DDD5F2] bg-white px-2.5 py-1.5 text-xs text-[#101A33] focus:border-[#5B4B9E] focus:outline-none"
-              >
-                <option value="">Not specified (ask if needed)</option>
-                {COUNTRY_OPTIONS.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {turns.length > 0 && (
-              <button
-                type="button"
-                onClick={handleClearConversation}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DDD5F2] bg-white text-xs font-medium text-[#475569] hover:text-[#101A33] cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Clear Conversation</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Message Thread */}
-        <div
-          aria-live="polite"
-          className="p-5 sm:p-6 min-h-[340px] max-h-[560px] overflow-y-auto space-y-5"
-        >
-          {turns.length === 0 ? (
-            <div className="h-full flex flex-col justify-center items-start space-y-4 py-4">
-              <div className="space-y-1">
-                <h2 className="text-base font-semibold text-[#101A33]">
-                  Suggested {topic} questions
-                </h2>
-                <p className="text-sm text-[#475569]">
-                  Choose a sample educational question below or write your own question
-                  (up to {MAX_MESSAGE_CHARS.toLocaleString()} characters).
-                </p>
+                {TOPICS.map((t) => {
+                  const active = topic === t;
+                  return (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => setTopic(t)}
+                      className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                        active
+                          ? 'bg-[#6D28D9] text-white'
+                          : 'bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] text-[#475569] dark:text-[#C4B5FD] hover:text-[#1E293B] dark:hover:text-white'
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  );
+                })}
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 w-full">
-                {STARTER_PROMPTS[topic].map((prompt) => (
+
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-2">
+                  <label
+                    htmlFor="assistant-country-select"
+                    className="text-xs font-semibold text-[#1E293B] dark:text-[#F5F3FF] whitespace-nowrap"
+                  >
+                    Country (optional):
+                  </label>
+                  <select
+                    id="assistant-country-select"
+                    value={selectedCountry}
+                    onChange={(e) => setSelectedCountry(e.target.value)}
+                    className="min-h-[38px] rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-white dark:bg-[#201633] px-2.5 py-1.5 text-xs text-[#1E293B] dark:text-[#F5F3FF] focus:border-[#6D28D9] dark:focus:border-[#A78BFA] focus:outline-none"
+                  >
+                    <option value="">Not specified (ask if needed)</option>
+                    {COUNTRY_OPTIONS.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {turns.length > 0 && (
                   <button
-                    key={prompt}
                     type="button"
-                    disabled={sending}
-                    onClick={() => void submitQuestion(prompt)}
-                    className="text-left px-4 py-3 rounded-xl border border-[#DDD5F2] bg-[#F8F6FC] text-xs sm:text-sm text-[#101A33] hover:border-[#5B4B9E] disabled:opacity-60 transition-colors cursor-pointer"
+                    onClick={handleClearConversation}
+                    className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-white dark:bg-[#201633] text-xs font-medium text-[#475569] dark:text-[#C4B5FD] hover:text-[#1E293B] dark:hover:text-white cursor-pointer"
                   >
-                    {prompt}
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Clear Chat</span>
                   </button>
-                ))}
+                )}
               </div>
             </div>
-          ) : (
-            <>
-              {turns.map((turn) => (
-                <div
-                  key={turn.id}
-                  className={`flex flex-col ${
-                    turn.role === 'user' ? 'items-end' : 'items-start'
-                  }`}
-                >
-                  <div
-                    className={`max-w-3xl rounded-2xl px-4 py-3.5 text-sm leading-relaxed space-y-3 ${
-                      turn.role === 'user'
-                        ? 'bg-[#101A33] text-white'
-                        : turn.safetyNotice?.emergencyTriggered
-                          ? 'bg-[#FEF2F2] border border-[#FECACA] text-[#101A33]'
-                          : 'bg-[#F8F6FC] border border-[#DDD5F2] text-[#1E293B]'
-                    }`}
-                  >
-                    {turn.role === 'assistant' && (
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5B4B9E] font-semibold">
-                        <span className="inline-flex items-center gap-1.5">
-                          {turn.safetyNotice?.emergencyTriggered && (
-                            <ShieldAlert className="w-3.5 h-3.5 text-[#B91C1C]" aria-hidden="true" />
+
+            {/* Message Thread */}
+            <div
+              aria-live="polite"
+              className="p-5 sm:p-6 min-h-[340px] max-h-[560px] overflow-y-auto space-y-5"
+            >
+              {turns.length === 0 ? (
+                <div className="h-full flex flex-col justify-center items-start space-y-4 py-4">
+                  <div className="space-y-1">
+                    <h2 className="text-base font-semibold text-[#1E293B] dark:text-white">
+                      Suggested {topic} questions
+                    </h2>
+                    <p className="text-sm text-[#475569] dark:text-[#C4B5FD]">
+                      Choose a starter question below or type your own (up to{' '}
+                      {MAX_MESSAGE_CHARS.toLocaleString()} characters).
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full">
+                    {STARTER_PROMPTS[topic].map((prompt) => (
+                      <button
+                        key={prompt}
+                        type="button"
+                        disabled={sending}
+                        onClick={() => void submitQuestion(prompt)}
+                        className="min-h-[52px] text-left px-4 py-3 rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#F5F3FF] dark:bg-[#160F24] text-xs sm:text-sm text-[#1E293B] dark:text-[#F5F3FF] hover:border-[#6D28D9] dark:hover:border-[#A78BFA] disabled:opacity-60 transition-colors cursor-pointer"
+                      >
+                        {prompt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {turns.map((turn) => (
+                    <div
+                      key={turn.id}
+                      className={`flex flex-col ${
+                        turn.role === 'user' ? 'items-end' : 'items-start'
+                      }`}
+                    >
+                      <div
+                        className={`max-w-3xl rounded-2xl px-4 py-3.5 text-sm leading-relaxed space-y-3 ${
+                          turn.role === 'user'
+                            ? 'bg-[#6D28D9] text-white'
+                            : turn.safetyNotice?.emergencyTriggered
+                              ? 'bg-red-50 dark:bg-[#2B1220] border border-red-300 dark:border-red-900 text-[#1E293B] dark:text-white'
+                              : 'bg-[#F5F3FF] dark:bg-[#2A1D42] border border-[#DDD6FE] dark:border-[#3B2B5E] text-[#1E293B] dark:text-[#F5F3FF]'
+                        }`}
+                      >
+                        {turn.role === 'assistant' && (
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#6D28D9] dark:text-[#A78BFA]">
+                            <span className="inline-flex items-center gap-1.5">
+                              {turn.safetyNotice?.emergencyTriggered && (
+                                <ShieldAlert
+                                  className="w-3.5 h-3.5 text-[#DC2626] dark:text-red-400"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              <span
+                                className={
+                                  turn.safetyNotice?.emergencyTriggered
+                                    ? 'text-[#DC2626] dark:text-red-300'
+                                    : undefined
+                                }
+                              >
+                                {getOriginLabel(turn)}
+                              </span>
+                            </span>
+                          </div>
+                        )}
+
+                        {turn.errorMessage && (
+                          <div className="rounded-lg bg-white dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] px-3 py-2 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
+                            <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                            <span>{turn.errorMessage}</span>
+                          </div>
+                        )}
+
+                        <div className="text-sm leading-relaxed">
+                          {renderPlainTextParagraphs(turn.content)}
+                        </div>
+
+                        {turn.privacyNotice?.sensitiveDataRedacted && (
+                          <p className="text-xs text-[#475569] dark:text-[#C4B5FD] bg-white dark:bg-[#160F24] rounded-lg px-3 py-2 border border-[#DDD6FE] dark:border-[#3B2B5E]">
+                            Privacy protection: Sensitive items (
+                            {turn.privacyNotice.redactionCategories.join(', ')}) were
+                            automatically removed before processing.
+                          </p>
+                        )}
+
+                        {turn.insufficientVerifiedContext &&
+                          turn.role === 'assistant' &&
+                          !turn.safetyNotice?.emergencyTriggered &&
+                          turn.responseType !== 'deterministic_navigation' &&
+                          turn.fallbackReason !== 'PROMPT_INJECTION_GUARD' && (
+                            <p className="text-xs text-[#475569] dark:text-[#C4B5FD] bg-white dark:bg-[#160F24] rounded-lg px-3 py-2 border border-[#DDD6FE] dark:border-[#3B2B5E]">
+                              Verified SafeStride guide matches for this query were limited;
+                              no unverified sources were added.
+                            </p>
                           )}
-                          <span>{getOriginLabel(turn)}</span>
-                        </span>
-                        {turn.model && (
-                          <span className="font-mono text-[11px] text-[#64748B]">
-                            Model: {turn.model}
-                          </span>
+
+                        {turn.citations && turn.citations.length > 0 && (
+                          <div className="pt-2 border-t border-[#DDD6FE] dark:border-[#3B2B5E] space-y-2">
+                            <p className="text-xs font-semibold text-[#1E293B] dark:text-white">
+                              Verified Institutional References ({turn.citations.length})
+                            </p>
+                            <ul className="space-y-1.5">
+                              {turn.citations.map((cit) => {
+                                const safeHref = getSafeHttpsHref(cit.source_url);
+                                return (
+                                  <li
+                                    key={`${cit.collection}-${cit.id}`}
+                                    className="text-xs text-[#334155] dark:text-[#D8CEEE] bg-white dark:bg-[#160F24] rounded-lg px-3 py-2 border border-[#DDD6FE] dark:border-[#3B2B5E]"
+                                  >
+                                    <div className="font-semibold text-[#1E293B] dark:text-white">
+                                      {cit.title}
+                                    </div>
+                                    <div className="text-[#475569] dark:text-[#C4B5FD] mt-0.5">
+                                      {cit.source_name} · Verified{' '}
+                                      <span className="font-mono">
+                                        {cit.last_verified_at.slice(0, 10)}
+                                      </span>
+                                    </div>
+                                    {safeHref && (
+                                      <a
+                                        href={safeHref}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 text-[#6D28D9] dark:text-[#A78BFA] hover:underline font-medium mt-1 break-all"
+                                      >
+                                        <span>{safeHref}</span>
+                                        <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                      </a>
+                                    )}
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
                         )}
                       </div>
-                    )}
 
-                    {turn.errorMessage && (
-                      <div className="rounded-lg bg-white border border-[#DDD5F2] px-3 py-2 text-xs text-[#92400E] flex items-start gap-2">
-                        <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
-                        <span>{turn.errorMessage}</span>
-                      </div>
-                    )}
-
-                    <div className="text-sm leading-relaxed">
-                      {renderPlainTextParagraphs(turn.content)}
+                      <span className="mt-1 text-[11px] text-[#64748B] dark:text-[#A78BFA] tabular-nums">
+                        {turn.topic} · {turn.timestamp}
+                      </span>
                     </div>
+                  ))}
 
-                    {turn.privacyNotice?.sensitiveDataRedacted && (
-                      <p className="text-xs text-[#475569] bg-white rounded-lg px-3 py-2 border border-[#EFEBF9]">
-                        Privacy protection: Sensitive items (
-                        {turn.privacyNotice.redactionCategories.join(', ')}) were redacted
-                        before external processing.
-                      </p>
-                    )}
-
-                    {turn.insufficientVerifiedContext &&
-                      turn.role === 'assistant' &&
-                      !turn.safetyNotice?.emergencyTriggered &&
-                      turn.responseType !== 'deterministic_navigation' &&
-                      turn.fallbackReason !== 'PROMPT_INJECTION_GUARD' && (
-                        <p className="text-xs text-[#475569] bg-white rounded-lg px-3 py-2 border border-[#EFEBF9]">
-                          Verified SafeStride library records for this specific query were
-                          limited or unavailable; no unverified sources were added.
-                        </p>
-                      )}
-
-                    {turn.citations && turn.citations.length > 0 && (
-                      <div className="pt-2 border-t border-[#DDD5F2] space-y-2">
-                        <p className="text-xs font-semibold text-[#101A33]">
-                          Verified Institutional References ({turn.citations.length})
-                        </p>
-                        <ul className="space-y-1.5">
-                          {turn.citations.map((cit) => {
-                            const safeHref = getSafeHttpsHref(cit.source_url);
-                            return (
-                              <li
-                                key={`${cit.collection}-${cit.id}`}
-                                className="text-xs text-[#334155] bg-white rounded-lg px-3 py-2 border border-[#EFEBF9]"
-                              >
-                                <div className="font-semibold text-[#101A33]">
-                                  {cit.title}
-                                </div>
-                                <div className="text-[#475569] mt-0.5">
-                                  {cit.source_name} · Verified{' '}
-                                  <span className="font-mono">
-                                    {cit.last_verified_at.slice(0, 10)}
-                                  </span>
-                                </div>
-                                {safeHref && (
-                                  <a
-                                    href={safeHref}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 text-[#5B4B9E] hover:underline font-medium mt-1 break-all"
-                                  >
-                                    <span>{safeHref}</span>
-                                    <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
-                                  </a>
-                                )}
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-
-                  <span className="mt-1 text-[11px] font-mono text-[#64748B] tabular-nums">
-                    {turn.topic} · {turn.timestamp}
-                    {turn.role === 'assistant' && turn.latencyMs !== undefined
-                      ? ` · ${turn.latencyMs}ms`
-                      : ''}
-                    {turn.role === 'assistant' && turn.geminiInvoked === false
-                      ? ' · No Gemini call (0 tokens)'
-                      : ''}
-                    {turn.role === 'assistant' &&
-                    turn.geminiInvoked === true &&
-                    turn.tokenUsage?.totalTokens !== null &&
-                    turn.tokenUsage?.totalTokens !== undefined
-                      ? ` · ${turn.tokenUsage.totalTokens} tokens (in ${turn.tokenUsage.inputTokens ?? '—'} / out ${turn.tokenUsage.outputTokens ?? '—'})`
-                      : ''}
-                  </span>
-                </div>
-              ))}
-
-              {sending && (
-                <div className="flex items-center gap-2 text-xs font-medium text-[#5B4B9E]">
-                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                  <span>Retrieving verified resources and checking safety rules...</span>
-                </div>
+                  {sending && (
+                    <div className="flex items-center gap-2 text-xs font-medium text-[#6D28D9] dark:text-[#A78BFA]">
+                      <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                      <span>Checking verified safety and wellbeing guides...</span>
+                    </div>
+                  )}
+                </>
               )}
-            </>
-          )}
-        </div>
+            </div>
 
-        {/* Inline Error Banner */}
-        {requestError && (
-          <div className="mx-4 mb-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-xs text-[#991B1B] flex items-center justify-between gap-3">
-            <span>{requestError}</span>
-            <button
-              type="button"
-              onClick={() => setRequestError(null)}
-              className="font-semibold underline cursor-pointer shrink-0"
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
+            {/* Inline Error Banner */}
+            {requestError && (
+              <div className="mx-4 mb-3 rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 px-4 py-2.5 text-xs text-[#DC2626] dark:text-red-300 flex items-center justify-between gap-3">
+                <span>{requestError}</span>
+                <button
+                  type="button"
+                  onClick={() => setRequestError(null)}
+                  className="font-semibold underline cursor-pointer shrink-0"
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
 
-        {/* Chat Input Composer */}
-        <form
-          onSubmit={handleSubmit}
-          className="border-t border-[#EFEBF9] p-4 bg-white space-y-2"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <input
-              id="assistant-chat-input"
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              maxLength={MAX_MESSAGE_CHARS + 50}
-              disabled={sending}
-              placeholder={`Ask an educational ${topic.toLowerCase()} question...`}
-              aria-label="Message for SafeStride Educational AI Assistant"
-              className="flex-1 rounded-xl border border-[#DDD5F2] bg-[#F8F6FC] px-4 py-2.5 text-sm text-[#101A33] placeholder:text-[#64748B] focus:bg-white focus:border-[#5B4B9E] focus:outline-none disabled:opacity-60"
-            />
-            <button
-              type="submit"
-              disabled={sending || !input.trim() || remainingChars < 0}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#5B4B9E] text-white text-sm font-semibold hover:bg-[#483A84] disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
+            {/* Chat Input Composer */}
+            <form
+              onSubmit={handleSubmit}
+              className="border-t border-[#DDD6FE] dark:border-[#3B2B5E] p-4 bg-white dark:bg-[#201633] space-y-2"
             >
-              {sending ? (
-                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <Send className="w-4 h-4" aria-hidden="true" />
-              )}
-              <span>{sending ? 'Sending...' : 'Send'}</span>
-            </button>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64748B]">
-            <span>
-              Do not enter sensitive personal data. Responses never include clinical PCOS
-              logs or real SOS alerts.
-            </span>
-            <span
-              className={`font-mono tabular-nums ${
-                remainingChars < 0 ? 'text-[#B91C1C] font-semibold' : ''
-              }`}
-            >
-              {input.length}/{MAX_MESSAGE_CHARS} chars
-            </span>
-          </div>
-        </form>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                <input
+                  id="assistant-chat-input"
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  maxLength={MAX_MESSAGE_CHARS + 50}
+                  disabled={sending}
+                  placeholder={`Ask an educational ${topic.toLowerCase()} question...`}
+                  aria-label="Message for SafeStride Educational AI Assistant"
+                  className="flex-1 min-h-[44px] rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#F5F3FF] dark:bg-[#160F24] px-4 py-2.5 text-sm text-[#1E293B] dark:text-white placeholder:text-[#64748B] dark:placeholder:text-[#8E7CC3] focus:bg-white dark:focus:bg-[#160F24] focus:border-[#6D28D9] dark:focus:border-[#A78BFA] focus:outline-none disabled:opacity-60"
+                />
+                <button
+                  type="submit"
+                  disabled={sending || !input.trim() || remainingChars < 0}
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  {sending ? (
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Send className="w-4 h-4" aria-hidden="true" />
+                  )}
+                  <span>{sending ? 'Sending...' : 'Send'}</span>
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64748B] dark:text-[#A78BFA]">
+                <span>
+                  Do not enter personal details. Responses never access your SOS alerts or
+                  health logs.
+                </span>
+                <span
+                  className={`font-mono tabular-nums ${
+                    remainingChars < 0 ? 'text-[#DC2626] dark:text-red-400 font-semibold' : ''
+                  }`}
+                >
+                  {input.length}/{MAX_MESSAGE_CHARS} chars
+                </span>
+              </div>
+            </form>
           </section>
         </>
       )}

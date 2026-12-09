@@ -4,6 +4,7 @@ export interface MultiLineSeries {
   id: string;
   label: string;
   subtitle?: string;
+  color?: string;
   points: {
     xLabel: string;
     value: number | null;
@@ -23,18 +24,18 @@ interface MultiLineTrendChartProps {
 }
 
 const SERIES_COLORS = [
-  '#5B4B9E',
-  '#0F766E',
-  '#B45309',
-  '#1D4ED8',
-  '#BE185D',
-  '#374151',
-  '#4338CA',
-  '#047857',
-  '#9A3412',
   '#6D28D9',
-  '#0369A1',
-  '#9F1239',
+  '#E84C88',
+  '#0F766E',
+  '#A78BFA',
+  '#D97706',
+  '#2563EB',
+  '#DB2777',
+  '#15803D',
+  '#9333EA',
+  '#0284C7',
+  '#BE123C',
+  '#64748B',
 ];
 
 function computeNiceMaxY(maxVal: number, fixedMaxY?: number): number {
@@ -105,19 +106,21 @@ export function MultiLineTrendChart({
   const labelStep = xCount > 12 ? Math.ceil(xCount / 8) : xCount > 7 ? 2 : 1;
 
   return (
-    <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 sm:p-5 space-y-4">
+    <div className="rounded-2xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 sm:p-5 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
         <div className="space-y-0.5">
-          <h3 className="text-base font-bold text-[#101A33]">{title}</h3>
-          {subtitle && <p className="text-xs text-[#475569]">{subtitle}</p>}
+          <h3 className="text-base font-bold text-[#1E293B] dark:text-white">{title}</h3>
+          {subtitle && (
+            <p className="text-xs text-[#475569] dark:text-[#C4B5FD]">{subtitle}</p>
+          )}
         </div>
-        <span className="text-xs font-mono text-[#64748B] shrink-0">
+        <span className="text-xs font-mono tabular-nums text-[#64748B] dark:text-[#A78BFA] shrink-0">
           Y-axis: 0 – {formatTickValue(maxY)} {yAxisLabel}
         </span>
       </div>
 
       {!hasAnyValue || xCount === 0 || series.length === 0 ? (
-        <div className="rounded-lg bg-white border border-[#EFEBF9] p-6 text-sm text-[#475569] text-center">
+        <div className="rounded-xl bg-white dark:bg-[#201633] border border-[#EDE9FE] dark:border-[#3B2B5E] p-6 text-sm text-[#475569] dark:text-[#C4B5FD] text-center">
           {emptyMessage}
         </div>
       ) : (
@@ -129,7 +132,14 @@ export function MultiLineTrendChart({
               aria-label={ariaLabel}
               className="w-full min-w-[540px] h-auto block select-none"
             >
-              <rect x={0} y={0} width={width} height={height} rx={10} fill="#FFFFFF" />
+              <rect
+                x={0}
+                y={0}
+                width={width}
+                height={height}
+                rx={12}
+                style={{ fill: 'var(--ss-surface)' }}
+              />
 
               {/* Zero-baseline horizontal gridlines */}
               {ticks.map((tickVal, idx) => {
@@ -141,7 +151,9 @@ export function MultiLineTrendChart({
                       y1={y}
                       x2={width - padRight}
                       y2={y}
-                      stroke={idx === 0 ? '#94A3B8' : '#EFEBF9'}
+                      style={{
+                        stroke: idx === 0 ? 'var(--ss-axis)' : 'var(--ss-grid)',
+                      }}
                       strokeWidth={idx === 0 ? 1.25 : 1}
                     />
                     <text
@@ -149,7 +161,7 @@ export function MultiLineTrendChart({
                       y={y + 4}
                       textAnchor="end"
                       fontSize="11"
-                      fill="#475569"
+                      style={{ fill: 'var(--ss-text-muted)' }}
                       className="font-mono"
                     >
                       {formatTickValue(tickVal)}
@@ -165,7 +177,7 @@ export function MultiLineTrendChart({
                   y1={padTop}
                   x2={getX(hoveredIdx)}
                   y2={padTop + plotH}
-                  stroke="#DDD5F2"
+                  style={{ stroke: 'var(--ss-border)' }}
                   strokeWidth={1.5}
                   strokeDasharray="4 4"
                 />
@@ -181,7 +193,7 @@ export function MultiLineTrendChart({
                     y={height - 16}
                     textAnchor="middle"
                     fontSize="11"
-                    fill="#475569"
+                    style={{ fill: 'var(--ss-text-muted)' }}
                     className="font-mono"
                   >
                     {lbl}
@@ -191,7 +203,7 @@ export function MultiLineTrendChart({
 
               {/* Series paths — broken whenever value === null so gaps are never coerced to 0 or bridged across missing periods */}
               {series.map((s, sIdx) => {
-                const color = SERIES_COLORS[sIdx % SERIES_COLORS.length];
+                const color = s.color ?? SERIES_COLORS[sIdx % SERIES_COLORS.length];
                 const segments: string[] = [];
                 let currentSegment: string[] = [];
                 let validPointCount = 0;
@@ -224,7 +236,7 @@ export function MultiLineTrendChart({
                         d={d}
                         fill="none"
                         stroke={color}
-                        strokeWidth={2.25}
+                        strokeWidth={2.5}
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       />
@@ -248,9 +260,9 @@ export function MultiLineTrendChart({
                           <circle
                             cx={cx}
                             cy={cy}
-                            r={isActive ? 6 : isSingleObservation ? 5 : 3.5}
+                            r={isActive ? 6 : isSingleObservation ? 5 : 3.75}
                             fill={color}
-                            stroke="#FFFFFF"
+                            style={{ stroke: 'var(--ss-surface)' }}
                             strokeWidth={1.75}
                           />
                         </g>
@@ -290,24 +302,27 @@ export function MultiLineTrendChart({
           </div>
 
           {/* Interactive Readout Panel */}
-          <div className="rounded-lg bg-white border border-[#EFEBF9] px-3.5 py-2.5 text-xs">
+          <div className="rounded-xl bg-white dark:bg-[#201633] border border-[#EDE9FE] dark:border-[#3B2B5E] px-3.5 py-2.5 text-xs">
             {hoveredIdx !== null && hoveredIdx >= 0 && hoveredIdx < xCount ? (
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-                <span className="font-mono font-semibold text-[#101A33]">
+                <span className="font-mono font-semibold text-[#1E293B] dark:text-white">
                   Period: {xLabels[hoveredIdx]}
                 </span>
                 {series.map((s, idx) => {
                   const pt = s.points[hoveredIdx];
-                  const color = SERIES_COLORS[idx % SERIES_COLORS.length];
+                  const color = s.color ?? SERIES_COLORS[idx % SERIES_COLORS.length];
                   return (
-                    <span key={s.id} className="inline-flex items-center gap-1.5 text-[#334155]">
+                    <span
+                      key={s.id}
+                      className="inline-flex items-center gap-1.5 text-[#475569] dark:text-[#E2D9F3]"
+                    >
                       <span
                         className="w-2.5 h-2.5 rounded-full shrink-0"
                         style={{ backgroundColor: color }}
                         aria-hidden="true"
                       />
                       <span className="font-medium">{s.label}:</span>
-                      <span className="font-mono tabular-nums text-[#101A33]">
+                      <span className="font-mono tabular-nums text-[#1E293B] dark:text-white">
                         {pt?.value !== null && pt?.value !== undefined
                           ? `${pt.value.toLocaleString(undefined, { maximumFractionDigits: 2 })}${unitSuffix}`
                           : 'Unavailable (null)'}
@@ -317,7 +332,7 @@ export function MultiLineTrendChart({
                 })}
               </div>
             ) : (
-              <p className="text-[#64748B]">
+              <p className="text-[#64748B] dark:text-[#C4B5FD]">
                 Hover or tab across data points to inspect values. Gaps indicate missing
                 observations (<span className="font-mono">null</span>), which are never
                 plotted as zero.
@@ -328,10 +343,13 @@ export function MultiLineTrendChart({
           {/* Legend */}
           <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
             {series.map((s, idx) => (
-              <div key={s.id} className="inline-flex items-center gap-1.5 text-[#334155]">
+              <div
+                key={s.id}
+                className="inline-flex items-center gap-1.5 text-[#475569] dark:text-[#E2D9F3]"
+              >
                 <span
                   className="w-3 h-1 rounded-full shrink-0"
-                  style={{ backgroundColor: SERIES_COLORS[idx % SERIES_COLORS.length] }}
+                  style={{ backgroundColor: s.color ?? SERIES_COLORS[idx % SERIES_COLORS.length] }}
                   aria-hidden="true"
                 />
                 <span>{s.label}</span>

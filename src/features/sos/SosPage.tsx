@@ -9,6 +9,7 @@ import {
   Plus,
   RefreshCw,
   ShieldAlert,
+  Star,
   Trash2,
   XCircle,
 } from 'lucide-react';
@@ -24,13 +25,13 @@ import type {
 const MAX_CONTACTS = 5;
 
 const PERMITTED_AREA_LABELS: { value: CoarseAreaLabel; label: string }[] = [
-  { value: 'Demo Mode - Omitted', label: 'Demo Mode - Omitted (Privacy Default)' },
-  { value: 'Demo Mode - Campus Sample Zone', label: 'Demo Mode - Campus Sample Zone' },
+  { value: 'Demo Mode - Omitted', label: 'Omitted (Privacy Default)' },
+  { value: 'Demo Mode - Campus Sample Zone', label: 'Campus Sample Zone (Demo)' },
   {
     value: 'Demo Mode - Residential Sample Zone',
-    label: 'Demo Mode - Residential Sample Zone',
+    label: 'Residential Sample Zone (Demo)',
   },
-  { value: 'Demo Mode - Transit Sample Zone', label: 'Demo Mode - Transit Sample Zone' },
+  { value: 'Demo Mode - Transit Sample Zone', label: 'Transit Sample Zone (Demo)' },
 ];
 
 const PHONE_REGEX = /^[+0-9 ()-]{6,30}$/;
@@ -132,7 +133,7 @@ export function SosPage() {
 
       if (!contactsRes.ok) {
         setPageError(
-          contactsPayload?.error || 'Unable to load emergency contacts from PostgreSQL.'
+          contactsPayload?.error || 'Unable to load your emergency contacts right now.'
         );
       } else {
         const fetchedContacts = contactsPayload?.contacts ?? [];
@@ -148,13 +149,13 @@ export function SosPage() {
           (prev) =>
             prev ||
             eventsPayload?.error ||
-            'Unable to load SOS event history from PostgreSQL.'
+            'Unable to load your SOS demonstration history right now.'
         );
       } else {
         setEvents(eventsPayload?.events ?? []);
       }
     } catch {
-      setPageError('Network error while loading your SOS workspace.');
+      setPageError('Connection issue while loading your Emergency SOS workspace.');
     } finally {
       setLoadingData(false);
     }
@@ -292,10 +293,10 @@ export function SosPage() {
       setContactFormSuccess(
         isEditing
           ? `Updated ${savedContact.contact_name}.`
-          : `Added ${savedContact.contact_name} to priority slot ${savedContact.priority_order}.`
+          : `Added ${savedContact.contact_name} to priority position ${savedContact.priority_order}.`
       );
     } catch {
-      setContactFormError('Network error while saving emergency contact.');
+      setContactFormError('Connection error while saving emergency contact.');
     } finally {
       setSavingContact(false);
     }
@@ -343,7 +344,7 @@ export function SosPage() {
         `${updated.contact_name} is now ${updated.is_active ? 'active' : 'inactive'} for SOS simulation.`
       );
     } catch {
-      setContactFormError('Network error while updating contact status.');
+      setContactFormError('Connection error while updating contact status.');
     } finally {
       setTogglingContactId(null);
     }
@@ -388,7 +389,6 @@ export function SosPage() {
           editingContactId ? prev : getNextAvailablePriority(remaining)
         );
       }
-      // Refresh SOS events so cascaded notification deletions reflect accurately
       setEvents((prev) =>
         prev.map((ev) => ({
           ...ev,
@@ -396,10 +396,10 @@ export function SosPage() {
         }))
       );
       setContactFormSuccess(
-        `Deleted ${contact.contact_name} and any associated simulated notification records.`
+        `Removed ${contact.contact_name} and any associated simulated notification previews.`
       );
     } catch {
-      setContactFormError('Network error while deleting emergency contact.');
+      setContactFormError('Connection error while removing emergency contact.');
     } finally {
       setDeletingContactId(null);
     }
@@ -444,7 +444,7 @@ export function SosPage() {
         if (response.status === 503 || data?.code === 'SOS_MIGRATION_NOT_INSTALLED') {
           setSosActionWarning(
             data?.error ||
-              'Demonstration SOS triggering is temporarily unavailable because the required database RPC (fn_trigger_demo_sos) could not be reached. Emergency contacts and SOS history remain available.'
+              'Demonstration SOS triggering is temporarily unavailable. Your trusted contacts and SOS history remain accessible.'
           );
           return;
         }
@@ -465,11 +465,11 @@ export function SosPage() {
         setSosActionWarning(data.warning);
       } else {
         setSosActionMessage(
-          `Demonstration SOS recorded with ${createdEvent.notifications.length} simulated notification(s). No real emergency alert or SMS/email was sent.`
+          `Demonstration SOS recorded with ${createdEvent.notifications.length} simulated alert preview(s). No real emergency alert or SMS/email was sent.`
         );
       }
     } catch {
-      setSosActionError('Network error while recording demonstration SOS event.');
+      setSosActionError('Connection error while recording demonstration SOS event.');
     } finally {
       setTriggeringSos(false);
     }
@@ -520,55 +520,58 @@ export function SosPage() {
         )}.`
       );
     } catch {
-      setSosActionError('Network error while updating SOS event status.');
+      setSosActionError('Connection error while updating SOS event status.');
     } finally {
       setUpdatingEventId(null);
     }
   };
 
+  const inputClass =
+    'w-full min-h-[44px] rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-white dark:bg-[#160F24] px-3.5 py-2.5 text-sm text-[#1E293B] dark:text-[#F5F3FF] placeholder:text-[#94A3B8] dark:placeholder:text-[#7E6BA8] focus:border-[#6D28D9] dark:focus:border-[#A78BFA] focus:outline-none disabled:opacity-60';
+
   return (
     <div className="space-y-6">
       <NoticeBanner variant="demo-sos" title="Demonstration Mode Only — No Real Alerts Sent">
-        This Emergency SOS workspace operates strictly in Demonstration Mode. Triggering the
-        SOS button records simulated database entries only—it does <strong>not</strong>{' '}
-        contact emergency responders, request device GPS permissions, store precise
-        coordinates, or send real SMS/email messages. For real emergencies, call your local
-        emergency number directly.
+        This Emergency SOS workspace operates strictly in <strong>Demonstration Mode</strong>.
+        Triggering SOS records simulated events for your account only—it does{' '}
+        <strong>not</strong> contact emergency responders, access your device GPS location, or
+        send real SMS/email messages. In a real emergency, call your local emergency number
+        directly.
       </NoticeBanner>
 
       {pageError && (
-        <NoticeBanner variant="demo-sos" title="Workspace Sync Issue">
+        <NoticeBanner variant="demo-sos" title="Unable to Refresh Workspace">
           {pageError}
         </NoticeBanner>
       )}
 
       {/* SOS Action Panel */}
-      <section className="rounded-2xl bg-white border border-[#DDD5F2] p-6 sm:p-8 flex flex-col items-center text-center space-y-5">
-        <div className="w-full flex items-center justify-end">
+      <section className="rounded-2xl bg-gradient-to-br from-[#160F24] via-[#261233] to-[#4A1238] text-white border border-[#3B2B5E] p-6 sm:p-8 flex flex-col items-center text-center space-y-6 shadow-md">
+        <div className="w-full flex items-center justify-between gap-3">
+          <span className="text-xs font-semibold text-[#F9A8D4]">
+            Demonstration Mode · Non-Live Dispatch
+          </span>
           <button
             type="button"
             disabled={loadingData}
             onClick={() => void fetchSosWorkspace()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DDD5F2] text-xs font-semibold text-[#101A33] hover:bg-[#F8F6FC] disabled:opacity-60 cursor-pointer"
+            className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-white/20 bg-white/10 hover:bg-white/15 text-xs font-semibold text-white disabled:opacity-60 cursor-pointer transition-colors"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${loadingData ? 'animate-spin' : ''}`}
               aria-hidden="true"
             />
-            <span>Refresh Data</span>
+            <span>Refresh Workspace</span>
           </button>
         </div>
 
-        <div className="space-y-1.5 max-w-xl">
-          <p className="text-xs font-semibold text-[#DC2626]">
-            Demonstration Mode · Non-Live Dispatch
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#101A33]">
+        <div className="space-y-2 max-w-xl">
+          <h1 className="text-2xl sm:text-3xl font-bold text-white">
             Emergency SOS Trigger
           </h1>
-          <p className="text-sm text-[#475569]">
-            Create a simulated SOS event in PostgreSQL and generate simulated notification
-            previews for your active emergency contacts without collecting GPS coordinates.
+          <p className="text-sm text-[#E2D9F3] leading-relaxed">
+            Record a simulated SOS event and preview alert readiness for your active
+            trusted contacts without sharing real GPS coordinates.
           </p>
         </div>
 
@@ -576,19 +579,19 @@ export function SosPage() {
         <div className="w-full max-w-md text-left space-y-1.5">
           <label
             htmlFor="sos-area-label"
-            className="block text-xs font-semibold text-[#101A33]"
+            className="block text-xs font-semibold text-[#F5F3FF]"
           >
-            Permitted Demonstration Area Label (No GPS Used)
+            Optional Sample Area Label (No GPS Used)
           </label>
           <select
             id="sos-area-label"
             disabled={triggeringSos || Boolean(activeSosEvent)}
             value={selectedAreaLabel}
             onChange={(e) => setSelectedAreaLabel(e.target.value as CoarseAreaLabel)}
-            className="w-full rounded-xl border border-[#DDD5F2] bg-white px-3.5 py-2.5 text-sm text-[#101A33] focus:border-[#5B4B9E] focus:outline-none disabled:bg-[#F8F6FC]"
+            className="w-full min-h-[44px] rounded-xl border border-[#A78BFA]/35 bg-[#160F24]/80 px-3.5 py-2.5 text-sm text-white focus:border-[#E84C88] focus:outline-none disabled:opacity-60"
           >
             {PERMITTED_AREA_LABELS.map((item) => (
-              <option key={item.value} value={item.value}>
+              <option key={item.value} value={item.value} className="bg-[#160F24] text-white">
                 {item.label}
               </option>
             ))}
@@ -598,43 +601,52 @@ export function SosPage() {
         {!loadingData && activeContacts.length === 0 && (
           <div
             role="status"
-            className="w-full max-w-xl rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-left flex items-start gap-2.5 text-xs sm:text-sm text-[#92400E]"
+            className="w-full max-w-xl rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-3.5 text-left flex items-start gap-2.5 text-xs sm:text-sm text-amber-900 dark:text-amber-200"
           >
-            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#D97706]" aria-hidden="true" />
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             <span>
-              You currently have <strong>0 active emergency contacts</strong>. Triggering Demo
-              SOS will record an active demonstration event, but{' '}
-              <strong>no simulated contact notifications can be generated</strong> until you
-              add or activate at least one contact below.
+              You currently have <strong>0 active trusted contacts</strong>. Triggering Demo
+              SOS will still log a simulated event, but{' '}
+              <strong>no contact alert previews can be generated</strong> until you add or
+              activate at least one contact below.
             </span>
           </div>
         )}
 
-        <button
-          type="button"
-          disabled={loadingData || triggeringSos || Boolean(activeSosEvent)}
-          onClick={() => void handleTriggerDemoSos()}
-          className="w-44 h-44 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] active:scale-[0.98] disabled:bg-red-300 disabled:cursor-not-allowed text-white shadow-lg flex flex-col items-center justify-center gap-2 transition-all cursor-pointer focus-visible:ring-4 focus-visible:ring-red-300"
-        >
-          {triggeringSos ? (
-            <Loader2 className="w-10 h-10 animate-spin" aria-hidden="true" />
-          ) : (
-            <ShieldAlert className="w-10 h-10" aria-hidden="true" />
+        {/* Prominent Circular SOS Trigger with calm outer ring */}
+        <div className="relative flex items-center justify-center py-2">
+          {!activeSosEvent && !loadingData && (
+            <span
+              aria-hidden="true"
+              className="sos-trigger-ring absolute w-52 h-52 rounded-full bg-[#DC2626]/20 pointer-events-none"
+            />
           )}
-          <span className="text-lg font-bold tracking-tight">
-            {triggeringSos ? 'RECORDING...' : 'SOS DEMO'}
-          </span>
-          <span className="text-xs text-red-100">
-            {activeSosEvent
-              ? 'Active demo in progress'
-              : triggeringSos
-                ? 'Saving to PostgreSQL'
-                : 'Tap to simulate'}
-          </span>
-        </button>
+          <button
+            type="button"
+            disabled={loadingData || triggeringSos || Boolean(activeSosEvent)}
+            onClick={() => void handleTriggerDemoSos()}
+            className="relative w-44 h-44 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] active:scale-[0.98] disabled:bg-red-400 dark:disabled:bg-red-900/60 disabled:cursor-not-allowed text-white shadow-xl flex flex-col items-center justify-center gap-2 transition-all cursor-pointer focus-visible:ring-4 focus-visible:ring-red-300"
+          >
+            {triggeringSos ? (
+              <Loader2 className="w-10 h-10 animate-spin" aria-hidden="true" />
+            ) : (
+              <ShieldAlert className="w-10 h-10" aria-hidden="true" />
+            )}
+            <span className="text-lg font-bold tracking-tight">
+              {triggeringSos ? 'RECORDING...' : 'SOS DEMO'}
+            </span>
+            <span className="text-xs text-red-100">
+              {activeSosEvent
+                ? 'Active alert in progress'
+                : triggeringSos
+                  ? 'Saving simulation'
+                  : 'Tap to simulate'}
+            </span>
+          </button>
+        </div>
 
         {sosActionError && (
-          <p role="alert" className="text-sm font-medium text-[#B91C1C] max-w-xl">
+          <p role="alert" className="text-sm font-medium text-red-200 max-w-xl">
             {sosActionError}
           </p>
         )}
@@ -642,56 +654,56 @@ export function SosPage() {
         {sosActionWarning && (
           <div
             role="status"
-            className="w-full max-w-xl rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-left text-sm text-[#92400E]"
+            className="w-full max-w-xl rounded-xl border border-amber-400/40 bg-amber-950/60 p-3.5 text-left text-sm text-amber-100"
           >
             {sosActionWarning}
           </div>
         )}
 
         {sosActionMessage && (
-          <p role="status" className="text-sm font-medium text-[#5B4B9E] max-w-xl">
+          <p role="status" className="text-sm font-medium text-emerald-300 max-w-xl">
             {sosActionMessage}
           </p>
         )}
 
         {activeSosEvent && (
-          <div className="w-full max-w-xl rounded-xl border border-red-200 bg-red-50/70 p-4 sm:p-5 text-left space-y-4">
+          <div className="w-full max-w-xl rounded-2xl border border-red-400/50 bg-[#2B1220] p-4 sm:p-5 text-left space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="text-sm font-semibold text-[#B91C1C]">
-                  Active Demonstration SOS Event (Simulated Only)
+                <p className="inline-flex items-center gap-1.5 text-sm font-bold text-red-200">
+                  <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Active Demonstration SOS Event (Simulated Only)</span>
                 </p>
-                <p className="text-xs text-[#475569]">
+                <p className="text-xs text-[#E2D9F3] mt-0.5">
                   Area Label: <span className="font-medium">{activeSosEvent.coarse_area_label}</span>
                 </p>
               </div>
-              <span className="text-xs font-mono text-[#475569] tabular-nums">
+              <span className="text-xs font-mono text-[#E2D9F3] tabular-nums">
                 {formatTimestamp(activeSosEvent.triggered_at)}
               </span>
             </div>
 
-            <div className="rounded-lg bg-white border border-red-200 p-3 space-y-2">
-              <p className="text-xs font-semibold text-[#101A33]">
-                Simulated Notifications ({activeSosEvent.notifications.length}) — channel:
-                demo_preview · delivery_status: simulated
+            <div className="rounded-xl bg-white dark:bg-[#160F24] border border-red-200 dark:border-red-900/70 p-3.5 space-y-2">
+              <p className="text-xs font-semibold text-[#1E293B] dark:text-white">
+                Simulated Contact Previews ({activeSosEvent.notifications.length}) — Demo Only
               </p>
               {activeSosEvent.notifications.length === 0 ? (
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[#64748B] dark:text-[#A78BFA]">
                   No simulated contact notifications were created because no active contacts
                   were available at trigger time.
                 </p>
               ) : (
-                <ul className="space-y-1.5 text-xs text-[#334155]">
+                <ul className="space-y-1.5 text-xs text-[#334155] dark:text-[#D8CEEE]">
                   {activeSosEvent.notifications.map((notif) => (
                     <li
                       key={notif.id}
-                      className="flex flex-wrap items-center justify-between gap-2 border-b last:border-b-0 border-[#EFEBF9] pb-1 last:pb-0"
+                      className="flex flex-wrap items-center justify-between gap-2 border-b last:border-b-0 border-[#EDE9FE] dark:border-[#3B2B5E] pb-1.5 last:pb-0"
                     >
-                      <span className="font-medium text-[#101A33]">
-                        {notif.contact_name || 'Emergency Contact'}
+                      <span className="font-medium text-[#1E293B] dark:text-white">
+                        {notif.contact_name || 'Trusted Contact'}
                         {notif.relationship ? ` (${notif.relationship})` : ''}
                       </span>
-                      <span className="font-mono text-[#5B4B9E]">
+                      <span className="font-mono text-[#6D28D9] dark:text-[#A78BFA]">
                         {notif.channel} · {notif.delivery_status}
                       </span>
                     </li>
@@ -705,7 +717,7 @@ export function SosPage() {
                 type="button"
                 disabled={updatingEventId === activeSosEvent.id}
                 onClick={() => void handleUpdateSosStatus(activeSosEvent.id, 'resolved')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#101A33] text-white text-xs font-semibold hover:bg-[#1A294D] disabled:opacity-60 cursor-pointer"
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold disabled:opacity-60 cursor-pointer"
               >
                 {updatingEventId === activeSosEvent.id ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -718,7 +730,7 @@ export function SosPage() {
                 type="button"
                 disabled={updatingEventId === activeSosEvent.id}
                 onClick={() => void handleUpdateSosStatus(activeSosEvent.id, 'cancelled')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-red-200 bg-white text-xs font-semibold text-[#B91C1C] hover:bg-red-50 disabled:opacity-60 cursor-pointer"
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-red-200 dark:border-red-900 bg-white dark:bg-[#160F24] text-xs font-semibold text-[#DC2626] dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40 disabled:opacity-60 cursor-pointer"
               >
                 <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Cancel Demo SOS</span>
@@ -728,78 +740,96 @@ export function SosPage() {
         )}
       </section>
 
-      {/* Emergency Contacts Section */}
-      <section className="rounded-2xl bg-white border border-[#DDD5F2] p-6 sm:p-8 space-y-6">
+      {/* Trusted Emergency Contacts Section */}
+      <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 sm:p-8 space-y-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold text-[#101A33]">Emergency Contacts</h2>
-            <p className="text-sm text-[#475569]">
-              Manage up to 5 trusted contacts stored in PostgreSQL under Row-Level Security.
-              Use fictional details during testing.
+            <h2 className="text-xl font-bold text-[#1E293B] dark:text-white">
+              Trusted Emergency Contacts
+            </h2>
+            <p className="text-sm text-[#475569] dark:text-[#C4B5FD]">
+              Manage up to 5 private contacts for your safety workspace. Use sample details
+              during demonstration testing.
             </p>
           </div>
-          <div className="text-xs font-mono text-[#5B4B9E] tabular-nums">
+          <div className="text-xs font-mono font-semibold text-[#6D28D9] dark:text-[#A78BFA] tabular-nums">
             {contacts.length} / {MAX_CONTACTS} slots · {activeContacts.length} active
           </div>
         </div>
 
         {loadingData ? (
-          <div className="flex items-center gap-2 text-sm text-[#475569] py-4">
-            <Loader2 className="w-4 h-4 animate-spin text-[#5B4B9E]" aria-hidden="true" />
-            <span>Loading your emergency contacts...</span>
+          <div className="flex items-center gap-2 text-sm text-[#475569] dark:text-[#C4B5FD] py-4">
+            <Loader2 className="w-4 h-4 animate-spin text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
+            <span>Loading your trusted contacts...</span>
           </div>
         ) : contacts.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[#DDD5F2] bg-[#F8F6FC] p-5 text-sm text-[#475569]">
-            No emergency contacts saved yet. Add up to five fictional test contacts using
-            the form below so simulated SOS notifications can be previewed.
+          <div className="rounded-xl border border-dashed border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#F5F3FF] dark:bg-[#160F24] p-5 text-sm text-[#475569] dark:text-[#C4B5FD]">
+            No trusted contacts saved yet. Add up to five contacts below so simulated SOS
+            alert previews can be generated.
           </div>
         ) : (
-          <div className="divide-y divide-[#EFEBF9] border border-[#EFEBF9] rounded-xl">
+          <div className="grid grid-cols-1 gap-3">
             {contacts.map((contact) => {
               const isBusy =
                 togglingContactId === contact.id || deletingContactId === contact.id;
               const isConfirmingDelete = confirmDeleteId === contact.id;
+              const isPrimary = contact.priority_order === 1;
 
               return (
-                <div key={contact.id} className="p-4 space-y-3">
+                <div
+                  key={contact.id}
+                  className="rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#F5F3FF]/50 dark:bg-[#160F24] p-4 space-y-3"
+                >
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2 text-sm">
-                        <span className="font-mono text-xs text-[#5B4B9E] tabular-nums">
-                          Priority {contact.priority_order}
+                        <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#6D28D9] dark:text-[#A78BFA] tabular-nums">
+                          {isPrimary && (
+                            <Star className="w-3.5 h-3.5 text-[#E84C88]" aria-hidden="true" />
+                          )}
+                          {isPrimary ? 'Primary · Priority 1' : `Priority ${contact.priority_order}`}
                         </span>
-                        <span className="text-[#CBD5E1]" aria-hidden="true">
+                        <span className="text-[#CBD5E1] dark:text-[#4B3B6E]" aria-hidden="true">
                           ·
                         </span>
-                        <span className="font-semibold text-[#101A33]">
+                        <span className="font-semibold text-[#1E293B] dark:text-white">
                           {contact.contact_name}
                         </span>
-                        <span className="text-[#CBD5E1]" aria-hidden="true">
+                        <span className="text-[#CBD5E1] dark:text-[#4B3B6E]" aria-hidden="true">
                           ·
                         </span>
-                        <span className="text-[#475569]">{contact.relationship}</span>
-                        <span className="text-[#CBD5E1]" aria-hidden="true">
+                        <span className="text-[#475569] dark:text-[#C4B5FD]">
+                          {contact.relationship}
+                        </span>
+                        <span className="text-[#CBD5E1] dark:text-[#4B3B6E]" aria-hidden="true">
                           ·
                         </span>
                         <span
-                          className={`text-xs font-semibold ${
-                            contact.is_active ? 'text-[#5B4B9E]' : 'text-[#64748B]'
+                          className={`inline-flex items-center gap-1 text-xs font-semibold ${
+                            contact.is_active
+                              ? 'text-[#15803D] dark:text-emerald-400'
+                              : 'text-[#64748B] dark:text-slate-400'
                           }`}
                         >
+                          {contact.is_active ? (
+                            <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          ) : (
+                            <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                          )}
                           {contact.is_active ? 'Active' : 'Inactive'}
                         </span>
                       </div>
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-[#475569] font-mono tabular-nums">
-                        <span className="inline-flex items-center gap-1">
-                          <Phone className="w-3.5 h-3.5 text-[#5B4B9E]" aria-hidden="true" />
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-[#475569] dark:text-[#C4B5FD] font-mono tabular-nums">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Phone className="w-3.5 h-3.5 text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
                           {contact.phone_number}
                         </span>
                         {contact.email && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className="inline-flex items-center gap-1">
+                            <span className="inline-flex items-center gap-1.5">
                               <Mail
-                                className="w-3.5 h-3.5 text-[#5B4B9E]"
+                                className="w-3.5 h-3.5 text-[#6D28D9] dark:text-[#A78BFA]"
                                 aria-hidden="true"
                               />
                               {contact.email}
@@ -814,7 +844,7 @@ export function SosPage() {
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleToggleContactActive(contact)}
-                        className="px-3 py-1.5 rounded-lg border border-[#DDD5F2] text-xs font-medium text-[#101A33] hover:bg-[#F8F6FC] disabled:opacity-60 cursor-pointer"
+                        className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-white dark:bg-[#201633] text-xs font-medium text-[#1E293B] dark:text-[#F5F3FF] hover:border-[#6D28D9] dark:hover:border-[#A78BFA] disabled:opacity-60 cursor-pointer"
                       >
                         {togglingContactId === contact.id
                           ? 'Updating...'
@@ -826,7 +856,7 @@ export function SosPage() {
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleStartEditContact(contact)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#DDD5F2] text-xs font-medium text-[#101A33] hover:bg-[#F8F6FC] disabled:opacity-60 cursor-pointer"
+                        className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-white dark:bg-[#201633] text-xs font-medium text-[#1E293B] dark:text-[#F5F3FF] hover:border-[#6D28D9] dark:hover:border-[#A78BFA] disabled:opacity-60 cursor-pointer"
                       >
                         <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                         Edit
@@ -838,7 +868,7 @@ export function SosPage() {
                           setConfirmDeleteId(isConfirmingDelete ? null : contact.id)
                         }
                         aria-label={`Delete ${contact.contact_name}`}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#DDD5F2] text-xs font-medium text-[#475569] hover:text-[#B91C1C] hover:border-red-200 disabled:opacity-60 cursor-pointer"
+                        className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-white dark:bg-[#201633] text-xs font-medium text-[#475569] dark:text-[#C4B5FD] hover:text-[#DC2626] dark:hover:text-red-300 hover:border-red-300 disabled:opacity-60 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         Delete
@@ -850,22 +880,21 @@ export function SosPage() {
                     <div
                       role="alertdialog"
                       aria-label={`Confirm deletion of ${contact.contact_name}`}
-                      className="rounded-xl border border-red-200 bg-red-50 p-3.5 space-y-2.5 text-xs text-[#334155]"
+                      className="rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 p-3.5 space-y-2.5 text-xs text-[#334155] dark:text-red-100"
                     >
-                      <p className="font-semibold text-[#B91C1C]">
-                        Delete {contact.contact_name}?
+                      <p className="font-semibold text-[#DC2626] dark:text-red-300">
+                        Remove {contact.contact_name}?
                       </p>
                       <p>
-                        Deleting this emergency contact permanently removes the contact and
-                        also removes its associated simulated SOS notification records under
-                        Safestride&apos;s cascading database deletion rules.
+                        Removing this trusted contact permanently deletes their contact entry
+                        and any associated simulated SOS alert previews.
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           disabled={deletingContactId === contact.id}
                           onClick={() => void handleDeleteContact(contact)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#B91C1C] text-white font-semibold hover:bg-[#991B1B] disabled:opacity-60 cursor-pointer"
+                          className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#DC2626] text-white font-semibold hover:bg-[#B91C1C] disabled:opacity-60 cursor-pointer"
                         >
                           {deletingContactId === contact.id && (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -876,7 +905,7 @@ export function SosPage() {
                           type="button"
                           disabled={deletingContactId === contact.id}
                           onClick={() => setConfirmDeleteId(null)}
-                          className="px-3 py-1.5 rounded-lg border border-[#DDD5F2] bg-white text-[#101A33] font-medium hover:bg-[#F8F6FC] cursor-pointer"
+                          className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-white dark:bg-[#201633] text-[#1E293B] dark:text-white font-medium cursor-pointer"
                         >
                           Cancel
                         </button>
@@ -893,26 +922,29 @@ export function SosPage() {
         <form
           onSubmit={handleContactSubmit}
           noValidate
-          className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 sm:p-5 space-y-4"
+          className="rounded-2xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 sm:p-5 space-y-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-[#101A33]">
-              {editingContactId ? 'Edit Emergency Contact' : 'Add Emergency Contact'}
+            <h3 className="text-sm font-semibold text-[#1E293B] dark:text-white">
+              {editingContactId ? 'Edit Trusted Contact' : 'Add Trusted Contact'}
             </h3>
             {editingContactId && (
               <button
                 type="button"
                 onClick={handleCancelEdit}
-                className="text-xs font-semibold text-[#5B4B9E] hover:text-[#483A84] cursor-pointer"
+                className="text-xs font-semibold text-[#6D28D9] dark:text-[#A78BFA] hover:underline cursor-pointer"
               >
                 Cancel Editing
               </button>
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             <div className="space-y-1">
-              <label htmlFor="contact-name" className="block text-xs font-medium text-[#101A33]">
+              <label
+                htmlFor="contact-name"
+                className="block text-xs font-medium text-[#1E293B] dark:text-[#F5F3FF]"
+              >
                 Contact Full Name *
               </label>
               <input
@@ -924,14 +956,14 @@ export function SosPage() {
                 value={contactName}
                 onChange={(e) => setContactName(e.target.value)}
                 placeholder="e.g. Amara Okafor (Test)"
-                className="w-full rounded-xl border border-[#DDD5F2] bg-white px-3.5 py-2.5 text-sm text-[#101A33] placeholder:text-[#94A3B8] focus:border-[#5B4B9E] focus:outline-none disabled:bg-slate-100"
+                className={inputClass}
               />
             </div>
 
             <div className="space-y-1">
               <label
                 htmlFor="contact-relationship"
-                className="block text-xs font-medium text-[#101A33]"
+                className="block text-xs font-medium text-[#1E293B] dark:text-[#F5F3FF]"
               >
                 Relationship *
               </label>
@@ -944,13 +976,16 @@ export function SosPage() {
                 value={relationship}
                 onChange={(e) => setRelationship(e.target.value)}
                 placeholder="e.g. Sister, Trusted Neighbour"
-                className="w-full rounded-xl border border-[#DDD5F2] bg-white px-3.5 py-2.5 text-sm text-[#101A33] placeholder:text-[#94A3B8] focus:border-[#5B4B9E] focus:outline-none disabled:bg-slate-100"
+                className={inputClass}
               />
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="contact-phone" className="block text-xs font-medium text-[#101A33]">
-                Phone Number (Fictional for Testing) *
+              <label
+                htmlFor="contact-phone"
+                className="block text-xs font-medium text-[#1E293B] dark:text-[#F5F3FF]"
+              >
+                Phone Number (Sample for Testing) *
               </label>
               <input
                 id="contact-phone"
@@ -961,12 +996,15 @@ export function SosPage() {
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
                 placeholder="+00 000 010 2401"
-                className="w-full rounded-xl border border-[#DDD5F2] bg-white px-3.5 py-2.5 text-sm text-[#101A33] placeholder:text-[#94A3B8] focus:border-[#5B4B9E] focus:outline-none disabled:bg-slate-100"
+                className={inputClass}
               />
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="contact-email" className="block text-xs font-medium text-[#101A33]">
+              <label
+                htmlFor="contact-email"
+                className="block text-xs font-medium text-[#1E293B] dark:text-[#F5F3FF]"
+              >
                 Email Address (Optional)
               </label>
               <input
@@ -977,14 +1015,14 @@ export function SosPage() {
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value)}
                 placeholder="sample.contact@example.test"
-                className="w-full rounded-xl border border-[#DDD5F2] bg-white px-3.5 py-2.5 text-sm text-[#101A33] placeholder:text-[#94A3B8] focus:border-[#5B4B9E] focus:outline-none disabled:bg-slate-100"
+                className={inputClass}
               />
             </div>
 
             <div className="space-y-1">
               <label
                 htmlFor="contact-priority"
-                className="block text-xs font-medium text-[#101A33]"
+                className="block text-xs font-medium text-[#1E293B] dark:text-[#F5F3FF]"
               >
                 Priority Position (1–5) *
               </label>
@@ -993,7 +1031,7 @@ export function SosPage() {
                 disabled={savingContact || (!editingContactId && contacts.length >= MAX_CONTACTS)}
                 value={priorityOrder}
                 onChange={(e) => setPriorityOrder(Number(e.target.value))}
-                className="w-full rounded-xl border border-[#DDD5F2] bg-white px-3.5 py-2.5 text-sm text-[#101A33] focus:border-[#5B4B9E] focus:outline-none disabled:bg-slate-100"
+                className={inputClass}
               >
                 {[1, 2, 3, 4, 5].map((slot) => {
                   const occupant = contacts.find(
@@ -1009,14 +1047,14 @@ export function SosPage() {
               </select>
             </div>
 
-            <div className="flex items-end pb-2">
-              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#101A33] cursor-pointer">
+            <div className="flex items-end pb-2.5">
+              <label className="inline-flex items-center gap-2.5 text-xs font-medium text-[#1E293B] dark:text-[#F5F3FF] cursor-pointer">
                 <input
                   type="checkbox"
                   disabled={savingContact || (!editingContactId && contacts.length >= MAX_CONTACTS)}
                   checked={contactActive}
                   onChange={(e) => setContactActive(e.target.checked)}
-                  className="h-4 w-4 accent-[#5B4B9E]"
+                  className="h-4 w-4 accent-[#6D28D9]"
                 />
                 <span>Active for SOS notifications</span>
               </label>
@@ -1024,20 +1062,20 @@ export function SosPage() {
           </div>
 
           {!editingContactId && contacts.length >= MAX_CONTACTS && (
-            <p className="text-xs font-medium text-[#B91C1C]">
-              All 5 emergency contact slots are occupied. Edit or delete an existing contact
-              before adding a new one.
+            <p className="text-xs font-medium text-[#DC2626] dark:text-red-400">
+              All 5 trusted contact slots are occupied. Edit or remove an existing contact
+              before adding another.
             </p>
           )}
 
           {contactFormError && (
-            <p role="alert" className="text-xs sm:text-sm font-medium text-[#B91C1C]">
+            <p role="alert" className="text-xs sm:text-sm font-medium text-[#DC2626] dark:text-red-400">
               {contactFormError}
             </p>
           )}
 
           {contactFormSuccess && (
-            <p role="status" className="text-xs sm:text-sm font-medium text-[#5B4B9E]">
+            <p role="status" className="text-xs sm:text-sm font-medium text-[#15803D] dark:text-emerald-400">
               {contactFormSuccess}
             </p>
           )}
@@ -1049,7 +1087,7 @@ export function SosPage() {
               loadingData ||
               (!editingContactId && contacts.length >= MAX_CONTACTS)
             }
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#101A33] text-white text-sm font-medium hover:bg-[#1A294D] disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             {savingContact ? (
               <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -1063,62 +1101,69 @@ export function SosPage() {
                 ? 'Saving Contact...'
                 : editingContactId
                   ? 'Save Contact Changes'
-                  : 'Add Emergency Contact'}
+                  : 'Add Trusted Contact'}
             </span>
           </button>
         </form>
       </section>
 
       {/* SOS Event History Section */}
-      <section className="rounded-2xl bg-white border border-[#DDD5F2] p-6 sm:p-8 space-y-5">
+      <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 sm:p-8 space-y-5 shadow-xs">
         <div>
-          <h2 className="text-xl font-bold text-[#101A33]">
-            Demonstration SOS Event History
+          <h2 className="text-xl font-bold text-[#1E293B] dark:text-white">
+            Demonstration SOS History
           </h2>
-          <p className="text-sm text-[#475569]">
-            Persisted demonstration events and simulated contact notifications retrieved from
-            PostgreSQL for your account.
+          <p className="text-sm text-[#475569] dark:text-[#C4B5FD]">
+            Saved demonstration alerts and simulated contact notification previews for your
+            account.
           </p>
         </div>
 
         {loadingData ? (
-          <div className="flex items-center gap-2 text-sm text-[#475569] py-4">
-            <Loader2 className="w-4 h-4 animate-spin text-[#5B4B9E]" aria-hidden="true" />
-            <span>Loading SOS event history...</span>
+          <div className="flex items-center gap-2 text-sm text-[#475569] dark:text-[#C4B5FD] py-4">
+            <Loader2 className="w-4 h-4 animate-spin text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
+            <span>Loading SOS history...</span>
           </div>
         ) : events.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[#DDD5F2] bg-[#F8F6FC] p-5 text-sm text-[#475569]">
-            No demonstration SOS events have been recorded for your account yet.
+          <div className="rounded-xl border border-dashed border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#F5F3FF] dark:bg-[#160F24] p-5 text-sm text-[#475569] dark:text-[#C4B5FD]">
+            No demonstration SOS alerts have been recorded for your account yet.
           </div>
         ) : (
           <div className="space-y-4">
             {events.map((ev) => (
               <article
                 key={ev.id}
-                className="rounded-xl border border-[#EFEBF9] p-4 space-y-3"
+                className="rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#F5F3FF]/40 dark:bg-[#160F24] p-4 space-y-3"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2 text-sm">
                       <span
-                        className={`font-semibold capitalize ${
+                        className={`inline-flex items-center gap-1.5 font-semibold capitalize ${
                           ev.status === 'active'
-                            ? 'text-[#DC2626]'
+                            ? 'text-[#DC2626] dark:text-red-400'
                             : ev.status === 'resolved'
-                              ? 'text-[#5B4B9E]'
-                              : 'text-[#475569]'
+                              ? 'text-[#15803D] dark:text-emerald-400'
+                              : 'text-[#475569] dark:text-[#C4B5FD]'
                         }`}
                       >
+                        {ev.status === 'active' ? (
+                          <ShieldAlert className="w-4 h-4" aria-hidden="true" />
+                        ) : ev.status === 'resolved' ? (
+                          <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                        ) : (
+                          <XCircle className="w-4 h-4" aria-hidden="true" />
+                        )}
                         Status: {ev.status}
                       </span>
-                      <span className="text-[#CBD5E1]" aria-hidden="true">
+                      <span className="text-[#CBD5E1] dark:text-[#4B3B6E]" aria-hidden="true">
                         ·
                       </span>
-                      <span className="text-xs font-medium text-[#475569]">
+                      <span className="text-xs font-medium text-[#475569] dark:text-[#C4B5FD]">
                         Demo Mode ({ev.coarse_area_label})
                       </span>
                     </div>
-                    <div className="text-xs text-[#64748B] font-mono tabular-nums space-x-3">
+                    <div className="text-xs text-[#64748B] dark:text-[#A78BFA] font-mono tabular-nums space-x-3">
                       <span>Triggered: {formatTimestamp(ev.triggered_at)}</span>
                       {ev.resolved_at && (
                         <span>
@@ -1135,7 +1180,7 @@ export function SosPage() {
                         type="button"
                         disabled={updatingEventId === ev.id}
                         onClick={() => void handleUpdateSosStatus(ev.id, 'resolved')}
-                        className="px-3 py-1.5 rounded-lg bg-[#101A33] text-white text-xs font-semibold hover:bg-[#1A294D] disabled:opacity-60 cursor-pointer"
+                        className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold disabled:opacity-60 cursor-pointer"
                       >
                         Resolve
                       </button>
@@ -1143,7 +1188,7 @@ export function SosPage() {
                         type="button"
                         disabled={updatingEventId === ev.id}
                         onClick={() => void handleUpdateSosStatus(ev.id, 'cancelled')}
-                        className="px-3 py-1.5 rounded-lg border border-red-200 text-xs font-semibold text-[#B91C1C] hover:bg-red-50 disabled:opacity-60 cursor-pointer"
+                        className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-red-200 dark:border-red-900 bg-white dark:bg-[#201633] text-xs font-semibold text-[#DC2626] dark:text-red-300 hover:bg-red-50 disabled:opacity-60 cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -1151,27 +1196,26 @@ export function SosPage() {
                   )}
                 </div>
 
-                <div className="rounded-lg bg-[#F8F6FC] p-3 space-y-1.5">
-                  <p className="text-xs font-semibold text-[#101A33]">
-                    Simulated Notifications ({ev.notifications.length})
+                <div className="rounded-xl bg-white dark:bg-[#201633] border border-[#EDE9FE] dark:border-[#3B2B5E] p-3.5 space-y-1.5">
+                  <p className="text-xs font-semibold text-[#1E293B] dark:text-white">
+                    Simulated Contact Previews ({ev.notifications.length})
                   </p>
                   {ev.notifications.length === 0 ? (
-                    <p className="text-xs text-[#64748B]">
-                      No simulated notification records attached to this event (none existed
-                      at trigger time or associated contacts were removed).
+                    <p className="text-xs text-[#64748B] dark:text-[#A78BFA]">
+                      No simulated notification previews attached to this event.
                     </p>
                   ) : (
-                    <ul className="space-y-1 text-xs text-[#334155]">
+                    <ul className="space-y-1 text-xs text-[#334155] dark:text-[#D8CEEE]">
                       {ev.notifications.map((notif) => (
                         <li
                           key={notif.id}
                           className="flex flex-wrap items-center justify-between gap-2"
                         >
                           <span>
-                            {notif.contact_name || 'Emergency Contact'}
+                            {notif.contact_name || 'Trusted Contact'}
                             {notif.relationship ? ` · ${notif.relationship}` : ''}
                           </span>
-                          <span className="font-mono text-[#5B4B9E] tabular-nums">
+                          <span className="font-mono text-[#6D28D9] dark:text-[#A78BFA] tabular-nums">
                             {notif.channel} · {notif.delivery_status} ·{' '}
                             {formatTimestamp(notif.sent_at)}
                           </span>

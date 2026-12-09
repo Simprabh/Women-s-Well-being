@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Loader2, RefreshCw } from 'lucide-react';
+import { Loader2, Monitor, Moon, RefreshCw, Sun } from 'lucide-react';
 import { NoticeBanner } from '../../components/common/NoticeBanner';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme, type ThemePreference } from '../../context/ThemeContext';
 import type { SupportedLanguage } from '../../types/safestride';
 
 const LANGUAGE_OPTIONS: { value: SupportedLanguage; label: string }[] = [
@@ -9,6 +10,32 @@ const LANGUAGE_OPTIONS: { value: SupportedLanguage; label: string }[] = [
   { value: 'fr', label: 'French' },
   { value: 'es', label: 'Spanish' },
   { value: 'sw', label: 'Swahili' },
+];
+
+const THEME_OPTIONS: {
+  value: ThemePreference;
+  label: string;
+  description: string;
+  icon: typeof Sun;
+}[] = [
+  {
+    value: 'system',
+    label: 'System Default',
+    description: 'Matches your device appearance automatically',
+    icon: Monitor,
+  },
+  {
+    value: 'light',
+    label: 'Light Mode',
+    description: 'Bright Pale Lavender and crisp White cards',
+    icon: Sun,
+  },
+  {
+    value: 'dark',
+    label: 'Dark Mode',
+    description: 'Midnight Plum canvas for calm low-light reading',
+    icon: Moon,
+  },
 ];
 
 export function ProfileSettingsPage() {
@@ -20,6 +47,7 @@ export function ProfileSettingsPage() {
     refreshProfile,
     updateProfile,
   } = useAuth();
+  const { preference, resolvedTheme, setThemePreference } = useTheme();
 
   const [fullName, setFullName] = useState('');
   const [preferredLanguage, setPreferredLanguage] = useState<SupportedLanguage>('en');
@@ -70,23 +98,26 @@ export function ProfileSettingsPage() {
     }
   };
 
+  const inputClass =
+    'w-full min-h-[44px] rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-white dark:bg-[#160F24] px-3.5 py-2.5 text-sm text-[#1E293B] dark:text-[#F5F3FF] focus:border-[#6D28D9] dark:focus:border-[#A78BFA] focus:outline-none disabled:opacity-60';
+
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl bg-white border border-[#DDD5F2] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
         <div className="space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#101A33]">
-            Profile &amp; Privacy Settings
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#1E293B] dark:text-white">
+            Profile, Privacy &amp; Appearance
           </h1>
-          <p className="text-sm sm:text-base text-[#475569]">
-            Manage your PostgreSQL profile record under Row-Level Security and review
-            Safestride&apos;s data-minimization defaults.
+          <p className="text-sm sm:text-base text-[#475569] dark:text-[#C4B5FD]">
+            Customize your SafeStride display theme, language, discreet header preference,
+            and privacy defaults.
           </p>
         </div>
         <button
           type="button"
           disabled={profileLoading}
           onClick={() => void refreshProfile()}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#DDD5F2] text-xs font-semibold text-[#101A33] hover:bg-[#F8F6FC] disabled:opacity-60 self-start sm:self-center cursor-pointer"
+          className="min-h-[42px] inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#F5F3FF] dark:bg-[#160F24] text-xs font-semibold text-[#1E293B] dark:text-white hover:border-[#6D28D9] dark:hover:border-[#A78BFA] disabled:opacity-60 self-start sm:self-center cursor-pointer"
         >
           <RefreshCw
             className={`w-3.5 h-3.5 ${profileLoading ? 'animate-spin' : ''}`}
@@ -103,132 +134,218 @@ export function ProfileSettingsPage() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <form
-          onSubmit={handleSaveProfile}
-          className="lg:col-span-7 rounded-2xl bg-white border border-[#DDD5F2] p-6 space-y-5"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold text-[#101A33]">Account Details</h2>
-            {profileLoading && (
-              <span className="inline-flex items-center gap-1.5 text-xs text-[#5B4B9E]">
-                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-                Loading profile...
-              </span>
-            )}
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="profile-name" className="block text-sm font-medium text-[#101A33]">
-              Full Name
-            </label>
-            <input
-              id="profile-name"
-              type="text"
-              maxLength={120}
-              disabled={profileLoading || saving}
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              className="w-full rounded-xl border border-[#DDD5F2] bg-white px-3.5 py-2.5 text-sm text-[#101A33] focus:border-[#5B4B9E] focus:outline-none disabled:bg-[#F8F6FC]"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="profile-email" className="block text-sm font-medium text-[#101A33]">
-              Authenticated Email Address (Read-Only)
-            </label>
-            <input
-              id="profile-email"
-              type="email"
-              disabled
-              value={user?.email || ''}
-              className="w-full rounded-xl border border-[#EFEBF9] bg-[#F8F6FC] px-3.5 py-2.5 text-sm text-[#64748B]"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="profile-lang" className="block text-sm font-medium text-[#101A33]">
-              Preferred Language
-            </label>
-            <select
-              id="profile-lang"
-              disabled={profileLoading || saving}
-              value={preferredLanguage}
-              onChange={(e) => setPreferredLanguage(e.target.value as SupportedLanguage)}
-              className="w-full rounded-xl border border-[#DDD5F2] bg-white px-3.5 py-2.5 text-sm text-[#101A33] focus:border-[#5B4B9E] focus:outline-none disabled:bg-[#F8F6FC]"
-            >
-              {LANGUAGE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex items-start justify-between gap-4 pt-2 border-t border-[#EFEBF9]">
-            <div>
-              <p className="text-sm font-medium text-[#101A33]">
-                Low-Visibility Interface Cue (Discreet Mode)
-              </p>
-              <p className="text-xs text-[#475569]">
-                Hides your display name in workspace headers on shared screens.
-              </p>
+        <div className="lg:col-span-7 space-y-6">
+          {/* Appearance / Theme Selection Card */}
+          <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 space-y-4 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-bold text-[#1E293B] dark:text-white">
+                  Appearance Theme
+                </h2>
+                <p className="text-xs text-[#475569] dark:text-[#C4B5FD]">
+                  Saved locally on this browser. Currently showing{' '}
+                  <strong className="capitalize text-[#6D28D9] dark:text-[#A78BFA]">
+                    {resolvedTheme} mode
+                  </strong>
+                  .
+                </p>
+              </div>
             </div>
-            <input
-              type="checkbox"
-              aria-label="Enable low-visibility interface cue"
-              disabled={profileLoading || saving}
-              checked={discreetMode}
-              onChange={(e) => setDiscreetMode(e.target.checked)}
-              className="mt-1 h-4 w-4 accent-[#5B4B9E] cursor-pointer"
-            />
-          </div>
 
-          {errorMessage && (
-            <p role="alert" className="text-sm font-medium text-[#B91C1C]">
-              {errorMessage}
-            </p>
-          )}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3" role="radiogroup" aria-label="Choose appearance theme">
+              {THEME_OPTIONS.map((opt) => {
+                const Icon = opt.icon;
+                const selected = preference === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setThemePreference(opt.value)}
+                    className={`min-h-[84px] text-left rounded-xl border p-3.5 space-y-1.5 transition-all cursor-pointer ${
+                      selected
+                        ? 'border-[#6D28D9] dark:border-[#A78BFA] bg-[#F5F3FF] dark:bg-[#2D2047]'
+                        : 'border-[#DDD6FE] dark:border-[#3B2B5E] bg-white dark:bg-[#160F24] hover:border-[#6D28D9] dark:hover:border-[#A78BFA]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <Icon
+                        className={`w-4 h-4 ${
+                          selected
+                            ? 'text-[#6D28D9] dark:text-[#A78BFA]'
+                            : 'text-[#64748B] dark:text-[#A78BFA]'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span className="text-sm font-semibold text-[#1E293B] dark:text-white">
+                        {opt.label}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#475569] dark:text-[#C4B5FD] leading-snug">
+                      {opt.description}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
-          {saveMessage && (
-            <p role="status" className="text-sm font-medium text-[#5B4B9E]">
-              {saveMessage}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={profileLoading || saving || !profile}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#101A33] text-white text-sm font-semibold hover:bg-[#1A294D] disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          {/* Account Details Form */}
+          <form
+            onSubmit={handleSaveProfile}
+            className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 space-y-5 shadow-xs"
           >
-            {saving && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-            <span>{saving ? 'Saving Preferences...' : 'Save Profile Preferences'}</span>
-          </button>
-        </form>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-lg font-bold text-[#1E293B] dark:text-white">
+                Account Details
+              </h2>
+              {profileLoading && (
+                <span className="inline-flex items-center gap-1.5 text-xs text-[#6D28D9] dark:text-[#A78BFA]">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                  Loading profile...
+                </span>
+              )}
+            </div>
 
-        <aside className="lg:col-span-5 rounded-2xl bg-white border border-[#DDD5F2] p-6 space-y-4 h-fit">
-          <h2 className="text-lg font-bold text-[#101A33]">Privacy Architecture Defaults</h2>
-          <ul className="space-y-3 text-sm text-[#475569]">
-            <li className="pb-3 border-b border-[#EFEBF9]">
-              <strong className="block text-[#101A33]">Row-Level Security Active</strong>
-              Your profile record is scoped to your Supabase Auth user ID with column-level
-              restrictions on system-managed flags.
+            <div className="space-y-1.5">
+              <label
+                htmlFor="profile-name"
+                className="block text-sm font-medium text-[#1E293B] dark:text-[#F5F3FF]"
+              >
+                Full Name
+              </label>
+              <input
+                id="profile-name"
+                type="text"
+                maxLength={120}
+                disabled={profileLoading || saving}
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="profile-email"
+                className="block text-sm font-medium text-[#1E293B] dark:text-[#F5F3FF]"
+              >
+                Account Email Address (Read-Only)
+              </label>
+              <input
+                id="profile-email"
+                type="email"
+                disabled
+                value={user?.email || ''}
+                className="w-full min-h-[44px] rounded-xl border border-[#EDE9FE] dark:border-[#3B2B5E] bg-[#F5F3FF] dark:bg-[#160F24] px-3.5 py-2.5 text-sm text-[#64748B] dark:text-[#A78BFA]"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="profile-lang"
+                className="block text-sm font-medium text-[#1E293B] dark:text-[#F5F3FF]"
+              >
+                Preferred Language
+              </label>
+              <select
+                id="profile-lang"
+                disabled={profileLoading || saving}
+                value={preferredLanguage}
+                onChange={(e) => setPreferredLanguage(e.target.value as SupportedLanguage)}
+                className={inputClass}
+              >
+                {LANGUAGE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex items-start justify-between gap-4 pt-3 border-t border-[#EDE9FE] dark:border-[#3B2B5E]">
+              <div>
+                <p className="text-sm font-medium text-[#1E293B] dark:text-white">
+                  Discreet Mode (Low-Visibility Workspace Header)
+                </p>
+                <p className="text-xs text-[#475569] dark:text-[#C4B5FD]">
+                  Hides your display name on the dashboard and workspace headers on shared
+                  screens.
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                aria-label="Enable low-visibility interface cue"
+                disabled={profileLoading || saving}
+                checked={discreetMode}
+                onChange={(e) => setDiscreetMode(e.target.checked)}
+                className="mt-1 h-4 w-4 accent-[#6D28D9] cursor-pointer"
+              />
+            </div>
+
+            {errorMessage && (
+              <p role="alert" className="text-sm font-medium text-[#DC2626] dark:text-red-400">
+                {errorMessage}
+              </p>
+            )}
+
+            {saveMessage && (
+              <p role="status" className="text-sm font-medium text-[#15803D] dark:text-emerald-400">
+                {saveMessage}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={profileLoading || saving || !profile}
+              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            >
+              {saving && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+              <span>{saving ? 'Saving Preferences...' : 'Save Profile Preferences'}</span>
+            </button>
+          </form>
+        </div>
+
+        <aside className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 space-y-4 h-fit shadow-xs">
+          <h2 className="text-lg font-bold text-[#1E293B] dark:text-white">
+            Your Privacy Commitments
+          </h2>
+          <ul className="space-y-3 text-sm text-[#475569] dark:text-[#C4B5FD]">
+            <li className="pb-3 border-b border-[#EDE9FE] dark:border-[#3B2B5E]">
+              <strong className="block text-[#1E293B] dark:text-white">
+                Private Account Isolation
+              </strong>
+              Your profile, trusted contacts, and sample wellness entries are visible only
+              to your authenticated account.
             </li>
-            <li className="pb-3 border-b border-[#EFEBF9]">
-              <strong className="block text-[#101A33]">AI Conversations</strong>
-              Not stored in PostgreSQL or Firestore by default.
+            <li className="pb-3 border-b border-[#EDE9FE] dark:border-[#3B2B5E]">
+              <strong className="block text-[#1E293B] dark:text-white">
+                No Saved AI Conversations
+              </strong>
+              Questions asked in the AI Safety Assistant remain only in your current
+              session and are cleared on exit or refresh.
             </li>
-            <li className="pb-3 border-b border-[#EFEBF9]">
-              <strong className="block text-[#101A33]">Precise GPS Coordinates</strong>
-              Not persisted by default; SOS operates in Demonstration Mode.
+            <li className="pb-3 border-b border-[#EDE9FE] dark:border-[#3B2B5E]">
+              <strong className="block text-[#1E293B] dark:text-white">
+                No Background GPS Tracking
+              </strong>
+              Emergency SOS operates strictly in Demonstration Mode without accessing your
+              device location.
             </li>
-            <li className="pb-3 border-b border-[#EFEBF9]">
-              <strong className="block text-[#101A33]">Survivor Safety Plans</strong>
-              Ephemeral in browser memory only; cleared on Quick Exit or tab close.
+            <li className="pb-3 border-b border-[#EDE9FE] dark:border-[#3B2B5E]">
+              <strong className="block text-[#1E293B] dark:text-white">
+                Ephemeral Safety Plans
+              </strong>
+              Survivor safety checklists stay only in memory and clear immediately when you
+              leave or click Quick Exit.
             </li>
             <li>
-              <strong className="block text-[#101A33]">Public vs. Private Data Split</strong>
-              Public educational modules belong in Firestore (Option B); private user records
-              live in Supabase PostgreSQL.
+              <strong className="block text-[#1E293B] dark:text-white">
+                Trusted Institutional Content
+              </strong>
+              Educational health and crisis support libraries are separated from your
+              private personal account records.
             </li>
           </ul>
         </aside>

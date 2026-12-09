@@ -15,6 +15,24 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('safestride_theme');
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var useDark = stored === 'dark' || (stored !== 'light' && prefersDark);
+          if (useDark) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -22,7 +40,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-white text-[#111B33] antialiased selection:bg-[#E7E0F8] selection:text-[#111B33]">
+  <body class="bg-[#F5F3FF] text-[#1E293B] dark:bg-[#160F24] dark:text-[#F5F3FF] antialiased selection:bg-[#A78BFA]/30 selection:text-[#160F24] dark:selection:text-white transition-colors duration-200">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

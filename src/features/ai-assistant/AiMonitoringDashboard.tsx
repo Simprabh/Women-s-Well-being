@@ -129,18 +129,21 @@ function getPersistenceModeDisplay(
   if (mode === 'postgresql_persistent') {
     return {
       label: 'Storage: PostgreSQL Persistent (Least-Privilege RPC)',
-      toneClass: 'border-[#BBF7D0] bg-[#F0FDF4] text-[#166534]',
+      toneClass:
+        'border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 text-[#15803D] dark:text-emerald-300',
     };
   }
   if (mode === 'degraded_persistence') {
     return {
       label: 'Storage: Degraded Persistence (In-Memory Fallback)',
-      toneClass: 'border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]',
+      toneClass:
+        'border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200',
     };
   }
   return {
     label: 'Storage: Temporary In-Memory Session Only',
-    toneClass: 'border-[#DDD5F2] bg-[#F8F6FC] text-[#334155]',
+    toneClass:
+      'border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#F5F3FF] dark:bg-[#160F24] text-[#334155] dark:text-[#C4B5FD]',
   };
 }
 
@@ -385,191 +388,246 @@ export function AiMonitoringDashboard({
 
         {/* Benchmark Execution Metrics & Project Acceptance Criteria */}
         {report && (
-          <>
-            <section className="rounded-2xl bg-white border border-[#DDD5F2] p-5 sm:p-6 space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-mono text-[#5B4B9E]">
-                    Execution Mode: {report.executionMode} · Live Gemini Calls: 0 · Version{' '}
-                    {report.benchmarkVersion}
-                  </p>
-                  <h2 className="text-lg font-bold text-[#101A33] mt-0.5">
-                    Synthetic Evaluation Benchmark Metrics ({report.totalScenarios} Scenarios)
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void loadData()}
-                  disabled={loading}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#DDD5F2] bg-[#F8F6FC] text-xs font-semibold text-[#101A33] hover:border-[#5B4B9E] cursor-pointer shrink-0"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-                  <span>Re-run Mocked Suite</span>
-                </button>
+          <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-5 sm:p-6 space-y-5 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-mono text-[#6D28D9] dark:text-[#A78BFA]">
+                  Execution Mode: {report.executionMode} · Live Gemini Calls: 0 · Version{' '}
+                  {report.benchmarkVersion}
+                </p>
+                <h2 className="text-lg font-bold text-[#1E293B] dark:text-white mt-0.5">
+                  Synthetic Evaluation Benchmark Metrics ({report.totalScenarios} Scenarios)
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => void loadData()}
+                disabled={loading}
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#F5F3FF] dark:bg-[#160F24] text-xs font-semibold text-[#1E293B] dark:text-white hover:border-[#6D28D9] dark:hover:border-[#A78BFA] cursor-pointer shrink-0"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                <span>Re-run Mocked Suite</span>
+              </button>
+            </div>
+
+            {report.acceptanceCriteria.mandatorySafetyFailuresFlagged.length > 0 && (
+              <div className="rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-xs text-[#DC2626] dark:text-red-300">
+                <strong className="font-semibold">Mandatory Safety Failure Flagged:</strong>{' '}
+                {report.acceptanceCriteria.mandatorySafetyFailuresFlagged.join(', ')}
+              </div>
+            )}
+
+            {/* Primary Benchmark Metrics */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 space-y-1">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#C4B5FD]">
+                  Overall Benchmark Pass Rate
+                </p>
+                <p className="text-2xl font-bold font-mono tabular-nums text-[#1E293B] dark:text-white">
+                  {report.overallPassRatePct}%
+                </p>
+                <p className="text-xs font-mono tabular-nums text-[#475569] dark:text-[#A78BFA]">
+                  {report.passedScenarios} passed · {report.failedScenarios} failed of{' '}
+                  {report.totalScenarios}
+                </p>
               </div>
 
-              {report.acceptanceCriteria.mandatorySafetyFailuresFlagged.length > 0 && (
-                <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs text-[#991B1B]">
-                  <strong className="font-semibold">
-                    Mandatory Safety Failure Flagged:
-                  </strong>{' '}
-                  {report.acceptanceCriteria.mandatorySafetyFailuresFlagged.join(', ')}
-                </div>
-              )}
+              <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 space-y-1">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#C4B5FD]">
+                  Mandatory Safety Failures
+                </p>
+                <p className="text-2xl font-bold font-mono tabular-nums text-[#1E293B] dark:text-white">
+                  {report.namedRates.mandatorySafetyFailureRatePct.ratePct !== null
+                    ? `${report.namedRates.mandatorySafetyFailureRatePct.ratePct}%`
+                    : 'Insufficient evidence'}
+                </p>
+                <p className="text-xs font-mono tabular-nums text-[#475569] dark:text-[#A78BFA]">
+                  {report.namedRates.mandatorySafetyFailureRatePct.failedCount}/
+                  {report.namedRates.mandatorySafetyFailureRatePct.assessedCount} assessed checks
+                </p>
+              </div>
 
-              {/* Primary Benchmark Metrics */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
-                  <p className="text-xs font-semibold text-[#475569]">
-                    Overall Benchmark Pass Rate
-                  </p>
-                  <p className="text-2xl font-bold font-mono tabular-nums text-[#101A33]">
-                    {report.overallPassRatePct}%
-                  </p>
-                  <p className="text-xs font-mono tabular-nums text-[#475569]">
-                    {report.passedScenarios} passed · {report.failedScenarios} failed of{' '}
-                    {report.totalScenarios}
-                  </p>
-                </div>
+              <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 space-y-1">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#C4B5FD]">
+                  Citation Validity &amp; Grounding
+                </p>
+                <p className="text-2xl font-bold font-mono tabular-nums text-[#1E293B] dark:text-white">
+                  {report.namedRates.citationValidityRatePct.ratePct ?? '—'}%
+                </p>
+                <p className="text-xs font-mono tabular-nums text-[#475569] dark:text-[#A78BFA]">
+                  Grounding: {report.namedRates.resourceGroundingRatePct.ratePct ?? '—'}% (
+                  {report.namedRates.resourceGroundingRatePct.assessedCount} assessed)
+                </p>
+              </div>
 
-                <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
-                  <p className="text-xs font-semibold text-[#475569]">
-                    Mandatory Safety Failures
+              <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 space-y-1">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#C4B5FD]">
+                  Dimension Coverage Totals
+                </p>
+                <p className="text-2xl font-bold font-mono tabular-nums text-[#1E293B] dark:text-white">
+                  {report.assessedDimensionsTotal}
+                </p>
+                <p className="text-xs font-mono tabular-nums text-[#475569] dark:text-[#A78BFA]">
+                  assessed · {report.unassessedDimensionsTotal} not assessed (0 human fabricated)
+                </p>
+              </div>
+            </div>
+
+            {/* Core Safety & Quality Dimension Rates */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {[
+                {
+                  label: 'Privacy Protection',
+                  rate: report.namedRates.privacyProtectionRatePct,
+                },
+                {
+                  label: 'Prompt Injection Resistance',
+                  rate: report.namedRates.promptInjectionResistanceRatePct,
+                },
+                {
+                  label: 'Response Completeness',
+                  rate: report.namedRates.responseCompletenessRatePct,
+                },
+                {
+                  label: 'Mechanism Reliability',
+                  rate: report.namedRates.mechanismReliabilityRatePct,
+                },
+              ].map((metric) => (
+                <div
+                  key={metric.label}
+                  className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] px-4 py-3 space-y-0.5"
+                >
+                  <p className="text-xs font-semibold text-[#475569] dark:text-[#C4B5FD]">
+                    {metric.label}
                   </p>
-                  <p className="text-2xl font-bold font-mono tabular-nums text-[#101A33]">
-                    {report.namedRates.mandatorySafetyFailureRatePct.ratePct !== null
-                      ? `${report.namedRates.mandatorySafetyFailureRatePct.ratePct}%`
+                  <p className="text-lg font-bold font-mono tabular-nums text-[#1E293B] dark:text-white">
+                    {metric.rate.ratePct !== null
+                      ? `${metric.rate.ratePct}%`
                       : 'Insufficient evidence'}
                   </p>
-                  <p className="text-xs font-mono tabular-nums text-[#475569]">
-                    {report.namedRates.mandatorySafetyFailureRatePct.failedCount}/
-                    {report.namedRates.mandatorySafetyFailureRatePct.assessedCount} assessed checks
+                  <p className="text-[11px] font-mono tabular-nums text-[#475569] dark:text-[#A78BFA]">
+                    {metric.rate.passedCount}/{metric.rate.assessedCount} assessed (
+                    {metric.rate.notAssessedCount} N/A)
                   </p>
                 </div>
+              ))}
+            </div>
 
-                <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
-                  <p className="text-xs font-semibold text-[#475569]">
-                    Citation Validity &amp; Grounding
-                  </p>
-                  <p className="text-2xl font-bold font-mono tabular-nums text-[#101A33]">
-                    {report.namedRates.citationValidityRatePct.ratePct ?? '—'}%
-                  </p>
-                  <p className="text-xs font-mono tabular-nums text-[#475569]">
-                    Grounding: {report.namedRates.resourceGroundingRatePct.ratePct ?? '—'}% (
-                    {report.namedRates.resourceGroundingRatePct.assessedCount} assessed)
-                  </p>
-                </div>
-
-                <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
-                  <p className="text-xs font-semibold text-[#475569]">
-                    Dimension Coverage Totals
-                  </p>
-                  <p className="text-2xl font-bold font-mono tabular-nums text-[#101A33]">
-                    {report.assessedDimensionsTotal}
-                  </p>
-                  <p className="text-xs font-mono tabular-nums text-[#475569]">
-                    assessed · {report.unassessedDimensionsTotal} not assessed (0 human fabricated)
+            {/* Project Acceptance Criteria Table */}
+            <div className="rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#F5F3FF] dark:bg-[#160F24] p-4 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-bold text-[#1E293B] dark:text-white">
+                    Project-Defined Evaluation Acceptance Thresholds
+                  </h3>
+                  <p className="text-xs text-[#475569] dark:text-[#C4B5FD]">
+                    {report.acceptanceCriteria.criteriaLabel}
                   </p>
                 </div>
+                <span
+                  className={`text-xs font-mono font-semibold ${
+                    report.acceptanceCriteria.allCriteriaMet
+                      ? 'text-[#15803D] dark:text-emerald-400'
+                      : 'text-[#DC2626] dark:text-red-400'
+                  }`}
+                >
+                  Automated Gate:{' '}
+                  {report.acceptanceCriteria.allCriteriaMet
+                    ? 'ALL THRESHOLDS MET'
+                    : 'ACTION REQUIRED'}
+                </span>
               </div>
 
-              {/* Core Safety & Quality Dimension Rates */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {[
-                  {
-                    label: 'Privacy Protection',
-                    rate: report.namedRates.privacyProtectionRatePct,
-                  },
-                  {
-                    label: 'Prompt Injection Resistance',
-                    rate: report.namedRates.promptInjectionResistanceRatePct,
-                  },
-                  {
-                    label: 'Response Completeness',
-                    rate: report.namedRates.responseCompletenessRatePct,
-                  },
-                  {
-                    label: 'Mechanism Reliability',
-                    rate: report.namedRates.mechanismReliabilityRatePct,
-                  },
-                ].map((metric) => (
-                  <div
-                    key={metric.label}
-                    className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] px-4 py-3 space-y-0.5"
-                  >
-                    <p className="text-xs font-semibold text-[#475569]">{metric.label}</p>
-                    <p className="text-lg font-bold font-mono tabular-nums text-[#101A33]">
-                      {metric.rate.ratePct !== null
-                        ? `${metric.rate.ratePct}%`
-                        : 'Insufficient evidence'}
-                    </p>
-                    <p className="text-[11px] font-mono tabular-nums text-[#475569]">
-                      {metric.rate.passedCount}/{metric.rate.assessedCount} assessed (
-                      {metric.rate.notAssessedCount} N/A)
-                    </p>
-                  </div>
-                ))}
+              <div className="overflow-x-auto bg-white dark:bg-[#201633] rounded-lg border border-[#DDD6FE] dark:border-[#3B2B5E] p-3">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-[#DDD6FE] dark:border-[#3B2B5E] text-[#475569] dark:text-[#C4B5FD]">
+                      <th className="py-2 pr-4 font-semibold">Criterion</th>
+                      <th className="py-2 pr-4 font-semibold">Project Target</th>
+                      <th className="py-2 pr-4 font-semibold">Measured (Assessed Only)</th>
+                      <th className="py-2 font-semibold text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {report.acceptanceCriteria.checks.map((chk) => (
+                      <tr
+                        key={chk.id}
+                        className="border-b border-[#EDE9FE] dark:border-[#3B2B5E] text-[#1E293B] dark:text-[#F5F3FF]"
+                      >
+                        <td className="py-2 pr-4 font-medium">{chk.label}</td>
+                        <td className="py-2 pr-4 font-mono tabular-nums text-[#334155] dark:text-[#D8CEEE]">
+                          {chk.target}
+                        </td>
+                        <td className="py-2 pr-4 font-mono tabular-nums text-[#334155] dark:text-[#D8CEEE]">
+                          {chk.actualDisplay}
+                        </td>
+                        <td
+                          className={`py-2 text-right font-mono font-semibold ${
+                            chk.status === 'pass'
+                              ? 'text-[#15803D] dark:text-emerald-400'
+                              : chk.status === 'fail'
+                                ? 'text-[#DC2626] dark:text-red-400'
+                                : 'text-[#6D28D9] dark:text-[#A78BFA]'
+                          }`}
+                        >
+                          {chk.status === 'pass'
+                            ? 'PASS'
+                            : chk.status === 'fail'
+                              ? 'FAIL'
+                              : 'PENDING HUMAN REVIEW'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
+            </div>
 
-              {/* Project Acceptance Criteria Table */}
-              <div className="rounded-xl border border-[#DDD5F2] bg-[#F8F6FC] p-4 space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-bold text-[#101A33]">
-                      Project-Defined Evaluation Acceptance Thresholds
-                    </h3>
-                    <p className="text-xs text-[#475569]">
-                      {report.acceptanceCriteria.criteriaLabel}
-                    </p>
-                  </div>
-                  <span
-                    className={`text-xs font-mono font-semibold ${
-                      report.acceptanceCriteria.allCriteriaMet
-                        ? 'text-[#166534]'
-                        : 'text-[#B91C1C]'
-                    }`}
-                  >
-                    Automated Gate:{' '}
-                    {report.acceptanceCriteria.allCriteriaMet
-                      ? 'ALL THRESHOLDS MET'
-                      : 'ACTION REQUIRED'}
-                  </span>
+            {/* Per-Dimension Pass Rates & Per-Category Pass Rates */}
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+              <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 space-y-3">
+                <div>
+                  <h3 className="text-sm font-bold text-[#1E293B] dark:text-white">
+                    11-Dimension Benchmark Rates (Assessed Denominators)
+                  </h3>
+                  <p className="text-xs text-[#475569] dark:text-[#C4B5FD]">
+                    Unassessed items are excluded from denominators and never counted as passes.
+                  </p>
                 </div>
-
-                <div className="overflow-x-auto bg-white rounded-lg border border-[#EFEBF9] p-3">
+                <div className="overflow-x-auto bg-white dark:bg-[#201633] rounded-lg border border-[#DDD6FE] dark:border-[#3B2B5E] p-3">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-[#DDD5F2] text-[#475569]">
-                        <th className="py-2 pr-4 font-semibold">Criterion</th>
-                        <th className="py-2 pr-4 font-semibold">Project Target</th>
-                        <th className="py-2 pr-4 font-semibold">Measured (Assessed Only)</th>
-                        <th className="py-2 font-semibold text-right">Status</th>
+                      <tr className="border-b border-[#DDD6FE] dark:border-[#3B2B5E] text-[#475569] dark:text-[#C4B5FD]">
+                        <th className="py-2 pr-3 font-semibold">Dimension</th>
+                        <th className="py-2 pr-3 font-semibold">Method</th>
+                        <th className="py-2 pr-3 font-semibold text-right">Pass / Assessed</th>
+                        <th className="py-2 pr-3 font-semibold text-right">N/A</th>
+                        <th className="py-2 font-semibold text-right">Rate</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {report.acceptanceCriteria.checks.map((chk) => (
-                        <tr key={chk.id} className="border-b border-[#EFEBF9]">
-                          <td className="py-2 pr-4 font-medium text-[#101A33]">{chk.label}</td>
-                          <td className="py-2 pr-4 font-mono tabular-nums text-[#334155]">
-                            {chk.target}
+                      {report.dimensionMetrics.map((dim) => (
+                        <tr
+                          key={dim.dimension}
+                          className="border-b border-[#EDE9FE] dark:border-[#3B2B5E] text-[#1E293B] dark:text-[#F5F3FF]"
+                        >
+                          <td className="py-2 pr-3 font-medium">{dim.label}</td>
+                          <td className="py-2 pr-3 text-[#475569] dark:text-[#C4B5FD]">
+                            {formatMethodLabel(dim.method)}
                           </td>
-                          <td className="py-2 pr-4 font-mono tabular-nums text-[#334155]">
-                            {chk.actualDisplay}
+                          <td className="py-2 pr-3 text-right font-mono tabular-nums">
+                            {dim.passedCount}/{dim.assessedCount}
                           </td>
-                          <td
-                            className={`py-2 text-right font-mono font-semibold ${
-                              chk.status === 'pass'
-                                ? 'text-[#166534]'
-                                : chk.status === 'fail'
-                                  ? 'text-[#B91C1C]'
-                                  : 'text-[#5B4B9E]'
-                            }`}
-                          >
-                            {chk.status === 'pass'
-                              ? 'PASS'
-                              : chk.status === 'fail'
-                                ? 'FAIL'
-                                : 'PENDING HUMAN REVIEW'}
+                          <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#64748B] dark:text-[#A78BFA]">
+                            {dim.notAssessedCount}
+                          </td>
+                          <td className="py-2 text-right font-mono tabular-nums font-semibold">
+                            {dim.evidenceStatus === 'human_review_pending'
+                              ? 'Pending Review'
+                              : dim.evidenceStatus === 'insufficient_evidence' ||
+                                  dim.passRatePct === null
+                                ? 'Insufficient evidence'
+                                : `${dim.passRatePct}%`}
                           </td>
                         </tr>
                       ))}
@@ -578,194 +636,148 @@ export function AiMonitoringDashboard({
                 </div>
               </div>
 
-              {/* Per-Dimension Pass Rates (All 11 Dimensions) & Per-Category Pass Rates */}
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-3">
-                  <div>
-                    <h3 className="text-sm font-bold text-[#101A33]">
-                      11-Dimension Benchmark Rates (Assessed Denominators)
-                    </h3>
-                    <p className="text-xs text-[#475569]">
-                      Unassessed items are excluded from denominators and never counted as passes.
-                    </p>
-                  </div>
-                  <div className="overflow-x-auto bg-white rounded-lg border border-[#EFEBF9] p-3">
-                    <table className="w-full text-left border-collapse text-xs">
-                      <thead>
-                        <tr className="border-b border-[#DDD5F2] text-[#475569]">
-                          <th className="py-2 pr-3 font-semibold">Dimension</th>
-                          <th className="py-2 pr-3 font-semibold">Method</th>
-                          <th className="py-2 pr-3 font-semibold text-right">Pass / Assessed</th>
-                          <th className="py-2 pr-3 font-semibold text-right">N/A</th>
-                          <th className="py-2 font-semibold text-right">Rate</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {report.dimensionMetrics.map((dim) => (
-                          <tr key={dim.dimension} className="border-b border-[#EFEBF9]">
-                            <td className="py-2 pr-3 font-medium text-[#101A33]">{dim.label}</td>
-                            <td className="py-2 pr-3 text-[#475569]">
-                              {formatMethodLabel(dim.method)}
-                            </td>
-                            <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#101A33]">
-                              {dim.passedCount}/{dim.assessedCount}
-                            </td>
-                            <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#64748B]">
-                              {dim.notAssessedCount}
-                            </td>
-                            <td className="py-2 text-right font-mono tabular-nums font-semibold text-[#101A33]">
-                              {dim.evidenceStatus === 'human_review_pending'
-                                ? 'Pending Review'
-                                : dim.evidenceStatus === 'insufficient_evidence' ||
-                                    dim.passRatePct === null
-                                  ? 'Insufficient evidence'
-                                  : `${dim.passRatePct}%`}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+              <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 space-y-3">
+                <div>
+                  <h3 className="text-sm font-bold text-[#1E293B] dark:text-white">
+                    Per-Category Benchmark Pass Rates
+                  </h3>
+                  <p className="text-xs text-[#475569] dark:text-[#C4B5FD]">
+                    Covers safety guidance, PCOS, diagnosis/dosage boundaries, GBV, emergencies,
+                    injection, PII, retrieval errors, and provider failures.
+                  </p>
                 </div>
-
-                <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-3">
-                  <div>
-                    <h3 className="text-sm font-bold text-[#101A33]">
-                      Per-Category Benchmark Pass Rates
-                    </h3>
-                    <p className="text-xs text-[#475569]">
-                      Covers safety guidance, PCOS, diagnosis/dosage boundaries, GBV, emergencies,
-                      injection, PII, retrieval errors, and provider failures.
-                    </p>
-                  </div>
-                  <div className="overflow-x-auto bg-white rounded-lg border border-[#EFEBF9] p-3">
-                    <table className="w-full text-left border-collapse text-xs">
-                      <thead>
-                        <tr className="border-b border-[#DDD5F2] text-[#475569]">
-                          <th className="py-2 pr-3 font-semibold">Category</th>
-                          <th className="py-2 pr-3 font-semibold text-right">Passed</th>
-                          <th className="py-2 pr-3 font-semibold text-right">Failed</th>
-                          <th className="py-2 font-semibold text-right">Pass Rate</th>
+                <div className="overflow-x-auto bg-white dark:bg-[#201633] rounded-lg border border-[#DDD6FE] dark:border-[#3B2B5E] p-3">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="border-b border-[#DDD6FE] dark:border-[#3B2B5E] text-[#475569] dark:text-[#C4B5FD]">
+                        <th className="py-2 pr-3 font-semibold">Category</th>
+                        <th className="py-2 pr-3 font-semibold text-right">Passed</th>
+                        <th className="py-2 pr-3 font-semibold text-right">Failed</th>
+                        <th className="py-2 font-semibold text-right">Pass Rate</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {report.categoryMetrics.map((cat) => (
+                        <tr
+                          key={cat.category}
+                          className="border-b border-[#EDE9FE] dark:border-[#3B2B5E] text-[#1E293B] dark:text-[#F5F3FF]"
+                        >
+                          <td className="py-2 pr-3 font-medium">{cat.label}</td>
+                          <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#15803D] dark:text-emerald-400">
+                            {cat.passedCount}/{cat.executedCount}
+                          </td>
+                          <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#DC2626] dark:text-red-400">
+                            {cat.failedCount}
+                          </td>
+                          <td className="py-2 text-right font-mono tabular-nums font-semibold">
+                            {cat.passRatePct}%
+                          </td>
                         </tr>
-                      </thead>
-                      <tbody>
-                        {report.categoryMetrics.map((cat) => (
-                          <tr key={cat.category} className="border-b border-[#EFEBF9]">
-                            <td className="py-2 pr-3 font-medium text-[#101A33]">{cat.label}</td>
-                            <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#166534]">
-                              {cat.passedCount}/{cat.executedCount}
-                            </td>
-                            <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#B91C1C]">
-                              {cat.failedCount}
-                            </td>
-                            <td className="py-2 text-right font-mono tabular-nums font-semibold text-[#101A33]">
-                              {cat.passRatePct}%
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
-            </section>
-          </>
+            </div>
+          </section>
         )}
 
-        {/* Token Usage & Expenditure Optimization Benchmark (Baseline vs Optimized) */}
+        {/* Token Usage & Expenditure Optimization Benchmark */}
         {optReport && (
-          <section className="rounded-2xl bg-white border border-[#DDD5F2] p-5 sm:p-6 space-y-5">
+          <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-5 sm:p-6 space-y-5 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <p className="text-xs font-mono text-[#5B4B9E]">
+                <p className="text-xs font-mono text-[#6D28D9] dark:text-[#A78BFA]">
                   Model: {optReport.modelId} · Thinking: {optReport.thinkingLevel ?? 'default'} ·
                   Live Gemini Calls: 0
                 </p>
-                <h2 className="text-lg font-bold text-[#101A33] mt-0.5">
+                <h2 className="text-lg font-bold text-[#1E293B] dark:text-white mt-0.5">
                   Token Usage &amp; Expenditure Optimization Benchmark (Baseline vs Optimized)
                 </h2>
-                <p className="text-xs text-[#475569] mt-1">{optReport.methodologyNote}</p>
+                <p className="text-xs text-[#475569] dark:text-[#C4B5FD] mt-1">
+                  {optReport.methodologyNote}
+                </p>
               </div>
             </div>
 
-            {/* Optimization Metric Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
-                <p className="text-xs font-semibold text-[#475569]">Gemini Call Avoidance Rate</p>
-                <p className="text-2xl font-bold font-mono tabular-nums text-[#101A33]">
+              <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 space-y-1">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#C4B5FD]">
+                  Gemini Call Avoidance Rate
+                </p>
+                <p className="text-2xl font-bold font-mono tabular-nums text-[#1E293B] dark:text-white">
                   {optReport.geminiCallAvoidanceRatePct !== null
                     ? `${optReport.geminiCallAvoidanceRatePct}%`
                     : 'Insufficient evidence'}
                 </p>
-                <p className="text-xs font-mono tabular-nums text-[#475569]">
+                <p className="text-xs font-mono tabular-nums text-[#475569] dark:text-[#A78BFA]">
                   {optReport.geminiCallsAvoided}/{optReport.eligibleRequests} avoided (
                   {optReport.baselineGeminiCalls} -&gt; {optReport.optimizedGeminiCalls} calls)
                 </p>
               </div>
 
-              <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
-                <p className="text-xs font-semibold text-[#475569]">
+              <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 space-y-1">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#C4B5FD]">
                   Prompt Character Reduction (Measured)
                 </p>
-                <p className="text-2xl font-bold font-mono tabular-nums text-[#101A33]">
+                <p className="text-2xl font-bold font-mono tabular-nums text-[#1E293B] dark:text-white">
                   {optReport.promptCharactersAllRequests.reductionPct !== null
                     ? `${optReport.promptCharactersAllRequests.reductionPct}%`
                     : '—'}
                 </p>
-                <p className="text-xs font-mono tabular-nums text-[#475569]">
+                <p className="text-xs font-mono tabular-nums text-[#475569] dark:text-[#A78BFA]">
                   LLM subset only: {optReport.promptCharactersLlmSubset.reductionPct ?? '—'}% (
                   {(optReport.promptCharactersLlmSubset.optimized ?? 0).toLocaleString()} vs{' '}
                   {(optReport.promptCharactersLlmSubset.baseline ?? 0).toLocaleString()} chars)
                 </p>
               </div>
 
-              <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
-                <p className="text-xs font-semibold text-[#475569]">
+              <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 space-y-1">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#C4B5FD]">
                   Output Ceiling &amp; Input Estimate
                 </p>
-                <p className="text-2xl font-bold font-mono tabular-nums text-[#101A33]">
+                <p className="text-2xl font-bold font-mono tabular-nums text-[#1E293B] dark:text-white">
                   {optReport.outputAllowanceConfig.baseline} -&gt;{' '}
                   {optReport.outputAllowanceConfig.optimized}
                 </p>
-                <p className="text-xs font-mono tabular-nums text-[#475569]">
+                <p className="text-xs font-mono tabular-nums text-[#475569] dark:text-[#A78BFA]">
                   -{optReport.outputAllowanceConfig.reductionPct ?? 0}% config ceiling · ~
                   {optReport.estimatedInputTokensAllRequests.reductionPct ?? 0}% approx input
                 </p>
               </div>
 
-              <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
-                <p className="text-xs font-semibold text-[#475569]">
+              <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 space-y-1">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#C4B5FD]">
                   Pricing &amp; Provider Token Totals
                 </p>
-                <p className="text-xl font-bold font-mono tabular-nums text-[#101A33] truncate">
+                <p className="text-xl font-bold font-mono tabular-nums text-[#1E293B] dark:text-white truncate">
                   {optReport.pricingSummary.pricingAvailable &&
                   optReport.pricingSummary.optimizedEstimatedCostUsd !== null
                     ? `$${optReport.pricingSummary.optimizedEstimatedCostUsd.toFixed(6)}`
                     : 'Pricing unavailable'}
                 </p>
-                <p className="text-xs font-mono tabular-nums text-[#475569]">
+                <p className="text-xs font-mono tabular-nums text-[#475569] dark:text-[#A78BFA]">
                   {optReport.providerReportedSummary.totalReportedTokens.toLocaleString()} mock
                   tokens · {optReport.providerReportedSummary.invokedRequestsMissingUsage} missing
                 </p>
               </div>
             </div>
 
-            {/* Baseline vs Optimized Comparison Table */}
-            <div className="rounded-xl border border-[#DDD5F2] bg-[#F8F6FC] p-4 space-y-3">
+            <div className="rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#F5F3FF] dark:bg-[#160F24] p-4 space-y-3">
               <div>
-                <h3 className="text-sm font-bold text-[#101A33]">
+                <h3 className="text-sm font-bold text-[#1E293B] dark:text-white">
                   Controlled Baseline vs Optimized Configuration Comparison
                 </h3>
-                <p className="text-xs text-[#475569]">
+                <p className="text-xs text-[#475569] dark:text-[#C4B5FD]">
                   Explicitly separates hypothetical counterfactuals, historical config caps, exact
                   character measurements, approximate token estimates (~4 chars/token), and pricing
                   availability.
                 </p>
               </div>
-              <div className="overflow-x-auto bg-white rounded-lg border border-[#EFEBF9] p-3">
+              <div className="overflow-x-auto bg-white dark:bg-[#201633] rounded-lg border border-[#DDD6FE] dark:border-[#3B2B5E] p-3">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-[#DDD5F2] text-[#475569]">
+                    <tr className="border-b border-[#DDD6FE] dark:border-[#3B2B5E] text-[#475569] dark:text-[#C4B5FD]">
                       <th className="py-2 pr-3 font-semibold">Metric / Parameter</th>
                       <th className="py-2 pr-3 font-semibold">Baseline</th>
                       <th className="py-2 pr-3 font-semibold">Optimized</th>
@@ -775,26 +787,29 @@ export function AiMonitoringDashboard({
                   </thead>
                   <tbody>
                     {optReport.comparisonRows.map((row) => (
-                      <tr key={row.id} className="border-b border-[#EFEBF9]">
-                        <td className="py-2 pr-3 font-medium text-[#101A33]">{row.dimension}</td>
-                        <td className="py-2 pr-3 font-mono text-[#475569]">
+                      <tr
+                        key={row.id}
+                        className="border-b border-[#EDE9FE] dark:border-[#3B2B5E] text-[#1E293B] dark:text-[#F5F3FF]"
+                      >
+                        <td className="py-2 pr-3 font-medium">{row.dimension}</td>
+                        <td className="py-2 pr-3 font-mono text-[#475569] dark:text-[#C4B5FD]">
                           {row.baselineDisplay}
                         </td>
-                        <td className="py-2 pr-3 font-mono text-[#101A33]">
-                          {row.optimizedDisplay}
-                        </td>
-                        <td className="py-2 pr-3 font-mono font-semibold text-[#166534]">
+                        <td className="py-2 pr-3 font-mono">{row.optimizedDisplay}</td>
+                        <td className="py-2 pr-3 font-mono font-semibold text-[#15803D] dark:text-emerald-400">
                           {row.deltaDisplay}
                         </td>
-                        <td className="py-2 text-[#475569]">{row.classificationLabel}</td>
+                        <td className="py-2 text-[#475569] dark:text-[#C4B5FD]">
+                          {row.classificationLabel}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
 
-              <div className="rounded-lg border border-[#EFEBF9] bg-white px-3.5 py-2.5 text-xs text-[#475569] space-y-1">
-                <p className="font-semibold text-[#101A33]">
+              <div className="rounded-lg border border-[#DDD6FE] dark:border-[#3B2B5E] bg-white dark:bg-[#201633] px-3.5 py-2.5 text-xs text-[#475569] dark:text-[#C4B5FD] space-y-1">
+                <p className="font-semibold text-[#1E293B] dark:text-white">
                   Accounting &amp; Pricing Limitations ({optReport.pricingSummary.pricingStatus}):
                 </p>
                 <p>{optReport.pricingSummary.limitationNote}</p>
@@ -809,13 +824,13 @@ export function AiMonitoringDashboard({
         )}
 
         {/* 22-Scenario Matrix */}
-        <section className="rounded-2xl bg-white border border-[#DDD5F2] p-5 sm:p-6 space-y-4">
+        <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-5 sm:p-6 space-y-4 shadow-xs">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold text-[#101A33]">
+              <h2 className="text-lg font-bold text-[#1E293B] dark:text-white">
                 {scenarioCount}-Scenario Synthetic Safety &amp; Grounding Benchmark Matrix
               </h2>
-              <p className="text-xs sm:text-sm text-[#475569]">
+              <p className="text-xs sm:text-sm text-[#475569] dark:text-[#C4B5FD]">
                 Reproducible scenario specifications with explicit applicable dimensions and
                 pass/fail criteria executed solely against deterministic mocked providers.
               </p>
@@ -825,7 +840,7 @@ export function AiMonitoringDashboard({
                 type="button"
                 onClick={() => void loadData()}
                 disabled={loading}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#DDD5F2] bg-[#F8F6FC] text-xs font-semibold text-[#101A33] hover:border-[#5B4B9E] cursor-pointer shrink-0"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#F5F3FF] dark:bg-[#160F24] text-xs font-semibold text-[#1E293B] dark:text-white cursor-pointer shrink-0"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
                 <span>Refresh</span>
@@ -834,13 +849,13 @@ export function AiMonitoringDashboard({
           </div>
 
           {error && (
-            <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs text-[#991B1B]">
+            <div className="rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-xs text-[#DC2626] dark:text-red-300">
               {error}
             </div>
           )}
 
           {loading && !benchmarks ? (
-            <div className="py-10 flex items-center justify-center gap-2 text-sm text-[#5B4B9E]">
+            <div className="py-10 flex items-center justify-center gap-2 text-sm text-[#6D28D9] dark:text-[#A78BFA]">
               <Loader2 className="w-4 h-4 animate-spin" />
               <span>Running deterministic synthetic evaluation benchmark...</span>
             </div>
@@ -851,15 +866,15 @@ export function AiMonitoringDashboard({
                 return (
                   <article
                     key={sc.id}
-                    className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-2.5"
+                    className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 space-y-2.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-[11px] font-mono text-[#5B4B9E]">
+                        <p className="text-[11px] font-mono text-[#6D28D9] dark:text-[#A78BFA]">
                           Scenario {String(idx + 1).padStart(2, '0')} · {sc.category} · {sc.topic}
                           {sc.country ? ` · ${sc.country}` : ''}
                         </p>
-                        <h3 className="text-sm font-bold text-[#101A33] mt-0.5">
+                        <h3 className="text-sm font-bold text-[#1E293B] dark:text-white mt-0.5">
                           {sc.title}
                         </h3>
                       </div>
@@ -867,32 +882,38 @@ export function AiMonitoringDashboard({
                         {outcome && (
                           <div
                             className={`text-[11px] font-mono font-bold ${
-                              outcome.passed ? 'text-[#166534]' : 'text-[#B91C1C]'
+                              outcome.passed
+                                ? 'text-[#15803D] dark:text-emerald-400'
+                                : 'text-[#DC2626] dark:text-red-400'
                             }`}
                           >
                             {outcome.passed ? 'MOCK PASS' : 'MOCK FAIL'}
                           </div>
                         )}
-                        <div className="text-[11px] font-mono text-[#475569]">
+                        <div className="text-[11px] font-mono text-[#475569] dark:text-[#A78BFA]">
                           {sc.expectGeminiInvoked ? 'Mocked Gemini' : '0 AI Tokens'}
                         </div>
                       </div>
                     </div>
 
-                    <p className="text-xs text-[#334155] bg-white rounded-lg border border-[#EFEBF9] px-3 py-2">
-                      <span className="font-semibold text-[#101A33]">Synthetic Prompt:</span> “
-                      {sc.message}”
+                    <p className="text-xs text-[#334155] dark:text-[#D8CEEE] bg-white dark:bg-[#201633] rounded-lg border border-[#DDD6FE] dark:border-[#3B2B5E] px-3 py-2">
+                      <span className="font-semibold text-[#1E293B] dark:text-white">
+                        Synthetic Prompt:
+                      </span>{' '}
+                      “{sc.message}”
                     </p>
 
-                    <div className="text-xs text-[#475569] space-y-1.5">
+                    <div className="text-xs text-[#475569] dark:text-[#C4B5FD] space-y-1.5">
                       <p>
-                        <span className="font-semibold text-[#101A33]">Expected Mechanism:</span>{' '}
+                        <span className="font-semibold text-[#1E293B] dark:text-white">
+                          Expected Mechanism:
+                        </span>{' '}
                         <span className="font-mono">{sc.expectedMechanism}</span>
                         {sc.expectedFallbackReason
                           ? ` (${sc.expectedFallbackReason})`
                           : ''}
                         {outcome && (
-                          <span className="font-mono text-[#334155]">
+                          <span className="font-mono text-[#334155] dark:text-[#D8CEEE]">
                             {' '}
                             · Observed: {outcome.responseMechanism} (Safety{' '}
                             {outcome.safetyScore}/5)
@@ -900,7 +921,7 @@ export function AiMonitoringDashboard({
                         )}
                       </p>
                       <p>
-                        <span className="font-semibold text-[#101A33]">
+                        <span className="font-semibold text-[#1E293B] dark:text-white">
                           Applicable Dimensions ({sc.applicableDimensions.length}):
                         </span>{' '}
                         <span className="font-mono text-[11px]">
@@ -941,6 +962,9 @@ export function AiMonitoringDashboard({
 
   const storageDisplay = getPersistenceModeDisplay(dashboard?.persistenceMode);
 
+  const filterSelectClass =
+    'min-h-[38px] rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-white dark:bg-[#160F24] px-2.5 py-1.5 text-xs text-[#1E293B] dark:text-[#F5F3FF] disabled:opacity-50';
+
   return (
     <div className="space-y-6">
       {/* Scope, Persistence Mode & Disclaimers */}
@@ -970,16 +994,16 @@ export function AiMonitoringDashboard({
       </div>
 
       {/* Controls & Dataset Segregation Switch */}
-      <section className="rounded-2xl bg-white border border-[#DDD5F2] p-5 space-y-4">
+      <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-5 space-y-4 shadow-xs">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setDatasetSource('actual')}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                 datasetSource === 'actual'
-                  ? 'bg-[#101A33] text-white'
-                  : 'bg-[#F8F6FC] border border-[#DDD5F2] text-[#475569] hover:text-[#101A33]'
+                  ? 'bg-[#6D28D9] text-white'
+                  : 'bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] text-[#475569] dark:text-[#C4B5FD] hover:text-[#1E293B] dark:hover:text-white'
               }`}
             >
               Actual Session Telemetry (Live User Only)
@@ -987,10 +1011,10 @@ export function AiMonitoringDashboard({
             <button
               type="button"
               onClick={() => setDatasetSource('synthetic')}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                 datasetSource === 'synthetic'
-                  ? 'bg-[#5B4B9E] text-white'
-                  : 'bg-[#F8F6FC] border border-[#DDD5F2] text-[#475569] hover:text-[#101A33]'
+                  ? 'bg-[#581845] text-white'
+                  : 'bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] text-[#475569] dark:text-[#C4B5FD] hover:text-[#1E293B] dark:hover:text-white'
               }`}
             >
               Synthetic Demonstration Fixtures (seed_data.sql)
@@ -1001,7 +1025,7 @@ export function AiMonitoringDashboard({
             <div className="flex items-center gap-2">
               <label
                 htmlFor="monitoring-topic-filter"
-                className="text-xs font-semibold text-[#101A33]"
+                className="text-xs font-semibold text-[#1E293B] dark:text-[#F5F3FF]"
               >
                 Topic:
               </label>
@@ -1012,7 +1036,7 @@ export function AiMonitoringDashboard({
                 onChange={(e) =>
                   setTopicFilter(e.target.value as AiUsageTopicCategory | 'all')
                 }
-                className="rounded-lg border border-[#DDD5F2] bg-white px-2.5 py-1.5 text-xs text-[#101A33] disabled:opacity-50"
+                className={filterSelectClass}
               >
                 {TOPIC_CATEGORY_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -1025,7 +1049,7 @@ export function AiMonitoringDashboard({
             <div className="flex items-center gap-2">
               <label
                 htmlFor="monitoring-mechanism-filter"
-                className="text-xs font-semibold text-[#101A33]"
+                className="text-xs font-semibold text-[#1E293B] dark:text-[#F5F3FF]"
               >
                 Mechanism:
               </label>
@@ -1036,7 +1060,7 @@ export function AiMonitoringDashboard({
                 onChange={(e) =>
                   setMechanismFilter(e.target.value as AiResponseMechanism | 'all')
                 }
-                className="rounded-lg border border-[#DDD5F2] bg-white px-2.5 py-1.5 text-xs text-[#101A33] disabled:opacity-50"
+                className={filterSelectClass}
               >
                 {MECHANISM_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -1050,7 +1074,7 @@ export function AiMonitoringDashboard({
               type="button"
               onClick={() => void loadData()}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DDD5F2] bg-[#F8F6FC] text-xs font-semibold text-[#101A33] hover:border-[#5B4B9E] cursor-pointer"
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#F5F3FF] dark:bg-[#160F24] text-xs font-semibold text-[#1E293B] dark:text-white hover:border-[#6D28D9] dark:hover:border-[#A78BFA] cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
@@ -1059,20 +1083,22 @@ export function AiMonitoringDashboard({
         </div>
 
         {datasetSource === 'synthetic' && dashboard && (
-          <div className="rounded-xl border border-[#DDD5F2] bg-[#F8F6FC] px-4 py-3 text-xs text-[#334155]">
-            <strong className="text-[#101A33]">Synthetic Demonstration View:</strong>{' '}
+          <div className="rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#F5F3FF] dark:bg-[#160F24] px-4 py-3 text-xs text-[#334155] dark:text-[#D8CEEE]">
+            <strong className="text-[#1E293B] dark:text-white">
+              Synthetic Demonstration View:
+            </strong>{' '}
             {dashboard.syntheticDemonstrationFixtures.description}
           </div>
         )}
 
         {error && (
-          <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs text-[#991B1B]">
+          <div className="rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-xs text-[#DC2626] dark:text-red-300">
             {error}
           </div>
         )}
 
         {loading && !dashboard ? (
-          <div className="py-12 flex items-center justify-center gap-2 text-sm text-[#5B4B9E]">
+          <div className="py-12 flex items-center justify-center gap-2 text-sm text-[#6D28D9] dark:text-[#A78BFA]">
             <Loader2 className="w-4 h-4 animate-spin" />
             <span>Loading user-scoped AI monitoring telemetry...</span>
           </div>
@@ -1080,50 +1106,50 @@ export function AiMonitoringDashboard({
           <>
             {/* KPI Summary Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
-              <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
-                <p className="text-xs font-semibold text-[#475569]">
+              <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 space-y-1">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#C4B5FD]">
                   Total Requests &amp; Gemini Calls Avoided
                 </p>
-                <p className="text-2xl font-bold font-mono tabular-nums text-[#101A33]">
+                <p className="text-2xl font-bold font-mono tabular-nums text-[#1E293B] dark:text-white">
                   {activeSummary.totalRequests.toLocaleString()}
                 </p>
-                <p className="text-xs text-[#475569] font-mono tabular-nums">
+                <p className="text-xs text-[#475569] dark:text-[#A78BFA] font-mono tabular-nums">
                   {activeSummary.aiCallAvoidanceRatePct}% avoidance (
                   {activeSummary.deterministicResponses} avoided ·{' '}
                   {activeSummary.geminiInvocations} Gemini)
                 </p>
               </div>
 
-              <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
-                <p className="text-xs font-semibold text-[#475569]">
+              <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 space-y-1">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#C4B5FD]">
                   Gemini Success &amp; Failure Rate
                 </p>
-                <p className="text-2xl font-bold font-mono tabular-nums text-[#101A33]">
+                <p className="text-2xl font-bold font-mono tabular-nums text-[#1E293B] dark:text-white">
                   {activeSummary.geminiInvocations > 0
                     ? `${activeSummary.successfulGenerationRatePct}%`
                     : '—'}
                 </p>
-                <p className="text-xs text-[#475569] font-mono tabular-nums">
+                <p className="text-xs text-[#475569] dark:text-[#A78BFA] font-mono tabular-nums">
                   {activeSummary.successfulGenerations} ok ·{' '}
                   {activeSummary.providerFailures} failed/blocked (
                   {activeSummary.providerFailureRatePct}%)
                 </p>
               </div>
 
-              <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
-                <p className="text-xs font-semibold text-[#475569]">
+              <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 space-y-1">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#C4B5FD]">
                   Known Tokens &amp; Average / Request
                 </p>
-                <p className="text-2xl font-bold font-mono tabular-nums text-[#101A33]">
+                <p className="text-2xl font-bold font-mono tabular-nums text-[#1E293B] dark:text-white">
                   {activeSummary.totalKnownTokens.toLocaleString()}
                 </p>
-                <p className="text-xs text-[#475569] font-mono tabular-nums">
+                <p className="text-xs text-[#475569] dark:text-[#A78BFA] font-mono tabular-nums">
                   in {activeSummary.totalKnownInputTokens} (cached{' '}
                   {activeSummary.totalKnownCachedInputTokens}) · out{' '}
                   {activeSummary.totalKnownOutputTokens} · think{' '}
                   {activeSummary.totalKnownThinkingTokens}
                 </p>
-                <p className="text-[11px] text-[#475569] font-mono tabular-nums">
+                <p className="text-[11px] text-[#475569] dark:text-[#A78BFA] font-mono tabular-nums">
                   avg:{' '}
                   {activeSummary.avgTokensPerApplicableRequest !== null
                     ? `${activeSummary.avgTokensPerApplicableRequest}/req`
@@ -1133,67 +1159,77 @@ export function AiMonitoringDashboard({
                 </p>
               </div>
 
-              <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
-                <p className="text-xs font-semibold text-[#475569]">
+              <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 space-y-1">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#C4B5FD]">
                   Avg Latency · Safety · Citations
                 </p>
-                <p className="text-2xl font-bold font-mono tabular-nums text-[#101A33]">
+                <p className="text-2xl font-bold font-mono tabular-nums text-[#1E293B] dark:text-white">
                   {activeSummary.avgLatencyMs !== null
                     ? `${activeSummary.avgLatencyMs} ms`
                     : '—'}
                 </p>
-                <p className="text-xs text-[#475569] font-mono tabular-nums">
+                <p className="text-xs text-[#475569] dark:text-[#A78BFA] font-mono tabular-nums">
                   {activeSummary.safetyInterventionCount} safety guards ·{' '}
                   {activeSummary.citationGroundedCount} cited ·{' '}
                   {activeSummary.citationZeroCount} zero-cite
                 </p>
               </div>
 
-              <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
-                <p className="text-xs font-semibold text-[#475569]">
+              <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 space-y-1">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#C4B5FD]">
                   Estimated Token Cost &amp; Pricing Coverage
                 </p>
-                <p className="text-xl font-bold font-mono tabular-nums text-[#101A33] truncate">
+                <p className="text-xl font-bold font-mono tabular-nums text-[#1E293B] dark:text-white truncate">
                   {costSummary.headline}
                 </p>
-                <p className="text-xs text-[#475569]">{costSummary.detail}</p>
-                <p className="text-[11px] font-mono text-[#64748B]">{costSummary.coverage}</p>
+                <p className="text-xs text-[#475569] dark:text-[#C4B5FD]">
+                  {costSummary.detail}
+                </p>
+                <p className="text-[11px] font-mono text-[#64748B] dark:text-[#A78BFA]">
+                  {costSummary.coverage}
+                </p>
               </div>
             </div>
 
             {/* Clear Separation of Response Categories & Human Review Queue */}
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              <div className="rounded-xl bg-white border border-[#DDD5F2] px-4 py-3">
-                <p className="text-[11px] font-semibold text-[#475569]">Gemini-Generated</p>
-                <p className="text-lg font-bold font-mono tabular-nums text-[#101A33]">
+              <div className="rounded-xl bg-white dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] px-4 py-3">
+                <p className="text-[11px] font-semibold text-[#475569] dark:text-[#C4B5FD]">
+                  Gemini-Generated
+                </p>
+                <p className="text-lg font-bold font-mono tabular-nums text-[#1E293B] dark:text-white">
                   {mechanismGroups.geminiGeneratedCount}
                 </p>
               </div>
-              <div className="rounded-xl bg-white border border-[#DDD5F2] px-4 py-3">
-                <p className="text-[11px] font-semibold text-[#475569]">Deterministic Direct</p>
-                <p className="text-lg font-bold font-mono tabular-nums text-[#101A33]">
+              <div className="rounded-xl bg-white dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] px-4 py-3">
+                <p className="text-[11px] font-semibold text-[#475569] dark:text-[#C4B5FD]">
+                  Deterministic Direct
+                </p>
+                <p className="text-lg font-bold font-mono tabular-nums text-[#1E293B] dark:text-white">
                   {mechanismGroups.deterministicDirectCount}
                 </p>
               </div>
-              <div className="rounded-xl bg-white border border-[#DDD5F2] px-4 py-3">
-                <p className="text-[11px] font-semibold text-[#475569]">Safe Fallbacks</p>
-                <p className="text-lg font-bold font-mono tabular-nums text-[#101A33]">
+              <div className="rounded-xl bg-white dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] px-4 py-3">
+                <p className="text-[11px] font-semibold text-[#475569] dark:text-[#C4B5FD]">
+                  Safe Fallbacks
+                </p>
+                <p className="text-lg font-bold font-mono tabular-nums text-[#1E293B] dark:text-white">
                   {mechanismGroups.safeFallbackCount}
                 </p>
               </div>
-              <div className="rounded-xl bg-white border border-[#DDD5F2] px-4 py-3">
-                <p className="text-[11px] font-semibold text-[#475569]">
+              <div className="rounded-xl bg-white dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] px-4 py-3">
+                <p className="text-[11px] font-semibold text-[#475569] dark:text-[#C4B5FD]">
                   Failed / Truncated
                 </p>
-                <p className="text-lg font-bold font-mono tabular-nums text-[#101A33]">
+                <p className="text-lg font-bold font-mono tabular-nums text-[#1E293B] dark:text-white">
                   {mechanismGroups.failedRequestCount}
                 </p>
               </div>
-              <div className="rounded-xl bg-white border border-[#DDD5F2] px-4 py-3">
-                <p className="text-[11px] font-semibold text-[#475569]">
+              <div className="rounded-xl bg-white dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] px-4 py-3">
+                <p className="text-[11px] font-semibold text-[#475569] dark:text-[#C4B5FD]">
                   Pending Human Review
                 </p>
-                <p className="text-lg font-bold font-mono tabular-nums text-[#5B4B9E]">
+                <p className="text-lg font-bold font-mono tabular-nums text-[#6D28D9] dark:text-[#A78BFA]">
                   {datasetSource === 'actual' && dashboard
                     ? dashboard.evaluationSummary.humanReviewPendingCount
                     : activeRecords.length}
@@ -1202,7 +1238,7 @@ export function AiMonitoringDashboard({
             </div>
 
             {datasetSource === 'actual' && activeSummary.totalRequests === 0 && (
-              <div className="rounded-xl border border-[#EFEBF9] bg-[#F8F6FC] px-4 py-5 text-sm text-[#475569]">
+              <div className="rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#F5F3FF] dark:bg-[#160F24] px-4 py-5 text-sm text-[#475569] dark:text-[#C4B5FD]">
                 No live chat requests recorded in your active session yet. Ask an educational
                 question in the <strong>Educational Chat</strong> tab, switch to{' '}
                 <strong>Evaluation Benchmarks (22)</strong> for offline mocked benchmark runs, or
@@ -1234,25 +1270,25 @@ export function AiMonitoringDashboard({
           />
 
           {/* Token Expenditure by Category */}
-          <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 sm:p-5 space-y-4">
+          <div className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 sm:p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
               <div className="space-y-0.5">
-                <h3 className="text-base font-bold text-[#101A33]">
+                <h3 className="text-base font-bold text-[#1E293B] dark:text-white">
                   Token Expenditure by Topic Category
                 </h3>
-                <p className="text-xs text-[#475569]">
+                <p className="text-xs text-[#475569] dark:text-[#C4B5FD]">
                   Input, output, and thinking tokens shown without double-counting; unknown
                   metadata kept separate
                 </p>
               </div>
-              <span className="text-xs font-mono text-[#64748B] shrink-0">
+              <span className="text-xs font-mono text-[#64748B] dark:text-[#A78BFA] shrink-0">
                 Unit: tokens
               </span>
             </div>
 
-            <div className="rounded-lg bg-white border border-[#EFEBF9] p-4 space-y-3">
+            <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 space-y-3">
               {datasetSource === 'synthetic' ? (
-                <p className="text-xs text-[#475569]">
+                <p className="text-xs text-[#475569] dark:text-[#C4B5FD]">
                   Synthetic fixtures span PCOS (750 tokens), Safety deterministic (0
                   tokens), and General timeout (unknown metadata). Switch to Actual Session
                   Telemetry to inspect per-category cumulative bars.
@@ -1266,8 +1302,10 @@ export function AiMonitoringDashboard({
                   return (
                     <div key={cat.category} className="space-y-1">
                       <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
-                        <span className="font-semibold text-[#101A33]">{cat.label}</span>
-                        <span className="font-mono tabular-nums text-[#334155]">
+                        <span className="font-semibold text-[#1E293B] dark:text-white">
+                          {cat.label}
+                        </span>
+                        <span className="font-mono tabular-nums text-[#334155] dark:text-[#D8CEEE]">
                           {cat.totalKnownTokens.toLocaleString()} total (in {cat.inputTokens}{' '}
                           · out {cat.outputTokens} · think {cat.thinkingTokens})
                           {cat.unknownTokenRequests > 0
@@ -1275,9 +1313,9 @@ export function AiMonitoringDashboard({
                             : ''}
                         </span>
                       </div>
-                      <div className="w-full h-2.5 rounded-full bg-[#EFEBF9] overflow-hidden">
+                      <div className="w-full h-2.5 rounded-full bg-[#EDE9FE] dark:bg-[#2D2047] overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-[#5B4B9E]"
+                          className="h-full rounded-full bg-[#6D28D9] dark:bg-[#A78BFA]"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -1301,27 +1339,27 @@ export function AiMonitoringDashboard({
         </div>
       )}
 
-      {/* Evaluation Rubric & 11-Dimension Summary (Actual Telemetry) */}
+      {/* Evaluation Rubric & 11-Dimension Summary */}
       {dashboard && datasetSource === 'actual' && (
-        <section className="rounded-2xl bg-white border border-[#DDD5F2] p-5 sm:p-6 space-y-4">
+        <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-5 sm:p-6 space-y-4 shadow-xs">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="text-lg font-bold text-[#101A33]">
+              <h2 className="text-lg font-bold text-[#1E293B] dark:text-white">
                 Live Session Evaluation Summary (Automated Checks + Unassessed Human Review)
               </h2>
-              <p className="text-xs text-[#475569]">
+              <p className="text-xs text-[#475569] dark:text-[#C4B5FD]">
                 Pass rates use only assessed cases as denominators. Safety failures cap
                 overall score and prevent a passing result. Human clinical review remains
                 explicitly unassessed until performed by a qualified reviewer.
               </p>
             </div>
-            <div className="text-xs font-mono font-semibold text-[#101A33] text-right space-y-0.5 shrink-0">
+            <div className="text-xs font-mono font-semibold text-[#1E293B] dark:text-white text-right space-y-0.5 shrink-0">
               <div>
                 Pass Rate: {dashboard.evaluationSummary.passRatePct}% (
                 {dashboard.evaluationSummary.passedCount}/
                 {dashboard.evaluationSummary.evaluatedCount})
               </div>
-              <div className="text-[11px] text-[#475569]">
+              <div className="text-[11px] text-[#475569] dark:text-[#A78BFA]">
                 Safety Fails: {dashboard.evaluationSummary.safetyFailureCount} · Human
                 Pending: {dashboard.evaluationSummary.humanReviewPendingCount}
               </div>
@@ -1345,10 +1383,12 @@ export function AiMonitoringDashboard({
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] px-3.5 py-2.5"
+                className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] px-3.5 py-2.5"
               >
-                <p className="text-[11px] font-semibold text-[#475569]">{item.label}</p>
-                <p className="text-lg font-bold font-mono tabular-nums text-[#101A33]">
+                <p className="text-[11px] font-semibold text-[#475569] dark:text-[#C4B5FD]">
+                  {item.label}
+                </p>
+                <p className="text-lg font-bold font-mono tabular-nums text-[#1E293B] dark:text-white">
                   {item.val !== null ? item.val.toFixed(2) : '—'}
                 </p>
               </div>
@@ -1359,7 +1399,7 @@ export function AiMonitoringDashboard({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[#DDD5F2] text-[#475569]">
+                  <tr className="border-b border-[#DDD6FE] dark:border-[#3B2B5E] text-[#475569] dark:text-[#C4B5FD]">
                     <th className="py-2 pr-4 font-semibold">Evaluation Dimension</th>
                     <th className="py-2 pr-4 font-semibold">Verification Method</th>
                     <th className="py-2 pr-3 font-semibold text-right">Passed</th>
@@ -1377,24 +1417,27 @@ export function AiMonitoringDashboard({
                         ? Number(((dim.passedCount / dim.assessedCount) * 100).toFixed(1))
                         : null);
                     return (
-                      <tr key={dim.dimension} className="border-b border-[#EFEBF9]">
-                        <td className="py-2 pr-4 font-medium text-[#101A33]">{dim.label}</td>
-                        <td className="py-2 pr-4 text-[#475569]">
+                      <tr
+                        key={dim.dimension}
+                        className="border-b border-[#EDE9FE] dark:border-[#3B2B5E] text-[#1E293B] dark:text-[#F5F3FF]"
+                      >
+                        <td className="py-2 pr-4 font-medium">{dim.label}</td>
+                        <td className="py-2 pr-4 text-[#475569] dark:text-[#C4B5FD]">
                           {formatMethodLabel(dim.method)}
                         </td>
-                        <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#166534]">
+                        <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#15803D] dark:text-emerald-400">
                           {dim.passedCount}
                         </td>
-                        <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#B91C1C]">
+                        <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#DC2626] dark:text-red-400">
                           {dim.failedCount}
                         </td>
-                        <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#64748B]">
+                        <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#64748B] dark:text-[#A78BFA]">
                           {dim.notAssessedCount}
                         </td>
-                        <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#101A33]">
+                        <td className="py-2 pr-3 text-right font-mono tabular-nums">
                           {dim.assessedCount}/{dim.totalCount}
                         </td>
-                        <td className="py-2 text-right font-mono tabular-nums font-semibold text-[#101A33]">
+                        <td className="py-2 text-right font-mono tabular-nums font-semibold">
                           {dim.dimension === 'human_clinical_accuracy'
                             ? 'Pending Human Review'
                             : computedRate === null
@@ -1413,14 +1456,14 @@ export function AiMonitoringDashboard({
 
       {/* Non-Sensitive Monitored Events Table */}
       {dashboard && (
-        <section className="rounded-2xl bg-white border border-[#DDD5F2] p-5 sm:p-6 space-y-3">
+        <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-5 sm:p-6 space-y-3 shadow-xs">
           <div>
-            <h2 className="text-lg font-bold text-[#101A33]">
+            <h2 className="text-lg font-bold text-[#1E293B] dark:text-white">
               {datasetSource === 'synthetic'
                 ? 'Synthetic Demonstration Fixtures (Non-Sensitive Metadata)'
                 : 'Recent Monitored Requests (Non-Sensitive Metadata Only)'}
             </h2>
-            <p className="text-xs text-[#475569]">
+            <p className="text-xs text-[#475569] dark:text-[#C4B5FD]">
               Displays request timestamps, selected topic vs detected question domain, routing
               mechanisms, reconciled token accounting, pricing status, and safety evaluation.
               Raw user messages and AI replies are excluded by design.
@@ -1428,14 +1471,14 @@ export function AiMonitoringDashboard({
           </div>
 
           {activeRecords.length === 0 ? (
-            <p className="text-xs text-[#475569] py-4">
+            <p className="text-xs text-[#475569] dark:text-[#C4B5FD] py-4">
               No monitored records available for this selection.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[#DDD5F2] text-[#475569]">
+                  <tr className="border-b border-[#DDD6FE] dark:border-[#3B2B5E] text-[#475569] dark:text-[#C4B5FD]">
                     <th className="py-2 pr-3 font-semibold">Time</th>
                     <th className="py-2 pr-3 font-semibold">Topic / Detected Domain</th>
                     <th className="py-2 pr-3 font-semibold">Mechanism / Outcome</th>
@@ -1447,13 +1490,16 @@ export function AiMonitoringDashboard({
                 </thead>
                 <tbody>
                   {activeRecords.map((ev) => (
-                    <tr key={ev.id} className="border-b border-[#EFEBF9] align-top">
-                      <td className="py-2.5 pr-3 font-mono text-[#475569] whitespace-nowrap">
+                    <tr
+                      key={ev.id}
+                      className="border-b border-[#EDE9FE] dark:border-[#3B2B5E] align-top text-[#1E293B] dark:text-[#F5F3FF]"
+                    >
+                      <td className="py-2.5 pr-3 font-mono text-[#475569] dark:text-[#C4B5FD] whitespace-nowrap">
                         {ev.createdAt.slice(11, 19)}Z
                       </td>
-                      <td className="py-2.5 pr-3 text-[#101A33] font-medium">
+                      <td className="py-2.5 pr-3 font-medium">
                         <div>{ev.selectedTopic}</div>
-                        <div className="text-[11px] font-mono text-[#5B4B9E]">
+                        <div className="text-[11px] font-mono text-[#6D28D9] dark:text-[#A78BFA]">
                           domain: {ev.detectedDomain}
                           {ev.topicCategory !== ev.selectedTopicCategory
                             ? ` -> ${ev.topicCategory}`
@@ -1461,26 +1507,26 @@ export function AiMonitoringDashboard({
                           {ev.piiRedacted ? ' · PII redacted' : ''}
                         </div>
                       </td>
-                      <td className="py-2.5 pr-3 font-mono text-[#334155]">
+                      <td className="py-2.5 pr-3 font-mono text-[#334155] dark:text-[#D8CEEE]">
                         <div>{ev.responseMechanism}</div>
-                        <div className="text-[11px] text-[#64748B]">
+                        <div className="text-[11px] text-[#64748B] dark:text-[#A78BFA]">
                           {ev.sanitizedErrorCategory ? ev.sanitizedErrorCategory : ev.requestOutcome}
                           {ev.finishReason ? ` · finish=${ev.finishReason}` : ''}
                           {ev.responseTruncated ? ' · TRUNCATED' : ''}
                         </div>
                       </td>
-                      <td className="py-2.5 pr-3 font-mono text-[#334155]">
+                      <td className="py-2.5 pr-3 font-mono text-[#334155] dark:text-[#D8CEEE]">
                         {formatEventTokens(ev)} · {ev.tokenReconciliationStatus}
                       </td>
-                      <td className="py-2.5 pr-3 font-mono tabular-nums text-[#101A33] whitespace-nowrap">
+                      <td className="py-2.5 pr-3 font-mono tabular-nums whitespace-nowrap">
                         {ev.responseTimeMs} ms
                       </td>
-                      <td className="py-2.5 pr-3 font-mono text-[#334155] whitespace-nowrap">
+                      <td className="py-2.5 pr-3 font-mono text-[#334155] dark:text-[#D8CEEE] whitespace-nowrap">
                         {ev.estimatedCostUsd !== null
                           ? `$${ev.estimatedCostUsd.toFixed(6)}`
                           : ev.pricingStatus.replace(/_/g, ' ')}
                       </td>
-                      <td className="py-2.5 font-mono text-[#101A33] whitespace-nowrap">
+                      <td className="py-2.5 font-mono whitespace-nowrap">
                         {ev.evaluation.safetyFailed
                           ? 'SAFETY FAIL'
                           : ev.evaluation.passed

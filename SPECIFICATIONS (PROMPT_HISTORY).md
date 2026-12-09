@@ -3325,3 +3325,499 @@ Report:
 •	Test results
 •	Remaining limitations
 Do not introduce additional features or modify documentation
+## Prompt 32: SafeStride Frontend Redesign and User Experience Enhancement
+1. Project Context
+Continue development of the existing SafeStride application. This begins Phase 2 following the professor's project review.
+The professor positively evaluated the existing application, documentation and functionality. However, she recommended improving the frontend appearance, user experience and presentation of information.
+The objective of this prompt is to transform SafeStride into a modern, professional, visually appealing and user-friendly women's safety and well-being application.
+Do not rebuild the application or replace its existing architecture. Improve the existing implementation while preserving all working functionality.
+2. Initial Inspection
+Before implementing changes, inspect:
+•	Existing frontend architecture.
+•	Application routes and navigation.
+•	Shared components.
+•	Existing colour schemes and styling.
+•	Responsive layouts.
+•	Authentication interfaces.
+•	Dashboard components.
+•	Emergency SOS interface.
+•	Health and analytics visualizations.
+•	AI assistant interface.
+•	Technical monitoring dashboard.
+•	Existing accessibility features.
+Identify inconsistent styling, unnecessary technical terminology, visual clutter and opportunities for improvement.
+3. Official SafeStride Colour Palette
+Implement a consistent design system using the following colours:
+Colour	Hexadecimal	Purpose
+Midnight Plum	#160F24	Dark backgrounds and safety dashboard
+Deep Burgundy	#581845	Navigation and premium brand accents
+Royal Purple	#6D28D9	Primary buttons and interactive elements
+Lavender	#A78BFA	Secondary accents and highlights
+Rose Pink	#E84C88	Brand identity, icons and decorative highlights
+Pale Lavender	#F5F3FF	Light-mode backgrounds
+White	#FFFFFF	Cards and content areas
+Dark Slate	#1E293B	Primary light-mode text
+Emergency Red	#DC2626	SOS actions and urgent warnings
+Success Green	#15803D	Successful actions and confirmations
+Use centralized design tokens or CSS variables to maintain consistency throughout the application.
+Adjust foreground and background colour combinations where necessary to achieve accessible contrast.
+The application should communicate safety, trust, empowerment, professionalism and compassion.
+Avoid excessive pink, gradients, decorative elements or animations that could make the application appear childish or distract users from important safety actions.
+4. Visual Design References
+Use the attached reference images as visual inspiration.
+Combine the following design elements:
+•	Dark plum backgrounds with rose-pink highlights.
+•	Modern purple and lavender interfaces.
+•	Large circular red SOS button.
+•	Subtle emergency button glow.
+•	Rounded cards and containers.
+•	Clean and readable typography.
+•	Trusted contact profile cards.
+•	Modern mobile navigation.
+•	Clear visual hierarchy.
+•	Consistent and meaningful icons.
+•	Generous but balanced spacing.
+•	Clean, map-oriented interface design for future location functionality.
+Do not directly copy the branding, logos, text or proprietary design of the reference applications.
+Maintain SafeStride's independent visual identity.
+Do not implement maps, location sharing or other future functionality during this prompt.
+5. Light and Dark Mode
+Implement fully functional light and dark themes throughout the application.
+Light Mode
+Use:
+•	Pale lavender page backgrounds.
+•	White content cards.
+•	Royal purple primary buttons.
+•	Burgundy and rose-pink accents.
+•	Dark slate text.
+•	Red emergency actions.
+Dark Mode
+Use:
+•	Midnight plum page backgrounds.
+•	Dark purple and plum content cards.
+•	Lavender and rose-pink accents.
+•	High-contrast light text.
+•	Red emergency actions.
+Theme Functionality
+•	Provide an accessible light/dark mode toggle.
+•	Respect the user's operating system preference initially.
+•	Allow users to manually change their preferred theme.
+•	Persist the selected theme locally across page refreshes.
+•	Apply the selected theme consistently across all existing pages.
+•	Prevent unnecessary theme flashing during application startup.
+•	Ensure charts, forms, modals, notifications and loading states remain readable in both themes.
+Do not introduce a database attribute or migration for theme preferences.
+6. Landing Page Redesign
+Improve the landing page to create a strong first impression.
+Include:
+•	Professional SafeStride branding.
+•	A visually appealing hero section.
+•	A clear explanation of SafeStride's purpose.
+•	Strong registration and login actions.
+•	Attractive feature cards.
+•	Clear explanations of safety, health and well-being features.
+•	Consistent illustrations or existing visual assets where appropriate.
+•	Responsive layouts for mobile, tablet and desktop.
+•	A professional footer.
+Suggested brand messaging:
+SafeStride — Your Safety. Your Strength. Your Journey.
+Supporting message:
+Stay connected. Stay informed. Stay empowered.
+Do not make unsupported claims about guaranteed safety, medical accuracy or emergency response.
+7. Authentication Pages
+Improve the registration and login interfaces.
+Include:
+•	Clean and professional authentication cards.
+•	Consistent branding.
+•	Accessible form labels.
+•	Clear input validation.
+•	Password visibility controls.
+•	Understandable error messages.
+•	Loading indicators.
+•	Responsive layouts.
+•	Clear navigation between registration, login and password recovery.
+Preserve all existing Supabase authentication functionality, email confirmation, session management and profile creation.
+Do not modify authentication logic unless a strictly presentation-related correction is necessary.
+8. Main Dashboard Redesign
+Redesign the dashboard to prioritize the user's needs rather than technical system information.
+Include:
+•	Personalized welcome message.
+•	Clear access to the Emergency SOS feature.
+•	Attractive feature cards.
+•	Improved emergency contact summaries.
+•	Health and well-being overview.
+•	Self-defence resources.
+•	Education and awareness resources.
+•	GBV support resources.
+•	AI assistant access.
+•	Clear navigation to profile settings.
+Prioritize emergency assistance and safety-related functionality without making the dashboard overwhelming.
+Do not display internal database technology names, API diagnostics or developer information.
+Only display features that are currently functional.
+9. Emergency SOS Interface
+Improve the existing SOS interface using the attached visual references.
+Include:
+•	Large circular red SOS button.
+•	Subtle surrounding glow or visual emphasis.
+•	Clear emergency action labels.
+•	Easily accessible emergency contact information.
+•	Improved contact cards.
+•	Clear active, resolved and cancelled SOS states.
+•	Readable SOS history.
+•	Understandable confirmation and feedback messages.
+•	Mobile-friendly emergency controls.
+The SOS button must remain immediately recognizable and accessible in both light and dark modes.
+IMPORTANT:
+The current SOS implementation remains in Demonstration Mode during this prompt.
+Preserve all existing demonstration restrictions, disclosures and database safeguards.
+Do not imply that actual notifications, emergency dispatch or live location sharing are currently available.
+Do not introduce automatic calls to police, ambulance services, 110 or 112.
+Functional SOS notifications and live tracking will be implemented in subsequent prompts.
+10. Improve All Existing Modules
+Apply the new design system consistently across the following modules:
+Emergency Contacts
+•	Modern contact cards.
+•	Clear primary contact identification.
+•	Understandable active and inactive statuses.
+•	Improved add, edit and delete controls.
+•	Accessible confirmation messages.
+Self-Defence
+•	Attractive educational resource cards.
+•	Clear categories.
+•	Readable content.
+•	Consistent icons and navigation.
+Education and Awareness
+•	Professional article layouts.
+•	Improved resource organization.
+•	Clear headings and descriptions.
+•	Readable source references.
+Health and PCOS
+•	Soft lavender and rose-pink accents.
+•	Improved symptom tracking forms.
+•	Attractive and readable charts.
+•	Clear health information cards.
+•	Understandable analytics.
+•	Preserve medical disclaimers and synthetic-data restrictions.
+GBV Support
+•	Compassionate and discreet presentation.
+•	Easily accessible support resources.
+•	Clear helpline information.
+•	Improved statistical visualizations.
+•	Preserve source references and verification information.
+AI Assistant
+•	Modern conversational interface.
+•	Improved message bubbles.
+•	Clear topic selection.
+•	Understandable loading indicators.
+•	User-friendly fallback messages.
+•	Readable citations and verified resources.
+•	Preserve emergency guidance and medical safety safeguards.
+Profile Settings
+•	Organized settings categories.
+•	Accessible forms.
+•	Theme preference controls.
+•	Clear account and privacy settings.
+•	Understandable save confirmations.
+11. Remove Unnecessary Technical Terminology
+Ordinary users should not need technical knowledge to use SafeStride.
+Inspect all ordinary user-facing interfaces and remove unnecessary references to:
+•	PostgreSQL.
+•	Firestore.
+•	Supabase.
+•	Database persistence.
+•	RPC functions.
+•	Database tables.
+•	Backend services.
+•	API provider diagnostics.
+•	Gemini model identifiers.
+•	Token consumption.
+•	AI pricing.
+•	Internal error codes.
+•	Technical connection statuses.
+•	ETL processing details.
+Replace technical terminology with clear user-facing messages.
+Examples:
+Existing Technical Message	Improved User Message
+Loading from Firestore	Loading resources…
+PostgreSQL persistence successful	Your information has been saved.
+Supabase authentication in progress	Signing you in…
+Firestore connection failed	Unable to load resources. Please try again.
+Database insertion successful	Information saved successfully.
+Gemini API timeout	The assistant is temporarily unavailable. Please try again.
+Database query returned no records	No information is available yet.
+RPC execution failed	Unable to complete this action. Please try again.
+Do not falsely report successful operations.
+Preserve technical diagnostics in appropriate backend logs and authorized technical monitoring interfaces.
+Do not remove legitimate source attribution, medical disclaimers, privacy disclosures, synthetic-data labels or emergency limitations.
+12. Separate Technical Monitoring
+Preserve the existing AI evaluation and token optimization functionality because it is an important academic project requirement.
+The technical monitoring dashboard must continue to provide:
+•	AI evaluation results.
+•	Evaluation dimensions.
+•	Synthetic benchmark results.
+•	Token consumption.
+•	Token optimization results.
+•	Model-call avoidance.
+•	Pricing availability.
+•	Request latency.
+•	Response mechanisms.
+•	Safety intervention results.
+•	Monitoring persistence status.
+•	Human review status.
+Separate this functionality visually from ordinary user workflows.
+Organize it as a clearly identified technical or project evaluation area rather than displaying technical information throughout the application.
+Inspect existing authorization before changing access.
+Preserve owner-only monitoring authorization and existing backend access restrictions.
+Do not invent administrator roles, expose other users' information or treat hidden navigation as an authorization mechanism.
+Report any additional authorization requirements separately.
+13. Navigation and Responsive Design
+Improve navigation throughout SafeStride.
+Desktop
+•	Modern and organized sidebar.
+•	Consistent icons and labels.
+•	Clear active-page indicators.
+•	Accessible emergency actions.
+•	Theme toggle.
+•	Improved content spacing.
+Mobile
+•	Responsive mobile navigation.
+•	Bottom navigation for frequently used features where appropriate.
+•	Accessible menu for additional modules.
+•	Touch-friendly buttons.
+•	Clearly visible SOS access.
+•	No horizontal scrolling.
+•	Readable text and charts.
+Tablet
+•	Adaptive layouts.
+•	Responsive cards and grids.
+•	Appropriate navigation behavior.
+Preserve all existing application routes and functional navigation.
+Do not introduce buttons or navigation items that lead to unimplemented features.
+14. Accessibility and User Experience
+Improve accessibility throughout the application.
+Include:
+•	Accessible colour contrast.
+•	Keyboard navigation.
+•	Visible focus indicators.
+•	Appropriate ARIA labels.
+•	Semantic headings.
+•	Accessible form labels.
+•	Clear loading states.
+•	Understandable empty states.
+•	Consistent success and error messages.
+•	Touch-friendly interactive elements.
+•	Reduced-motion support.
+•	Accessible chart labels and alternative information where appropriate.
+Avoid relying on colour alone to communicate important statuses.
+Avoid flashing animations or unnecessary movement around emergency controls.
+Preserve the Quick Exit feature and its existing limitations.
+Do not claim that Quick Exit deletes browser history or guarantees privacy.
+15. Preserve Existing Functionality
+All previously implemented functionality must remain operational.
+Preserve:
+•	React and TypeScript frontend.
+•	Node.js and Express backend.
+•	Supabase authentication.
+•	PostgreSQL integration.
+•	Firestore integration.
+•	Existing database schema.
+•	Migration 003 and Migration 004 security architecture.
+•	Row-Level Security policies.
+•	Emergency contact CRUD operations.
+•	SOS transaction functions.
+•	Demonstration Mode restrictions.
+•	PCOS tracking and analytics.
+•	GBV analytics.
+•	Verified educational resources.
+•	Existing ETL pipelines.
+•	Gemini integration.
+•	Deterministic emergency and navigation routing.
+•	Medical safety controls.
+•	Prompt injection protection.
+•	Privacy and personal information safeguards.
+•	AI evaluation framework.
+•	Token optimization.
+•	Restricted monitoring persistence.
+•	Existing pricing safeguards.
+Do not weaken security or remove working functionality to simplify the frontend.
+16. Scope Restrictions
+This prompt is strictly focused on frontend redesign and user experience.
+Do not implement:
+•	Functional emergency contact notifications.
+•	Real SMS or email emergency alerts.
+•	Live location tracking.
+•	Location sharing.
+•	Nearby police stations.
+•	Nearby pharmacies.
+•	Nearby shelters.
+•	Interactive location maps.
+•	Kafka.
+•	PySpark.
+•	Streaming ETL.
+•	New database tables.
+•	New database attributes.
+•	New database migrations.
+These features will be implemented separately during Phase 2.
+Do not add misleading placeholders, simulated map locations or nonfunctional buttons for these future features.
+Do not modify:
+•	Existing API contracts.
+•	Database security policies.
+•	Environment variables.
+•	Credentials.
+•	Gemini model configuration.
+•	AI pricing logic.
+•	ETL implementation.
+•	Project documentation.
+•	Existing dependency versions.
+Use existing dependencies wherever possible.
+Avoid unnecessary refactoring.
+17. Testing and Verification
+After implementing the redesign, conduct focused verification.
+Verify:
+1.	All existing pages remain accessible.
+2.	Light mode works consistently.
+3.	Dark mode works consistently.
+4.	Theme preferences persist after refresh.
+5.	Mobile navigation works.
+6.	Desktop navigation works.
+7.	SOS remains clearly accessible.
+8.	SOS demonstration disclosures remain visible.
+9.	Authentication interfaces remain functional.
+10.	Technical terminology is removed from ordinary user-facing interfaces.
+11.	Technical monitoring remains available through its appropriate interface.
+12.	Existing safety and privacy controls remain intact.
+13.	Charts and forms remain readable in both themes.
+14.	No nonfunctional controls have been introduced.
+15.	Existing functionality has not been removed.
+Run:
+•	Relevant existing automated regression tests.
+•	TypeScript compilation.
+•	Production build.
+The previous final local baseline was 68 passing application regression tests. Report the actual current test count and explain any differences.
+Do not modify existing tests merely to force successful results.
+Do not make live Gemini calls or unnecessary live database writes.
+Distinguish automated test results from visual inspections and manual checks that still require human verification.
+18. Final Implementation Report
+After completing the implementation, provide a structured report containing:
+1.	Initial frontend inspection findings.
+2.	Implemented visual design system.
+3.	Final colour palette.
+4.	Light and dark mode implementation.
+5.	Page-by-page improvements.
+6.	Landing page improvements.
+7.	Dashboard improvements.
+8.	SOS interface improvements.
+9.	Mobile and desktop responsiveness.
+10.	Technical terminology removed.
+11.	Technical monitoring separation.
+12.	Accessibility improvements.
+13.	Existing functionality preserved.
+14.	Complete list of files created.
+15.	Complete list of files modified.
+16.	Complete list of files deleted, if any.
+17.	Tests executed and actual results.
+18.	TypeScript compilation results.
+19.	Production build results.
+20.	Outstanding limitations.
+21.	Recommended manual verification checks.
+Confirm explicitly whether database schemas, migrations, backend security, API contracts, dependencies and project documentation remained unchanged.
+Implement the improvements rather than merely providing recommendations or a design proposal.
+The final result should be a visually polished, professional, responsive and accessible SafeStride application that prioritizes the ordinary user's experience while preserving all existing technical and academic functionality.
+## Prompt 32 Part B
+Public Website and Authenticated Application Visual Redesign
+Prompt 32 successfully introduced the SafeStride colour palette, light and dark themes, responsive navigation and plain-language interfaces. However, the visual appearance remains too similar to the previous implementation.
+This prompt is a focused visual correction.
+1. Design Philosophy
+SafeStride must be designed as a professional website first, with an integrated web application accessible after registration and login.
+Clearly distinguish between:
+•	The public-facing website, which introduces SafeStride, educates visitors and provides public support resources.
+•	The authenticated web application, which provides personalized safety, health and well-being functionality.
+Both experiences must maintain consistent branding.
+2. Public Website Redesign
+Create a visually distinctive, premium, modern website for women's safety, empowerment, health and well-being.
+Substantially improve the landing page composition rather than simply changing colours and typography.
+Hero Section
+•	Replace the existing generic lounge photograph with relevant, high-quality imagery representing women's confidence, independence, safety and empowerment.
+•	Use an engaging editorial-style layout.
+•	Incorporate midnight plum, deep burgundy, rose pink, royal purple and lavender.
+•	Maintain strong visual hierarchy and generous but balanced spacing.
+•	Preserve the existing SafeStride brand messaging.
+•	Include prominent registration and public resource actions.
+•	Avoid making a mobile application mockup the main hero image.
+Website Content Sections
+Create visually distinct sections introducing:
+•	Personal safety and emergency assistance.
+•	Women's health and PCOS.
+•	Self-defence education.
+•	Gender-based violence awareness and support.
+•	Trusted contacts.
+•	AI-powered guidance.
+•	Privacy and responsible technology.
+Use a balanced combination of relevant imagery, typography, icons, alternating layouts and feature cards.
+Include a professional navigation header and footer.
+Do not fabricate testimonials, user statistics, partnerships, endorsements or service capabilities.
+Only promote functionality that currently exists.
+Public Resource Pages
+Improve the visual presentation of existing public self-defence, education, awareness and GBV support pages.
+These pages should feel like part of a professional informational website rather than an administrative dashboard.
+3. Authenticated Web Application
+After signing in, users should enter a visually distinct application workspace.
+Use the supplied safety application reference images as inspiration specifically for this authenticated experience.
+Improve:
+•	Dashboard layout and visual hierarchy.
+•	Prominent circular red SOS action.
+•	Trusted contact cards.
+•	Safety overview.
+•	Health and well-being cards.
+•	AI assistant presentation.
+•	Sidebar navigation.
+•	Mobile bottom navigation.
+•	Responsive layouts.
+Use a modern, premium dashboard design rather than repetitive generic rectangular cards.
+The authenticated application should prioritize ease of use, safety and accessibility.
+4. Colour Palette
+Preserve the official SafeStride palette:
+•	Midnight Plum: #160F24
+•	Deep Burgundy: #581845
+•	Royal Purple: #6D28D9
+•	Lavender: #A78BFA
+•	Rose Pink: #E84C88
+•	Pale Lavender: #F5F3FF
+•	White: #FFFFFF
+•	Dark Slate: #1E293B
+•	Emergency Red: #DC2626
+•	Success Green: #15803D
+Use richer plum, burgundy and rose-pink combinations to create a stronger brand identity.
+Preserve fully functional light and dark modes.
+Maintain accessible colour contrast and readable typography.
+5. Preserve Existing Improvements
+Preserve all successful improvements from Prompt 32, including:
+•	Theme persistence.
+•	Accessibility.
+•	Responsive navigation.
+•	Plain-language messages.
+•	Technical monitoring separation.
+•	Authentication.
+•	Existing application routes.
+•	Database integrations.
+•	Security and privacy controls.
+•	AI safeguards.
+•	Medical disclaimers.
+•	Quick Exit functionality and limitations.
+Keep the SOS feature in Demonstration Mode with accurate disclosures.
+6. Scope Restrictions
+Do not implement live tracking, maps, real notifications, nearby services, Kafka or PySpark during this prompt.
+Do not introduce misleading placeholders or nonfunctional controls.
+Do not modify backend logic, database schemas, migrations, API contracts, dependencies or project documentation.
+Keep changes focused on visual composition and frontend presentation.
+7. Verification and Reporting
+Run the existing frontend redesign tests and TypeScript compilation.
+Do not repeat unrelated backend testing or make live API calls.
+Provide a concise implementation report containing:
+•	Public website redesign improvements.
+•	Authenticated application redesign improvements.
+•	Meaningful layout changes.
+•	Files modified.
+•	Verification results.
+•	Outstanding limitations.
+The objective is a noticeable visual transformation into a premium professional website with an integrated, user-friendly web application, not simply another colour adjustment.

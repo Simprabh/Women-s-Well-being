@@ -45,23 +45,25 @@ export function HorizontalBarChart({
   }, [fixedMaxValue, items]);
 
   return (
-    <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 sm:p-5 space-y-4">
+    <div className="rounded-2xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 sm:p-5 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
         <div className="space-y-0.5">
-          <h3 className="text-base font-bold text-[#101A33]">{title}</h3>
-          {subtitle && <p className="text-xs text-[#475569]">{subtitle}</p>}
+          <h3 className="text-base font-bold text-[#1E293B] dark:text-white">{title}</h3>
+          {subtitle && (
+            <p className="text-xs text-[#475569] dark:text-[#C4B5FD]">{subtitle}</p>
+          )}
         </div>
-        <span className="text-xs font-mono text-[#64748B] shrink-0">
-          Baseline: 0 – {maxValue.toLocaleString()} {unitLabel}
+        <span className="text-xs font-mono tabular-nums text-[#64748B] dark:text-[#A78BFA] shrink-0">
+          Scale: 0 – {maxValue.toLocaleString()} {unitLabel}
         </span>
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-lg bg-white border border-[#EFEBF9] p-6 text-sm text-[#475569] text-center">
+        <div className="rounded-xl bg-white dark:bg-[#201633] border border-[#EDE9FE] dark:border-[#3B2B5E] p-6 text-sm text-[#475569] dark:text-[#C4B5FD] text-center">
           {emptyMessage}
         </div>
       ) : (
-        <div className="rounded-lg bg-white border border-[#EFEBF9] p-4 space-y-3">
+        <div className="rounded-xl bg-white dark:bg-[#201633] border border-[#EDE9FE] dark:border-[#3B2B5E] p-4 space-y-2.5">
           {items.map((item) => {
             const hasValue = item.value !== null && Number.isFinite(item.value);
             const widthPct = hasValue
@@ -77,22 +79,22 @@ export function HorizontalBarChart({
                 onFocus={() => setHoveredId(item.id)}
                 onBlur={() => setHoveredId(null)}
                 tabIndex={0}
-                className={`rounded-lg p-2 transition-colors focus:outline-none focus:ring-2 focus:ring-[#5B4B9E] ${
-                  isHovered ? 'bg-[#F8F6FC]' : ''
+                className={`rounded-xl p-2 transition-colors focus:outline-none focus:ring-2 focus:ring-[#6D28D9] dark:focus:ring-[#A78BFA] ${
+                  isHovered ? 'bg-[#F5F3FF] dark:bg-[#2A1D42]' : ''
                 }`}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1.5">
                   <div className="min-w-0">
-                    <span className="text-xs sm:text-sm font-semibold text-[#101A33]">
+                    <span className="text-xs sm:text-sm font-semibold text-[#1E293B] dark:text-white">
                       {item.label}
                     </span>
                     {item.secondaryLabel && (
-                      <span className="ml-2 text-xs text-[#64748B]">
+                      <span className="ml-2 text-xs text-[#64748B] dark:text-[#C4B5FD]">
                         {item.secondaryLabel}
                       </span>
                     )}
                   </div>
-                  <span className="text-xs font-mono font-semibold tabular-nums text-[#101A33]">
+                  <span className="text-xs font-mono font-semibold tabular-nums text-[#1E293B] dark:text-[#F5F3FF]">
                     {hasValue
                       ? `${(item.value as number).toLocaleString(undefined, { maximumFractionDigits: 2 })} ${unitLabel}`
                       : 'Unavailable (null)'}
@@ -101,7 +103,7 @@ export function HorizontalBarChart({
 
                 {hasValue ? (
                   <div
-                    className="w-full h-3 rounded-full bg-[#EFEBF9] overflow-hidden"
+                    className="w-full h-3 rounded-full bg-[#EDE9FE] dark:bg-[#2D2047] overflow-hidden"
                     role="progressbar"
                     aria-label={`${item.label}: ${item.value} ${unitLabel}`}
                     aria-valuemin={0}
@@ -109,16 +111,18 @@ export function HorizontalBarChart({
                     aria-valuenow={item.value as number}
                   >
                     <div
-                      className="h-full rounded-full bg-[#5B4B9E] transition-all duration-300"
+                      className="h-full rounded-full bg-gradient-to-r from-[#6D28D9] to-[#E84C88] dark:from-[#A78BFA] dark:to-[#E84C88] transition-all duration-300"
                       style={{ width: `${widthPct}%` }}
                     />
                   </div>
                 ) : (
-                  <div className="w-full h-3 rounded-full border border-dashed border-[#CBD5E1] bg-slate-50" />
+                  <div className="w-full h-3 rounded-full border border-dashed border-[#CBD5E1] dark:border-[#4C3A75] bg-slate-50 dark:bg-[#160F24]" />
                 )}
 
                 {isHovered && item.tooltipDetail && (
-                  <p className="mt-1.5 text-xs text-[#475569]">{item.tooltipDetail}</p>
+                  <p className="mt-1.5 text-xs text-[#475569] dark:text-[#E2D9F3]">
+                    {item.tooltipDetail}
+                  </p>
                 )}
               </div>
             );
@@ -126,7 +130,9 @@ export function HorizontalBarChart({
         </div>
       )}
 
-      {footerNote && <p className="text-xs text-[#64748B] leading-relaxed">{footerNote}</p>}
+      {footerNote && (
+        <p className="text-xs text-[#64748B] dark:text-[#C4B5FD] leading-relaxed">{footerNote}</p>
+      )}
     </div>
   );
 }

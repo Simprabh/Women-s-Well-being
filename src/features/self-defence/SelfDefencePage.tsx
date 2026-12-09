@@ -58,7 +58,7 @@ export function SelfDefencePage() {
     'Safety Planning',
   ];
 
-  const visiblePlaceholderModules =
+  const visiblePracticeModules =
     filter === 'All'
       ? SELF_DEFENCE_MODULES
       : SELF_DEFENCE_MODULES.filter((m) => m.category === filter);
@@ -68,41 +68,46 @@ export function SelfDefencePage() {
   };
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl bg-white border border-[#DDD5F2] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
-        <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center space-y-3">
-          <p className="text-xs font-semibold text-[#5B4B9E]">
-            Educational Catalog · Server-Mediated Firestore API Integration
+    <div className="space-y-8">
+      {/* Editorial Website Hero Banner */}
+      <section className="rounded-2xl bg-gradient-to-br from-[#160F24] via-[#2D1338] to-[#581845] text-white border border-[#3B2B5E] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-md">
+        <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-4">
+          <p className="text-xs font-semibold tracking-wide text-[#F9A8D4]">
+            Personal Safety &amp; Empowerment Guides
           </p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#101A33]">
+          <h1
+            className="text-2xl sm:text-4xl font-bold text-white leading-tight"
+            style={{ textWrap: 'balance' }}
+          >
             Self-Defence Education &amp; Boundary Readiness
           </h1>
-          <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
-            Calm, prevention-centered guidance covering situational scanning, assertive
-            verbal boundaries, and mechanical escape principles designed to help you reach
-            safety quickly.
+          <p className="text-sm sm:text-base text-[#E2D9F3] leading-relaxed max-w-2xl">
+            Calm, prevention-centered guidance covering situational awareness, confident
+            verbal boundaries, and escape principles designed to help you reach safety
+            quickly.
           </p>
         </div>
-        <div className="lg:col-span-5 min-h-[220px] bg-[#EFEBF9]">
+        <div className="lg:col-span-5 min-h-[240px] bg-[#201633] relative">
           <SafeImage
             src="/src/assets/images/safestride_self_defence_1795993020253.jpg"
             alt="Instructor demonstrating balanced defensive stance and verbal boundary posture in a calm studio"
             fallbackTitle="Self-Defence & Situational Awareness"
             className="w-full h-full object-cover"
           />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#160F24]/50 via-transparent to-transparent" />
         </div>
       </section>
 
-      <NoticeBanner title="Educational Safety Principle">
-        Self-defence training prioritizes awareness, de-escalation, and safe distance
-        creation. Practice physical drills only in a supervised, padded environment.
+      <NoticeBanner title="Safety-First Practice Principle">
+        Self-defence prioritizes awareness, de-escalation, and creating safe distance.
+        Practice physical techniques only in a supervised, padded environment.
       </NoticeBanner>
 
-      {/* Filter Tabs */}
+      {/* Editorial Category Filter Bar */}
       <div
         role="tablist"
         aria-label="Filter self-defence modules"
-        className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-white border border-[#DDD5F2] w-fit"
+        className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] w-fit shadow-xs"
       >
         {categories.map((cat) => {
           const active = filter === cat;
@@ -113,10 +118,10 @@ export function SelfDefencePage() {
               role="tab"
               aria-selected={active}
               onClick={() => setFilter(cat)}
-              className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+              className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
                 active
-                  ? 'bg-[#101A33] text-white'
-                  : 'text-[#475569] hover:text-[#101A33] hover:bg-[#F8F6FC]'
+                  ? 'bg-[#581845] dark:bg-[#6D28D9] text-white'
+                  : 'text-[#475569] dark:text-[#C4B5FD] hover:text-[#1E293B] dark:hover:text-white hover:bg-[#F5F3FF] dark:hover:bg-[#2D2047]'
               }`}
             >
               {cat}
@@ -125,26 +130,25 @@ export function SelfDefencePage() {
         })}
       </div>
 
-      {/* Verified Firestore Self-Defence Section */}
-      <section className="rounded-2xl bg-white border border-[#DDD5F2] p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Verified Self-Defence Guides */}
+      <section className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-[#DDD6FE] dark:border-[#3B2B5E]">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#5B4B9E]" aria-hidden="true" />
-              <h2 className="text-lg font-bold text-[#101A33]">
-                Verified Self-Defence Guides (Firestore)
+              <ShieldCheck className="w-4 h-4 text-[#E84C88]" aria-hidden="true" />
+              <h2 className="text-xl font-bold text-[#1E293B] dark:text-white">
+                Verified Self-Defence Guides
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-[#475569]">
-              Retrieved via <code className="font-mono text-xs">/api/resources/self-defence</code>{' '}
-              with strict publication and source verification filtering.
+            <p className="text-xs sm:text-sm text-[#475569] dark:text-[#C4B5FD]">
+              Reviewed safety drills with published institutional source references.
             </p>
           </div>
           {status !== 'unauthenticated' && (
             <button
               type="button"
               onClick={reload}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#DDD5F2] text-xs font-medium text-[#101A33] hover:bg-[#F8F6FC] self-start sm:self-center cursor-pointer"
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-white dark:bg-[#201633] text-xs font-medium text-[#1E293B] dark:text-[#F5F3FF] hover:border-[#6D28D9] dark:hover:border-[#A78BFA] self-start sm:self-center cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
               Refresh Guides
@@ -153,65 +157,61 @@ export function SelfDefencePage() {
         </div>
 
         {status === 'unauthenticated' && (
-          <NoticeBanner title="Sign In to Query Verified Self-Defence Guides">
-            Sign in to load verified self-defence modules from Firestore. Day 1 static
-            practice previews remain available below.
+          <NoticeBanner title="Sign In for Full Verified Guides">
+            Sign in to load your full verified self-defence guide library. Essential practice
+            drills remain available below.
           </NoticeBanner>
         )}
 
         {status === 'loading' && (
-          <div className="rounded-xl bg-[#F8F6FC] border border-[#EFEBF9] p-5 text-sm text-[#475569]">
-            Loading verified self-defence guides from the backend catalog...
+          <div className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-5 text-sm text-[#475569] dark:text-[#C4B5FD]">
+            Loading verified self-defence guides...
           </div>
         )}
 
         {status === 'unavailable' && (
-          <NoticeBanner title="Verified Firestore Guides Unavailable (HTTP 503)">
+          <NoticeBanner title="Verified Guides Temporarily Unavailable">
             {errorMessage ||
-              'Server-side Firestore credentials are not configured or Firestore is temporarily unreachable.'}
+              'Additional guides are temporarily unavailable. Please try again shortly.'}
           </NoticeBanner>
         )}
 
         {status === 'error' && (
-          <NoticeBanner title="Unable to Load Verified Self-Defence Guides">
-            {errorMessage || 'An error occurred while loading verified self-defence modules.'}
+          <NoticeBanner title="Unable to Load Verified Guides">
+            {errorMessage || 'An issue occurred while loading verified self-defence guides.'}
           </NoticeBanner>
         )}
 
         {status === 'empty' && (
-          <div className="rounded-xl bg-[#F8F6FC] border border-[#EFEBF9] p-5 text-sm text-[#475569]">
-            No published, verified self-defence resources are currently stored in Firestore
-            for this filter.
+          <div className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-5 text-sm text-[#475569] dark:text-[#C4B5FD]">
+            No published verified guides match this category right now.
           </div>
         )}
 
         {status === 'page_excluded_has_more' && hasMore && (
-          <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-5 space-y-3 text-sm text-[#475569]">
-            <p>
-              No eligible records appeared on the current page after runtime verification
-              filtering, but additional records remain in Firestore.
-            </p>
+          <div className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-5 space-y-3 text-sm text-[#475569] dark:text-[#C4B5FD]">
+            <p>More verified self-defence guides are available to load.</p>
             <button
               type="button"
               onClick={loadMore}
               disabled={loadingMore}
-              className="px-4 py-2 rounded-xl border border-[#DDD5F2] bg-white text-xs font-semibold text-[#101A33] hover:bg-[#EFEBF9]/40 disabled:opacity-60 cursor-pointer"
+              className="min-h-[40px] px-4 py-2 rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#F5F3FF] dark:bg-[#160F24] text-xs font-semibold text-[#1E293B] dark:text-white disabled:opacity-60 cursor-pointer"
             >
-              {loadingMore ? 'Checking next page...' : 'Check next page of guides'}
+              {loadingMore ? 'Checking next page...' : 'Load more guides'}
             </button>
           </div>
         )}
 
         {status === 'ready' && (
-          <div className="space-y-4">
+          <div className="space-y-5">
             {verifiedModules.map((mod) => (
               <article
                 key={mod.id}
-                className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-5 space-y-4"
+                className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 space-y-4 shadow-xs"
               >
                 <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
-                    <span className="font-semibold text-[#5B4B9E]">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B] dark:text-[#A78BFA]">
+                    <span className="font-semibold text-[#581845] dark:text-[#E84C88]">
                       {CATEGORY_LABELS[mod.category]}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -223,12 +223,18 @@ export function SelfDefencePage() {
                       </>
                     )}
                   </div>
-                  <h3 className="text-lg font-bold text-[#101A33]">{mod.title}</h3>
-                  <p className="text-sm text-[#475569] leading-relaxed">{mod.summary}</p>
+                  <h3 className="text-xl font-bold text-[#1E293B] dark:text-white">
+                    {mod.title}
+                  </h3>
+                  <p className="text-sm text-[#475569] dark:text-[#C4B5FD] leading-relaxed">
+                    {mod.summary}
+                  </p>
                 </div>
 
-                <div className="space-y-2">
-                  <p className="text-xs font-semibold text-[#101A33]">Verified Drill Steps</p>
+                <div className="border-t border-[#EDE9FE] dark:border-[#3B2B5E] pt-4 space-y-2.5">
+                  <p className="text-xs font-semibold text-[#1E293B] dark:text-[#F5F3FF]">
+                    Practice Steps
+                  </p>
                   {mod.steps.map((step, idx) => {
                     const key = `verified-${mod.id}-${idx}`;
                     const checked = Boolean(checkedSteps[key]);
@@ -237,22 +243,24 @@ export function SelfDefencePage() {
                         key={key}
                         type="button"
                         onClick={() => toggleStep(key)}
-                        className="w-full text-left flex items-start gap-3 p-3 rounded-xl bg-white border border-[#DDD5F2] hover:bg-[#EFEBF9]/40 transition-colors cursor-pointer"
+                        className="w-full min-h-[44px] text-left flex items-start gap-3 p-3.5 rounded-xl bg-[#F5F3FF]/70 dark:bg-[#160F24] border border-[#EDE9FE] dark:border-[#3B2B5E] hover:border-[#6D28D9] dark:hover:border-[#A78BFA] transition-colors cursor-pointer"
                       >
                         {checked ? (
                           <CheckCircle2
-                            className="w-5 h-5 text-[#5B4B9E] shrink-0 mt-0.5"
+                            className="w-5 h-5 text-[#15803D] dark:text-emerald-400 shrink-0 mt-0.5"
                             aria-hidden="true"
                           />
                         ) : (
                           <Circle
-                            className="w-5 h-5 text-[#94A3B8] shrink-0 mt-0.5"
+                            className="w-5 h-5 text-[#94A3B8] dark:text-[#7E6BA8] shrink-0 mt-0.5"
                             aria-hidden="true"
                           />
                         )}
                         <span
                           className={`text-sm leading-relaxed ${
-                            checked ? 'text-[#64748B] line-through' : 'text-[#101A33]'
+                            checked
+                              ? 'text-[#64748B] dark:text-[#8E7CC3] line-through'
+                              : 'text-[#1E293B] dark:text-[#F5F3FF]'
                           }`}
                         >
                           {step}
@@ -262,22 +270,23 @@ export function SelfDefencePage() {
                   })}
                 </div>
 
-                <p className="text-xs text-[#475569] bg-white rounded-xl px-4 py-3 border border-[#DDD5F2]">
-                  <strong className="text-[#101A33]">Safety note:</strong> {mod.safety_note}
+                <p className="text-xs text-[#475569] dark:text-[#C4B5FD] bg-[#F5F3FF] dark:bg-[#160F24] rounded-xl px-4 py-3 border border-[#DDD6FE] dark:border-[#3B2B5E]">
+                  <strong className="text-[#1E293B] dark:text-white">Safety note:</strong>{' '}
+                  {mod.safety_note}
                 </p>
 
-                <div className="pt-2 border-t border-[#DDD5F2] flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
+                <div className="pt-2 border-t border-[#EDE9FE] dark:border-[#3B2B5E] flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B] dark:text-[#A78BFA]">
                   <span>
-                    Verified: {mod.source_name} ·{' '}
+                    Source: {mod.source_name} ·{' '}
                     {new Date(mod.last_verified_at).toLocaleDateString()}
                   </span>
                   <a
                     href={mod.source_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-[#5B4B9E] hover:text-[#483A84] underline underline-offset-2"
+                    className="inline-flex items-center gap-1 font-medium text-[#6D28D9] dark:text-[#A78BFA] hover:underline underline-offset-2"
                   >
-                    Source
+                    Read Source
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
                 </div>
@@ -289,7 +298,7 @@ export function SelfDefencePage() {
                 type="button"
                 onClick={loadMore}
                 disabled={loadingMore}
-                className="px-4 py-2 rounded-xl border border-[#DDD5F2] bg-white text-xs font-semibold text-[#101A33] hover:bg-[#F8F6FC] disabled:opacity-60 cursor-pointer"
+                className="min-h-[40px] px-4 py-2 rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-white dark:bg-[#160F24] text-xs font-semibold text-[#1E293B] dark:text-white disabled:opacity-60 cursor-pointer"
               >
                 {loadingMore ? 'Loading more...' : 'Load more verified guides'}
               </button>
@@ -298,44 +307,48 @@ export function SelfDefencePage() {
         )}
       </section>
 
-      {/* Explicitly Separated Day 1 Static Preview Modules */}
+      {/* Practice Basics & Interactive Drills */}
       <section className="space-y-4">
         <div className="space-y-1">
-          <p className="text-xs font-semibold text-[#64748B]">
-            Day 1 Static Demonstration Preview (Placeholder UI Content — Not Live Firestore Data)
+          <p className="text-xs font-semibold text-[#581845] dark:text-[#E84C88]">
+            Interactive Checklists
           </p>
-          <h2 className="text-lg font-bold text-[#101A33]">
-            Interactive Practice Modules (Local UI Preview)
+          <h2 className="text-lg font-bold text-[#1E293B] dark:text-white">
+            Practice Basics &amp; Confidence Drills
           </h2>
         </div>
 
-        {visiblePlaceholderModules.length === 0 ? (
-          <div className="rounded-2xl bg-white border border-[#DDD5F2] p-5 text-sm text-[#475569]">
-            No Day 1 static preview modules match this category filter.
+        {visiblePracticeModules.length === 0 ? (
+          <div className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-5 text-sm text-[#475569] dark:text-[#C4B5FD]">
+            No practice drills match this category filter.
           </div>
         ) : (
           <div className="space-y-5">
-            {visiblePlaceholderModules.map((mod) => (
+            {visiblePracticeModules.map((mod) => (
               <article
                 key={mod.id}
-                className="rounded-2xl bg-white border border-[#DDD5F2] p-6 space-y-4"
+                className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 space-y-4 shadow-xs"
               >
                 <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
-                    <span className="font-medium text-[#5B4B9E]">{mod.category}</span>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B] dark:text-[#A78BFA]">
+                    <span className="font-semibold text-[#6D28D9] dark:text-[#A78BFA]">
+                      {mod.category}
+                    </span>
                     <span aria-hidden="true">·</span>
                     <span>{mod.level}</span>
                     <span aria-hidden="true">·</span>
                     <span className="tabular-nums">{mod.durationMinutes} min drill</span>
-                    <span aria-hidden="true">·</span>
-                    <span>Day 1 Preview</span>
                   </div>
-                  <h3 className="text-xl font-bold text-[#101A33]">{mod.title}</h3>
-                  <p className="text-sm text-[#475569] leading-relaxed">{mod.summary}</p>
+                  <h3 className="text-xl font-bold text-[#1E293B] dark:text-white">{mod.title}</h3>
+                  <p className="text-sm text-[#475569] dark:text-[#C4B5FD] leading-relaxed">
+                    {mod.summary}
+                  </p>
                 </div>
 
-                <div className="border-t border-[#EFEBF9] pt-4 space-y-2.5">
-                  <p className="text-xs font-semibold text-[#101A33]">Practice Checklist</p>
+                <div className="border-t border-[#EDE9FE] dark:border-[#3B2B5E] pt-4 space-y-2.5">
+                  <p className="text-xs font-semibold text-[#1E293B] dark:text-[#F5F3FF]">
+                    Practice Checklist
+                  </p>
                   {mod.steps.map((step, idx) => {
                     const key = `${mod.id}-${idx}`;
                     const checked = Boolean(checkedSteps[key]);
@@ -344,22 +357,24 @@ export function SelfDefencePage() {
                         key={key}
                         type="button"
                         onClick={() => toggleStep(key)}
-                        className="w-full text-left flex items-start gap-3 p-3 rounded-xl border border-[#EFEBF9] hover:bg-[#F8F6FC] transition-colors cursor-pointer"
+                        className="w-full min-h-[44px] text-left flex items-start gap-3 p-3.5 rounded-xl border border-[#EDE9FE] dark:border-[#3B2B5E] hover:bg-[#F5F3FF] dark:hover:bg-[#2D2047] transition-colors cursor-pointer"
                       >
                         {checked ? (
                           <CheckCircle2
-                            className="w-5 h-5 text-[#5B4B9E] shrink-0 mt-0.5"
+                            className="w-5 h-5 text-[#15803D] dark:text-emerald-400 shrink-0 mt-0.5"
                             aria-hidden="true"
                           />
                         ) : (
                           <Circle
-                            className="w-5 h-5 text-[#94A3B8] shrink-0 mt-0.5"
+                            className="w-5 h-5 text-[#94A3B8] dark:text-[#7E6BA8] shrink-0 mt-0.5"
                             aria-hidden="true"
                           />
                         )}
                         <span
                           className={`text-sm leading-relaxed ${
-                            checked ? 'text-[#64748B] line-through' : 'text-[#101A33]'
+                            checked
+                              ? 'text-[#64748B] dark:text-[#8E7CC3] line-through'
+                              : 'text-[#1E293B] dark:text-[#F5F3FF]'
                           }`}
                         >
                           {step}
@@ -369,8 +384,9 @@ export function SelfDefencePage() {
                   })}
                 </div>
 
-                <p className="text-xs text-[#475569] bg-[#F8F6FC] rounded-xl px-4 py-3 border border-[#EFEBF9]">
-                  <strong className="text-[#101A33]">Safety note:</strong> {mod.safetyNote}
+                <p className="text-xs text-[#475569] dark:text-[#C4B5FD] bg-[#F5F3FF] dark:bg-[#160F24] rounded-xl px-4 py-3 border border-[#DDD6FE] dark:border-[#3B2B5E]">
+                  <strong className="text-[#1E293B] dark:text-white">Safety note:</strong>{' '}
+                  {mod.safetyNote}
                 </p>
               </article>
             ))}

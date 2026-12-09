@@ -1,19 +1,16 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, ShieldAlert } from 'lucide-react';
 import type { FooterDialogId, PageId } from './types/safestride';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { TopNav } from './components/layout/TopNav';
 import { DashboardShell } from './components/layout/DashboardShell';
 import { Footer } from './components/layout/Footer';
 import { InfoModal } from './features/legal/InfoModal';
 import { LandingPage } from './features/landing/LandingPage';
+import { RegisterPage } from './features/auth/RegisterPage';
+import { LoginPage } from './features/auth/LoginPage';
 
-const RegisterPage = lazy(() =>
-  import('./features/auth/RegisterPage').then((m) => ({ default: m.RegisterPage }))
-);
-const LoginPage = lazy(() =>
-  import('./features/auth/LoginPage').then((m) => ({ default: m.LoginPage }))
-);
 const DashboardPage = lazy(() =>
   import('./features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage }))
 );
@@ -55,15 +52,15 @@ const ProfileSettingsPage = lazy(() =>
 function RouteLoadingFallback() {
   return (
     <div className="flex items-center justify-center py-16 px-6">
-      <div className="flex items-center gap-3 rounded-2xl bg-white border border-[#DDD5F2] px-6 py-4 text-sm font-medium text-[#475569]">
-        <Loader2 className="w-4 h-4 animate-spin text-[#5B4B9E]" aria-hidden="true" />
-        <span>Loading page...</span>
+      <div className="flex items-center gap-3 rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] px-6 py-4 text-sm font-medium text-[#475569] dark:text-[#C4B5FD] shadow-sm">
+        <Loader2 className="w-4 h-4 animate-spin text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
+        <span>Loading resources...</span>
       </div>
     </div>
   );
 }
 
-// Private workspace pages strictly requiring an authenticated Supabase session
+// Private workspace pages strictly requiring an authenticated session
 const PROTECTED_PAGES: Set<PageId> = new Set([
   'dashboard',
   'sos',
@@ -90,8 +87,8 @@ const PAGE_TITLES: Record<PageId, string> = {
   awareness: 'Women’s Awareness',
   health: 'Health & PCOS',
   'gbv-support': 'GBV Support',
-  'gbv-analytics': 'GBV Analytics',
-  'ai-assistant': 'Gemini AI Assistant',
+  'gbv-analytics': 'Global GBV Insights',
+  'ai-assistant': 'AI Safety Assistant',
   profile: 'Profile & Settings',
 };
 
@@ -99,6 +96,7 @@ function SafestrideAppContent() {
   const { session, authLoading, passwordRecoveryMode, signOut } = useAuth();
   const [currentPage, setCurrentPage] = useState<PageId>('landing');
   const [intendedPage, setIntendedPage] = useState<PageId>('dashboard');
+  const [assistantTab, setAssistantTab] = useState<'chat' | 'monitoring' | 'benchmarks'>('chat');
   const [authRouteNotice, setAuthRouteNotice] = useState<string | null>(null);
   const [footerDialog, setFooterDialog] = useState<FooterDialogId>(null);
   const [quickExited, setQuickExited] = useState(false);
@@ -115,7 +113,7 @@ function SafestrideAppContent() {
     if (!session && PROTECTED_PAGES.has(currentPage)) {
       setIntendedPage(currentPage);
       setAuthRouteNotice(
-        'Please sign in to access your private Safestride workspace.'
+        'Please sign in to access your private SafeStride workspace.'
       );
       setCurrentPage('login');
       return;
@@ -131,11 +129,20 @@ function SafestrideAppContent() {
     }
   }, [authLoading, currentPage, intendedPage, passwordRecoveryMode, session]);
 
-  const handleNavigate = (page: PageId) => {
+  const handleNavigate = (
+    page: PageId,
+    options?: { assistantTab?: 'chat' | 'monitoring' | 'benchmarks' }
+  ) => {
+    if (options?.assistantTab) {
+      setAssistantTab(options.assistantTab);
+    } else if (page === 'ai-assistant') {
+      setAssistantTab('chat');
+    }
+
     if (PROTECTED_PAGES.has(page) && !session && !authLoading) {
       setIntendedPage(page);
       setAuthRouteNotice(
-        'Please sign in to access your private Safestride workspace.'
+        'Please sign in to access your private SafeStride workspace.'
       );
       setCurrentPage('login');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -164,26 +171,29 @@ function SafestrideAppContent() {
 
   if (quickExited) {
     return (
-      <div className="min-h-screen bg-white text-slate-900 flex flex-col items-center justify-center p-6">
-        <div className="max-w-md w-full rounded-2xl border border-slate-200 p-6 space-y-4">
-          <h1 className="text-xl font-bold text-slate-900">
+      <div className="min-h-screen bg-white dark:bg-[#160F24] text-[#1E293B] dark:text-[#F5F3FF] flex flex-col items-center justify-center p-6">
+        <div className="max-w-md w-full rounded-2xl border border-slate-200 dark:border-[#3B2B5E] bg-white dark:bg-[#201633] p-6 sm:p-8 space-y-4 shadow-sm">
+          <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#F5F3FF] dark:bg-[#2D2047] text-[#6D28D9] dark:text-[#A78BFA]">
+            <ShieldAlert className="w-5 h-5" aria-hidden="true" />
+          </div>
+          <h1 className="text-xl font-bold text-[#1E293B] dark:text-white">
             Quick Exit Activated — Neutral View
           </h1>
-          <p className="text-sm text-slate-600 leading-relaxed">
-            Active Safestride screen state and session access have been cleared. Because
-            this app is running inside a preview frame, a neutral view is shown here instead
-            of navigating the outer frame.
+          <p className="text-sm text-[#475569] dark:text-[#C4B5FD] leading-relaxed">
+            Active SafeStride screen state and session access have been cleared. Because
+            this preview runs inside an embedded frame, a neutral screen is displayed here
+            instead of leaving the preview frame.
           </p>
-          <p className="text-xs text-slate-500 leading-relaxed">
-            Reminder: Quick Exit cannot erase your browser history or router logs. Use
-            Private/Incognito mode or clear browser history manually if needed.
+          <p className="text-xs text-[#64748B] dark:text-[#A78BFA] leading-relaxed">
+            Reminder: Quick Exit cannot erase your browser history or network logs. Use
+            Private/Incognito browsing or clear browser history manually if needed.
           </p>
           <button
             type="button"
             onClick={() => setQuickExited(false)}
-            className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-800 hover:bg-slate-50 cursor-pointer"
+            className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] text-sm font-semibold text-[#1E293B] dark:text-[#F5F3FF] hover:bg-[#F5F3FF] dark:hover:bg-[#2D2047] transition-colors cursor-pointer"
           >
-            Return to Safestride Preview
+            Return to SafeStride
           </button>
         </div>
       </div>
@@ -207,7 +217,12 @@ function SafestrideAppContent() {
       case 'gbv-analytics':
         return <GbvAnalyticsPage />;
       case 'ai-assistant':
-        return <AiAssistantPage />;
+        return (
+          <AiAssistantPage
+            key={assistantTab}
+            initialTab={assistantTab}
+          />
+        );
       case 'profile':
         return <ProfileSettingsPage />;
       default:
@@ -218,16 +233,16 @@ function SafestrideAppContent() {
   // While checking session on a protected route, show a loading state instead of protected content
   if (authLoading && PROTECTED_PAGES.has(currentPage)) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F8F6FC] text-[#101A33]">
+      <div className="min-h-screen flex flex-col bg-[#F5F3FF] dark:bg-[#160F24] text-[#1E293B] dark:text-[#F5F3FF]">
         <TopNav
           currentPage={currentPage}
           onNavigate={handleNavigate}
           onQuickExit={handleQuickExit}
         />
         <main className="flex-1 flex items-center justify-center p-6">
-          <div className="flex items-center gap-3 rounded-2xl bg-white border border-[#DDD5F2] px-6 py-4 text-sm font-medium text-[#475569]">
-            <Loader2 className="w-4 h-4 animate-spin text-[#5B4B9E]" aria-hidden="true" />
-            <span>Verifying your Safestride session...</span>
+          <div className="flex items-center gap-3 rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] px-6 py-4 text-sm font-medium text-[#475569] dark:text-[#C4B5FD]">
+            <Loader2 className="w-4 h-4 animate-spin text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
+            <span>Signing you in...</span>
           </div>
         </main>
         <Footer onOpenDialog={setFooterDialog} onNavigate={handleNavigate} />
@@ -241,13 +256,18 @@ function SafestrideAppContent() {
     (PROTECTED_PAGES.has(currentPage) || PUBLIC_EDUCATIONAL_PAGES.has(currentPage));
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#101A33]">
+    <div className="min-h-screen flex flex-col bg-[#F5F3FF] dark:bg-[#160F24] text-[#1E293B] dark:text-[#F5F3FF]">
       {isAuthenticatedWorkspaceView ? (
         <DashboardShell
           currentPage={currentPage}
+          assistantTab={assistantTab}
           onNavigate={handleNavigate}
           onQuickExit={handleQuickExit}
-          pageTitle={PAGE_TITLES[currentPage]}
+          pageTitle={
+            currentPage === 'ai-assistant' && assistantTab !== 'chat'
+              ? 'Technical & AI Evaluation'
+              : PAGE_TITLES[currentPage]
+          }
         >
           <Suspense fallback={<RouteLoadingFallback />}>
             {renderPageContent(currentPage)}
@@ -262,18 +282,18 @@ function SafestrideAppContent() {
           />
           <main className="flex-1">
             {currentPage === 'landing' && <LandingPage onNavigate={handleNavigate} />}
+            {currentPage === 'register' && <RegisterPage onNavigate={handleNavigate} />}
+            {currentPage === 'login' && (
+              <LoginPage
+                onNavigate={handleNavigate}
+                routeNotice={authRouteNotice}
+                onAuthenticated={() => {
+                  setAuthRouteNotice(null);
+                  handleNavigate(intendedPage);
+                }}
+              />
+            )}
             <Suspense fallback={<RouteLoadingFallback />}>
-              {currentPage === 'register' && <RegisterPage onNavigate={handleNavigate} />}
-              {currentPage === 'login' && (
-                <LoginPage
-                  onNavigate={handleNavigate}
-                  routeNotice={authRouteNotice}
-                  onAuthenticated={() => {
-                    setAuthRouteNotice(null);
-                    handleNavigate(intendedPage);
-                  }}
-                />
-              )}
               {currentPage === 'self-defence' && (
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                   <SelfDefencePage />
@@ -302,8 +322,10 @@ function SafestrideAppContent() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <SafestrideAppContent />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <SafestrideAppContent />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
