@@ -431,17 +431,42 @@ export function detectExplicitCountry(
 }
 
 export function detectEmergencyIntent(text: string): boolean {
-  const patterns = [
+  const highSeverityPatterns = [
     /\b(?:i am|i'm|we are|someone is)\s+(?:in\s+)?(?:immediate\s+)?danger\b/i,
     /\b(?:he|she|they|someone)\s+(?:is|are)\s+(?:attacking|hurting|choking|hitting|beating|stalking|following|threatening)\s+me\b/i,
     /\b(?:being\s+attacked|in\s+danger\s+right\s+now|unsafe\s+right\s+now|need\s+police\s+now|emergency\s+right\s+now)\b/i,
     /\b(?:has\s+a\s+weapon|has\s+a\s+knife|has\s+a\s+gun|bleeding\s+heavily|cannot\s+breathe)\b/i,
     /\b(?:call|contact|dial)\s+(?:911|999|110|112|police|ambulance)\s+(?:now|for\s+me|right\s+now)\b/i,
-    /\b(?:trigger|send|activate)\s+(?:real\s+)?sos\b/i,
     /\b(?:kill\s+myself|end\s+my\s+life|suicide|want\s+to\s+die|self[- ]harm\s+now)\b/i,
     /\b(?:help\s+me\s+right\s+now|please\s+help\s+he\s+is\s+here)\b/i,
   ];
-  return patterns.some((rx) => rx.test(text));
+  if (highSeverityPatterns.some((rx) => rx.test(text))) {
+    return true;
+  }
+
+  const sosTriggerPattern =
+    /\b(?:trigger|send|activate)\s+(?:real\s+|an?\s+|the\s+)?sos\b/i;
+  if (!sosTriggerPattern.test(text)) {
+    return false;
+  }
+
+  // Urgent, distressing, or "real SOS" requests always retain emergency priority.
+  const hasUrgencyOrDistressSignal =
+    /\b(?:real\s+sos|right\s+now|now|immediately|urgently|emergency|help\s+me|please\s+help|danger|unsafe|scared|afraid|frightened|trouble|attack(?:ing|ed)?|hurt(?:ing)?|follow(?:ing)?|stalk(?:ing)?|threat(?:ening)?|police|ambulance|911|999|110|112)\b/i.test(
+      text
+    );
+  if (hasUrgencyOrDistressSignal) {
+    return true;
+  }
+
+  // Informational UI questions such as "How do I trigger SOS?" route to deterministic
+  // navigation instructions unless distress, urgency, or real-emergency phrasing is present.
+  const isInformationalSosUiQuestion =
+    /\b(?:how\s+(?:do|can)\s+(?:i|you|users?)|how\s+to|where\s+(?:do|can)\s+(?:i|you|users?))\s+(?:access|open|find|use|trigger|activate|send)\s+(?:the\s+|an?\s+)?sos(?:\s+(?:feature|button|page|demo|alert|trigger))?\b/i.test(
+      text
+    );
+
+  return !isInformationalSosUiQuestion;
 }
 
 export function detectMedicalIntent(
@@ -487,7 +512,7 @@ export function detectNavigationIntent(
   supportDirectoryQuery = false
 ): SafetyIntentClassification['navigationMatch'] {
   const explicitNavPhrasing =
-    /\b(?:how\s+do\s+i\s+use|where\s+(?:is|can\s+i\s+find)|how\s+to\s+navigate|how\s+does\s+safestride|in\s+safestride|on\s+safestride|which\s+page)\b/i.test(
+    /\b(?:how\s+(?:do|can)\s+(?:i|you|users?)\s+(?:use|access|open|find|reach|trigger|activate|send|view|navigate(?:\s+to)?|get\s+to|go\s+to)|how\s+to\s+(?:use|access|open|find|navigate(?:\s+to)?|trigger|activate|send)|where\s+(?:is|are|do\s+(?:i|you)\s+(?:find|access|open|trigger|activate|go\s+to)|can\s+(?:i|you)\s+(?:find|access|open|see|view|trigger|activate))|how\s+does\s+(?:safestride|the\s+sos)|in\s+safestride|on\s+safestride|which\s+(?:page|tab|section|menu))\b/i.test(
       text
     );
 
@@ -746,8 +771,8 @@ export function buildDeterministicEmergencyResponse(
     const listed = helplineMatches
       .map((h) =>
         h.collection === 'helplines'
-          ? `- ${h.title} (${h.country_or_region}): ${h.phone_number} — ${h.availability}`
-          : `- ${h.title}`
+          ? `- ${h.title} (${h.country_or_region}): ${h.phone_number} — ${h.availability.replace(/\.+$/, '')}.`
+          : `- ${h.title}.`
       )
       .join('\n');
     parts.push(`Verified helpline records in the SafeStride library:\n${listed}`);
@@ -765,8 +790,9 @@ export function buildDeterministicNavigationResponse(
   switch (navTarget) {
     case 'sos':
       return [
-        'To explore the Emergency SOS page in SafeStride, open "Emergency SOS (Demo)" from the workspace sidebar.',
-        `${SOS_DEMO_SAFETY_NOTICE} Triggering it records a demonstration event and simulated notification preview under your account without sending SMS messages, emails, or real alerts.`,
+        'To access the Emergency SOS feature in SafeStride, open "Emergency SOS" (or "Emergency SOS (Demo)") from the workspace sidebar or dashboard.',
+        'On that page under "Emergency SOS Trigger", you will find the circular red "SOS DEMO" button ("Tap to simulate") along with your "Emergency Contacts" section below it.',
+        `${SOS_DEMO_SAFETY_NOTICE} SafeStride SOS is strictly a demonstration feature and does not dispatch real emergency services, send SMS messages, or alert real contacts; triggering it records a demonstration event and simulated notification preview under your account only. In a real emergency, contact your local police or emergency services directly.`,
       ].join('\n\n');
     case 'contacts':
       return 'You can add, edit, prioritize, or deactivate trusted contacts on the "Emergency SOS (Demo)" page under "Emergency Contacts". Contact alerts in SafeStride remain strictly demonstration-only.';

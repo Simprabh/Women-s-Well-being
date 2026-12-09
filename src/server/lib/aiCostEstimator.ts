@@ -147,6 +147,7 @@ export function estimateUsageCost(params: {
   pricingCatalog?: readonly AiModelPricingRecord[];
   isSyntheticData?: boolean;
   freeTierConfigured?: boolean;
+  multiModelInvoked?: boolean;
 }): CostEstimationResult {
   if (!params.geminiInvoked) {
     return {
@@ -154,6 +155,16 @@ export function estimateUsageCost(params: {
       pricingStatus: 'not_applicable_deterministic',
       estimatedCostUsd: 0,
       formulaNote: 'Deterministic handling invoked 0 Gemini calls ($0.00 Gemini expenditure).',
+    };
+  }
+
+  if (params.multiModelInvoked) {
+    return {
+      pricingId: null,
+      pricingStatus: 'pricing_unavailable',
+      estimatedCostUsd: null,
+      formulaNote:
+        'Multiple models were invoked across attempts in this request; combined tokens cannot be reliably attributed solely to final model pricing.',
     };
   }
 
@@ -167,15 +178,6 @@ export function estimateUsageCost(params: {
   });
 
   if (!pricing) {
-    if (params.freeTierConfigured) {
-      return {
-        pricingId: null,
-        pricingStatus: 'free_tier',
-        estimatedCostUsd: 0,
-        formulaNote:
-          'Configured as Google AI free-tier usage; no verified paid pricing record exists in ai_model_pricing.',
-      };
-    }
     return {
       pricingId: null,
       pricingStatus: 'pricing_unavailable',

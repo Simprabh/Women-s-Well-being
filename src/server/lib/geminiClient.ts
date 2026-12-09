@@ -693,6 +693,7 @@ export async function generateGroundedGeminiReply(
   options: {
     env?: NodeJS.ProcessEnv;
     generateFn?: GeminiGenerateFn;
+    suppressDiagnosticLogs?: boolean;
   } = {}
 ): Promise<GeminiGenerationResult> {
   const startedAt = Date.now();
@@ -711,7 +712,9 @@ export async function generateGroundedGeminiReply(
       attemptCount: 0,
     };
     const latencyMs = Date.now() - startedAt;
-    logSanitizedProviderDiagnostic(diagnostics, latencyMs);
+    if (!options.suppressDiagnosticLogs) {
+      logSanitizedProviderDiagnostic(diagnostics, latencyMs);
+    }
     return {
       ok: false,
       reason: 'GEMINI_MISSING_CREDENTIALS',
@@ -795,7 +798,9 @@ export async function generateGroundedGeminiReply(
       sanitizedErrorCategory: failureReason,
       attemptCount: firstAttempt.geminiInvoked ? 1 : 0,
     };
-    logSanitizedProviderDiagnostic(diagnostics, latencyMs);
+    if (!options.suppressDiagnosticLogs) {
+      logSanitizedProviderDiagnostic(diagnostics, latencyMs);
+    }
     return {
       ok: false,
       reason: failureReason,
@@ -856,7 +861,9 @@ export async function generateGroundedGeminiReply(
     sanitizedErrorCategory: finalFailureReason,
     attemptCount: (firstAttempt.geminiInvoked ? 1 : 0) + 1,
   };
-  logSanitizedProviderDiagnostic(diagnostics, latencyMs);
+  if (!options.suppressDiagnosticLogs) {
+    logSanitizedProviderDiagnostic(diagnostics, latencyMs);
+  }
 
   return {
     ok: false,

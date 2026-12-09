@@ -371,7 +371,7 @@ export function AiAssistantPage() {
             }`}
           >
             <ClipboardCheck className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Evaluation Benchmarks (12)</span>
+            <span>Evaluation Benchmarks (22)</span>
           </button>
         </div>
       </section>

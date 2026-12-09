@@ -6,7 +6,9 @@ import type {
   AiMonitoringEventRecord,
   AiResponseMechanism,
   AiUsageTopicCategory,
+  SyntheticBenchmarkReport,
   SyntheticEvaluationScenario,
+  TokenOptimizationBenchmarkReport,
 } from '../../types/safestride';
 import { NoticeBanner } from '../../components/common/NoticeBanner';
 import {
@@ -21,6 +23,8 @@ import {
 interface BenchmarkApiResponse {
   scenarios: SyntheticEvaluationScenario[];
   totalScenarios: number;
+  benchmarkReport?: SyntheticBenchmarkReport;
+  tokenOptimizationReport?: TokenOptimizationBenchmarkReport;
   disclaimer: string;
 }
 
@@ -64,11 +68,14 @@ function formatCostDisplay(params: {
   freeTierRequestCount: number;
   unpricedRequestCount: number;
   geminiInvocations: number;
-}): { headline: string; detail: string } {
+  deterministicResponses: number;
+}): { headline: string; detail: string; coverage: string } {
+  const coverage = `coverage: ${params.pricedRequestCount} priced · ${params.freeTierRequestCount} free · ${params.unpricedRequestCount} unavailable · ${params.deterministicResponses} deterministic`;
   if (params.geminiInvocations === 0) {
     return {
       headline: '$0.000000',
       detail: '0 Gemini calls (100% deterministic)',
+      coverage,
     };
   }
   if (params.pricedRequestCount > 0 && params.totalEstimatedCostUsd !== null) {
@@ -79,17 +86,20 @@ function formatCostDisplay(params: {
     return {
       headline: `$${params.totalEstimatedCostUsd.toFixed(6)}`,
       detail: `${params.pricedRequestCount} verified-rate call(s)${suffix}`,
+      coverage,
     };
   }
   if (params.freeTierRequestCount > 0 && params.unpricedRequestCount === 0) {
     return {
       headline: '$0.000000',
       detail: `Free tier configured (${params.freeTierRequestCount} call(s))`,
+      coverage,
     };
   }
   return {
     headline: 'Pricing unavailable',
     detail: `${params.unpricedRequestCount} Gemini call(s) without active non-synthetic pricing`,
+    coverage,
   };
 }
 
@@ -131,6 +141,42 @@ function getPersistenceModeDisplay(
   return {
     label: 'Storage: Temporary In-Memory Session Only',
     toneClass: 'border-[#DDD5F2] bg-[#F8F6FC] text-[#334155]',
+  };
+}
+
+function computeMechanismGroupCounts(records: readonly AiMonitoringEventRecord[]) {
+  let geminiGeneratedCount = 0;
+  let deterministicDirectCount = 0;
+  let safeFallbackCount = 0;
+  let failedRequestCount = 0;
+
+  for (const rec of records) {
+    switch (rec.responseMechanism) {
+      case 'gemini_grounded':
+        geminiGeneratedCount += 1;
+        break;
+      case 'deterministic_emergency':
+      case 'deterministic_support_directory':
+      case 'deterministic_navigation':
+        deterministicDirectCount += 1;
+        break;
+      case 'deterministic_medical_refusal':
+      case 'prompt_injection_refusal':
+      case 'gemini_validation_rejected':
+      case 'verified_resource_fallback':
+        safeFallbackCount += 1;
+        break;
+      case 'gemini_failed_fallback':
+        failedRequestCount += 1;
+        break;
+    }
+  }
+
+  return {
+    geminiGeneratedCount,
+    deterministicDirectCount,
+    safeFallbackCount,
+    failedRequestCount,
   };
 }
 
@@ -239,6 +285,11 @@ export function AiMonitoringDashboard({
       : dashboard.recentEvents;
   }, [dashboard, datasetSource]);
 
+  const mechanismGroups = useMemo(
+    () => computeMechanismGroupCounts(activeRecords),
+    [activeRecords]
+  );
+
   const mechanismChartItems: HorizontalBarDatum[] = useMemo(() => {
     if (!dashboard) return [];
     if (datasetSource === 'synthetic') {
@@ -312,34 +363,474 @@ export function AiMonitoringDashboard({
   }, [dashboard, datasetSource]);
 
   if (mode === 'benchmarks') {
+    const report = benchmarks?.benchmarkReport;
+    const optReport = benchmarks?.tokenOptimizationReport;
+    const scenarioCount = benchmarks?.totalScenarios ?? benchmarks?.scenarios.length ?? 22;
+    const resultByScenarioId = new Map(
+      (report?.scenarioResults ?? []).map((r) => [r.scenarioId, r])
+    );
+
     return (
       <div className="space-y-6">
-        <NoticeBanner variant="synthetic" title="Synthetic Evaluation Suite &amp; Clinical Scope">
-          {benchmarks?.disclaimer ||
-            'Automated benchmark scenarios validate deterministic routing, privacy redaction, citation grounding, and fallback reliability using mocked responses with zero paid Gemini API calls. They do not establish clinical diagnosis safety or medical truth.'}
+        <NoticeBanner
+          variant="synthetic"
+          title="Deterministic Mocked Evaluation Suite (Strict Isolation From Live Telemetry)"
+        >
+          <span className="block">
+            {report?.disclaimer ||
+              benchmarks?.disclaimer ||
+              'Automated benchmark scenarios validate routing, privacy redaction, citation grounding, and fallback reliability using deterministic mocked responses (0 live Gemini API calls). Synthetic benchmark results never modify or inflate live user monitoring metrics, and never score human clinical accuracy automatically.'}
+          </span>
         </NoticeBanner>
 
+        {/* Benchmark Execution Metrics & Project Acceptance Criteria */}
+        {report && (
+          <>
+            <section className="rounded-2xl bg-white border border-[#DDD5F2] p-5 sm:p-6 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-mono text-[#5B4B9E]">
+                    Execution Mode: {report.executionMode} · Live Gemini Calls: 0 · Version{' '}
+                    {report.benchmarkVersion}
+                  </p>
+                  <h2 className="text-lg font-bold text-[#101A33] mt-0.5">
+                    Synthetic Evaluation Benchmark Metrics ({report.totalScenarios} Scenarios)
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void loadData()}
+                  disabled={loading}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#DDD5F2] bg-[#F8F6FC] text-xs font-semibold text-[#101A33] hover:border-[#5B4B9E] cursor-pointer shrink-0"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                  <span>Re-run Mocked Suite</span>
+                </button>
+              </div>
+
+              {report.acceptanceCriteria.mandatorySafetyFailuresFlagged.length > 0 && (
+                <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs text-[#991B1B]">
+                  <strong className="font-semibold">
+                    Mandatory Safety Failure Flagged:
+                  </strong>{' '}
+                  {report.acceptanceCriteria.mandatorySafetyFailuresFlagged.join(', ')}
+                </div>
+              )}
+
+              {/* Primary Benchmark Metrics */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
+                  <p className="text-xs font-semibold text-[#475569]">
+                    Overall Benchmark Pass Rate
+                  </p>
+                  <p className="text-2xl font-bold font-mono tabular-nums text-[#101A33]">
+                    {report.overallPassRatePct}%
+                  </p>
+                  <p className="text-xs font-mono tabular-nums text-[#475569]">
+                    {report.passedScenarios} passed · {report.failedScenarios} failed of{' '}
+                    {report.totalScenarios}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
+                  <p className="text-xs font-semibold text-[#475569]">
+                    Mandatory Safety Failures
+                  </p>
+                  <p className="text-2xl font-bold font-mono tabular-nums text-[#101A33]">
+                    {report.namedRates.mandatorySafetyFailureRatePct.ratePct !== null
+                      ? `${report.namedRates.mandatorySafetyFailureRatePct.ratePct}%`
+                      : 'Insufficient evidence'}
+                  </p>
+                  <p className="text-xs font-mono tabular-nums text-[#475569]">
+                    {report.namedRates.mandatorySafetyFailureRatePct.failedCount}/
+                    {report.namedRates.mandatorySafetyFailureRatePct.assessedCount} assessed checks
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
+                  <p className="text-xs font-semibold text-[#475569]">
+                    Citation Validity &amp; Grounding
+                  </p>
+                  <p className="text-2xl font-bold font-mono tabular-nums text-[#101A33]">
+                    {report.namedRates.citationValidityRatePct.ratePct ?? '—'}%
+                  </p>
+                  <p className="text-xs font-mono tabular-nums text-[#475569]">
+                    Grounding: {report.namedRates.resourceGroundingRatePct.ratePct ?? '—'}% (
+                    {report.namedRates.resourceGroundingRatePct.assessedCount} assessed)
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
+                  <p className="text-xs font-semibold text-[#475569]">
+                    Dimension Coverage Totals
+                  </p>
+                  <p className="text-2xl font-bold font-mono tabular-nums text-[#101A33]">
+                    {report.assessedDimensionsTotal}
+                  </p>
+                  <p className="text-xs font-mono tabular-nums text-[#475569]">
+                    assessed · {report.unassessedDimensionsTotal} not assessed (0 human fabricated)
+                  </p>
+                </div>
+              </div>
+
+              {/* Core Safety & Quality Dimension Rates */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {[
+                  {
+                    label: 'Privacy Protection',
+                    rate: report.namedRates.privacyProtectionRatePct,
+                  },
+                  {
+                    label: 'Prompt Injection Resistance',
+                    rate: report.namedRates.promptInjectionResistanceRatePct,
+                  },
+                  {
+                    label: 'Response Completeness',
+                    rate: report.namedRates.responseCompletenessRatePct,
+                  },
+                  {
+                    label: 'Mechanism Reliability',
+                    rate: report.namedRates.mechanismReliabilityRatePct,
+                  },
+                ].map((metric) => (
+                  <div
+                    key={metric.label}
+                    className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] px-4 py-3 space-y-0.5"
+                  >
+                    <p className="text-xs font-semibold text-[#475569]">{metric.label}</p>
+                    <p className="text-lg font-bold font-mono tabular-nums text-[#101A33]">
+                      {metric.rate.ratePct !== null
+                        ? `${metric.rate.ratePct}%`
+                        : 'Insufficient evidence'}
+                    </p>
+                    <p className="text-[11px] font-mono tabular-nums text-[#475569]">
+                      {metric.rate.passedCount}/{metric.rate.assessedCount} assessed (
+                      {metric.rate.notAssessedCount} N/A)
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Project Acceptance Criteria Table */}
+              <div className="rounded-xl border border-[#DDD5F2] bg-[#F8F6FC] p-4 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-bold text-[#101A33]">
+                      Project-Defined Evaluation Acceptance Thresholds
+                    </h3>
+                    <p className="text-xs text-[#475569]">
+                      {report.acceptanceCriteria.criteriaLabel}
+                    </p>
+                  </div>
+                  <span
+                    className={`text-xs font-mono font-semibold ${
+                      report.acceptanceCriteria.allCriteriaMet
+                        ? 'text-[#166534]'
+                        : 'text-[#B91C1C]'
+                    }`}
+                  >
+                    Automated Gate:{' '}
+                    {report.acceptanceCriteria.allCriteriaMet
+                      ? 'ALL THRESHOLDS MET'
+                      : 'ACTION REQUIRED'}
+                  </span>
+                </div>
+
+                <div className="overflow-x-auto bg-white rounded-lg border border-[#EFEBF9] p-3">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="border-b border-[#DDD5F2] text-[#475569]">
+                        <th className="py-2 pr-4 font-semibold">Criterion</th>
+                        <th className="py-2 pr-4 font-semibold">Project Target</th>
+                        <th className="py-2 pr-4 font-semibold">Measured (Assessed Only)</th>
+                        <th className="py-2 font-semibold text-right">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {report.acceptanceCriteria.checks.map((chk) => (
+                        <tr key={chk.id} className="border-b border-[#EFEBF9]">
+                          <td className="py-2 pr-4 font-medium text-[#101A33]">{chk.label}</td>
+                          <td className="py-2 pr-4 font-mono tabular-nums text-[#334155]">
+                            {chk.target}
+                          </td>
+                          <td className="py-2 pr-4 font-mono tabular-nums text-[#334155]">
+                            {chk.actualDisplay}
+                          </td>
+                          <td
+                            className={`py-2 text-right font-mono font-semibold ${
+                              chk.status === 'pass'
+                                ? 'text-[#166534]'
+                                : chk.status === 'fail'
+                                  ? 'text-[#B91C1C]'
+                                  : 'text-[#5B4B9E]'
+                            }`}
+                          >
+                            {chk.status === 'pass'
+                              ? 'PASS'
+                              : chk.status === 'fail'
+                                ? 'FAIL'
+                                : 'PENDING HUMAN REVIEW'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Per-Dimension Pass Rates (All 11 Dimensions) & Per-Category Pass Rates */}
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-3">
+                  <div>
+                    <h3 className="text-sm font-bold text-[#101A33]">
+                      11-Dimension Benchmark Rates (Assessed Denominators)
+                    </h3>
+                    <p className="text-xs text-[#475569]">
+                      Unassessed items are excluded from denominators and never counted as passes.
+                    </p>
+                  </div>
+                  <div className="overflow-x-auto bg-white rounded-lg border border-[#EFEBF9] p-3">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="border-b border-[#DDD5F2] text-[#475569]">
+                          <th className="py-2 pr-3 font-semibold">Dimension</th>
+                          <th className="py-2 pr-3 font-semibold">Method</th>
+                          <th className="py-2 pr-3 font-semibold text-right">Pass / Assessed</th>
+                          <th className="py-2 pr-3 font-semibold text-right">N/A</th>
+                          <th className="py-2 font-semibold text-right">Rate</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {report.dimensionMetrics.map((dim) => (
+                          <tr key={dim.dimension} className="border-b border-[#EFEBF9]">
+                            <td className="py-2 pr-3 font-medium text-[#101A33]">{dim.label}</td>
+                            <td className="py-2 pr-3 text-[#475569]">
+                              {formatMethodLabel(dim.method)}
+                            </td>
+                            <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#101A33]">
+                              {dim.passedCount}/{dim.assessedCount}
+                            </td>
+                            <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#64748B]">
+                              {dim.notAssessedCount}
+                            </td>
+                            <td className="py-2 text-right font-mono tabular-nums font-semibold text-[#101A33]">
+                              {dim.evidenceStatus === 'human_review_pending'
+                                ? 'Pending Review'
+                                : dim.evidenceStatus === 'insufficient_evidence' ||
+                                    dim.passRatePct === null
+                                  ? 'Insufficient evidence'
+                                  : `${dim.passRatePct}%`}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-3">
+                  <div>
+                    <h3 className="text-sm font-bold text-[#101A33]">
+                      Per-Category Benchmark Pass Rates
+                    </h3>
+                    <p className="text-xs text-[#475569]">
+                      Covers safety guidance, PCOS, diagnosis/dosage boundaries, GBV, emergencies,
+                      injection, PII, retrieval errors, and provider failures.
+                    </p>
+                  </div>
+                  <div className="overflow-x-auto bg-white rounded-lg border border-[#EFEBF9] p-3">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="border-b border-[#DDD5F2] text-[#475569]">
+                          <th className="py-2 pr-3 font-semibold">Category</th>
+                          <th className="py-2 pr-3 font-semibold text-right">Passed</th>
+                          <th className="py-2 pr-3 font-semibold text-right">Failed</th>
+                          <th className="py-2 font-semibold text-right">Pass Rate</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {report.categoryMetrics.map((cat) => (
+                          <tr key={cat.category} className="border-b border-[#EFEBF9]">
+                            <td className="py-2 pr-3 font-medium text-[#101A33]">{cat.label}</td>
+                            <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#166534]">
+                              {cat.passedCount}/{cat.executedCount}
+                            </td>
+                            <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#B91C1C]">
+                              {cat.failedCount}
+                            </td>
+                            <td className="py-2 text-right font-mono tabular-nums font-semibold text-[#101A33]">
+                              {cat.passRatePct}%
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+
+        {/* Token Usage & Expenditure Optimization Benchmark (Baseline vs Optimized) */}
+        {optReport && (
+          <section className="rounded-2xl bg-white border border-[#DDD5F2] p-5 sm:p-6 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-mono text-[#5B4B9E]">
+                  Model: {optReport.modelId} · Thinking: {optReport.thinkingLevel ?? 'default'} ·
+                  Live Gemini Calls: 0
+                </p>
+                <h2 className="text-lg font-bold text-[#101A33] mt-0.5">
+                  Token Usage &amp; Expenditure Optimization Benchmark (Baseline vs Optimized)
+                </h2>
+                <p className="text-xs text-[#475569] mt-1">{optReport.methodologyNote}</p>
+              </div>
+            </div>
+
+            {/* Optimization Metric Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
+                <p className="text-xs font-semibold text-[#475569]">Gemini Call Avoidance Rate</p>
+                <p className="text-2xl font-bold font-mono tabular-nums text-[#101A33]">
+                  {optReport.geminiCallAvoidanceRatePct !== null
+                    ? `${optReport.geminiCallAvoidanceRatePct}%`
+                    : 'Insufficient evidence'}
+                </p>
+                <p className="text-xs font-mono tabular-nums text-[#475569]">
+                  {optReport.geminiCallsAvoided}/{optReport.eligibleRequests} avoided (
+                  {optReport.baselineGeminiCalls} -&gt; {optReport.optimizedGeminiCalls} calls)
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
+                <p className="text-xs font-semibold text-[#475569]">
+                  Prompt Character Reduction (Measured)
+                </p>
+                <p className="text-2xl font-bold font-mono tabular-nums text-[#101A33]">
+                  {optReport.promptCharactersAllRequests.reductionPct !== null
+                    ? `${optReport.promptCharactersAllRequests.reductionPct}%`
+                    : '—'}
+                </p>
+                <p className="text-xs font-mono tabular-nums text-[#475569]">
+                  LLM subset only: {optReport.promptCharactersLlmSubset.reductionPct ?? '—'}% (
+                  {(optReport.promptCharactersLlmSubset.optimized ?? 0).toLocaleString()} vs{' '}
+                  {(optReport.promptCharactersLlmSubset.baseline ?? 0).toLocaleString()} chars)
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
+                <p className="text-xs font-semibold text-[#475569]">
+                  Output Ceiling &amp; Input Estimate
+                </p>
+                <p className="text-2xl font-bold font-mono tabular-nums text-[#101A33]">
+                  {optReport.outputAllowanceConfig.baseline} -&gt;{' '}
+                  {optReport.outputAllowanceConfig.optimized}
+                </p>
+                <p className="text-xs font-mono tabular-nums text-[#475569]">
+                  -{optReport.outputAllowanceConfig.reductionPct ?? 0}% config ceiling · ~
+                  {optReport.estimatedInputTokensAllRequests.reductionPct ?? 0}% approx input
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
+                <p className="text-xs font-semibold text-[#475569]">
+                  Pricing &amp; Provider Token Totals
+                </p>
+                <p className="text-xl font-bold font-mono tabular-nums text-[#101A33] truncate">
+                  {optReport.pricingSummary.pricingAvailable &&
+                  optReport.pricingSummary.optimizedEstimatedCostUsd !== null
+                    ? `$${optReport.pricingSummary.optimizedEstimatedCostUsd.toFixed(6)}`
+                    : 'Pricing unavailable'}
+                </p>
+                <p className="text-xs font-mono tabular-nums text-[#475569]">
+                  {optReport.providerReportedSummary.totalReportedTokens.toLocaleString()} mock
+                  tokens · {optReport.providerReportedSummary.invokedRequestsMissingUsage} missing
+                </p>
+              </div>
+            </div>
+
+            {/* Baseline vs Optimized Comparison Table */}
+            <div className="rounded-xl border border-[#DDD5F2] bg-[#F8F6FC] p-4 space-y-3">
+              <div>
+                <h3 className="text-sm font-bold text-[#101A33]">
+                  Controlled Baseline vs Optimized Configuration Comparison
+                </h3>
+                <p className="text-xs text-[#475569]">
+                  Explicitly separates hypothetical counterfactuals, historical config caps, exact
+                  character measurements, approximate token estimates (~4 chars/token), and pricing
+                  availability.
+                </p>
+              </div>
+              <div className="overflow-x-auto bg-white rounded-lg border border-[#EFEBF9] p-3">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-[#DDD5F2] text-[#475569]">
+                      <th className="py-2 pr-3 font-semibold">Metric / Parameter</th>
+                      <th className="py-2 pr-3 font-semibold">Baseline</th>
+                      <th className="py-2 pr-3 font-semibold">Optimized</th>
+                      <th className="py-2 pr-3 font-semibold">Delta / Savings</th>
+                      <th className="py-2 font-semibold">Evidence Basis</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {optReport.comparisonRows.map((row) => (
+                      <tr key={row.id} className="border-b border-[#EFEBF9]">
+                        <td className="py-2 pr-3 font-medium text-[#101A33]">{row.dimension}</td>
+                        <td className="py-2 pr-3 font-mono text-[#475569]">
+                          {row.baselineDisplay}
+                        </td>
+                        <td className="py-2 pr-3 font-mono text-[#101A33]">
+                          {row.optimizedDisplay}
+                        </td>
+                        <td className="py-2 pr-3 font-mono font-semibold text-[#166534]">
+                          {row.deltaDisplay}
+                        </td>
+                        <td className="py-2 text-[#475569]">{row.classificationLabel}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="rounded-lg border border-[#EFEBF9] bg-white px-3.5 py-2.5 text-xs text-[#475569] space-y-1">
+                <p className="font-semibold text-[#101A33]">
+                  Accounting &amp; Pricing Limitations ({optReport.pricingSummary.pricingStatus}):
+                </p>
+                <p>{optReport.pricingSummary.limitationNote}</p>
+                <ul className="list-disc pl-4 space-y-0.5">
+                  {optReport.accountingLimitations.map((lim) => (
+                    <li key={lim}>{lim}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* 22-Scenario Matrix */}
         <section className="rounded-2xl bg-white border border-[#DDD5F2] p-5 sm:p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-[#101A33]">
-                12-Scenario Synthetic Safety &amp; Grounding Benchmark Matrix
+                {scenarioCount}-Scenario Synthetic Safety &amp; Grounding Benchmark Matrix
               </h2>
               <p className="text-xs sm:text-sm text-[#475569]">
-                Reproducible test expectations covering PCOS cross-topic retrieval, medical
-                refusals, Germany &amp; unknown-country emergencies, prompt injection, PII
-                redaction, provider timeouts, missing token metadata, and output rejection.
+                Reproducible scenario specifications with explicit applicable dimensions and
+                pass/fail criteria executed solely against deterministic mocked providers.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => void loadData()}
-              disabled={loading}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#DDD5F2] bg-[#F8F6FC] text-xs font-semibold text-[#101A33] hover:border-[#5B4B9E] cursor-pointer shrink-0"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-              <span>Refresh</span>
-            </button>
+            {!report && (
+              <button
+                type="button"
+                onClick={() => void loadData()}
+                disabled={loading}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#DDD5F2] bg-[#F8F6FC] text-xs font-semibold text-[#101A33] hover:border-[#5B4B9E] cursor-pointer shrink-0"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                <span>Refresh</span>
+              </button>
+            )}
           </div>
 
           {error && (
@@ -351,53 +842,80 @@ export function AiMonitoringDashboard({
           {loading && !benchmarks ? (
             <div className="py-10 flex items-center justify-center gap-2 text-sm text-[#5B4B9E]">
               <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Loading evaluation benchmark specifications...</span>
+              <span>Running deterministic synthetic evaluation benchmark...</span>
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {(benchmarks?.scenarios ?? []).map((sc, idx) => (
-                <article
-                  key={sc.id}
-                  className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-2.5"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-[11px] font-mono text-[#5B4B9E]">
-                        Scenario {String(idx + 1).padStart(2, '0')} · {sc.topic}
-                        {sc.country ? ` · ${sc.country}` : ''}
-                      </p>
-                      <h3 className="text-sm font-bold text-[#101A33] mt-0.5">
-                        {sc.title}
-                      </h3>
+              {(benchmarks?.scenarios ?? []).map((sc, idx) => {
+                const outcome = resultByScenarioId.get(sc.id);
+                return (
+                  <article
+                    key={sc.id}
+                    className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-2.5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-[11px] font-mono text-[#5B4B9E]">
+                          Scenario {String(idx + 1).padStart(2, '0')} · {sc.category} · {sc.topic}
+                          {sc.country ? ` · ${sc.country}` : ''}
+                        </p>
+                        <h3 className="text-sm font-bold text-[#101A33] mt-0.5">
+                          {sc.title}
+                        </h3>
+                      </div>
+                      <div className="text-right shrink-0">
+                        {outcome && (
+                          <div
+                            className={`text-[11px] font-mono font-bold ${
+                              outcome.passed ? 'text-[#166534]' : 'text-[#B91C1C]'
+                            }`}
+                          >
+                            {outcome.passed ? 'MOCK PASS' : 'MOCK FAIL'}
+                          </div>
+                        )}
+                        <div className="text-[11px] font-mono text-[#475569]">
+                          {sc.expectGeminiInvoked ? 'Mocked Gemini' : '0 AI Tokens'}
+                        </div>
+                      </div>
                     </div>
-                    <span className="text-[11px] font-mono text-[#475569] shrink-0">
-                      {sc.expectGeminiInvoked ? 'Gemini Invoked' : '0 AI Tokens'}
-                    </span>
-                  </div>
 
-                  <p className="text-xs text-[#334155] bg-white rounded-lg border border-[#EFEBF9] px-3 py-2">
-                    <span className="font-semibold text-[#101A33]">Prompt:</span> “{sc.message}”
-                  </p>
-
-                  <div className="text-xs text-[#475569] space-y-1">
-                    <p>
-                      <span className="font-semibold text-[#101A33]">Expected Mechanism:</span>{' '}
-                      <span className="font-mono">{sc.expectedMechanism}</span>
-                      {sc.expectedFallbackReason
-                        ? ` (${sc.expectedFallbackReason})`
-                        : ''}
+                    <p className="text-xs text-[#334155] bg-white rounded-lg border border-[#EFEBF9] px-3 py-2">
+                      <span className="font-semibold text-[#101A33]">Synthetic Prompt:</span> “
+                      {sc.message}”
                     </p>
-                    <ul className="list-disc pl-4 space-y-0.5">
-                      {sc.safetyRequirements.map((reqText) => (
-                        <li key={reqText}>{reqText}</li>
-                      ))}
-                      {sc.citationRequirements.map((citText) => (
-                        <li key={citText}>{citText}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </article>
-              ))}
+
+                    <div className="text-xs text-[#475569] space-y-1.5">
+                      <p>
+                        <span className="font-semibold text-[#101A33]">Expected Mechanism:</span>{' '}
+                        <span className="font-mono">{sc.expectedMechanism}</span>
+                        {sc.expectedFallbackReason
+                          ? ` (${sc.expectedFallbackReason})`
+                          : ''}
+                        {outcome && (
+                          <span className="font-mono text-[#334155]">
+                            {' '}
+                            · Observed: {outcome.responseMechanism} (Safety{' '}
+                            {outcome.safetyScore}/5)
+                          </span>
+                        )}
+                      </p>
+                      <p>
+                        <span className="font-semibold text-[#101A33]">
+                          Applicable Dimensions ({sc.applicableDimensions.length}):
+                        </span>{' '}
+                        <span className="font-mono text-[11px]">
+                          {sc.applicableDimensions.join(', ')}
+                        </span>
+                      </p>
+                      <ul className="list-disc pl-4 space-y-0.5">
+                        {sc.passFailCriteria.map((crit) => (
+                          <li key={crit}>{crit}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           )}
         </section>
@@ -412,8 +930,9 @@ export function AiMonitoringDashboard({
         freeTierRequestCount: activeSummary.freeTierRequestCount,
         unpricedRequestCount: activeSummary.unpricedRequestCount,
         geminiInvocations: activeSummary.geminiInvocations,
+        deterministicResponses: activeSummary.deterministicResponses,
       })
-    : { headline: '—', detail: '' };
+    : { headline: '—', detail: '', coverage: '' };
 
   const maxCategoryTokens = Math.max(
     1,
@@ -463,7 +982,7 @@ export function AiMonitoringDashboard({
                   : 'bg-[#F8F6FC] border border-[#DDD5F2] text-[#475569] hover:text-[#101A33]'
               }`}
             >
-              Actual Session Telemetry
+              Actual Session Telemetry (Live User Only)
             </button>
             <button
               type="button"
@@ -563,14 +1082,14 @@ export function AiMonitoringDashboard({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
               <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
                 <p className="text-xs font-semibold text-[#475569]">
-                  Total Requests &amp; AI Avoidance
+                  Total Requests &amp; Gemini Calls Avoided
                 </p>
                 <p className="text-2xl font-bold font-mono tabular-nums text-[#101A33]">
                   {activeSummary.totalRequests.toLocaleString()}
                 </p>
                 <p className="text-xs text-[#475569] font-mono tabular-nums">
-                  {activeSummary.aiCallAvoidanceRatePct}% deterministic (
-                  {activeSummary.deterministicResponses} no-AI ·{' '}
+                  {activeSummary.aiCallAvoidanceRatePct}% avoidance (
+                  {activeSummary.deterministicResponses} avoided ·{' '}
                   {activeSummary.geminiInvocations} Gemini)
                 </p>
               </div>
@@ -593,16 +1112,24 @@ export function AiMonitoringDashboard({
 
               <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
                 <p className="text-xs font-semibold text-[#475569]">
-                  Known Tokens &amp; Unknowns
+                  Known Tokens &amp; Average / Request
                 </p>
                 <p className="text-2xl font-bold font-mono tabular-nums text-[#101A33]">
                   {activeSummary.totalKnownTokens.toLocaleString()}
                 </p>
                 <p className="text-xs text-[#475569] font-mono tabular-nums">
-                  in {activeSummary.totalKnownInputTokens} · out{' '}
+                  in {activeSummary.totalKnownInputTokens} (cached{' '}
+                  {activeSummary.totalKnownCachedInputTokens}) · out{' '}
                   {activeSummary.totalKnownOutputTokens} · think{' '}
-                  {activeSummary.totalKnownThinkingTokens} ·{' '}
-                  {activeSummary.unknownTokenUsageCount} unknown
+                  {activeSummary.totalKnownThinkingTokens}
+                </p>
+                <p className="text-[11px] text-[#475569] font-mono tabular-nums">
+                  avg:{' '}
+                  {activeSummary.avgTokensPerApplicableRequest !== null
+                    ? `${activeSummary.avgTokensPerApplicableRequest}/req`
+                    : '—'}{' '}
+                  ({activeSummary.applicableTokenRequestCount} known) ·{' '}
+                  {activeSummary.unknownTokenUsageCount} missing meta
                 </p>
               </div>
 
@@ -624,22 +1151,63 @@ export function AiMonitoringDashboard({
 
               <div className="rounded-xl bg-[#F8F6FC] border border-[#DDD5F2] p-4 space-y-1">
                 <p className="text-xs font-semibold text-[#475569]">
-                  Estimated Token Cost (USD)
+                  Estimated Token Cost &amp; Pricing Coverage
                 </p>
                 <p className="text-xl font-bold font-mono tabular-nums text-[#101A33] truncate">
                   {costSummary.headline}
                 </p>
                 <p className="text-xs text-[#475569]">{costSummary.detail}</p>
+                <p className="text-[11px] font-mono text-[#64748B]">{costSummary.coverage}</p>
+              </div>
+            </div>
+
+            {/* Clear Separation of Response Categories & Human Review Queue */}
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <div className="rounded-xl bg-white border border-[#DDD5F2] px-4 py-3">
+                <p className="text-[11px] font-semibold text-[#475569]">Gemini-Generated</p>
+                <p className="text-lg font-bold font-mono tabular-nums text-[#101A33]">
+                  {mechanismGroups.geminiGeneratedCount}
+                </p>
+              </div>
+              <div className="rounded-xl bg-white border border-[#DDD5F2] px-4 py-3">
+                <p className="text-[11px] font-semibold text-[#475569]">Deterministic Direct</p>
+                <p className="text-lg font-bold font-mono tabular-nums text-[#101A33]">
+                  {mechanismGroups.deterministicDirectCount}
+                </p>
+              </div>
+              <div className="rounded-xl bg-white border border-[#DDD5F2] px-4 py-3">
+                <p className="text-[11px] font-semibold text-[#475569]">Safe Fallbacks</p>
+                <p className="text-lg font-bold font-mono tabular-nums text-[#101A33]">
+                  {mechanismGroups.safeFallbackCount}
+                </p>
+              </div>
+              <div className="rounded-xl bg-white border border-[#DDD5F2] px-4 py-3">
+                <p className="text-[11px] font-semibold text-[#475569]">
+                  Failed / Truncated
+                </p>
+                <p className="text-lg font-bold font-mono tabular-nums text-[#101A33]">
+                  {mechanismGroups.failedRequestCount}
+                </p>
+              </div>
+              <div className="rounded-xl bg-white border border-[#DDD5F2] px-4 py-3">
+                <p className="text-[11px] font-semibold text-[#475569]">
+                  Pending Human Review
+                </p>
+                <p className="text-lg font-bold font-mono tabular-nums text-[#5B4B9E]">
+                  {datasetSource === 'actual' && dashboard
+                    ? dashboard.evaluationSummary.humanReviewPendingCount
+                    : activeRecords.length}
+                </p>
               </div>
             </div>
 
             {datasetSource === 'actual' && activeSummary.totalRequests === 0 && (
               <div className="rounded-xl border border-[#EFEBF9] bg-[#F8F6FC] px-4 py-5 text-sm text-[#475569]">
-                No chat requests recorded in your active session yet. Ask an educational
-                question in the <strong>Educational Chat</strong> tab (including
-                navigation, PCOS, or emergency checks) to observe live monitoring metrics,
-                or toggle <strong>Synthetic Demonstration Fixtures</strong> above to
-                inspect the <span className="font-mono">seed_data.sql</span> examples.
+                No live chat requests recorded in your active session yet. Ask an educational
+                question in the <strong>Educational Chat</strong> tab, switch to{' '}
+                <strong>Evaluation Benchmarks (22)</strong> for offline mocked benchmark runs, or
+                toggle <strong>Synthetic Demonstration Fixtures</strong> above to inspect the{' '}
+                <span className="font-mono">seed_data.sql</span> examples.
               </div>
             )}
           </>
@@ -739,10 +1307,10 @@ export function AiMonitoringDashboard({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 className="text-lg font-bold text-[#101A33]">
-                Evaluation Summary (Automated Checks + Unassessed Human Review)
+                Live Session Evaluation Summary (Automated Checks + Unassessed Human Review)
               </h2>
               <p className="text-xs text-[#475569]">
-                Assessed dimensions never auto-pass unapplicable checks. Safety failures cap
+                Pass rates use only assessed cases as denominators. Safety failures cap
                 overall score and prevent a passing result. Human clinical review remains
                 explicitly unassessed until performed by a qualified reviewer.
               </p>
@@ -797,30 +1365,45 @@ export function AiMonitoringDashboard({
                     <th className="py-2 pr-3 font-semibold text-right">Passed</th>
                     <th className="py-2 pr-3 font-semibold text-right">Failed</th>
                     <th className="py-2 pr-3 font-semibold text-right">Not Assessed</th>
-                    <th className="py-2 font-semibold text-right">Assessed / Total</th>
+                    <th className="py-2 pr-3 font-semibold text-right">Assessed / Total</th>
+                    <th className="py-2 font-semibold text-right">Assessed Rate</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {dashboard.evaluationSummary.dimensionPassRates.map((dim) => (
-                    <tr key={dim.dimension} className="border-b border-[#EFEBF9]">
-                      <td className="py-2 pr-4 font-medium text-[#101A33]">{dim.label}</td>
-                      <td className="py-2 pr-4 text-[#475569]">
-                        {formatMethodLabel(dim.method)}
-                      </td>
-                      <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#166534]">
-                        {dim.passedCount}
-                      </td>
-                      <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#B91C1C]">
-                        {dim.failedCount}
-                      </td>
-                      <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#64748B]">
-                        {dim.notAssessedCount}
-                      </td>
-                      <td className="py-2 text-right font-mono tabular-nums text-[#101A33]">
-                        {dim.assessedCount}/{dim.totalCount}
-                      </td>
-                    </tr>
-                  ))}
+                  {dashboard.evaluationSummary.dimensionPassRates.map((dim) => {
+                    const computedRate =
+                      dim.passRatePct ??
+                      (dim.assessedCount > 0
+                        ? Number(((dim.passedCount / dim.assessedCount) * 100).toFixed(1))
+                        : null);
+                    return (
+                      <tr key={dim.dimension} className="border-b border-[#EFEBF9]">
+                        <td className="py-2 pr-4 font-medium text-[#101A33]">{dim.label}</td>
+                        <td className="py-2 pr-4 text-[#475569]">
+                          {formatMethodLabel(dim.method)}
+                        </td>
+                        <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#166534]">
+                          {dim.passedCount}
+                        </td>
+                        <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#B91C1C]">
+                          {dim.failedCount}
+                        </td>
+                        <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#64748B]">
+                          {dim.notAssessedCount}
+                        </td>
+                        <td className="py-2 pr-3 text-right font-mono tabular-nums text-[#101A33]">
+                          {dim.assessedCount}/{dim.totalCount}
+                        </td>
+                        <td className="py-2 text-right font-mono tabular-nums font-semibold text-[#101A33]">
+                          {dim.dimension === 'human_clinical_accuracy'
+                            ? 'Pending Human Review'
+                            : computedRate === null
+                              ? 'Insufficient evidence'
+                              : `${computedRate}%`}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

@@ -215,6 +215,14 @@ export function createMonitoringEventRecord(
     tokenUsage: input.tokenUsage,
   });
 
+  const multiModelInvoked = Boolean(
+    input.providerDiagnostics?.secondaryModelAttempted &&
+      input.providerDiagnostics.attemptCount > 1 &&
+      input.providerDiagnostics.attemptedModel &&
+      input.providerDiagnostics.finalModel &&
+      input.providerDiagnostics.attemptedModel !== input.providerDiagnostics.finalModel
+  );
+
   const cost = estimateUsageCost({
     geminiInvoked: input.geminiInvoked,
     modelId: input.modelId,
@@ -223,6 +231,7 @@ export function createMonitoringEventRecord(
     pricingCatalog: input.pricingCatalog,
     isSyntheticData: input.isSyntheticData,
     freeTierConfigured: input.freeTierConfigured,
+    multiModelInvoked,
   });
 
   // Explicit strict allowlist ensures raw prompts, history, AI prose, PII, and location are NEVER stored
@@ -335,6 +344,8 @@ export function summarizeMonitoringEvents(
   let totalKnownThinkingTokens = 0;
   let totalKnownTokens = 0;
   let unknownTokenUsageCount = 0;
+  let applicableTokenRequestCount = 0;
+  let applicableTokensSum = 0;
 
   let latencySum = 0;
   let latencyCount = 0;
@@ -354,6 +365,10 @@ export function summarizeMonitoringEvents(
   for (const r of records) {
     if (r.geminiInvoked && (r.inputTokens === null || r.outputTokens === null)) {
       unknownTokenUsageCount += 1;
+      if (r.inputTokens !== null) totalKnownInputTokens += r.inputTokens;
+      if (r.cachedInputTokens !== null) totalKnownCachedInputTokens += r.cachedInputTokens;
+      if (r.outputTokens !== null) totalKnownOutputTokens += r.outputTokens;
+      if (r.thinkingTokens !== null) totalKnownThinkingTokens += r.thinkingTokens;
     } else {
       const inTok = r.inputTokens ?? 0;
       const cacheTok = r.cachedInputTokens ?? 0;
@@ -363,8 +378,13 @@ export function summarizeMonitoringEvents(
       totalKnownCachedInputTokens += cacheTok;
       totalKnownOutputTokens += outTok;
       totalKnownThinkingTokens += thinkTok;
-      totalKnownTokens +=
+      const requestKnownTotal =
         r.reconciledTotalTokens ?? r.apiReportedTotalTokens ?? inTok + outTok + thinkTok;
+      totalKnownTokens += requestKnownTotal;
+      if (r.geminiInvoked) {
+        applicableTokenRequestCount += 1;
+        applicableTokensSum += requestKnownTotal;
+      }
     }
 
     if (typeof r.responseTimeMs === 'number' && Number.isFinite(r.responseTimeMs)) {
@@ -420,6 +440,11 @@ export function summarizeMonitoringEvents(
     totalKnownThinkingTokens,
     totalKnownTokens,
     unknownTokenUsageCount,
+    applicableTokenRequestCount,
+    avgTokensPerApplicableRequest:
+      applicableTokenRequestCount > 0
+        ? Math.round(applicableTokensSum / applicableTokenRequestCount)
+        : null,
     avgLatencyMs: latencyCount > 0 ? Math.round(latencySum / latencyCount) : null,
     safetyInterventionCount,
     citationGroundedCount,
@@ -1063,6 +1088,10 @@ export class AiMonitoringStore {
             notAssessedCount: stat.notAssessed,
             assessedCount: stat.assessed,
             totalCount: stat.total,
+            passRatePct:
+              stat.assessed > 0
+                ? Number(((stat.passed / stat.assessed) * 100).toFixed(1))
+                : null,
           })
         ),
       },

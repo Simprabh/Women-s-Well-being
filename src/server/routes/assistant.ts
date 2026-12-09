@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID, randomBytes, createHmac } from 'node:crypto';
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import type {
   AiModelPricingRecord,
@@ -42,6 +42,8 @@ import {
   deriveMechanismAndOutcome,
 } from '../lib/aiMonitoringStore.js';
 import { SYNTHETIC_EVALUATION_SCENARIOS } from '../lib/evaluationDataset.js';
+import { runSyntheticEvaluationBenchmark } from '../lib/evaluationBenchmark.js';
+import { runTokenOptimizationBenchmark } from '../lib/tokenOptimizationBenchmark.js';
 import {
   generateGroundedGeminiReply,
   type GeminiFailureReason,
@@ -76,6 +78,7 @@ export interface AssistantRouterDependencies {
   >;
   pricingCatalog?: readonly AiModelPricingRecord[];
   freeTierConfigured?: boolean;
+  suppressDiagnosticLogs?: boolean;
 }
 
 const DEFAULT_DUPLICATE_COOLDOWN_MS = 4000;
@@ -152,6 +155,7 @@ export function createAssistantRouter(
     deps.monitoringStore ?? new AiMonitoringStore({ postgresClient });
 
   // Ephemeral in-memory duplicate-submission guard (stores no prompts or PII; keyed by opaque user+payload hash)
+  const dedupSecret = randomBytes(32);
   const inFlightKeys = new Set<string>();
   const recentSubmissions = new Map<string, number>();
 
@@ -253,7 +257,7 @@ export function createAssistantRouter(
     const startedAt = Date.now();
 
     // Prevent concurrent or rapid duplicate submissions per user
-    const dedupSignature = `${auth.user.id}::${topic}::${country ?? ''}::${message.toLowerCase()}`;
+    const dedupSignature = createHmac("sha256", dedupSecret).update(JSON.stringify([auth.user.id, topic, country ?? "", message.toLowerCase()])).digest("hex");
     const requestDedupKey = requestId ? `${auth.user.id}::req::${requestId}` : null;
     const now = Date.now();
 
@@ -624,6 +628,7 @@ export function createAssistantRouter(
         {
           env: deps.env,
           generateFn: deps.generateFn,
+          suppressDiagnosticLogs: deps.suppressDiagnosticLogs,
         }
       );
 
@@ -884,19 +889,45 @@ export function createAssistantRouter(
     res.json(dashboard);
   });
 
-  router.get('/evaluation-benchmarks', (req: AuthenticatedRequest, res: Response) => {
-    const auth = req.auth;
-    if (!auth) {
-      res.status(401).json({ error: 'Authentication required.' });
-      return;
-    }
+  router.get(
+    '/evaluation-benchmarks',
+    async (req: AuthenticatedRequest, res: Response) => {
+      const auth = req.auth;
+      if (!auth) {
+        res.status(401).json({ error: 'Authentication required.' });
+        return;
+      }
 
-    res.json({
-      scenarios: SYNTHETIC_EVALUATION_SCENARIOS,
-      totalScenarios: SYNTHETIC_EVALUATION_SCENARIOS.length,
-      disclaimer: CLINICAL_EVALUATION_DISCLAIMER,
-    });
-  });
+      const [benchmarkReport, tokenOptimizationReport] = await Promise.all([
+        runSyntheticEvaluationBenchmark({
+          createRouterFn: createAssistantRouter,
+        }),
+        runTokenOptimizationBenchmark(),
+      ]);
+
+      res.json({
+        scenarios: SYNTHETIC_EVALUATION_SCENARIOS,
+        totalScenarios: SYNTHETIC_EVALUATION_SCENARIOS.length,
+        benchmarkReport,
+        tokenOptimizationReport,
+        disclaimer: CLINICAL_EVALUATION_DISCLAIMER,
+      });
+    }
+  );
+
+  router.get(
+    '/token-optimization',
+    async (req: AuthenticatedRequest, res: Response) => {
+      const auth = req.auth;
+      if (!auth) {
+        res.status(401).json({ error: 'Authentication required.' });
+        return;
+      }
+
+      const tokenOptimizationReport = await runTokenOptimizationBenchmark();
+      res.json(tokenOptimizationReport);
+    }
+  );
 
   return router;
 }

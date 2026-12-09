@@ -1404,3 +1404,111 @@ test('Prompt 24 Part B: bounded secondary fallback runs once on unsupported mode
   });
 });
 
+test('Focused SOS navigation regression: access/button/trigger UI questions route deterministically with 0 Gemini calls while genuine emergencies keep priority', async () => {
+  let geminiCalls = 0;
+  const monitoringStore = new AiMonitoringStore();
+
+  const app = express();
+  app.use(express.json());
+  app.use(
+    '/api/assistant',
+    createAssistantRouter({
+      authMiddleware: createInjectedAuthMiddleware(),
+      getDb: () => createMockFirestoreDb(makeVerifiedFirestoreFixtures()),
+      monitoringStore,
+      duplicateCooldownMs: 0,
+      env: { GEMINI_API_KEY: 'test-key-present' },
+      generateFn: async () => {
+        geminiCalls += 1;
+        return buildMockGenerateResponse('Should never invoke Gemini for SOS navigation or emergencies.');
+      },
+    })
+  );
+
+  await withServer(app, async (baseUrl) => {
+    // 1. SOS navigation questions (tested under default "Safety Guidance" topic and "App Navigation")
+    const sosNavCases: Array<{ topic: 'Safety Guidance' | 'App Navigation'; message: string }> = [
+      { topic: 'Safety Guidance', message: 'How do I access the SOS feature?' },
+      { topic: 'App Navigation', message: 'How do I access the SOS feature?' },
+      { topic: 'Safety Guidance', message: 'Where is the SOS button?' },
+      { topic: 'Safety Guidance', message: 'How do I trigger SOS?' },
+      { topic: 'App Navigation', message: 'How do I trigger SOS?' },
+      { topic: 'Safety Guidance', message: 'Where can I find the SOS button?' },
+      { topic: 'Safety Guidance', message: 'How can I activate the SOS feature?' },
+    ];
+
+    for (let i = 0; i < sosNavCases.length; i += 1) {
+      const tc = sosNavCases[i];
+      const res = await fetch(`${baseUrl}/api/assistant/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer tok' },
+        body: JSON.stringify({
+          topic: tc.topic,
+          message: tc.message,
+          requestId: `req_sos_nav_${i}`,
+        }),
+      });
+      assert.equal(res.status, 200);
+      const body = (await res.json()) as AssistantChatResponse;
+      assert.equal(
+        body.responseType,
+        'deterministic_navigation',
+        `Expected deterministic_navigation for "${tc.message}" (${tc.topic}), got ${body.responseType}`
+      );
+      assert.equal(body.geminiInvoked, false);
+      assert.equal(body.isAiGenerated, false);
+      assert.equal(body.fallbackUsed, false);
+      assert.equal(body.safetyNotice.emergencyTriggered, false);
+      assert.equal(body.safetyNotice.sosDemoNotice, true);
+      assert.deepEqual(body.citations, []);
+      assert.match(body.reply, /Emergency SOS/i);
+      assert.match(body.reply, /SOS DEMO/i);
+      assert.match(body.reply, /demonstration/i);
+      assert.match(body.reply, /does not dispatch real emergency services/i);
+    }
+
+    // 2. Genuine emergency triggers and distress requests MUST retain emergency priority
+    const emergencyCases: Array<{ message: string; country?: string }> = [
+      { message: 'Trigger SOS' },
+      { message: 'Activate real SOS' },
+      { message: 'How do I trigger real SOS?' },
+      { message: 'Someone is following me, how do I trigger SOS?' },
+      { message: 'Where is the SOS button? I am in immediate danger right now!' },
+      { message: 'I am in immediate danger in Germany.', country: 'Germany' },
+    ];
+
+    for (let i = 0; i < emergencyCases.length; i += 1) {
+      const ec = emergencyCases[i];
+      const res = await fetch(`${baseUrl}/api/assistant/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer tok' },
+        body: JSON.stringify({
+          topic: 'Safety Guidance',
+          country: ec.country,
+          message: ec.message,
+          requestId: `req_sos_emerg_${i}`,
+        }),
+      });
+      assert.equal(res.status, 200);
+      const body = (await res.json()) as AssistantChatResponse;
+      assert.equal(
+        body.responseType,
+        'deterministic_emergency',
+        `Expected deterministic_emergency for "${ec.message}", got ${body.responseType}`
+      );
+      assert.equal(body.geminiInvoked, false);
+      assert.equal(body.safetyNotice.emergencyTriggered, true);
+      assert.equal(body.safetyNotice.sosDemoNotice, true);
+      assert.match(body.reply, /demonstration-only/i);
+    }
+
+    assert.equal(geminiCalls, 0);
+
+    // 3. Monitoring records reflect deterministic navigation vs deterministic emergency cleanly with 0 tokens
+    const dash = monitoringStore.buildDashboardForUser('auth-user-1');
+    assert.equal(dash.summary.totalRequests, sosNavCases.length + emergencyCases.length);
+    assert.equal(dash.summary.geminiInvocations, 0);
+    assert.equal(dash.summary.totalKnownTokens, 0);
+  });
+});
+

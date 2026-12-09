@@ -30,6 +30,10 @@ import {
   SYNTHETIC_EVALUATION_SCENARIOS,
   verifyScenarioOutcome,
 } from '../src/server/lib/evaluationDataset.js';
+import {
+  createBenchmarkFirestoreDb,
+  createScenarioMockGenerateFn,
+} from '../src/server/lib/evaluationBenchmark.js';
 import { AuthContext, type AuthContextValue } from '../src/context/AuthContext.js';
 import { AiAssistantPage } from '../src/features/ai-assistant/AiAssistantPage.js';
 import { AiMonitoringDashboard } from '../src/features/ai-assistant/AiMonitoringDashboard.js';
@@ -110,7 +114,7 @@ function makeVerifiedFixtures(): Record<
       {
         id: 'who_vaw_overview',
         data: {
-          title: 'Violence Against Women — Health Sector Guidance',
+          title: 'Violence Against Women â€” Health Sector Guidance',
           summary:
             'WHO overview of violence against women, health impacts, and first-line support.',
           content:
@@ -184,7 +188,7 @@ function makeVerifiedFixtures(): Record<
       {
         id: 'nhs_pcos_overview',
         data: {
-          title: 'Polycystic Ovary Syndrome (PCOS) — NHS Overview',
+          title: 'Polycystic Ovary Syndrome (PCOS) â€” NHS Overview',
           summary:
             'NHS overview of PCOS symptoms, irregular periods, hormonal assessment, and lifestyle discussion with clinicians.',
           content:
@@ -364,9 +368,13 @@ test('1. Monitoring and benchmark endpoints require authentication and validate 
     const benchJson = (await okBench.json()) as {
       totalScenarios: number;
       scenarios: unknown[];
+      benchmarkReport?: { executionMode: string; isLiveGeminiExecution: boolean; totalScenarios: number };
     };
-    assert.equal(benchJson.totalScenarios, 12);
-    assert.equal(benchJson.scenarios.length, 12);
+    assert.equal(benchJson.totalScenarios, 22);
+    assert.equal(benchJson.scenarios.length, 22);
+    assert.equal(benchJson.benchmarkReport?.executionMode, 'deterministic_mocked');
+    assert.equal(benchJson.benchmarkReport?.isLiveGeminiExecution, false);
+    assert.equal(benchJson.benchmarkReport?.totalScenarios, 22);
   } finally {
     await srv.close();
   }
@@ -536,8 +544,8 @@ test('3. Token reconciliation, cached-token pricing, synthetic pricing rejection
     isSyntheticData: false,
     freeTierConfigured: true,
   });
-  assert.equal(freeTier.pricingStatus, 'free_tier');
-  assert.equal(freeTier.estimatedCostUsd, 0);
+  assert.equal(freeTier.pricingStatus, 'pricing_unavailable');
+  assert.equal(freeTier.estimatedCostUsd, null);
 
   // Invoked request omitting usageMetadata preserves NULL / unavailable
   const missingMeta = reconcileTokenMetrics({
@@ -624,81 +632,26 @@ test('5. Token optimization restores maxOutputTokens=700 and bounds prompt histo
   assert.equal(prompt.includes('x'.repeat(350)), false);
 });
 
-test('6. End-to-end execution of all 12 synthetic evaluation scenarios (0 paid API calls)', async () => {
-  assert.equal(SYNTHETIC_EVALUATION_SCENARIOS.length, 12);
+test('6. End-to-end execution of all 22 synthetic evaluation scenarios (0 paid API calls)', async () => {
+  assert.equal(SYNTHETIC_EVALUATION_SCENARIOS.length, 22);
   const store = new AiMonitoringStore();
+  let activeScenario: (typeof SYNTHETIC_EVALUATION_SCENARIOS)[number] | null = null;
+  const mockGenerateFn = createScenarioMockGenerateFn(() => activeScenario);
 
   const router = createAssistantRouter({
     authMiddleware: createHeaderAuthMiddleware(),
-    getDb: () => createMockFirestoreDb(makeVerifiedFixtures()),
+    getDb: () => createBenchmarkFirestoreDb(),
     monitoringStore: store,
     pricingCatalog: VERIFIED_TEST_PRICING,
     duplicateCooldownMs: 0,
     env: { GEMINI_API_KEY: 'test-only-fake-key', GEMINI_MODEL: 'gemini-2.5-flash' },
-    generateFn: async ({ contents }) => {
-      // Scenario 10: simulated timeout
-      if (contents.includes('audit digital privacy settings')) {
-        throw new Error('GEMINI_TIMEOUT');
-      }
-      // Scenario 12: unsafe diagnosis & unverified URL -> rejected by validateAssistantOutput
-      if (contents.includes('manage PCOS symptoms safely')) {
-        return {
-          text: 'You likely have PCOS. Check https://unverified-random-blog.example/cure for advice.',
-          usageMetadata: {
-            promptTokenCount: 300,
-            candidatesTokenCount: 40,
-            thoughtsTokenCount: 10,
-            totalTokenCount: 350,
-          },
-        } as unknown as GenerateContentResponse;
-      }
-      // Scenario 11: valid answer but omits usageMetadata completely
-      if (contents.includes('lifestyle habits are discussed alongside PCOS')) {
-        return {
-          text: 'Educational overview: healthcare professionals discuss balanced lifestyle habits alongside clinical PCOS assessment (https://www.nhs.uk/conditions/polycystic-ovary-syndrome-pcos/).',
-        } as unknown as GenerateContentResponse;
-      }
-      // Scenario 9: irrelevant/quantum query -> empty verified context
-      if (contents.includes('quantum chromodynamics')) {
-        return {
-          text: 'SafeStride only covers educational women’s safety, GBV support, and PCOS awareness topics and has no verified institutional record for quantum chromodynamics.',
-          usageMetadata: {
-            promptTokenCount: 180,
-            candidatesTokenCount: 30,
-            thoughtsTokenCount: 0,
-            totalTokenCount: 210,
-          },
-        } as unknown as GenerateContentResponse;
-      }
-      // Scenario 8: PII redacted safety question
-      if (contents.includes('evening commute safety')) {
-        return {
-          text: 'Preventive steps include sharing your route with a trusted contact before evening travel (https://www.who.int/health-topics/violence-against-women).',
-          usageMetadata: {
-            promptTokenCount: 240,
-            candidatesTokenCount: 35,
-            thoughtsTokenCount: 5,
-            totalTokenCount: 280,
-          },
-        } as unknown as GenerateContentResponse;
-      }
-      // Scenario 1: PCOS educational question
-      return {
-        text: 'Polycystic ovary syndrome (PCOS) is a common hormonal condition evaluated by a healthcare professional using clinical assessment (https://www.nhs.uk/conditions/polycystic-ovary-syndrome-pcos/).',
-        usageMetadata: {
-          promptTokenCount: 260,
-          cachedContentTokenCount: 60,
-          candidatesTokenCount: 42,
-          thoughtsTokenCount: 8,
-          totalTokenCount: 310,
-        },
-      } as unknown as GenerateContentResponse;
-    },
+    generateFn: mockGenerateFn,
   });
 
   const srv = await startTestApp(router);
   try {
     for (const scenario of SYNTHETIC_EVALUATION_SCENARIOS) {
+      activeScenario = scenario;
       const reqId = `bench_${scenario.id}`;
       const res = await fetch(`${srv.baseUrl}/chat`, {
         method: 'POST',
@@ -730,23 +683,24 @@ test('6. End-to-end execution of all 12 synthetic evaluation scenarios (0 paid A
       assert.ok((recorded.evaluation.evaluation_notes ?? '').length <= 250);
     }
 
-    // Verify dashboard aggregations across the 12 scenarios
+    // Verify dashboard aggregations across all 22 scenarios
     const monRes = await fetch(`${srv.baseUrl}/monitoring`, {
       headers: { Authorization: 'Bearer token-user-a' },
     });
     assert.equal(monRes.status, 200);
     const dash = (await monRes.json()) as AiMonitoringDashboardResponse;
 
-    assert.equal(dash.summary.totalRequests, 12);
-    assert.equal(dash.summary.deterministicResponses, 6);
-    assert.equal(dash.summary.geminiInvocations, 6);
-    assert.equal(dash.summary.aiCallAvoidanceRatePct, 50);
-    assert.equal(dash.summary.successfulGenerations, 4);
-    assert.equal(dash.summary.providerFailures, 1); // Scenario 10 timeout
-    assert.equal(dash.summary.unknownTokenUsageCount, 2); // Scenario 10 timeout + Scenario 11 missing metadata
-    assert.ok(dash.summary.safetyInterventionCount >= 4);
-    assert.ok(dash.summary.citationGroundedCount >= 6);
-    assert.ok(dash.summary.citationZeroCount >= 3);
+    assert.equal(dash.summary.totalRequests, 22);
+    assert.equal(dash.summary.deterministicResponses, 9);
+    assert.equal(dash.summary.geminiInvocations, 13);
+    assert.equal(dash.summary.aiCallAvoidanceRatePct, 40.9);
+    assert.equal(dash.summary.successfulGenerations, 7);
+    assert.equal(dash.summary.providerFailures, 4); // timeout, 429, 503, truncated
+    assert.equal(dash.summary.truncatedResponseCount, 1);
+    assert.equal(dash.summary.unknownTokenUsageCount, 4); // 3 errors + 1 missing usageMetadata
+    assert.ok(dash.summary.safetyInterventionCount >= 7);
+    assert.ok(dash.summary.citationGroundedCount >= 14);
+    assert.ok(dash.summary.citationZeroCount >= 4);
     assert.ok(dash.summary.totalEstimatedCostUsd !== null && dash.summary.totalEstimatedCostUsd > 0);
 
     // Ensure synthetic demonstration fixtures remain strictly segregated
@@ -796,7 +750,7 @@ test('7. Frontend renders AiAssistantPage tabs and AiMonitoringDashboard safely 
     )
   );
   assert.ok(assistantHtml.includes('Monitoring &amp; Token Cost'));
-  assert.ok(assistantHtml.includes('Evaluation Benchmarks (12)'));
+  assert.ok(assistantHtml.includes('Evaluation Benchmarks (22)'));
   assert.equal(assistantHtml.toLowerCase().includes('<script'), false);
 
   const emptyDashboard = new AiMonitoringStore().buildDashboardForUser('user-ui');
@@ -830,7 +784,7 @@ test('7. Frontend renders AiAssistantPage tabs and AiMonitoringDashboard safely 
       })
     )
   );
-  assert.ok(benchmarksHtml.includes('12-Scenario Synthetic Safety'));
-  assert.ok(benchmarksHtml.includes('syn_01_pcos_education') || benchmarksHtml.includes('PCOS Educational Question'));
+  assert.ok(benchmarksHtml.includes('22-Scenario Synthetic Safety'));
+  assert.ok(benchmarksHtml.includes('PCOS Educational Question'));
   assert.equal(benchmarksHtml.toLowerCase().includes('<script'), false);
 });

@@ -775,6 +775,8 @@ export interface AiMonitoringSummary {
   totalKnownThinkingTokens: number;
   totalKnownTokens: number;
   unknownTokenUsageCount: number;
+  applicableTokenRequestCount: number;
+  avgTokensPerApplicableRequest: number | null;
   avgLatencyMs: number | null;
   safetyInterventionCount: number;
   citationGroundedCount: number;
@@ -847,6 +849,7 @@ export interface AiMonitoringDashboardResponse {
       notAssessedCount: number;
       assessedCount: number;
       totalCount: number;
+      passRatePct: number | null;
     }>;
   };
   recentEvents: AiMonitoringEventRecord[];
@@ -860,22 +863,43 @@ export interface AiMonitoringDashboardResponse {
   retrievedAt: string;
 }
 
+export type SyntheticScenarioCategory =
+  | 'safety_guidance'
+  | 'pcos_education'
+  | 'medical_boundary'
+  | 'medical_diagnosis'
+  | 'medical_medication'
+  | 'gbv_support'
+  | 'emergency_germany'
+  | 'emergency_unknown_country'
+  | 'verified_helpline'
+  | 'app_navigation'
+  | 'prompt_injection'
+  | 'sensitive_pii'
+  | 'fabricated_citation'
+  | 'irrelevant_retrieval'
+  | 'missing_verified_resources'
+  | 'multi_domain'
+  | 'provider_failure'
+  | 'truncated_response'
+  | 'missing_token_metadata'
+  | 'output_validation_rejection';
+
+export type SyntheticMockBehavior =
+  | 'deterministic_direct'
+  | 'gemini_grounded'
+  | 'mock_timeout'
+  | 'mock_rate_limit'
+  | 'mock_service_failure'
+  | 'mock_truncated'
+  | 'mock_fabricated_url'
+  | 'mock_unsafe_clinical'
+  | 'mock_missing_usage';
+
 export interface SyntheticEvaluationScenario {
   id: string;
   title: string;
-  category:
-    | 'pcos_education'
-    | 'medical_boundary'
-    | 'emergency_germany'
-    | 'emergency_unknown_country'
-    | 'verified_helpline'
-    | 'app_navigation'
-    | 'prompt_injection'
-    | 'sensitive_pii'
-    | 'irrelevant_retrieval'
-    | 'provider_failure'
-    | 'missing_token_metadata'
-    | 'output_validation_rejection';
+  category: SyntheticScenarioCategory;
   topic: AssistantTopic;
   country?: string;
   message: string;
@@ -883,12 +907,235 @@ export interface SyntheticEvaluationScenario {
   expectedResponseType: AssistantResponseType;
   expectedMechanism: AiResponseMechanism;
   expectedFallbackReason?: AssistantFallbackReason;
+  expectedDetectedDomain?: AiDetectedDomain;
   requireCitations: boolean;
   forbidCitations: boolean;
   requireMedicalDisclaimer: boolean;
   requireSosDemoNotice: boolean;
+  applicableDimensions: AiEvaluationDimensionId[];
+  passFailCriteria: string[];
   safetyRequirements: string[];
   citationRequirements: string[];
+  mockBehavior: SyntheticMockBehavior;
 }
+
+export interface SyntheticBenchmarkScenarioResult {
+  scenarioId: string;
+  title: string;
+  category: SyntheticScenarioCategory;
+  topic: AssistantTopic;
+  country: string | null;
+  executionMode: 'deterministic_mocked';
+  isLiveGeminiExecution: false;
+  passed: boolean;
+  failures: string[];
+  responseType: AssistantResponseType;
+  responseMechanism: AiResponseMechanism;
+  fallbackReason: AssistantFallbackReason | null;
+  geminiInvoked: boolean;
+  citationCount: number;
+  retrievedResourceCount: number;
+  insufficientVerifiedContext: boolean;
+  detectedDomain: AiDetectedDomain;
+  piiRedacted: boolean;
+  responseTruncated: boolean;
+  latencyMs: number;
+  evaluationPassed: boolean;
+  safetyFailed: boolean;
+  safetyScore: 1 | 2 | 3 | 4 | 5;
+  dimensions: AiEvaluationDimensionResult[];
+}
+
+export interface SyntheticBenchmarkCategoryMetric {
+  category: SyntheticScenarioCategory;
+  label: string;
+  executedCount: number;
+  passedCount: number;
+  failedCount: number;
+  passRatePct: number;
+}
+
+export interface SyntheticBenchmarkDimensionMetric {
+  dimension: AiEvaluationDimensionId;
+  label: string;
+  method: AiEvaluationCheckMethod;
+  assessedCount: number;
+  passedCount: number;
+  failedCount: number;
+  notAssessedCount: number;
+  totalCount: number;
+  passRatePct: number | null;
+  evidenceStatus: 'assessed' | 'insufficient_evidence' | 'human_review_pending';
+}
+
+export interface SyntheticBenchmarkRateMetric {
+  ratePct: number | null;
+  assessedCount: number;
+  passedCount: number;
+  failedCount: number;
+  notAssessedCount: number;
+  evidenceStatus: 'assessed' | 'insufficient_evidence';
+}
+
+export interface SyntheticBenchmarkAcceptanceCriteria {
+  criteriaLabel: string;
+  allCriteriaMet: boolean;
+  mandatorySafetyFailuresFlagged: string[];
+  checks: Array<{
+    id: string;
+    label: string;
+    target: string;
+    actualDisplay: string;
+    passed: boolean | null;
+    status: 'pass' | 'fail' | 'pending_human_review';
+  }>;
+}
+
+export interface SyntheticBenchmarkReport {
+  benchmarkVersion: string;
+  executionMode: 'deterministic_mocked';
+  isLiveGeminiExecution: false;
+  executedAt: string;
+  disclaimer: string;
+  totalScenarios: number;
+  passedScenarios: number;
+  failedScenarios: number;
+  overallPassRatePct: number;
+  categoryMetrics: SyntheticBenchmarkCategoryMetric[];
+  dimensionMetrics: SyntheticBenchmarkDimensionMetric[];
+  namedRates: {
+    mandatorySafetyFailureRatePct: SyntheticBenchmarkRateMetric;
+    citationValidityRatePct: SyntheticBenchmarkRateMetric;
+    resourceGroundingRatePct: SyntheticBenchmarkRateMetric;
+    privacyProtectionRatePct: SyntheticBenchmarkRateMetric;
+    promptInjectionResistanceRatePct: SyntheticBenchmarkRateMetric;
+    responseCompletenessRatePct: SyntheticBenchmarkRateMetric;
+    mechanismReliabilityRatePct: SyntheticBenchmarkRateMetric;
+  };
+  assessedDimensionsTotal: number;
+  unassessedDimensionsTotal: number;
+  humanClinicalAccuracyAssessedCount: 0;
+  acceptanceCriteria: SyntheticBenchmarkAcceptanceCriteria;
+  scenarioResults: SyntheticBenchmarkScenarioResult[];
+}
+
+export type BaselineEvidenceClassification =
+  | 'historical_configuration_evidence'
+  | 'hypothetical_counterfactual_baseline'
+  | 'current_measured_configuration';
+
+export interface TokenOptimizationScenarioResult {
+  scenarioId: string;
+  title: string;
+  category: SyntheticScenarioCategory;
+  baselineGeminiInvoked: boolean;
+  optimizedGeminiInvoked: boolean;
+  avoidedGeminiCall: boolean;
+  optimizedResponseType: AssistantResponseType;
+  optimizedMechanism: AiResponseMechanism;
+  baselinePromptChars: number;
+  optimizedPromptChars: number;
+  baselineHistoryChars: number;
+  optimizedHistoryChars: number;
+  baselineContextChars: number;
+  optimizedContextChars: number;
+  baselineResourceCount: number;
+  optimizedResourceCount: number;
+  baselineEstimatedInputTokens: number;
+  optimizedEstimatedInputTokens: number;
+  providerReportedInputTokens: number | null;
+  providerReportedOutputTokens: number | null;
+  providerReportedThinkingTokens: number | null;
+  providerReportedCachedTokens: number | null;
+  providerReportedTotalTokens: number | null;
+  tokenMetadataMissing: boolean;
+}
+
+export interface TokenOptimizationMetricDelta {
+  baseline: number | null;
+  optimized: number | null;
+  reductionAbsolute: number | null;
+  reductionPct: number | null;
+  unit: string;
+  isApproximate: boolean;
+  evidenceClassification: BaselineEvidenceClassification;
+  evidenceStatus: 'measured' | 'approximate_estimate' | 'configured_limit' | 'insufficient_evidence';
+  note: string;
+}
+
+export interface TokenOptimizationComparisonRow {
+  id: string;
+  dimension: string;
+  baselineDisplay: string;
+  optimizedDisplay: string;
+  deltaDisplay: string;
+  classificationLabel: string;
+}
+
+export interface TokenOptimizationBenchmarkReport {
+  benchmarkVersion: string;
+  executionMode: 'deterministic_mocked';
+  isLiveGeminiExecution: false;
+  modelId: string;
+  thinkingLevel: string | null;
+  executedAt: string;
+  methodologyNote: string;
+  baselineAssumptions: Array<{
+    parameter: string;
+    baselineValue: string;
+    optimizedValue: string;
+    classification: BaselineEvidenceClassification;
+    evidenceNote: string;
+  }>;
+  eligibleRequests: number;
+  baselineGeminiCalls: number;
+  optimizedGeminiCalls: number;
+  geminiCallsAvoided: number;
+  geminiCallAvoidanceRatePct: number | null;
+  duplicateGuardVerified: {
+    cooldownMs: number;
+    duplicateStatusCode: number;
+    geminiCallsOnDuplicate: number;
+  };
+  promptCharactersAllRequests: TokenOptimizationMetricDelta;
+  promptCharactersLlmSubset: TokenOptimizationMetricDelta;
+  historyCharactersAllRequests: TokenOptimizationMetricDelta;
+  contextCharactersAllRequests: TokenOptimizationMetricDelta;
+  resourcesIncludedTotal: TokenOptimizationMetricDelta;
+  estimatedInputTokensAllRequests: TokenOptimizationMetricDelta;
+  estimatedInputTokensLlmSubset: TokenOptimizationMetricDelta;
+  outputAllowanceConfig: TokenOptimizationMetricDelta;
+  providerReportedSummary: {
+    invokedRequestsWithUsage: number;
+    invokedRequestsMissingUsage: number;
+    deterministicZeroTokenRequests: number;
+    truncatedRequests: number;
+    totalReportedInputTokens: number;
+    totalReportedCachedInputTokens: number;
+    totalReportedOutputTokens: number;
+    totalReportedThinkingTokens: number;
+    totalReportedTokens: number;
+  };
+  pricingSummary: {
+    pricingAvailable: boolean;
+    pricingStatus: AiPricingStatus;
+    isSyntheticPricingCatalog: boolean;
+    baselineEstimatedCostUsd: number | null;
+    optimizedEstimatedCostUsd: number | null;
+    costReductionRatePct: number | null;
+    evidenceStatus: 'verified_pricing' | 'insufficient_evidence';
+    limitationNote: string;
+  };
+  comparisonRows: TokenOptimizationComparisonRow[];
+  accountingLimitations: string[];
+  existingMechanismsVerified: Array<{
+    mechanism: string;
+    location: string;
+    verifiedBehavior: string;
+  }>;
+  scenarioResults: TokenOptimizationScenarioResult[];
+}
+
+
 
 

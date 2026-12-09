@@ -743,9 +743,24 @@ class SafeStrideEtlTests(unittest.TestCase):
             "gbv_support_resources",
             "helplines",
         )
-        collection_files = {col: res_dir / f"{col}.json" for col in collections}
+        # Isolate approval-state tests from the mutable production resource files.
+        fixture_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(fixture_dir.cleanup)
+        collection_files: dict[str, Path] = {}
+        for col in collections:
+            source = res_dir / f"{col}.json"
+            self.assertTrue(source.is_file(), f"Missing {source}")
+            items = json.loads(source.read_text(encoding="utf-8"))
+            self.assertEqual(len(items), 1, col)
+            items[0]["verification_status"] = "unverified"
+            items[0]["is_published"] = False
+            items[0]["human_verified"] = False
+            items[0]["last_verified_at"] = None
+            fixture_path = Path(fixture_dir.name) / f"{col}.json"
+            fixture_path.write_text(json.dumps(items), encoding="utf-8")
+            collection_files[col] = fixture_path
 
-        # 1. Each official resource file passes Stage 1 validation yet remains unpublished/unverified
+        # 1. Each isolated resource fixture passes Stage 1 validation yet remains unpublished/unverified
         first_ids: dict[str, str] = {}
         for col, json_path in collection_files.items():
             self.assertTrue(json_path.is_file(), f"Missing {json_path}")
