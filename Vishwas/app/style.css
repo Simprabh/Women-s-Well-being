@@ -225,3 +225,16 @@ li span {
   font-size: 0.9rem;
   color: #555;
 }
+
+.user-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.user-bar span {
+  min-width: 0;
+}

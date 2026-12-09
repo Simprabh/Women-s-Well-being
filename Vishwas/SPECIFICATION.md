@@ -54,6 +54,7 @@ Reference values: alert status, support category.
 | 3 | SOS step 1 | Build contacts: add, edit, delete, local storage | Total: 2.3k input, 13.1k output tokens, about $0.32 (Sonnet 5.5) | 12 automated checks passed, manual test passed |
 | 4 | SOS step 2 | Build SOS button: 3-second countdown, Cancel, location, SMS link, Call 112 | about $0.40 12.2k output tokens (Sonnet 5.5) | Tested: location found, denied and timeout, copy, message edit after reload, no contacts: all passed |
 | 5 | SOS step 3 | Make SOS button large, round and red; show no-contacts message under it; quieter Call 112 | about $0.20 (Sonnet 5.5), about 6k output tokens | Evaluated by eye: old look appeared until a hard reload (browser cache), then button, cancel message and Call 112 all correct |
+| 6 | SOS step 4 | Add login with Firebase Authentication (sign up, log in, log out, clear error messages) | about $0.16 after restart (Sonnet 5.5), about 2.9k output tokens; cost before the restart not recorded | Tested in browser: before sign-up, login correctly said "Wrong email or password"; sign-up worked and showed the SOS screen with the user's email and Log out; user listed in Firebase Authentication |
 
 Model changed from Opus to Sonnet to save usage. 96% of input tokens came from cache.
 

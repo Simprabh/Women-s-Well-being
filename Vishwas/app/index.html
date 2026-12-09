@@ -10,6 +10,30 @@
   <main>
     <h1>Emergency SOS</h1>
 
+    <section id="auth" aria-labelledby="auth-title">
+      <h2 id="auth-title">Log in</h2>
+      <form id="auth-form" novalidate>
+        <label for="auth-email">Email</label>
+        <input id="auth-email" type="email" autocomplete="email">
+
+        <label for="auth-password">Password</label>
+        <input id="auth-password" type="password" autocomplete="current-password">
+
+        <p id="auth-error" class="error" role="alert"></p>
+
+        <button id="auth-submit" type="submit" class="primary" disabled>Log in</button>
+      </form>
+      <p><a id="auth-switch" href="#">New here? Sign up</a></p>
+      <p id="auth-note" class="note" role="status">Loading…</p>
+    </section>
+
+    <div id="app" hidden>
+    <div class="user-bar">
+      <span id="user-email"></span>
+      <button id="logout" type="button">Log out</button>
+    </div>
+    <p id="logout-error" class="error" role="alert"></p>
+
     <section id="sos" aria-labelledby="sos-title">
       <h2 id="sos-title">Send SOS</h2>
       <button id="sos-button" type="button" class="sos">SOS</button>
@@ -61,6 +85,7 @@
       <ul id="contact-list"></ul>
       <p class="note">Contacts are saved only in this browser. Clearing browser data deletes them.</p>
     </section>
+    </div><!-- #app -->
   </main>
 
   <!-- Always visible, on every screen state. -->
@@ -69,5 +94,6 @@
   </div>
 
   <script src="app.js"></script>
+  <script type="module" src="auth.js"></script>
 </body>
 </html>
