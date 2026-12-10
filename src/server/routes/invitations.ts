@@ -345,6 +345,7 @@ export function createContactInvitationsRouter(
         'Before any emergency safety check-in alerts or live location sharing links can be sent to your email, your explicit one-time confirmation is required. SafeStride does not automatically dial emergency services; you do not need a SafeStride account to respond.',
         '',
         `Review details and Accept or Decline here: ${inviteUrl}`,
+        '',
         `Single-use 6-digit verification code (enter only if you choose Accept): ${otpCode}`,
         '',
         `This invitation expires in ${ttlHours} hour(s). If you do not recognize this request, simply open the link and choose Decline—or ignore this email and no alerts will ever be sent to you.`,

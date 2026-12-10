@@ -67,9 +67,10 @@ export function LiveSafetyMap({
         attributionControl: true,
       });
 
-      const tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      const tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 19,
+        referrerPolicy: 'strict-origin-when-cross-origin',
       });
 
       tileLayer.on('tileerror', () => {

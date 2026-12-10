@@ -455,8 +455,7 @@ export function RecipientInvitePage({
                   can send an email alert to your verified address asking you to check in.
                 </li>
                 <li>
-                  If they choose to share a live safety map, you receive a separate single-use
-                  6-digit verification code so unauthorized holders of a link cannot open it.
+                  If they activate SOS with location sharing enabled, you receive a temporary live location link without needing another verification code. Keep this link private.
                 </li>
                 <li>
                   SafeStride never shares personal health logs, notes, or full account data
