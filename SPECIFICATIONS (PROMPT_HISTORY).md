@@ -4820,10 +4820,181 @@ Complete the implementation without introducing unrelated features.
 Proceed now.
 
 
----
-
-## Post-Prompt 34B – Prompt 35 status and manual change record
-
-Prompt 35 (proposed comprehensive Day 10 integration, authentication repair and regression testing) was not completed in Google AI Studio because of the quota limitation. The developer elected not to rerun it. This is a status record, not a reconstruction of the original prompt text or an executed AI prompt.
-
-Subsequent human-approved implementation requirements: preserve existing features and database security; automatically start consented location sharing when Personal Safety SOS is activated; send temporary links through Resend to active, consented, verified contacts; retain one-time contact verification but remove repeated OTP for new emergency links; revoke access when SOS ends; preserve demonstration isolation; repair map display and invitation link formatting; correct the PySpark test field name without changing the processor output contract. No SMS or Firebase push delivery was requested. Manual implementation and observed results are recorded in DEVELOPMENT_LOG.md and AI_EVALUATION.md.
+## Prompt 35: Comprehensive Day 10 Integration, Authentication Repair and Regression Testing
+Act as a senior full-stack software engineer, database engineer, security engineer and QA specialist.
+We are experiencing repeated integration problems with SafeStride. Fix the underlying causes comprehensively rather than applying isolated patches that introduce further problems.
+1. Current project architecture
+Preserve the existing technology stack:
+•	React and TypeScript frontend.
+•	Node.js and Express backend.
+•	Supabase PostgreSQL and Authentication.
+•	Firebase Firestore.
+•	Gemini API.
+•	Python and PySpark streaming pipeline.
+•	Google AI Studio development environment.
+•	GitHub repository with local Windows VS Code development.
+Do not redesign the application or remove existing features.
+2. Confirmed successful results
+The following tests have already been completed:
+•	TypeScript automated tests: 85/85 passed.
+•	Supabase Day 10 SQL tests: 28/28 passed.
+•	TypeScript compilation: passed.
+•	Production build: passed.
+•	PostgreSQL database: 17 relational tables and 218 attributes.
+•	Migration 006: successfully applied and verified.
+•	Python streaming tests: 4/5 passed.
+•	Combined automated tests: 117/118 passed.
+Do not recreate the database, reset Supabase, delete existing records or reapply Migration 006.
+3. Critical authentication and integration problems
+The application initially displayed the following error on localhost:
+“Account Service Unavailable. Supabase environment variables (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY) are not configured yet.”
+After configuring these variables in the local .env file, authentication initially worked.
+However, activating Demo Mode SOS produced:
+“Supabase authentication is not configured on the server.”
+The backend server was subsequently restarted after resolving port conflicts involving ports 3000 and 24678.
+Following the restart, both existing and newly created Supabase test accounts are rejected with:
+“Invalid email address or password.”
+Both accounts exist in the Supabase Authentication Users dashboard.
+The actual underlying authentication error has not yet been established.
+Investigate the complete authentication workflow rather than assuming incorrect user credentials.
+4. Comprehensive authentication repair
+Inspect all relevant frontend and backend files, including:
+•	Supabase frontend client configuration.
+•	src/server/lib/supabaseServer.ts.
+•	Authentication context and providers.
+•	Login and registration components.
+•	Authentication middleware.
+•	Session management.
+•	JWT validation.
+•	Protected API routes.
+•	server.ts.
+•	Vite configuration.
+•	Environment variable loading.
+•	Supabase publishable and legacy anon key compatibility.
+Ensure that:
+•	Frontend and backend use the same Supabase project.
+•	Environment variables are loaded before dependent server modules initialize.
+•	Authentication works in both Google AI Studio and local VS Code environments.
+•	Supabase publishable keys and legacy anon keys are handled correctly.
+•	Existing valid user accounts can sign in.
+•	Authentication errors accurately reflect the underlying failure.
+•	Development diagnostics are useful but never expose passwords, tokens or secret keys.
+•	User-scoped database operations continue enforcing Row-Level Security.
+•	Service role credentials are never exposed to the frontend.
+•	Authentication is never bypassed to make tests pass.
+Identify and document the actual root cause wherever evidence is available. Do not claim that a problem has been resolved without verification.
+5. Environment configuration audit
+Review every environment variable required by the existing application.
+Current configuration includes:
+•	GEMINI_API_KEY
+•	GEMINI_MODEL
+•	APP_URL
+•	VITE_SUPABASE_URL
+•	VITE_SUPABASE_ANON_KEY
+•	SUPABASE_SERVICE_ROLE_KEY
+•	LOCATION_SHARE_HMAC_SECRET
+•	FIREBASE_USE_ADC
+•	GOOGLE_APPLICATION_CREDENTIALS
+•	FIREBASE_PROJECT_ID
+•	FIREBASE_SERVICE_ACCOUNT_JSON
+•	FIREBASE_CLIENT_EMAIL
+•	FIREBASE_PRIVATE_KEY
+•	AI_MONITORING_DATABASE_URL
+•	AI_MONITORING_DB_SSL_CA_PEM
+•	RESEND_API_KEY
+•	RESEND_FROM_EMAIL
+•	PUBLIC_APP_URL
+•	CONTACT_INVITATION_TTL_HOURS
+•	OVERPASS_API_URL
+•	STREAMING_OUTPUT_DIR
+Distinguish between mandatory and optional variables.
+Implement a secure startup configuration diagnostic that reports whether each service is configured, missing or invalid without printing secret values.
+Ensure optional services do not prevent unrelated application features from functioning.
+Provide one complete environment configuration guide covering both Google AI Studio and local Windows development.
+Never hardcode credentials or commit actual .env files.
+6. Comprehensive Day 10 functional integration
+Inspect, repair and verify the complete integration of:
+•	Registration and login.
+•	User dashboard.
+•	Emergency contacts.
+•	Emergency contact invitations.
+•	Recipient consent.
+•	OTP verification.
+•	Demo Mode SOS.
+•	Personal Safety SOS.
+•	Live location tracking.
+•	Live location sharing.
+•	Recipient verification.
+•	Emergency notification processing.
+•	Nearby safety services.
+•	Interactive maps.
+•	SOS cancellation and resolution.
+•	AI monitoring dashboard.
+•	Streaming monitoring dashboard.
+Ensure Demo Mode functions without requiring a real email provider or public recipient URL.
+Ensure real emergency notification features fail safely when external providers are not configured.
+Never simulate successful real notification delivery or claim that emergency services have been contacted when they have not.
+Preserve all existing consent, privacy, verification and security controls.
+7. PySpark streaming pipeline
+Four of the five Python tests passed.
+The remaining test is:
+test_pyspark_stream_processor_available_now
+The Windows environment reports:
+java.lang.UnsatisfiedLinkError: org.apache.hadoop.io.nativeio.NativeIO$Windows.access0
+Additional warnings include missing winutils.exe and native Hadoop libraries.
+Java and PySpark are already installed on Windows.
+Installing WSL failed with:
+Wsl/CallMsi/E_ACCESSDENIED
+Do not require further Windows installations.
+Review the streaming implementation for cross-platform compatibility and provide a reproducible Linux-based testing workflow using GitHub Codespaces or GitHub Actions.
+Do not remove, skip or weaken the failing test merely to report a successful pass rate.
+Clearly distinguish environment failures from application code failures.
+8. Regression prevention
+Before implementing changes, inspect dependencies and identify how each proposed modification affects existing features.
+After implementing changes:
+•	Run all available TypeScript automated tests.
+•	Run TypeScript compilation.
+•	Run the production build.
+•	Run available Python tests.
+•	Add targeted authentication and configuration regression tests.
+•	Verify frontend and backend configuration consistency.
+•	Verify existing Day 10 database compatibility.
+•	Verify that Demo Mode cannot generate real emergency notifications.
+•	Verify that no existing functionality has been removed or broken.
+Do not report tests as passed unless they were actually executed successfully.
+If a test cannot be executed in Google AI Studio, explicitly identify it as unverified and provide the exact command required to execute it locally or in Linux.
+9. Documentation
+Preserve existing documentation and append the new work without deleting previous development history.
+Update the relevant files:
+•	README.md
+•	DEVELOPMENT_LOG.md
+•	SPECIFICATIONS (PROMPT_HISTORY).md
+•	AI_EVALUATION.md
+Update database documentation only if legitimate database changes are necessary and explicitly approved.
+Document:
+•	Identified root causes.
+•	Files modified.
+•	Technical corrections.
+•	Security implications.
+•	Tests executed.
+•	Actual test results.
+•	Remaining limitations.
+•	AI output evaluation.
+•	Token usage optimization.
+10. Final deliverables
+Provide one consolidated implementation and verification report containing:
+1.	Root cause analysis.
+2.	All implemented corrections.
+3.	Complete list of modified and newly created files.
+4.	Environment configuration requirements.
+5.	Actual automated test results.
+6.	Manual functional testing results, where executable.
+7.	Remaining external dependencies.
+8.	Exact local VS Code integration instructions.
+9.	Exact Linux PySpark testing instructions.
+10.	Final GitHub integration instructions.
+Implement the necessary corrections directly in the existing SafeStride project.
+Avoid unnecessary architectural changes, repeated installations, fragmented troubleshooting and speculative fixes.
+The objective is a stable, secure and fully integrated SafeStride application suitable for academic demonstration, with verified functionality and transparent documentation of any remaining limitations.
+Do not automatically execute database migrations, deploy to production or push to GitHub without human approval.
+Proceed with the comprehensive audit, implementation and verification now.
