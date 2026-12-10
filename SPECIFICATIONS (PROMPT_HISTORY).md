@@ -3821,3 +3821,238 @@ Provide a concise implementation report containing:
 •	Verification results.
 •	Outstanding limitations.
 The objective is a noticeable visual transformation into a premium professional website with an integrated, user-friendly web application, not simply another colour adjustment.
+## Prompt 33
+Live Location Tracking Database Architecture and Security
+1. Project Context
+Continue development of the existing SafeStride application following the successful completion of Prompts 32 and 32B.
+The professor has requested functional SOS alerts, live location tracking, location sharing with primary emergency contacts, nearby assistance services and near-real-time streaming data processing.
+This prompt focuses exclusively on establishing the secure relational database foundation for live location tracking and sharing.
+Do not rebuild the application.
+2. Inspect Existing Architecture
+Inspect the existing:
+•	PostgreSQL database schema.
+•	Database migrations 001, 003 and 004.
+•	Row-Level Security policies.
+•	User profiles.
+•	Emergency contacts.
+•	SOS events.
+•	SOS notifications.
+•	SOS transaction functions.
+•	Authentication and authorization architecture.
+•	Database integrity constraints.
+•	Existing database testing scripts.
+Identify how location tracking can be integrated without weakening existing security controls.
+The existing database baseline contains 12 tables and 148 attributes. Verify this against the implemented schema.
+3. Location Tracking Database Design
+Design and implement the following proposed tables, adjusting their structure only where technically justified.
+A. location_tracking_sessions
+Support:
+•	Unique tracking session identifier.
+•	Authenticated user ownership.
+•	Associated SOS event.
+•	Explicit location-sharing consent.
+•	Consent timestamp.
+•	Tracking session status.
+•	Session start timestamp.
+•	Session expiration timestamp.
+•	Session end timestamp.
+•	Creation and update timestamps.
+Prevent multiple simultaneous active tracking sessions for the same user.
+Define valid session lifecycle transitions.
+B. location_updates
+Support:
+•	Unique location update identifier.
+•	Associated tracking session.
+•	Latitude.
+•	Longitude.
+•	Location accuracy in metres.
+•	Device observation timestamp.
+•	Server receipt timestamp.
+•	Unique client event identifier for duplicate prevention.
+Implement appropriate validation for geographical coordinates, accuracy and timestamps.
+Reject invalid coordinates, non-finite numerical values, unauthorized updates and updates to inactive or expired tracking sessions.
+Design the table to support efficient retrieval of the latest authorized location and future streaming data processing.
+C. location_sharing_tokens
+Support:
+•	Unique sharing authorization identifier.
+•	Associated tracking session.
+•	Authorized emergency contact.
+•	Secure token hash.
+•	Creation timestamp.
+•	Expiration timestamp.
+•	Revocation timestamp.
+•	Appropriate access status.
+Never store raw sharing tokens in the database.
+Use cryptographically secure, high-entropy tokens when the backend sharing functionality is implemented.
+Ensure that sharing authorizations cannot reference emergency contacts belonging to another user.
+Require recipient acceptance and appropriate recipient authorization before exposing location information.
+4. Database Relationships and Integrity
+Implement appropriate:
+•	Primary keys.
+•	Foreign keys.
+•	Unique constraints.
+•	NOT NULL constraints.
+•	CHECK constraints.
+•	Composite ownership constraints where necessary.
+•	Indexes.
+•	Referential integrity.
+•	Controlled deletion behavior.
+Ensure that:
+•	Tracking sessions belong to authenticated users.
+•	Associated SOS events belong to the same user.
+•	Location updates belong to valid tracking sessions.
+•	Sharing authorizations reference eligible emergency contacts belonging to the same user.
+•	Session expiration and revocation are enforced during access, not merely displayed as status values.
+Preserve database normalization principles.
+Explain any intentional denormalization.
+5. Privacy and Security
+Location information is highly sensitive.
+Implement strict privacy protections, including:
+•	Row-Level Security on every new table.
+•	Owner-only access to private tracking information.
+•	No unrestricted anonymous access.
+•	No unrestricted public location queries.
+•	No cross-user access.
+•	Explicit consent before tracking begins.
+•	Immediate sharing revocation.
+•	Automatic access expiration.
+•	Restricted database privileges.
+•	Secure transaction functions where appropriate.
+Do not grant direct access to private location tables through existing AI monitoring writer roles.
+Do not expose token hashes through ordinary user-facing queries.
+Design recipient access through a narrowly scoped, secure backend authorization mechanism to be implemented in the next development stage.
+Do not introduce a SECURITY DEFINER function that exposes location information without validating recipient authorization, session state, expiration and revocation.
+Preserve all existing Migration 004 security protections.
+6. Location Data Retention
+Implement or prepare a clearly documented retention mechanism.
+Use the following proposed configurable defaults:
+•	Maximum tracking session duration: 2 hours.
+•	Sharing authorization expiration: no later than session expiration.
+•	Raw location history retention: 24 hours after session termination.
+Stop access immediately when a session is resolved, cancelled, revoked or expired.
+Explain how expired location data will be removed.
+Do not claim automatic deletion is operational unless an actual scheduled cleanup mechanism has been configured and verified.
+Avoid retaining unnecessary location history.
+7. Future Streaming Compatibility
+Prepare the location data architecture for future near-real-time streaming using Kafka or PySpark.
+Include:
+•	Unique event identifiers.
+•	Event timestamps.
+•	Server receipt timestamps.
+•	Duplicate prevention.
+•	Data quality validation.
+•	Efficient indexing.
+•	Clear event lifecycle.
+Describe how a separate analytics pipeline could process minimized or synthetic location events.
+Do not install or implement Kafka, Spark or PySpark during this prompt.
+The future analytics pipeline must remain independent of safety-critical SOS and location-sharing operations.
+8. Migration 005
+Create a new incremental database migration named:
+database/migrations/005_live_location_tracking.sql
+The migration must:
+•	Preserve existing tables and records.
+•	Preserve existing migrations.
+•	Introduce the new tracking architecture.
+•	Implement integrity constraints.
+•	Implement indexes.
+•	Implement Row-Level Security.
+•	Implement appropriate grants and revocations.
+•	Implement required transaction functions.
+•	Use secure function search paths.
+•	Avoid destructive changes.
+•	Execute transactionally where supported.
+Do not execute the migration against the live Supabase database automatically.
+Provide the migration for manual review and execution.
+9. Database Testing
+Create a focused SQL test suite:
+database/tests/day9_location_tracking_tests.sql
+Include tests covering:
+1.	Valid tracking session creation.
+2.	Invalid or missing consent.
+3.	Duplicate active tracking sessions.
+4.	Cross-user SOS event association.
+5.	Valid location updates.
+6.	Invalid latitude and longitude.
+7.	Invalid accuracy.
+8.	Duplicate location events.
+9.	Updates to inactive or expired sessions.
+10.	Cross-user location access.
+11.	Cross-user emergency contact association.
+12.	Expired sharing authorization.
+13.	Revoked sharing authorization.
+14.	Unauthorized anonymous access.
+15.	Tracking termination.
+16.	Restricted database privileges.
+17.	Retention mechanism behavior.
+Use fictional users and synthetic coordinates.
+Use transactional fixtures and rollback to avoid permanently modifying existing records.
+Distinguish tests that have actually executed from tests that require manual execution in Supabase.
+10. Scope Restrictions
+Do not implement frontend maps, browser GPS tracking, actual email or SMS notifications, nearby services or streaming infrastructure during this prompt.
+Do not remove the existing SOS Demonstration Mode restrictions yet.
+Do not introduce automatic calls or notifications to police, ambulance services, 110 or 112.
+Do not modify:
+•	Existing frontend redesign.
+•	Authentication functionality.
+•	Existing AI assistant behavior.
+•	AI monitoring and pricing logic.
+•	Firestore collections.
+•	Existing ETL pipelines.
+•	Existing dependency versions.
+•	Historical project documentation.
+Do not make live Gemini calls or unnecessary live database writes.
+11. Implementation Report
+Provide a structured report containing:
+1.	Existing database inspection findings.
+2.	Proposed and implemented table structures.
+3.	Complete attribute definitions and data types.
+4.	Primary and foreign keys.
+5.	Entity relationships and cardinalities.
+6.	Integrity constraints.
+7.	Indexes and their purposes.
+8.	Row-Level Security policies.
+9.	Database privileges.
+10.	Transaction functions.
+11.	Consent and privacy protections.
+12.	Session expiration and revocation behavior.
+13.	Location data retention mechanism.
+14.	Future streaming compatibility.
+15.	Updated total table and attribute counts.
+16.	Complete list of files created or modified.
+17.	Tests created and actual execution results.
+18.	Outstanding limitations.
+19.	Instructions for manual migration execution.
+Implement the database foundation rather than merely proposing a design.
+Do not proceed to frontend tracking or functional emergency notifications until this database architecture has been reviewed and verified.
+## Prompt 33 A: Targeted SQL Compatibility and Security Corrections
+Correct only the following two files created in Prompt 33:
+•	database/migrations/005_live_location_tracking.sql
+•	database/tests/day9_location_tracking_tests.sql
+Required corrections
+1.	Remove unsupported pg_catalog.isfinite() calls on DOUBLE PRECISION values. Use PostgreSQL-compatible bounded numerical constraints that reject NaN, positive Infinity, negative Infinity and out-of-range values.
+2.	Replace every pg_catalog.GREATEST() with GREATEST(). Inspect for similar invalid schema-qualified SQL expressions.
+3.	Replace pg_catalog.digest() in synthetic test fixture generation with PostgreSQL-compatible SHA-256 generation that does not depend on the installation schema of pgcrypto.
+4.	Verify that emergency_contacts has a UNIQUE constraint on (id, user_id). Add a non-destructive composite unique constraint if required by the new foreign key.
+5.	Correct the cross-user SOS and emergency-contact validation logic so missing or foreign ownership produces SQLSTATE 23503, while inactive owned records produce SQLSTATE 23514. Ensure the corresponding tests accurately verify the implemented behavior.
+6.	Prevent location recording and recipient access when an associated SOS event has been resolved or cancelled. Implement database-level tracking termination and sharing revocation when the associated SOS event terminates.
+7.	Enforce expiration consistently using exclusive expiration boundaries. Access must be denied at or after expires_at.
+8.	Correct concurrent duplicate location event handling so simultaneous retries cannot produce duplicate records or unexpected unique-constraint errors.
+9.	Review all PL/pgSQL functions for ambiguous column references, invalid function signatures and PostgreSQL runtime compatibility.
+10.	Correct the SQL test suite so its assertions accurately reflect the scenarios executed. Include explicit NULL consent, invalid consent timestamps, SOS termination, negative Infinity and cross-user ownership tests.
+11.	Ensure retention tests do not depend on counts of unrelated existing production records. Use isolated synthetic fixtures and transactional rollback.
+12.	Review cleanup concurrency so terminal sessions and revoked tokens cannot be incorrectly transitioned by a concurrent cleanup operation.
+Security restrictions
+Preserve the existing 15-table, 180-attribute proposed architecture wherever possible.
+Preserve all existing Migration 004 security protections and SOS demonstration restrictions.
+Do not expose recipient-sharing endpoints publicly. Explicitly document that token possession and acceptance do not independently verify recipient identity. Actual recipient verification must be implemented in Prompt 34 before real location sharing is enabled.
+Do not schedule automatic cleanup yet.
+Do not modify frontend files, backend application files, existing migrations, dependencies or historical documentation.
+Do not execute the migration against live Supabase.
+Final report
+Provide a concise report containing:
+•	Corrections implemented.
+•	Files modified.
+•	Updated test scenario count.
+•	Any remaining limitations.
+•	Actual verification performed.
+Do not repeat the entire Prompt 33 implementation report. Do not claim SQL runtime tests passed unless they were actually executed.
