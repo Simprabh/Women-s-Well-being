@@ -809,3 +809,25 @@ Direct SOS mutations were restricted by migration 004 and tested through SQL and
 UNODC data and clinical datasets remain local; reuse and privacy approval are unresolved. Only selected World Bank indicators are imported. The generic Firestore loader still needs target and write-safety improvements; the manually published helpline identifier requires reconciliation. Live cross-user monitoring UI isolation was verified in one direction; direct authenticated monitoring RPC isolation was tested using SQL role simulation, not genuine JWT requests. Genuine clinical review remains pending. Verified Gemini pricing and measured monetary savings are unavailable. The observed Gemini timeout was not independently resolved at provider level. Unusual navigation wording may still invoke Gemini. Previously exposed credentials must be rotated if still active. Local corrections were included in the final GitHub code push as confirmed by the developer; full parity of the AI Studio preview with the final local repository has not been independently established.
 
 SafeStride does not replace emergency services, healthcare professionals or qualified support organizations.
+
+---
+
+# Day 10 – Current Functional Safety Status (supersedes earlier demonstration-only status)
+
+SafeStride now supports two safety modes: simulated Demonstration Mode and consent-based Personal Safety Mode. The latter starts live browser tracking and automatically emails temporary location links to verified trusted contacts through Resend. Initial contact verification requires a code; new emergency links do not. Leaflet maps and nearby safety service lookup are integrated. The relational database now has 17 application tables and 218 attributes. A separate synthetic PySpark Structured Streaming pipeline processes test events and produces aggregate monitoring metrics.
+
+| Test scope | Observed result |
+|---|---|
+| TypeScript application suite | 85/85 passed |
+| Migration 006 SQL scenarios FS-T01–FS-T28 | 28/28 passed |
+| Python/PySpark streaming suite | 5/5 passed on Linux; two warnings |
+| Combined executed cases across these suites | 118/118 passed |
+| TypeScript compilation and production build | Passed; build transformed 1,743 modules in 1.60 seconds |
+
+These are checkpoint results before the last map and invitation changes, not a fresh full-suite run on the final commit. Type checking and manual verification were performed after the final corrections; no claim of exhaustive coverage is made.
+
+Manual verification confirmed login, demonstration SOS activation/resolution/cancellation, contact creation/editing/deactivation/deletion, one-time contact consent and email verification, automatic SOS email and location-link delivery, direct recipient access without OTP, map rendering after correction, and denial of access after SOS resolution. A fresh invitation opened normally after the email spacing correction. The final acceptance of that fresh invitation was not separately confirmed. Delivery was tested using the developer's own email, not arbitrary external recipients.
+
+The Day 10 checkpoint is an academic functional safety prototype, not an emergency dispatch service. Demonstration Mode remains simulated. Personal Safety Mode uses explicit location consent, browser GPS and Resend email to eligible verified contacts. The recipient can open the temporary SOS link without a second OTP; initial contact onboarding still requires consent and a verification code. Anyone holding a valid direct link may access the shared location until expiry or revocation, so it must remain private. Resolution-based revocation was manually verified. Browser tracking is not guaranteed in the background. Resend's test sender is limited to the account email; a verified sending domain and independent delivery testing are required for wider use. Codespaces is temporary hosting, not a production deployment.
+
+Development startup with configured local environment: `node --env-file=.env --import tsx server.ts`. Never commit `.env`. The latest code corrections were pushed to the Timothy branch; local Windows synchronization and AI Studio parity remain to be verified. See DEVELOPMENT_LOG.md for the integration record, DATABASE_DESIGN.md and DATA_DICTIONARY.md for schema updates, and AI_EVALUATION.md for the human evaluation and limitations.

@@ -1680,3 +1680,12 @@ The SQL suites use controlled fixtures and rollback where applicable. These resu
 The corrected dry run does not authorize further statistical imports. Clinical provenance, reuse permissions and qualified human review remain unresolved. Generic Firestore loader target verification, full live security coverage, concurrent SOS testing and exact provider billing verification remain outstanding. Local corrections were included in the final development checkpoint according to the developer's confirmation; synchronization of every local correction back to AI Studio was not independently verified.
 
 SafeStride demonstrates distinct operational, statistical, educational and AI monitoring pipelines using PostgreSQL, Firestore, Python and the application backend. It remains an academic prototype, not a production emergency dispatch or clinical service.
+
+
+---
+
+# Day 10 – Operational location and synthetic streaming pipelines
+
+Operational path: consented browser GPS → authenticated tracking API → validated PostgreSQL location updates → authorized temporary recipient access. SOS activation triggers eligible-contact email delivery through Resend. The operational path is distinct from the synthetic streaming demonstration.
+
+Synthetic path: Python producer → NDJSON micro-batches → PySpark Structured Streaming validation/deduplication → valid Parquet and rejected JSON outputs → latest_metrics.json → backend streaming summary. The JSON file uses snake_case fields including valid_event_count; the backend converts them to camelCase for application consumption. No real user GPS data is fed into this synthetic test pipeline. Five Python tests passed on Linux, including the actual available-now processor. Windows Hadoop NativeIO failed; the Linux test initially exposed a field-name mismatch in the test, which was corrected. Two warnings remained. No continuous production streaming deployment or measured end-to-end latency is claimed.

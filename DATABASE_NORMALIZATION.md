@@ -261,3 +261,12 @@ The final ETL dry run corrected demographic classification without changing the 
 ## 14. Conclusion
 
 SafeStride applies normalization to separate user, safety, statistical, pricing and monitoring information while retaining documented redundancy where ownership enforcement or monitoring snapshots require it. The current design balances relational consistency with application requirements. The revised assessment does not claim that every table satisfies Third Normal Form.
+
+
+---
+
+## 15. Days 9–10 – Normalization implications
+
+The functional safety schema separates session lifecycle, repeated location observations, sharing authorizations, verification attempts and contact invitations into distinct entities. Representative functional dependencies are session ID → session lifecycle attributes; update ID → observation attributes; (tracking_session_id, client_event_id) → location observation; sharing token ID → sharing authorization attributes; invitation ID → invitation lifecycle attributes. These dependencies follow the declared keys and unique constraints in migrations 005 and 006.
+
+Repeated user_id values on child tables are intentional ownership redundancy: composite foreign keys prevent a child from referencing another user's parent record. Recipient verification metadata on emergency_contacts provides current eligibility while invitation records preserve the invitation lifecycle. These design choices support access control and operational queries but require consistency enforcement. A fresh formal normal-form assessment of every new table has not been completed; the historical normalization classifications are not silently extended to the new schema. The reported live total is 17 tables and 218 attributes.

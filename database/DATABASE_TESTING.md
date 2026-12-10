@@ -365,3 +365,21 @@ Day 4 testing successfully demonstrated emergency contact CRUD operations, persi
 The original planned database testing cases remain subject to their individual verification requirements. Successful Day 4 testing does not automatically establish that every previously planned database test has passed.
 
 The implementation is approved for continued development within the academic demonstration environment rather than production deployment.
+
+---
+
+# Day 10 – Functional safety verification addendum
+
+Migration 006 was applied and the live schema count confirmed as 17 application tables and 218 attributes. The supplied database/tests/day10_functional_safety_tests.sql suite returned 28 PASS results (FS-T01–FS-T28). The transaction-based suite rolls back its controlled fixtures. Coverage includes consent, demo isolation, OTP lockout, expiry, replay, ownership/RLS, verified channels, notification reservation, invitations and consent withdrawal. These results do not prove exhaustive live concurrency or security coverage.
+
+| Test scope | Observed result |
+|---|---|
+| TypeScript application suite | 85/85 passed |
+| Migration 006 SQL scenarios FS-T01–FS-T28 | 28/28 passed |
+| Python/PySpark streaming suite | 5/5 passed on Linux; two warnings |
+| Combined executed cases across these suites | 118/118 passed |
+| TypeScript compilation and production build | Passed; build transformed 1,743 modules in 1.60 seconds |
+
+These are checkpoint results before the last map and invitation changes, not a fresh full-suite run on the final commit. Type checking and manual verification were performed after the final corrections; no claim of exhaustive coverage is made.
+
+Manual verification confirmed login, demonstration SOS activation/resolution/cancellation, contact creation/editing/deactivation/deletion, one-time contact consent and email verification, automatic SOS email and location-link delivery, direct recipient access without OTP, map rendering after correction, and denial of access after SOS resolution. A fresh invitation opened normally after the email spacing correction. The final acceptance of that fresh invitation was not separately confirmed. Delivery was tested using the developer's own email, not arbitrary external recipients.

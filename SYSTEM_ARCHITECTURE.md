@@ -372,3 +372,28 @@ The original three-tier architecture remains unchanged.
 Firebase Firestore integration, external ETL processing, PCOS data management and Gemini AI integration remain scheduled for subsequent development days.
 
 The current architecture is suitable for continued academic development within Demonstration Mode. Comprehensive security and simultaneous concurrency testing remain outstanding before any production deployment.
+
+---
+
+# Day 10 – Functional safety architecture addendum
+
+```mermaid
+flowchart TD
+  U[Authenticated React user] --> A[Express safety API]
+  U --> G[Consented browser GPS]
+  G --> A
+  A --> P[(Supabase PostgreSQL)]
+  A --> R[Resend email]
+  R --> C[Verified trusted contact]
+  C --> S[Temporary recipient access API]
+  S --> P
+  S --> M[Leaflet live map]
+  U --> M
+  X[Synthetic Python producer] --> Y[PySpark Structured Streaming]
+  Y --> Z[Aggregate JSON metrics]
+  Z --> A
+```
+
+The diagram is a logical summary, not an exhaustive deployment topology. Existing Firebase Firestore and Gemini integrations remain separate. The recipient API checks authorization and lifecycle; the new direct SOS link does not require a second OTP. Nearby service lookup uses Overpass; map tiles are supplied by OpenStreetMap. External map requests may reveal the viewed area to the provider. The synthetic stream is isolated from operational location data.
+
+The Day 10 checkpoint is an academic functional safety prototype, not an emergency dispatch service. Demonstration Mode remains simulated. Personal Safety Mode uses explicit location consent, browser GPS and Resend email to eligible verified contacts. The recipient can open the temporary SOS link without a second OTP; initial contact onboarding still requires consent and a verification code. Anyone holding a valid direct link may access the shared location until expiry or revocation, so it must remain private. Resolution-based revocation was manually verified. Browser tracking is not guaranteed in the background. Resend's test sender is limited to the account email; a verified sending domain and independent delivery testing are required for wider use. Codespaces is temporary hosting, not a production deployment.

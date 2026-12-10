@@ -350,3 +350,113 @@ The final local application suite passed 68/68 tests, TypeScript compilation and
 The original attribute definitions are retained from the Day 2 dictionary. The 19 additional definitions and their allowed values, nullability and defaults were checked against database/migrations/003_day6_restricted_monitoring_persistence.sql in the supplied project archive. This document does not constitute a fresh exhaustive inspection of the live database catalog. The Day 7–8 updates document verified permission changes and application behaviour rather than independently revalidating every existing attribute definition.
 
 For Firestore collection attributes, refer to FIRESTORE_DESIGN.md. For the relational design and normalization implications, refer to DATABASE_DESIGN.md and DATABASE_NORMALIZATION.md.
+
+
+---
+
+## 18. Days 9–10 – Migration 005 and 006 attribute addendum
+
+The live catalog count was confirmed as 17 application tables and 218 attributes. The following definitions are extracted from the supplied migration SQL; earlier definitions are retained as historical documentation. Types and defaults below are migration declarations, not a fresh column-by-column live catalog audit.
+
+### location_tracking_sessions
+
+| Attribute | SQL declaration |
+|---|---|
+| `id` | `UUID        PRIMARY KEY DEFAULT gen_random_uuid()` |
+| `user_id` | `UUID        NOT NULL` |
+| `sos_event_id` | `UUID        NULL     DEFAULT NULL` |
+| `consent_granted` | `BOOLEAN     NOT NULL` |
+| `consent_timestamp` | `TIMESTAMPTZ NOT NULL` |
+| `status` | `VARCHAR(20) NOT NULL DEFAULT 'active'` |
+| `started_at` | `TIMESTAMPTZ NOT NULL DEFAULT now()` |
+| `expires_at` | `TIMESTAMPTZ NOT NULL` |
+| `ended_at` | `TIMESTAMPTZ NULL     DEFAULT NULL` |
+| `retention_until` | `TIMESTAMPTZ NULL     DEFAULT NULL` |
+| `created_at` | `TIMESTAMPTZ NOT NULL DEFAULT now()` |
+| `updated_at` | `TIMESTAMPTZ NOT NULL DEFAULT now()` |
+
+### location_updates
+
+| Attribute | SQL declaration |
+|---|---|
+| `id` | `UUID             PRIMARY KEY DEFAULT gen_random_uuid()` |
+| `tracking_session_id` | `UUID             NOT NULL` |
+| `user_id` | `UUID             NOT NULL` |
+| `client_event_id` | `VARCHAR(100)     NOT NULL` |
+| `latitude` | `DOUBLE PRECISION NOT NULL` |
+| `longitude` | `DOUBLE PRECISION NOT NULL` |
+| `accuracy_meters` | `DOUBLE PRECISION NOT NULL` |
+| `recorded_at` | `TIMESTAMPTZ      NOT NULL` |
+| `received_at` | `TIMESTAMPTZ      NOT NULL DEFAULT now()` |
+
+### location_sharing_tokens
+
+| Attribute | SQL declaration |
+|---|---|
+| `id` | `UUID        PRIMARY KEY DEFAULT gen_random_uuid()` |
+| `tracking_session_id` | `UUID        NOT NULL` |
+| `user_id` | `UUID        NOT NULL` |
+| `emergency_contact_id` | `UUID        NOT NULL` |
+| `token_hash` | `CHAR(64)    NOT NULL` |
+| `status` | `VARCHAR(20) NOT NULL DEFAULT 'pending'` |
+| `accepted_at` | `TIMESTAMPTZ NULL     DEFAULT NULL` |
+| `created_at` | `TIMESTAMPTZ NOT NULL DEFAULT now()` |
+| `expires_at` | `TIMESTAMPTZ NOT NULL` |
+| `revoked_at` | `TIMESTAMPTZ NULL     DEFAULT NULL` |
+| `updated_at` | `TIMESTAMPTZ NOT NULL DEFAULT now()` |
+
+### location_share_verifications
+
+| Attribute | SQL declaration |
+|---|---|
+| `id` | `UUID        PRIMARY KEY DEFAULT gen_random_uuid()` |
+| `sharing_token_id` | `UUID        NOT NULL` |
+| `user_id` | `UUID        NOT NULL` |
+| `emergency_contact_id` | `UUID        NOT NULL` |
+| `verification_channel` | `VARCHAR(20) NOT NULL DEFAULT 'email'` |
+| `contact_channel_hash` | `CHAR(64)    NOT NULL` |
+| `otp_hash` | `CHAR(64)    NOT NULL` |
+| `attempt_count` | `SMALLINT    NOT NULL DEFAULT 0` |
+| `status` | `VARCHAR(20) NOT NULL DEFAULT 'pending'` |
+| `verified_at` | `TIMESTAMPTZ NULL     DEFAULT NULL` |
+| `recipient_session_hash` | `CHAR(64)    NULL     DEFAULT NULL` |
+| `expires_at` | `TIMESTAMPTZ NOT NULL` |
+| `created_at` | `TIMESTAMPTZ NOT NULL DEFAULT now()` |
+
+### emergency_contact_invitations
+
+| Attribute | SQL declaration |
+|---|---|
+| `id` | `UUID        PRIMARY KEY DEFAULT gen_random_uuid()` |
+| `user_id` | `UUID        NOT NULL` |
+| `emergency_contact_id` | `UUID        NOT NULL` |
+| `channel` | `VARCHAR(20) NOT NULL DEFAULT 'email'` |
+| `contact_channel_hash` | `CHAR(64)    NOT NULL` |
+| `token_hash` | `CHAR(64)    NOT NULL` |
+| `otp_hash` | `CHAR(64)    NOT NULL` |
+| `withdrawal_token_hash` | `CHAR(64)    NULL     DEFAULT NULL` |
+| `attempt_count` | `SMALLINT    NOT NULL DEFAULT 0` |
+| `status` | `VARCHAR(20) NOT NULL DEFAULT 'pending'` |
+| `accepted_at` | `TIMESTAMPTZ NULL     DEFAULT NULL` |
+| `declined_at` | `TIMESTAMPTZ NULL     DEFAULT NULL` |
+| `withdrawn_at` | `TIMESTAMPTZ NULL     DEFAULT NULL` |
+| `expires_at` | `TIMESTAMPTZ NOT NULL` |
+| `created_at` | `TIMESTAMPTZ NOT NULL DEFAULT now()` |
+
+### Extensions to existing tables
+
+| Table | Attribute | SQL declaration |
+|---|---|---|
+| sos_events | `safety_mode` | `VARCHAR(30) NOT NULL DEFAULT 'demo'` |
+| sos_events | `consent_granted` | `BOOLEAN NOT NULL DEFAULT false` |
+| sos_notifications | `provider_name` | `VARCHAR(40)  NULL     DEFAULT NULL` |
+| sos_notifications | `provider_message_id` | `VARCHAR(120) NULL     DEFAULT NULL` |
+| sos_notifications | `attempt_count` | `INTEGER      NOT NULL DEFAULT 0` |
+| sos_notifications | `error_code` | `VARCHAR(80)  NULL     DEFAULT NULL` |
+| sos_notifications | `confirmed_at` | `TIMESTAMPTZ  NULL     DEFAULT NULL` |
+| emergency_contacts | `recipient_consent_granted` | `BOOLEAN     NOT NULL DEFAULT false` |
+| emergency_contacts | `recipient_verified_at` | `TIMESTAMPTZ NULL     DEFAULT NULL` |
+| emergency_contacts | `verified_channel` | `VARCHAR(20) NULL     DEFAULT NULL` |
+| location_share_verifications | `recipient_session_hash` | `CHAR(64) NULL DEFAULT NULL` |
+
+The five new tables contain 60 declared attributes (12, 9, 11, 13 and 15 respectively). The migration also declares extensions to existing tables. The live total is authoritative; the apparent one-attribute difference between the historical baseline plus declared additions and the reported live total requires a fresh catalog reconciliation. No missing column is inferred. Location coordinates, consent records, hashes and delivery metadata are sensitive or restricted operational data.

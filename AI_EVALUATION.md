@@ -1689,3 +1689,42 @@ The application implementation is complete within the approved academic prototyp
 The prompt history establishes the requested scope, not proof of execution. Prompt 24 addressed provider compatibility; Prompts 25–27 addressed integrity, security and SQL verification; Prompt 28 and its follow-up addressed ETL classification and reproducibility; Prompt 29 established the evaluation benchmark; Prompt 30 established the controlled token comparison; Prompt 31 corrected navigation routing. Human review and local verification were essential acceptance gates throughout.
 
 The final application is accepted within its academic prototype scope. The benchmark is not clinical certification, a production uptime measurement or proof of financial savings. The final routing correction was verified through regression tests rather than another live Gemini call. The original provider timeout remains an unresolved external reliability limitation.
+
+
+---
+
+# Day 10 – Functional Safety AI Output Evaluation and Human Acceptance
+
+## 1. Evaluation method
+
+Google AI Studio output from the recorded prompts was reviewed against the intended user workflow, database controls, compilation, automated tests and manual application behaviour. Prompt 35 was not completed due to quota; subsequent corrections were performed manually with ChatGPT assistance and developer verification. No execution time, token count or success rate is assigned to the uncompleted prompt.
+
+| Evaluation dimension | Finding and correction |
+|---|---|
+| Integration completeness | Missing server configuration export corrected; authentication restored using environment preloading and incognito testing |
+| Requirement alignment | Initial manual sharing workflow did not satisfy one-click SOS; automatic sharing implemented and tested |
+| Recipient usability | Repeated emergency OTP removed for verified contacts; onboarding OTP retained |
+| Visual quality | Leaflet CSS/resizing and tile endpoint/referrer corrections restored map rendering |
+| Email usability | Malformed invitation hyperlink diagnosed and spacing corrected; fresh link opened normally |
+| Test correctness | PySpark integration test field naming corrected to match actual JSON contract |
+| Privacy and safety | Consent and resolution-based revocation verified; bearer-link exposure and delivery limits remain |
+
+## 2. Observed acceptance results
+
+| Test scope | Observed result |
+|---|---|
+| TypeScript application suite | 85/85 passed |
+| Migration 006 SQL scenarios FS-T01–FS-T28 | 28/28 passed |
+| Python/PySpark streaming suite | 5/5 passed on Linux; two warnings |
+| Combined executed cases across these suites | 118/118 passed |
+| TypeScript compilation and production build | Passed; build transformed 1,743 modules in 1.60 seconds |
+
+These are checkpoint results before the last map and invitation changes, not a fresh full-suite run on the final commit. Type checking and manual verification were performed after the final corrections; no claim of exhaustive coverage is made.
+
+Manual verification confirmed login, demonstration SOS activation/resolution/cancellation, contact creation/editing/deactivation/deletion, one-time contact consent and email verification, automatic SOS email and location-link delivery, direct recipient access without OTP, map rendering after correction, and denial of access after SOS resolution. A fresh invitation opened normally after the email spacing correction. The final acceptance of that fresh invitation was not separately confirmed. Delivery was tested using the developer's own email, not arbitrary external recipients.
+
+## 3. Token usage and evaluation boundary
+
+The prior controlled AI benchmark and token optimization results remain historical results. Day 10 did not measure new provider token consumption, latency distributions or monetary savings. Manual repair avoided another Google AI Studio generation attempt, but its token savings cannot be quantified from the available evidence. The test pass count is not an AI accuracy score or clinical evaluation.
+
+The Day 10 checkpoint is an academic functional safety prototype, not an emergency dispatch service. Demonstration Mode remains simulated. Personal Safety Mode uses explicit location consent, browser GPS and Resend email to eligible verified contacts. The recipient can open the temporary SOS link without a second OTP; initial contact onboarding still requires consent and a verification code. Anyone holding a valid direct link may access the shared location until expiry or revocation, so it must remain private. Resolution-based revocation was manually verified. Browser tracking is not guaranteed in the background. Resend's test sender is limited to the account email; a verified sending domain and independent delivery testing are required for wider use. Codespaces is temporary hosting, not a production deployment.

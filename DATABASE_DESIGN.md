@@ -1245,3 +1245,24 @@ The 22-scenario synthetic benchmark is isolated from live monitoring records. Al
 ### 24.5 Final Deployment Boundary
 
 The final schema remains 12 application tables, 148 attributes and 12 documented relationships. Firestore remains at five published resources. The attribute-level Draw.io ERD still requires updating. The planned academic implementation is complete, but production approval is not established. Genuine JWT direct SOS mutation checks, anonymous/restricted-column REST checks, post-deletion JWT checks, simultaneous concurrency, crash recovery, credential rotation confirmation, verified pricing and qualified clinical review remain outstanding. No real emergency response is provided.
+
+
+---
+
+## 25. Days 9–10 – Functional Safety Database Design Addendum
+
+The live schema count after Migration 006 is 17 application tables and 218 attributes, excluding auth.users. This supersedes the earlier 12-table/148-attribute checkpoint. Migration 005 adds three tables; Migration 006 adds two tables and extends existing attributes.
+
+| Entity | Purpose | Ownership and relationship |
+|---|---|---|
+| location_tracking_sessions | Consented, time-limited tracking lifecycle | User profile; optional same-owner SOS event |
+| location_updates | Timestamped coordinates and accuracy | Same-owner tracking session; unique session/client event |
+| location_sharing_tokens | Hashed temporary sharing authorization | Same-owner session and emergency contact |
+| location_share_verifications | Recipient verification and session binding for verification-based access | Same-owner sharing token and contact |
+| emergency_contact_invitations | Initial recipient consent, verification and withdrawal lifecycle | Same-owner emergency contact |
+
+Composite foreign keys enforce ownership consistency. Session, coordinate, expiry, token hash and status constraints support integrity. Migration 006 extends sos_events with safety mode and consent, sos_notifications with provider delivery metadata, emergency_contacts with recipient verification metadata, and location_sharing_tokens with recipient session hash. The existing verification table remains in the schema even though new SOS links for previously verified contacts use direct access. Raw bearer tokens must not be stored in database token-hash fields.
+
+The 28 SQL scenarios passed in the live database using controlled rollback tests. This is not exhaustive production security testing. The existing Firestore and statistical ETL design is not changed by this addendum. The attribute-level ERD and full relationship inventory still need reconciliation with the latest migrations; no unverified relationship total is asserted.
+
+The Day 10 checkpoint is an academic functional safety prototype, not an emergency dispatch service. Demonstration Mode remains simulated. Personal Safety Mode uses explicit location consent, browser GPS and Resend email to eligible verified contacts. The recipient can open the temporary SOS link without a second OTP; initial contact onboarding still requires consent and a verification code. Anyone holding a valid direct link may access the shared location until expiry or revocation, so it must remain private. Resolution-based revocation was manually verified. Browser tracking is not guaranteed in the background. Resend's test sender is limited to the account email; a verified sending domain and independent delivery testing are required for wider use. Codespaces is temporary hosting, not a production deployment.

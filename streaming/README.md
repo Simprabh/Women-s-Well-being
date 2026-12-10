@@ -44,3 +44,19 @@ Outputs created under `streaming/output/`:
 - `valid_parquet/` — Validated, deduplicated synthetic events in Parquet format
 - `rejected_json/` — Rejected malformed/invalid events with validation reason codes
 - `latest_metrics.json` — Aggregate counts and 1-minute tumbling window metrics read by `/api/streaming/summary`
+
+
+---
+
+## Day 10 – Verified Linux test environment
+
+The integration suite passed in GitHub Codespaces with Python 3.14.2, OpenJDK 25 and PySpark 4.3.0. These are observed test versions, not a general compatibility guarantee. Windows failed at Hadoop NativeIO; Linux is the verified alternative for this checkpoint.
+
+```bash
+python -m venv /tmp/safestride-venv
+source /tmp/safestride-venv/bin/activate
+python -m pip install -r streaming/requirements.txt pytest
+python -m pytest streaming/tests/test_streaming_pipeline.py -v
+```
+
+Result: 5 passed, 2 warnings in 19.72 seconds. The integration assertion now reads valid_event_count from latest_metrics.json; the backend exposes validEventCount. No production stream or real location ingestion was tested.

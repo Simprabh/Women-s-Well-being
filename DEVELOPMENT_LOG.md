@@ -3397,3 +3397,49 @@ Throughout the project, I demonstrated relational and non-relational database in
 I learned that AI-generated code must be reviewed against the intended requirements and verified in the actual development environment. The project required corrections to database permissions, statistical classification, monitoring persistence, token accounting and emergency routing. I also learned to distinguish successful automated tests from live verification and to document limitations rather than make unsupported claims.
 
 The application implementation is complete within the approved academic prototype scope. The remaining work is to finalize the project documentation, prepare the presentation and defence, and synchronize the final documentation to GitHub.
+
+
+---
+
+# Days 9–10 – Live Location and Functional Safety Integration (10 December 2026 checkpoint)
+
+## 1. Scope and continuity
+
+Prompts 32–34B extend the earlier eight-day implementation with frontend redesign, live location schema and functional safety requirements. The existing prompt history records the requested scope; it does not independently establish execution times or acceptance of every requested feature. This addendum records the verified Day 10 checkpoint rather than reconstructing an unsupported Day 9 chronology.
+
+## 2. Database and application implementation
+
+Migration 005 introduces tracking sessions, location updates and sharing tokens. Migration 006 adds recipient verification and emergency contact invitations, expands SOS and contact attributes, and implements controlled safety operations. The live catalog count was confirmed as 17 application tables and 218 attributes. The external authentication table is excluded. No additional migration was needed for the final frontend and sharing corrections.
+
+## 3. Human-led integration and troubleshooting
+
+- Copied the generated application files into the Timothy branch working copy. Corrected the missing service-role configuration export in supabaseServer.ts; the application regression suite then passed.
+- Used npm.cmd and npx.cmd on Windows because PowerShell blocked script wrappers. Configured the local environment without committing secrets. Direct Supabase sign-in succeeded; preloading .env before server imports and using an incognito browser restored the application login and demonstration SOS. The precise original cause was not isolated.
+- Windows PySpark failed on the Hadoop NativeIO Windows access method despite Java installation. WSL installation also failed. Moved the test to Linux Codespaces rather than installing unofficial binaries. The remaining failure was a test expecting validEventCount instead of the processor's valid_event_count. The backend already converts the field to camelCase. Corrected only the test and obtained five passes.
+- Fixed missing Leaflet styling and map resizing. Moved CSS loading to the browser entry point to avoid Node test import failures. Later OpenStreetMap tile requests returned 403; changed the tile endpoint to tile.openstreetmap.org and set an origin-only cross-origin referrer policy. The map rendered correctly afterward.
+- Implemented automatic location-link delivery on Personal Safety SOS and direct access for previously verified contacts, retaining initial onboarding OTP. Resend test delivery returned HTTP 200 and the email arrived.
+- Diagnosed a malformed invitation hyperlink: the correct token matched the stored hash, while the email hyperlink had appended adjacent text. Added a blank line after the URL and updated outdated consent wording. A fresh invitation opened normally.
+
+## 4. Verification evidence
+
+| Test scope | Observed result |
+|---|---|
+| TypeScript application suite | 85/85 passed |
+| Migration 006 SQL scenarios FS-T01–FS-T28 | 28/28 passed |
+| Python/PySpark streaming suite | 5/5 passed on Linux; two warnings |
+| Combined executed cases across these suites | 118/118 passed |
+| TypeScript compilation and production build | Passed; build transformed 1,743 modules in 1.60 seconds |
+
+These are checkpoint results before the last map and invitation changes, not a fresh full-suite run on the final commit. Type checking and manual verification were performed after the final corrections; no claim of exhaustive coverage is made.
+
+Manual verification confirmed login, demonstration SOS activation/resolution/cancellation, contact creation/editing/deactivation/deletion, one-time contact consent and email verification, automatic SOS email and location-link delivery, direct recipient access without OTP, map rendering after correction, and denial of access after SOS resolution. A fresh invitation opened normally after the email spacing correction. The final acceptance of that fresh invitation was not separately confirmed. Delivery was tested using the developer's own email, not arbitrary external recipients.
+
+## 5. Version control and AI attribution
+
+Google AI Studio generated the initial feature implementation through the recorded prompts. Prompt 35 was proposed for integration repair but was not completed because of the provider quota; the developer chose manual corrections with ChatGPT assistance instead. No execution time or generated output is attributed to that uncompleted prompt. The application checkpoint was pushed to Timothy (16b4272); the PySpark test correction was pushed as 0150107. The developer confirmed pushing the final map, invitation formatting and consent wording correction. Its commit hash was not supplied. The unrelated Codespaces package-lock.json change was excluded. Both forwarded ports were confirmed private and the server was stopped. Local Windows synchronization and AI Studio parity remain unverified.
+
+## 6. Remaining limitations
+
+The Day 10 checkpoint is an academic functional safety prototype, not an emergency dispatch service. Demonstration Mode remains simulated. Personal Safety Mode uses explicit location consent, browser GPS and Resend email to eligible verified contacts. The recipient can open the temporary SOS link without a second OTP; initial contact onboarding still requires consent and a verification code. Anyone holding a valid direct link may access the shared location until expiry or revocation, so it must remain private. Resolution-based revocation was manually verified. Browser tracking is not guaranteed in the background. Resend's test sender is limited to the account email; a verified sending domain and independent delivery testing are required for wider use. Codespaces is temporary hosting, not a production deployment.
+
+No new clinical validation, real emergency dispatch, SMS integration, measured AI cost savings or comprehensive security certification was established during this checkpoint. Credential rotation and production hosting remain outstanding. Presentation and defence preparation remain separate tasks.
