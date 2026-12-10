@@ -102,7 +102,7 @@ class StreamingValidationTests(unittest.TestCase):
             self.assertTrue(metrics_path.exists())
             metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
             self.assertTrue(metrics["is_synthetic"])
-            self.assertGreaterEqual(metrics["validEventCount"], 4)
+            self.assertGreaterEqual(metrics["valid_event_count"], 4)
 
 
 if __name__ == "__main__":
