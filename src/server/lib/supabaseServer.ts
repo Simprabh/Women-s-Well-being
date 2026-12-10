@@ -62,3 +62,36 @@ export function createUserScopedSupabaseClient(accessToken: string): SupabaseCli
     },
   });
 }
+
+export function getSupabaseServiceConfig(): { url: string; serviceRoleKey: string } | null {
+  const publicConfig = getSupabasePublicConfig();
+  if (!publicConfig) return null;
+
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (isPlaceholderValue(serviceRoleKey) || !serviceRoleKey) {
+    return null;
+  }
+
+  return {
+    url: publicConfig.url,
+    serviceRoleKey,
+  };
+}
+
+/**
+ * Server-side ONLY privileged client for hashed token / OTP recipient verification
+ * and transactional notification recording RPCs. Never exposed to browser clients.
+ */
+export function createServiceRoleSupabaseClient(): SupabaseClient | null {
+  const config = getSupabaseServiceConfig();
+  if (!config) return null;
+
+  return createClient(config.url, config.serviceRoleKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+}
+

@@ -4056,3 +4056,765 @@ Provide a concise report containing:
 •	Any remaining limitations.
 •	Actual verification performed.
 Do not repeat the entire Prompt 33 implementation report. Do not claim SQL runtime tests passed unless they were actually executed.
+## Prompt 34: Functional Safety System, Live Location Tracking, Nearby Safety Services and Near-Real-Time Streaming
+1. Project Context and Current Status
+Continue developing SafeStride, a women's safety and well-being web application for the IT505 Fundamentals of Database Technologies project.
+The following development stages have already been completed:
+•	React and TypeScript frontend.
+•	Node.js and Express backend.
+•	PostgreSQL through Supabase.
+•	Supabase authentication and authorization.
+•	Firebase Firestore for verified educational and support resources.
+•	Python and Pandas ETL pipelines.
+•	Gemini AI assistant.
+•	AI output evaluation, monitoring and token optimization.
+•	Responsive public website and authenticated application.
+•	Light and dark themes.
+•	Database security hardening.
+•	Migration 005 for live location tracking.
+The current PostgreSQL database contains 15 relational tables and 180 attributes.
+Migration 005 has been successfully deployed to Supabase. All 18 live location tracking SQL test scenarios passed following local test fixture corrections.
+Do not recreate the database or repeat completed development stages.
+Inspect the existing implementation before making changes. Preserve all working features and existing security protections.
+2. Primary Objective
+Transform the existing SOS demonstration into a functional, consent-based personal safety system capable of:
+•	Capturing the user's current location.
+•	Tracking location changes.
+•	Displaying the user's location on an interactive map.
+•	Securely sharing live location with verified emergency contacts.
+•	Sending actual emergency contact notifications when a delivery provider is configured.
+•	Identifying nearby safety services.
+•	Providing directions to nearby safety services.
+•	Demonstrating near-real-time data processing using PySpark Structured Streaming.
+Implement these requirements sequentially within this development task.
+Do not claim that a feature is operational unless it has been implemented and appropriately verified.
+3. Preserve Existing Functionality
+Do not break or unnecessarily modify:
+•	Registration and login.
+•	User profiles.
+•	Emergency contact management.
+•	PCOS health functionality.
+•	GBV analytics.
+•	GBV support resources.
+•	Self-defence resources.
+•	Education and awareness.
+•	Gemini AI assistant.
+•	AI evaluation and monitoring.
+•	Token optimization.
+•	Existing ETL pipelines.
+•	Firebase security.
+•	Public website design.
+•	Light and dark themes.
+•	Existing responsive layouts.
+•	Quick Exit functionality.
+Preserve all historical demonstration SOS records.
+Do not overwrite previously completed local corrections or regenerate unrelated files.
+4. Functional SOS System
+Implement a functional personal safety SOS workflow alongside the existing demonstration mode.
+The workflow should allow an authenticated user to:
+1.	Open the SOS page.
+2.	Select demonstration mode or real personal safety mode.
+3.	Review the location-sharing and notification consent information.
+4.	Explicitly authorize location access.
+5.	Activate a personal safety SOS event.
+6.	Start a live location tracking session.
+7.	Notify the selected verified primary emergency contact when notification delivery is available.
+8.	View the current SOS and tracking status.
+9.	Stop location sharing.
+10.	Resolve or cancel the SOS event.
+Keep the SOS control prominent, accessible and easy to use.
+Provide clear feedback for activation, cancellation, location permission denial, network failures and notification failures.
+Prevent duplicate active SOS events.
+Inspect existing database constraints and Migration 004 before implementing real personal safety SOS functionality.
+If database changes are necessary, create a separate incremental migration:
+database/migrations/006_functional_safety_system.sql
+Do not automatically execute this migration against the live database.
+Do not weaken existing demonstration protections, row-level security or restricted database privileges.
+5. Emergency Services and Legal Boundaries
+SafeStride is a personal safety assistance application, not an official emergency dispatch service.
+Do not implement automatic calls, messages or dispatch requests to police, ambulance services or other government emergency services.
+For Germany, provide clearly labelled informational emergency contact options:
+•	Police: 110.
+•	Emergency medical and fire services: 112.
+•	Violence against women support helpline: 116 016.
+Allow users to initiate appropriate telephone calls themselves.
+Never claim that police, ambulances or emergency responders have been dispatched.
+Clearly explain that SafeStride does not replace official emergency services.
+6. Browser GPS and Live Location Tracking
+Use the browser Geolocation API to implement location capture and live tracking.
+Use:
+•	navigator.geolocation.getCurrentPosition()
+•	navigator.geolocation.watchPosition()
+•	navigator.geolocation.clearWatch()
+Collect only the location information required for the safety feature:
+•	Latitude.
+•	Longitude.
+•	Location accuracy.
+•	Device observation timestamp.
+•	Server receipt timestamp.
+•	Unique client event identifier.
+•	Tracking session identifier.
+Integrate with the existing Migration 005 tables:
+•	location_tracking_sessions
+•	location_updates
+•	location_sharing_tokens
+Reuse the existing validated database functions wherever appropriate.
+Do not bypass the existing database security model.
+Implement reasonable update throttling, such as every 10 seconds or after meaningful movement, to reduce unnecessary database writes and battery usage.
+Validate all location information before storage.
+Handle:
+•	Location permission denied.
+•	GPS unavailable.
+•	Low location accuracy.
+•	Network interruption.
+•	Duplicate location events.
+•	Expired tracking sessions.
+•	Resolved or cancelled SOS events.
+Stop the browser location watcher when the user ends tracking, logs out or the session expires.
+Do not claim that browser tracking continues reliably when the browser is closed, suspended or the device is locked.
+Use HTTPS or a supported secure local development context.
+7. Interactive Live Map
+Implement an interactive map within the authenticated application.
+Prefer Leaflet with a suitable OpenStreetMap-compatible tile provider, subject to its usage policy and attribution requirements.
+The map should display:
+•	Current user location.
+•	Location accuracy indicator.
+•	Most recent successful location update.
+•	Tracking status.
+•	Location update timestamp.
+•	Optional recent movement path during an active session.
+•	Nearby safety service markers.
+Provide appropriate map zoom controls and a button to centre the map on the user's location.
+Maintain the existing SafeStride visual identity and light/dark theme compatibility.
+Do not display another user's private location.
+Do not transmit private location history to unrelated external services.
+Handle unavailable map tiles gracefully.
+8. Secure Location Sharing
+Implement secure location sharing with selected emergency contacts.
+Prioritize the active primary emergency contact according to the existing emergency contact priority system.
+Use the existing location sharing token architecture.
+Requirements:
+•	Generate cryptographically secure, high-entropy random tokens on the backend.
+•	Store only secure token hashes.
+•	Never store or log raw sharing tokens.
+•	Use HTTPS for recipient access.
+•	Enforce token expiration and revocation.
+•	Require explicit recipient acceptance.
+•	Independently verify the recipient's identity before allowing access to location data.
+•	Bind recipient authorization to the intended emergency contact and verified communication channel.
+•	Invalidate authorization when the relevant contact details change.
+•	Prevent unauthorized access and token enumeration.
+•	Rate-limit verification attempts.
+•	Prevent sensitive information from appearing in application logs, analytics or referrer headers.
+Implement an appropriate recipient verification mechanism, such as a short-lived, single-use verification code sent to the intended contact's verified communication channel.
+Token possession alone must not grant access to location information.
+Keep recipient-related database functions restricted to the trusted backend.
+Create a recipient-facing tracking page that displays only the minimum authorized information, including:
+•	Current shared location.
+•	Location accuracy.
+•	Last update timestamp.
+•	Tracking session status.
+Do not expose health information, AI conversations, private profiles or unrelated emergency contacts.
+If recipient verification or publicly accessible HTTPS hosting is unavailable, keep real recipient access disabled and clearly report the remaining configuration requirements.
+9. Actual Emergency Contact Notifications
+Implement a backend notification delivery abstraction.
+Support email as the initial real notification channel.
+Design the abstraction so SMS delivery can be added later without restructuring the entire SOS system.
+Use a reputable transactional email provider, preferably Resend if compatible with the existing environment.
+Do not create paid subscriptions or send real messages automatically during development.
+Store provider credentials exclusively in server-side environment variables.
+Provide an .env.example containing variable names and placeholders only.
+Notifications should contain:
+•	A clear SafeStride personal safety alert.
+•	The minimum necessary sender information.
+•	Alert timestamp.
+•	Secure location-sharing instructions or link.
+•	Appropriate safety guidance.
+•	A statement that official emergency services have not automatically been contacted.
+Only notify consenting and verified emergency contacts.
+Implement notification status handling that distinguishes:
+•	Pending.
+•	Provider accepted.
+•	Delivered, where independently confirmed.
+•	Failed.
+•	Simulated.
+Do not label a provider-accepted message as delivered without appropriate delivery confirmation.
+Implement duplicate notification prevention and appropriate retry limits.
+Preserve the existing demonstration notification history.
+If the notification provider is not configured, clearly display that real notifications are unavailable.
+Never silently substitute a simulated notification and present it as a real notification.
+10. Nearby Safety Services
+Implement a nearby safety services feature using the user's current location or a manually selected area.
+Include the following categories:
+•	Police stations.
+•	Hospitals.
+•	Pharmacies.
+•	Verified women's support centres.
+•	Publicly listed shelters and other verified support services.
+Use a suitable geographic data source, such as OpenStreetMap through an appropriate Overpass API integration, subject to provider usage policies.
+For each result, display available information:
+•	Service name.
+•	Category.
+•	Public address.
+•	Approximate distance.
+•	Public contact information.
+•	Opening hours, where available.
+•	Source attribution.
+•	Directions option.
+Do not invent service names, addresses, contact details or opening hours.
+Do not expose confidential shelter locations.
+Women's shelters and specialist GBV support services must be obtained from verified, publicly authorized sources rather than unverified map labels.
+Clearly distinguish verified specialist resources from general map-based listings.
+Provide category filters, map markers and a corresponding service list.
+Support a configurable search radius, for example 1 km, 3 km, 5 km and 10 km.
+Handle missing location permissions, unavailable services, API errors and empty search results.
+11. Distance Calculations and Directions
+Implement geographic distance calculations using the Haversine formula or another appropriate geospatial method.
+Sort nearby safety services by approximate distance.
+Clearly label straight-line distances as approximate.
+Provide directions through a suitable routing service or an external navigation link.
+Do not describe straight-line distance as actual travel distance.
+Do not claim that a route is the safest route unless supported by reliable safety information.
+If a routing provider is unavailable, offer an appropriate external directions option.
+Avoid unnecessary transmission of precise user coordinates to third-party services. Explain when an external directions service will receive the user's location.
+12. Near-Real-Time Streaming Architecture
+Implement a lightweight, demonstrable near-real-time data processing pipeline using PySpark Structured Streaming.
+This requirement demonstrates database and data engineering competency.
+Keep the streaming pipeline independent from the operational SOS system.
+The SOS system must remain functional even when the streaming pipeline is unavailable.
+Do not stream actual users' precise coordinates, contact information, sharing tokens or sensitive health information into the analytics demonstration.
+Use clearly labelled synthetic location events.
+Implement the following pipeline:
+Synthetic Location Event Producer → Streaming Input → PySpark Structured Streaming → Data Validation → Transformation and Aggregation → Processed Output Storage → Streaming Monitoring
+Use a lightweight file-based streaming source, such as incrementally generated JSON event files, if Kafka infrastructure is unavailable.
+Clearly distinguish file-based micro-batch streaming from Apache Kafka event streaming.
+Do not claim Kafka integration unless Kafka has actually been implemented.
+Do not introduce unnecessary infrastructure complexity.
+13. Synthetic Streaming Event Schema
+Define a structured event schema containing appropriate synthetic fields:
+•	event_id
+•	synthetic_session_id
+•	event_timestamp
+•	ingestion_timestamp
+•	latitude
+•	longitude
+•	accuracy_meters
+•	event_type
+•	is_synthetic
+Generate synthetic events representing multiple fictional tracking sessions.
+Include valid events and deliberately invalid events for data quality testing.
+Clearly identify all streaming records as synthetic.
+Do not derive synthetic coordinates from actual SafeStride users.
+14. Streaming Data Processing and Quality
+Implement PySpark Structured Streaming transformations for:
+•	Explicit schema validation.
+•	Missing value detection.
+•	Invalid coordinate rejection.
+•	Invalid accuracy rejection.
+•	Invalid timestamp detection.
+•	Duplicate event detection.
+•	Event-time processing.
+•	Watermarking where appropriate.
+•	Time-window aggregation.
+•	Valid and rejected event separation.
+•	Processing latency calculations.
+Produce useful aggregate outputs, such as:
+•	Total events received.
+•	Valid events processed.
+•	Invalid events rejected.
+•	Duplicate events removed.
+•	Active synthetic sessions observed per time window.
+•	Average synthetic location accuracy.
+•	Average processing latency.
+Use appropriate checkpointing and document its purpose.
+Store processed outputs in a suitable local format, such as Parquet, JSON or CSV, according to the selected streaming sink's capabilities.
+Do not write synthetic streaming results into production safety tables.
+15. Streaming Project Structure
+Create an organized streaming module, preferably:
+streaming/
+Include appropriate files for:
+•	Synthetic event generation.
+•	PySpark streaming processing.
+•	Streaming schema definitions.
+•	Data quality validation.
+•	Automated tests.
+•	Dependency requirements.
+•	Local execution instructions.
+Keep the PySpark dependency separate from the existing Python/Pandas ETL dependencies where practical.
+Provide clear Windows-compatible PowerShell commands for installing dependencies and running the streaming demonstration locally.
+Document required Python, Java and PySpark versions based on actual compatibility.
+Do not assume the Google AI Studio environment can execute Java or PySpark.
+If the runtime is unavailable, provide the implementation and explicitly mark actual streaming execution as pending local verification.
+16. User Interface and Accessibility
+Integrate the new safety functionality into the existing authenticated SafeStride application.
+Maintain the approved visual identity:
+•	Midnight plum: #160F24
+•	Burgundy: #581845
+•	Royal purple: #6D28D9
+•	Lavender: #A78BFA
+•	Rose pink: #E84C88
+•	Pale lavender: #F5F3FF
+•	Emergency red: #DC2626
+•	Success green: #15803D
+Provide clear and accessible interfaces for:
+•	SOS activation.
+•	Location permission and consent.
+•	Live tracking.
+•	Emergency contact notification status.
+•	Secure sharing.
+•	Nearby safety services.
+•	Directions.
+•	Stop tracking and resolve SOS.
+Ensure mobile responsiveness and dark mode compatibility.
+Use plain language in the ordinary user interface.
+Keep technical streaming metrics, database terminology and implementation details in a separate technical demonstration or monitoring area.
+Do not expose technical monitoring information to unauthenticated users.
+17. Security, Privacy and Data Retention
+Preserve the existing row-level security policies and restricted database privileges.
+Ensure:
+•	Authentication for private application functionality.
+•	Owner-only access to personal location records.
+•	Recipient-specific authorization.
+•	Server-side validation.
+•	Explicit location consent.
+•	Secure token handling.
+•	Rate limiting.
+•	Restricted notification access.
+•	Immediate revocation when tracking stops.
+•	Expiration enforcement.
+•	Protection against cross-user access.
+•	No sensitive location data in Gemini prompts.
+•	No precise location data in general analytics or application logs.
+Integrate the existing location retention cleanup function into a suitable scheduled mechanism where supported.
+Do not claim automatic cleanup is operational unless it has been configured and verified.
+Maintain the existing maximum tracking duration of two hours and the 24-hour post-termination raw location retention policy unless a separately justified migration is required.
+Inspect concurrency risks involving SOS termination, location updates, recipient authorization and notification retries.
+Do not weaken security to make a demonstration work.
+18. Database Migration Requirements
+Inspect the existing schema and Migrations 001, 003, 004 and 005.
+Reuse existing database structures wherever possible.
+If additional database changes are required:
+•	Create an incremental Migration 006.
+•	Preserve all existing records.
+•	Preserve demonstration SOS functionality.
+•	Use explicit primary and foreign keys.
+•	Enforce ownership relationships.
+•	Add necessary constraints and indexes.
+•	Apply appropriate row-level security.
+•	Restrict database function execution.
+•	Use transactional migration execution.
+•	Provide a separate rollback-safe SQL test file.
+Do not automatically execute live migrations.
+Report the exact number of new or modified tables, attributes, relationships, indexes, policies and functions.
+Do not invent updated database counts before inspecting the final implementation.
+19. Testing and Verification
+Perform focused automated tests for the newly implemented functionality.
+Include tests for:
+1.	SOS activation and duplicate prevention.
+2.	Explicit location consent.
+3.	Location permission denial.
+4.	Valid GPS update handling.
+5.	Invalid coordinates and timestamps.
+6.	Duplicate location event handling.
+7.	Session expiration.
+8.	SOS resolution and cancellation.
+9.	Cross-user access prevention.
+10.	Recipient identity verification.
+11.	Unauthorized and expired sharing links.
+12.	Immediate sharing revocation.
+13.	Emergency contact notification handling.
+14.	Missing notification provider configuration.
+15.	Notification failure and duplicate prevention.
+16.	Nearby safety service filtering.
+17.	Distance calculations.
+18.	External service failure handling.
+19.	Streaming schema validation.
+20.	Streaming data quality and aggregation.
+21.	Streaming isolation from production safety data.
+22.	Preservation of existing demonstration mode.
+Use mocks and synthetic fixtures for external services.
+Do not send real emergency notifications or use actual personal location information during automated tests.
+Run TypeScript type checking and the production frontend build.
+Run focused regression tests for existing modules directly affected by the changes.
+Do not repeatedly execute unrelated test suites during intermediate development.
+Clearly distinguish:
+•	Tests actually executed.
+•	Tests passed.
+•	Tests failed.
+•	Tests deferred.
+•	Mocked functionality.
+•	Real functionality independently verified.
+•	Functionality requiring manual configuration.
+20. Scope and Documentation Control
+This prompt focuses on functional implementation.
+Do not rewrite all existing project documentation at this stage.
+Do not regenerate the complete README, database design, data dictionary, normalization documentation, development log or historical prompt history.
+Do not create the final presentation.
+Do not generate the complete ERD, UML and architecture diagrams yet.
+These will be addressed in the next consolidated documentation prompt.
+Only create essential implementation-specific instructions required to configure and run the new features.
+21. Final Implementation Report
+After implementation, provide a structured report containing:
+1.	Executive implementation summary.
+2.	Existing architecture inspected.
+3.	Functional SOS implementation.
+4.	GPS and live tracking implementation.
+5.	Interactive map implementation.
+6.	Recipient verification and secure sharing.
+7.	Notification provider implementation.
+8.	Nearby safety services.
+9.	Distance and directions implementation.
+10.	PySpark streaming architecture.
+11.	Synthetic streaming event schema.
+12.	Streaming validation and transformations.
+13.	Streaming output storage.
+14.	Database changes and updated database counts.
+15.	Security and privacy controls.
+16.	Data retention implementation.
+17.	New environment variables.
+18.	New dependencies.
+19.	Complete list of created files.
+20.	Complete list of modified files.
+21.	Automated test results.
+22.	TypeScript and production build results.
+23.	Actual external services contacted, if any.
+24.	Manual configuration requirements.
+25.	Remaining limitations and deferred verification.
+26.	Windows-compatible local execution instructions.
+27.	Recommended implementation verification sequence.
+Report the actual implementation state accurately.
+Do not claim real notification delivery, recipient authorization, automatic cleanup, live GPS functionality or successful PySpark execution without evidence.
+If external credentials, hosting or runtime dependencies are unavailable, complete the safe implementation that is possible and clearly identify the remaining blockers.
+Proceed with implementation now.
+## Prompt 34A: Functional Safety Security and Database Corrections
+Perform a focused correction of the existing Prompt 34 implementation. Do not rebuild the application.
+Migration 006 has not yet been deployed.
+1. Verification Revocation
+Correct fn_invalidate_shares_on_contact_change and fn_cascade_verifications_on_token_end.
+The constraint chk_lsv_verified_state requires verified_at to be NULL when status is not verified.
+Ensure every transition from verified to revoked or expired satisfies this constraint.
+Verify that stopping tracking, resolving SOS, cancelling SOS, changing contact details and deactivating contacts successfully revoke previously verified shares without constraint violations.
+2. Notification Consistency
+Align notification status definitions across PostgreSQL, TypeScript types, backend routes, notification providers and frontend components.
+Preserve historical simulated records.
+Use a consistent set of statuses that distinguishes pending, provider accepted, delivered, failed, skipped and simulated.
+Never mark provider acceptance as confirmed delivery.
+Ensure notifications cannot be dispatched or retried after SOS termination.
+Allow independently verified delivery confirmations for previously accepted messages.
+Implement provider-level idempotency and atomic notification attempt reservation before external delivery, rather than relying solely on duplicate detection after delivery.
+Verify compatibility with all existing notification constraints and triggers.
+3. OTP and Recipient Authorization
+Replace ordinary SHA-256 OTP hashing with keyed HMAC-SHA256 using a dedicated server-side secret.
+Bind the OTP digest to its specific sharing token.
+Add the secret variable to .env.example using a placeholder only.
+Keep real sharing disabled when this secret is missing.
+Preserve the five-attempt limit, short OTP expiration and single-use verification.
+Ensure successful OTP verification establishes a separate secure recipient session.
+Possession of the original sharing link alone must not grant location access after another recipient has completed OTP verification.
+Review cookie security, session expiration, revocation and authorization on every recipient location request.
+Do not expose raw tokens, OTPs, secrets or precise coordinates in logs.
+Confirm that real notifications are sent only to consenting, verified emergency contacts. An active contact record alone is not evidence of consent or verification.
+If contact consent and verification are not implemented, keep real delivery disabled until these requirements are satisfied.
+4. Database Compatibility
+Inspect the actual deployed Migration 005 function signatures and constraints.
+Preserve compatibility with Migrations 001, 003, 004 and 005.
+Verify that existing immutable-field protections are not lost when replacing trigger functions.
+Ensure real notification and sharing functionality cannot be activated through demonstration SOS events.
+Review existing Migration 005 sharing issuance and acceptance functions for any bypass of the new recipient verification requirements.
+Inspect concurrent sharing issuance, contact changes, SOS termination and notification retries.
+Preserve least-privilege grants and RLS.
+Do not execute Migration 006 automatically.
+5. SQL Test Corrections
+Correct database/tests/day10_functional_safety_tests.sql.
+Preserve the existing ten test scenarios and add focused assertions for:
+•	Wrong OTP rejection and attempt counter increment.
+•	Five-attempt OTP lockout.
+•	Expired OTP rejection.
+•	Contact channel mismatch.
+•	Verified share revocation after contact modification.
+•	Verified share revocation after tracking termination.
+•	Verified share revocation after SOS resolution or cancellation.
+•	Notification retry limit.
+•	Notification retry rejection after SOS termination.
+•	Cross-owner access rejection.
+•	Anonymous and authenticated access denial for privileged recipient functions.
+•	Exclusion of both OTP and contact channel hashes from authenticated SELECT privileges.
+•	Demonstration and personal safety isolation.
+Use isolated synthetic fixtures and ensure each scenario starts in an appropriate database state.
+Do not create duplicate active SOS events for the same synthetic user.
+Use BEGIN and ROLLBACK to prevent persistent test data.
+Ensure the final SELECT displays individual test IDs, expected results, actual results and PASS/FAIL/DEFERRED status.
+Report the actual number of test scenarios.
+6. Scope Restrictions
+Do not redesign the frontend.
+Do not modify unrelated AI, PCOS, GBV, Firestore, ETL or streaming functionality.
+Do not rewrite historical project documentation.
+Do not send real notifications.
+Do not execute live database migrations.
+Run only focused tests for the affected functionality, TypeScript type checking and the production build.
+7. Implementation Report
+Provide:
+1.	Identified defects and corresponding corrections.
+2.	Complete list of modified files.
+3.	Updated database counts, if changed.
+4.	Actual SQL test scenario count.
+5.	Automated test results.
+6.	TypeScript and build results.
+7.	New environment variables.
+8.	Remaining limitations.
+9.	Manual deployment requirements.
+Clearly distinguish static SQL inspection from actual PostgreSQL execution.
+Proceed with these focused corrections only.
+## Prompt 34B: Emergency Contact Onboarding and Final Functional Safety Corrections
+1. Current Project Status
+Continue from the completed Prompt 34 and Prompt 34A implementations.
+The current deployed PostgreSQL database contains 15 tables and 180 attributes.
+The proposed Migration 006 contains 16 tables and 202 attributes but has not yet been deployed.
+The existing implementation includes:
+•	Personal Safety SOS and Demonstration Mode.
+•	Browser GPS tracking.
+•	Interactive Leaflet maps.
+•	Secure recipient location sharing.
+•	HMAC-SHA256 OTP verification.
+•	Resend notification integration.
+•	Atomic notification attempt reservation.
+•	Nearby safety services.
+•	Synthetic PySpark Structured Streaming.
+Do not rebuild these components.
+Complete the missing emergency contact onboarding workflow and correct the remaining database and testing issues.
+2. Emergency Contact Verification Workflow
+Implement a simple one-time emergency contact invitation and verification process.
+When an authenticated user adds an emergency contact:
+1.	Save the emergency contact using the existing contact management functionality.
+2.	Allow the user to send a verification invitation to the contact's email address.
+3.	Send an invitation through the existing Resend email provider.
+4.	Allow the recipient to open a secure invitation link.
+5.	Explain what becoming an emergency contact means.
+6.	Allow the recipient to accept or decline the invitation.
+7.	Verify possession of the intended email channel.
+8.	Record consent and verification only after successful acceptance.
+9.	Update the emergency contact status in the authenticated application.
+The recipient must not be required to create a SafeStride account, install an application or provide unnecessary personal information.
+Verification must occur before an emergency, not as a prerequisite for activating SOS.
+Do not automatically send invitations whenever contact information is saved. Provide an explicit Send Invitation action.
+3. Emergency Contact Interface
+Extend the existing emergency contact management interface with the following statuses:
+•	Not invited.
+•	Invitation pending.
+•	Verified.
+•	Declined.
+•	Invitation expired.
+Provide appropriate actions:
+•	Send invitation.
+•	Resend invitation.
+•	Cancel invitation.
+•	Edit contact.
+•	Remove contact.
+Clearly distinguish the primary emergency contact from secondary contacts.
+Explain that only verified and consenting contacts can receive real emergency alerts and secure location-sharing invitations.
+Maintain the approved SafeStride visual design, mobile responsiveness and light/dark themes.
+Do not redesign unrelated pages.
+4. Recipient Invitation Page
+Create a simple public-facing invitation acceptance page.
+Display:
+•	SafeStride branding.
+•	Minimum necessary information about the person requesting emergency contact consent.
+•	Explanation of the emergency contact responsibilities.
+•	Explanation that the recipient may receive safety alerts and secure location-sharing links.
+•	Accept and Decline actions.
+•	Appropriate privacy information.
+•	Invitation expiration or invalid-link messages.
+Do not expose private user profiles, health information, existing location records or other emergency contacts.
+Opening the invitation URL must not automatically accept the invitation.
+Require an explicit acceptance action to prevent email security scanners or automated link previews from unintentionally verifying contacts.
+5. Invitation Security
+Implement secure invitation management using:
+•	Cryptographically secure random invitation tokens.
+•	Secure token hashes stored in PostgreSQL.
+•	Single-use invitation tokens.
+•	Configurable expiration, with a default of 24 hours.
+•	Rate-limited invitation issuance and resending.
+•	Recipient acceptance and decline recording.
+•	Owner-specific invitation management.
+•	Automatic invalidation of superseded invitations.
+•	Automatic invalidation when the relevant contact email changes or the contact is removed or deactivated.
+Bind each invitation to the specific emergency contact, owner and intended email channel.
+Verify possession of the intended email channel through a secure email-delivered challenge.
+Do not treat an active contact record as evidence of consent.
+Do not treat email verification as proof of the recipient's legal identity.
+Never store plaintext invitation tokens or OTPs.
+Do not expose tokens, OTPs, secrets or contact details in application logs.
+Use HTTPS for public invitation access.
+Apply appropriate cache-control and referrer-policy headers.
+6. Database Integration
+Inspect the current Migration 006 implementation.
+Reuse the existing emergency contact attributes:
+•	recipient_consent_granted
+•	recipient_verified_at
+Add an invitation table or other normalized database structure only where necessary to support secure invitation lifecycle management.
+If a new table is required, include appropriate:
+•	Primary keys.
+•	Foreign keys.
+•	Composite ownership constraints.
+•	Unique constraints.
+•	Status constraints.
+•	Token hash validation.
+•	Expiration constraints.
+•	Indexes.
+•	Row-level security.
+•	Restricted database privileges.
+Ensure authenticated users cannot directly mark their own emergency contacts as verified.
+Only the trusted verification workflow may establish recipient consent and channel verification.
+Ensure verification applies to the specific communication channel. Email verification must not automatically authorize future SMS delivery.
+Provide a recipient-controlled mechanism to withdraw consent.
+Withdrawing consent must prevent future real notifications and revoke existing location-sharing authorization.
+Because Migration 006 has not yet been deployed, incorporate these changes into the existing Migration 006 rather than creating an unnecessary Migration 007.
+Report the final database table and attribute counts based on the actual schema.
+Do not automatically execute the migration.
+7. Notification and Sharing Integration
+Integrate verified emergency contacts with the existing Personal Safety SOS workflow.
+When a user activates Personal Safety SOS:
+•	Prioritize the verified primary emergency contact.
+•	Send real notifications only to active, consenting contacts whose intended delivery channel has been verified.
+•	Use the existing atomic notification reservation mechanism.
+•	Preserve provider-level idempotency.
+•	Clearly report pending, provider accepted, delivered, failed or skipped notification statuses.
+•	Never present simulated notifications as real delivery.
+Preserve the separate recipient session and OTP verification requirements for accessing shared live location.
+Emergency contact onboarding must not bypass location-sharing authorization.
+If no contact has been verified, the user must still be able to:
+•	Activate Personal Safety SOS.
+•	Track their own location.
+•	View the live map.
+•	Find nearby safety services.
+•	Access official emergency telephone numbers.
+•	Stop tracking and resolve or cancel SOS.
+Do not automatically contact official emergency services.
+8. Provider and Environment Configuration
+Reuse the existing Resend email provider.
+Preserve server-side configuration requirements:
+•	SUPABASE_SERVICE_ROLE_KEY
+•	RESEND_API_KEY
+•	RESEND_FROM_EMAIL
+•	PUBLIC_APP_URL
+•	LOCATION_SHARE_HMAC_SECRET
+Add additional environment variables only where necessary.
+Use placeholders in .env.example.
+Do not expose server credentials to the frontend.
+If Resend or publicly accessible HTTPS hosting is unavailable, clearly disable real invitation delivery and explain the configuration requirements.
+Do not create fake verified contacts or silently simulate successful email verification.
+Update contactVerificationImplemented in the capabilities endpoint only when the actual onboarding workflow has been implemented.
+Distinguish implementation availability from provider configuration and deployment readiness.
+9. Correct Existing SQL Test Fixtures
+Correct database/tests/day10_functional_safety_tests.sql.
+The current test file contains 20 scenarios.
+The following issues were identified during source inspection:
+FS-T13 and FS-T15
+These scenarios reuse v_tok_hash_1, which was previously used in FS-T08.
+Use unique token hashes for independently issued sharing tokens.
+Alternatively, reuse an existing valid token only when the scenario intentionally tests that token's lifecycle.
+Do not attempt to insert duplicate token hashes.
+Review all related token IDs, verification IDs, session hashes and contact channel hashes to ensure each test refers to the correct fixture.
+FS-T07
+The current retry test repeatedly calls fn_record_personal_safety_notification directly.
+Correct the test to exercise the actual atomic notification reservation and finalization workflow.
+For each simulated failed delivery attempt:
+1.	Reserve an attempt through fn_reserve_personal_safety_notification_attempt.
+2.	Assert that the attempt was successfully reserved.
+3.	Finalize the reserved attempt with a failed provider result.
+4.	Verify that attempt_count increases correctly.
+After five attempts, verify that a sixth reservation is rejected or returns the documented non-reservation result.
+Verify that additional dispatch reservations are rejected after SOS termination.
+Preserve independent delivery confirmation for previously accepted notifications.
+Review the remaining SQL tests for:
+•	Duplicate synthetic fixtures.
+•	Incorrect function signatures.
+•	Invalid status transitions.
+•	Incorrect expected SQLSTATE values.
+•	Ambiguous PL/pgSQL output column references.
+•	Missing role resets.
+•	Inconsistent test assertions.
+•	Unhandled exceptions that prevent later scenarios from executing.
+Preserve the BEGIN and ROLLBACK transaction protection.
+Ensure the final SELECT displays individual test results.
+10. Add Contact Onboarding Tests
+Extend the existing SQL and TypeScript tests with focused scenarios covering:
+•	Valid invitation creation.
+•	Unauthorized cross-owner invitation creation.
+•	Invitation acceptance with valid recipient verification.
+•	Expired invitation rejection.
+•	Duplicate invitation acceptance rejection.
+•	Declined invitation.
+•	Superseded invitation rejection.
+•	Contact email modification invalidating verification.
+•	Recipient consent withdrawal.
+•	Direct authenticated modification of verification attributes being denied.
+•	Verified contacts becoming eligible for real notifications.
+•	Unverified contacts remaining ineligible.
+•	Missing provider configuration.
+•	Invitation delivery failure.
+•	Preservation of SOS functionality without verified contacts.
+Use synthetic fixtures and mocked email delivery.
+Do not send real invitations or emergency alerts during automated testing.
+Report the actual number of SQL and TypeScript test scenarios.
+11. Final Database Compatibility Review
+Before completing implementation, inspect compatibility with:
+•	Existing schema.sql and security_policies.sql.
+•	Migration 001.
+•	Migration 003.
+•	Migration 004.
+•	Migration 005.
+•	The corrected Migration 006.
+Verify that existing function replacements preserve compatible signatures and return types.
+Review notification and sharing lifecycle constraints.
+Preserve immutable-field protections and existing ownership checks.
+Review concurrent contact modification, invitation acceptance, SOS termination, sharing revocation and notification reservation.
+Do not claim concurrency has been verified unless appropriate concurrent tests were actually executed.
+Do not weaken security to make tests pass.
+12. Scope Restrictions
+Do not modify unrelated:
+•	PCOS functionality.
+•	GBV analytics.
+•	Gemini assistant.
+•	AI monitoring and evaluation.
+•	Token optimization.
+•	Firestore resources.
+•	Existing ETL pipelines.
+•	PySpark streaming implementation.
+•	Nearby safety services.
+•	Public website design.
+•	Theme implementation.
+Do not rewrite historical documentation.
+Do not generate final ERD, UML or architecture diagrams.
+Do not execute live database migrations.
+Do not send real external notifications.
+Keep this implementation focused on emergency contact onboarding and essential functional safety corrections.
+13. Verification Requirements
+Run:
+•	Focused automated tests for emergency contact onboarding and functional safety.
+•	Relevant existing regression tests.
+•	TypeScript type checking.
+•	Production frontend build.
+Do not repeatedly execute unrelated test suites.
+Distinguish actual executed tests from static inspection, mocked verification and deferred live testing.
+Do not claim successful PostgreSQL execution unless the migration and SQL tests have actually been executed against PostgreSQL.
+14. Final Implementation Report
+Provide a concise structured report containing:
+1.	Emergency contact invitation workflow.
+2.	Recipient acceptance and verification process.
+3.	Consent withdrawal mechanism.
+4.	Invitation security controls.
+5.	Database changes and final table and attribute counts.
+6.	Notification and sharing integration.
+7.	FS-T07, FS-T13 and FS-T15 corrections.
+8.	Additional SQL test scenarios.
+9.	Actual automated test results.
+10.	TypeScript and build results.
+11.	Complete list of created files.
+12.	Complete list of modified files.
+13.	New environment variables and dependencies.
+14.	Remaining deployment requirements.
+15.	Remaining limitations.
+16.	Recommended manual verification sequence.
+Complete the implementation without introducing unrelated features.
+Proceed now.

@@ -48,6 +48,16 @@ const ProfileSettingsPage = lazy(() =>
     default: m.ProfileSettingsPage,
   }))
 );
+const RecipientSharePage = lazy(() =>
+  import('./features/sos/RecipientSharePage').then((m) => ({
+    default: m.RecipientSharePage,
+  }))
+);
+const RecipientInvitePage = lazy(() =>
+  import('./features/sos/RecipientInvitePage').then((m) => ({
+    default: m.RecipientInvitePage,
+  }))
+);
 
 function RouteLoadingFallback() {
   return (
@@ -82,7 +92,7 @@ const PAGE_TITLES: Record<PageId, string> = {
   register: 'Create Account',
   login: 'Sign In',
   dashboard: 'Dashboard',
-  sos: 'Emergency SOS (Demo)',
+  sos: 'Emergency SOS',
   'self-defence': 'Self-Defence Education',
   awareness: 'Women’s Awareness',
   health: 'Health & PCOS',
@@ -92,8 +102,24 @@ const PAGE_TITLES: Record<PageId, string> = {
   profile: 'Profile & Settings',
 };
 
+function readInitialQueryParam(key: 'share' | 'invite' | 'withdraw'): string | null {
+  if (typeof window === 'undefined') return null;
+  const params = new URLSearchParams(window.location.search);
+  const raw = params.get(key);
+  return raw && raw.trim().length > 0 ? raw.trim() : null;
+}
+
 function SafestrideAppContent() {
   const { session, authLoading, passwordRecoveryMode, signOut } = useAuth();
+  const [shareToken, setShareToken] = useState<string | null>(() =>
+    readInitialQueryParam('share')
+  );
+  const [inviteToken, setInviteToken] = useState<string | null>(() =>
+    readInitialQueryParam('invite')
+  );
+  const [withdrawToken, setWithdrawToken] = useState<string | null>(() =>
+    readInitialQueryParam('withdraw')
+  );
   const [currentPage, setCurrentPage] = useState<PageId>('landing');
   const [intendedPage, setIntendedPage] = useState<PageId>('dashboard');
   const [assistantTab, setAssistantTab] = useState<'chat' | 'monitoring' | 'benchmarks'>('chat');
@@ -152,6 +178,9 @@ function SafestrideAppContent() {
     if (page !== 'login') {
       setAuthRouteNotice(null);
     }
+    setShareToken(null);
+    setInviteToken(null);
+    setWithdrawToken(null);
     setCurrentPage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -159,6 +188,9 @@ function SafestrideAppContent() {
   const handleQuickExit = () => {
     setFooterDialog(null);
     setAuthRouteNotice(null);
+    setShareToken(null);
+    setInviteToken(null);
+    setWithdrawToken(null);
     setCurrentPage('landing');
     setQuickExited(true);
     void signOut();
@@ -229,6 +261,64 @@ function SafestrideAppContent() {
         return <DashboardPage onNavigate={handleNavigate} />;
     }
   };
+
+  if (shareToken) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#F5F3FF] dark:bg-[#160F24] text-[#1E293B] dark:text-[#F5F3FF]">
+        <TopNav
+          currentPage="landing"
+          onNavigate={handleNavigate}
+          onQuickExit={handleQuickExit}
+        />
+        <main className="flex-1">
+          <Suspense fallback={<RouteLoadingFallback />}>
+            <RecipientSharePage
+              shareToken={shareToken}
+              onExitShareView={() => {
+                setShareToken(null);
+                if (typeof window !== 'undefined' && window.history?.replaceState) {
+                  window.history.replaceState({}, '', '/');
+                }
+                setCurrentPage('landing');
+              }}
+            />
+          </Suspense>
+        </main>
+        <Footer onOpenDialog={setFooterDialog} onNavigate={handleNavigate} />
+        <InfoModal dialogId={footerDialog} onClose={() => setFooterDialog(null)} />
+      </div>
+    );
+  }
+
+  if (inviteToken || withdrawToken) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#F5F3FF] dark:bg-[#160F24] text-[#1E293B] dark:text-[#F5F3FF]">
+        <TopNav
+          currentPage="landing"
+          onNavigate={handleNavigate}
+          onQuickExit={handleQuickExit}
+        />
+        <main className="flex-1">
+          <Suspense fallback={<RouteLoadingFallback />}>
+            <RecipientInvitePage
+              mode={withdrawToken ? 'withdraw' : 'invite'}
+              token={(withdrawToken || inviteToken)!}
+              onExitView={() => {
+                setInviteToken(null);
+                setWithdrawToken(null);
+                if (typeof window !== 'undefined' && window.history?.replaceState) {
+                  window.history.replaceState({}, '', '/');
+                }
+                setCurrentPage('landing');
+              }}
+            />
+          </Suspense>
+        </main>
+        <Footer onOpenDialog={setFooterDialog} onNavigate={handleNavigate} />
+        <InfoModal dialogId={footerDialog} onClose={() => setFooterDialog(null)} />
+      </div>
+    );
+  }
 
   // While checking session on a protected route, show a loading state instead of protected content
   if (authLoading && PROTECTED_PAGES.has(currentPage)) {

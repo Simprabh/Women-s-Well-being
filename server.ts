@@ -5,7 +5,12 @@ import dotenv from 'dotenv';
 import healthRouter from './src/server/routes/health.js';
 import profileRouter from './src/server/routes/profile.js';
 import contactsRouter from './src/server/routes/contacts.js';
+import contactInvitationsRouter from './src/server/routes/invitations.js';
 import sosRouter from './src/server/routes/sos.js';
+import trackingRouter from './src/server/routes/tracking.js';
+import sharingRouter from './src/server/routes/sharing.js';
+import safetyServicesRouter from './src/server/routes/safetyServices.js';
+import streamingRouter from './src/server/routes/streaming.js';
 import resourcesRouter from './src/server/routes/resources.js';
 import gbvAnalyticsRouter from './src/server/routes/gbvAnalytics.js';
 import pcosLogsRouter from './src/server/routes/pcosLogs.js';
@@ -21,6 +26,7 @@ const isProduction = process.env.NODE_ENV === 'production';
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
 
   app.use(express.json());
 
@@ -28,7 +34,12 @@ async function startServer() {
   app.use('/api/health', healthRouter);
   app.use('/api/profile', profileRouter);
   app.use('/api/contacts', contactsRouter);
+  app.use('/api/contact-invitations', contactInvitationsRouter);
   app.use('/api/sos', sosRouter);
+  app.use('/api/tracking', trackingRouter);
+  app.use('/api/sharing', sharingRouter);
+  app.use('/api/safety-services', safetyServicesRouter);
+  app.use('/api/streaming', streamingRouter);
   app.use('/api/resources', resourcesRouter);
   app.use('/api/analytics/gbv', gbvAnalyticsRouter);
   app.use('/api/pcos/logs', pcosLogsRouter);

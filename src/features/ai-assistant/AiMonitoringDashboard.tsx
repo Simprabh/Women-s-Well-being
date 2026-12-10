@@ -6,6 +6,7 @@ import type {
   AiMonitoringEventRecord,
   AiResponseMechanism,
   AiUsageTopicCategory,
+  StreamingMonitorResponse,
   SyntheticBenchmarkReport,
   SyntheticEvaluationScenario,
   TokenOptimizationBenchmarkReport,
@@ -200,6 +201,8 @@ export function AiMonitoringDashboard({
   const [benchmarks, setBenchmarks] = useState<BenchmarkApiResponse | null>(
     initialBenchmarks
   );
+  const [streamingSummary, setStreamingSummary] =
+    useState<StreamingMonitorResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -214,14 +217,18 @@ export function AiMonitoringDashboard({
         if (topicFilter !== 'all') params.set('topicCategory', topicFilter);
         if (mechanismFilter !== 'all') params.set('mechanism', mechanismFilter);
         const queryStr = params.toString();
-        const res = await fetch(
-          `/api/assistant/monitoring${queryStr ? `?${queryStr}` : ''}`,
-          {
+        const [res, streamRes] = await Promise.all([
+          fetch(`/api/assistant/monitoring${queryStr ? `?${queryStr}` : ''}`, {
             headers: {
               Authorization: `Bearer ${session.access_token}`,
             },
-          }
-        );
+          }),
+          fetch('/api/streaming/summary', {
+            headers: {
+              Authorization: `Bearer ${session.access_token}`,
+            },
+          }),
+        ]);
 
         if (res.status === 401) {
           await handleSessionExpired();
@@ -231,6 +238,15 @@ export function AiMonitoringDashboard({
           | AiMonitoringDashboardResponse
           | { error?: string }
           | null;
+
+        if (streamRes.ok) {
+          const streamJson = (await streamRes.json().catch(() => null)) as
+            | StreamingMonitorResponse
+            | null;
+          if (streamJson) {
+            setStreamingSummary(streamJson);
+          }
+        }
 
         if (!res.ok || !json || !('summary' in json)) {
           setError(
@@ -1542,6 +1558,110 @@ export function AiMonitoringDashboard({
           )}
         </section>
       )}
+
+      {/* PySpark Near-Real-Time Synthetic Streaming Monitor (Authenticated Technical View Only) */}
+      <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-5 sm:p-6 space-y-4 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <p className="text-xs font-mono font-semibold text-[#6D28D9] dark:text-[#A78BFA]">
+              ISOLATED SYNTHETIC STREAMING MODULE (PySpark Structured Streaming)
+            </p>
+            <h2 className="text-lg font-bold text-[#1E293B] dark:text-white mt-0.5">
+              Near-Real-Time Synthetic Location Stream Metrics
+            </h2>
+            <p className="text-xs text-[#475569] dark:text-[#C4B5FD]">
+              Displays windowed micro-batch quality validation metrics from{' '}
+              <span className="font-mono">streaming/</span> output artifacts. Uses
+              strictly synthetic coordinates (<code>is_synthetic = true</code>) and never
+              mixes with operational user tables.
+            </p>
+          </div>
+          <span className="text-xs font-mono text-[#64748B] dark:text-[#A78BFA]">
+            {streamingSummary?.available
+              ? `Updated ${streamingSummary.generatedAt ?? ''}`
+              : 'Artifact Not Generated Yet'}
+          </span>
+        </div>
+
+        {!streamingSummary || !streamingSummary.available ? (
+          <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 text-xs text-[#475569] dark:text-[#C4B5FD] space-y-1.5">
+            <p>{streamingSummary?.note || 'No local PySpark streaming summary file found.'}</p>
+            <p className="font-mono text-[#6D28D9] dark:text-[#A78BFA]">
+              Run python -m streaming.producer and python -m streaming.stream_processor to
+              populate metrics JSON artifacts.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-3.5">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#C4B5FD]">
+                  Events Processed
+                </p>
+                <p className="text-xl font-bold font-mono tabular-nums text-[#1E293B] dark:text-white">
+                  {streamingSummary.totalEventsProcessed}
+                </p>
+              </div>
+              <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-3.5">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#C4B5FD]">
+                  Valid Location Events
+                </p>
+                <p className="text-xl font-bold font-mono tabular-nums text-[#15803D] dark:text-emerald-400">
+                  {streamingSummary.validEventCount}
+                </p>
+              </div>
+              <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-3.5">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#C4B5FD]">
+                  Rejected Malformed
+                </p>
+                <p className="text-xl font-bold font-mono tabular-nums text-[#DC2626] dark:text-red-400">
+                  {streamingSummary.rejectedEventCount}
+                </p>
+              </div>
+              <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-3.5">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#C4B5FD]">
+                  Duplicates Dropped
+                </p>
+                <p className="text-xl font-bold font-mono tabular-nums text-[#1E293B] dark:text-white">
+                  {streamingSummary.duplicateDroppedCount}
+                </p>
+              </div>
+            </div>
+
+            {streamingSummary.windowedAggregates.length > 0 && (
+              <div className="overflow-x-auto bg-[#F5F3FF] dark:bg-[#160F24] rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] p-3">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-[#DDD6FE] dark:border-[#3B2B5E] text-[#475569] dark:text-[#C4B5FD]">
+                      <th className="py-1.5 pr-3 font-semibold">Window Start</th>
+                      <th className="py-1.5 pr-3 font-semibold">Event Type</th>
+                      <th className="py-1.5 pr-3 font-semibold text-right">Valid Count</th>
+                      <th className="py-1.5 font-semibold text-right">Avg Accuracy (m)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {streamingSummary.windowedAggregates.map((w, idx) => (
+                      <tr
+                        key={`${w.windowStart}-${w.eventType}-${idx}`}
+                        className="border-b last:border-b-0 border-[#EDE9FE] dark:border-[#3B2B5E] text-[#1E293B] dark:text-[#F5F3FF]"
+                      >
+                        <td className="py-1.5 pr-3 font-mono">{w.windowStart}</td>
+                        <td className="py-1.5 pr-3 font-mono">{w.eventType}</td>
+                        <td className="py-1.5 pr-3 text-right font-mono tabular-nums">
+                          {w.validEventCount}
+                        </td>
+                        <td className="py-1.5 text-right font-mono tabular-nums">
+                          {w.avgAccuracyMeters !== null ? w.avgAccuracyMeters.toFixed(1) : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

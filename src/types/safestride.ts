@@ -35,9 +35,24 @@ export type CoarseAreaLabel =
   | 'Demo Mode - Omitted'
   | 'Demo Mode - Campus Sample Zone'
   | 'Demo Mode - Residential Sample Zone'
-  | 'Demo Mode - Transit Sample Zone';
+  | 'Demo Mode - Transit Sample Zone'
+  | 'Personal Safety - Live Tracking Authorized'
+  | 'Personal Safety - Location Unavailable';
+
+export type SosSafetyMode = 'demo' | 'personal_safety';
 
 export type SosEventStatus = 'active' | 'resolved' | 'cancelled';
+
+export type EmergencyContactOnboardingStatus =
+  | 'not_invited'
+  | 'pending'
+  | 'verified'
+  | 'declined'
+  | 'cancelled'
+  | 'expired'
+  | 'superseded'
+  | 'withdrawn'
+  | 'locked';
 
 export interface EmergencyContact {
   id: string;
@@ -48,6 +63,13 @@ export interface EmergencyContact {
   email: string | null;
   priority_order: number;
   is_active: boolean;
+  recipient_consent_granted?: boolean;
+  recipient_verified_at?: string | null;
+  verified_channel?: 'email' | 'sms' | null;
+  onboarding_status?: EmergencyContactOnboardingStatus;
+  latest_invitation_id?: string | null;
+  latest_invitation_expires_at?: string | null;
+  latest_invitation_channel?: 'email' | 'sms' | null;
   created_at: string;
   updated_at: string;
 }
@@ -61,14 +83,49 @@ export interface EmergencyContactInput {
   is_active: boolean;
 }
 
+export interface PublicContactInvitationStatusResponse {
+  enabled: boolean;
+  status:
+    | 'pending'
+    | 'accepted'
+    | 'declined'
+    | 'cancelled'
+    | 'expired'
+    | 'superseded'
+    | 'withdrawn'
+    | 'locked';
+  requesterFirstName: string;
+  relationship: string;
+  contactFirstName: string;
+  maskedEmail: string | null;
+  channel: 'email' | 'sms';
+  expiresAt: string;
+  attemptsRemaining: number;
+}
+
+export type SosNotificationChannel = 'demo_preview' | 'email' | 'sms';
+
+export type SosNotificationDeliveryStatus =
+  | 'simulated'
+  | 'pending'
+  | 'provider_accepted'
+  | 'delivered'
+  | 'failed'
+  | 'skipped';
+
 export interface SosNotificationRecord {
   id: string;
   user_id: string;
   sos_event_id: string;
   contact_id: string;
-  is_demo_mode: true;
-  channel: 'demo_preview';
-  delivery_status: 'simulated';
+  is_demo_mode: boolean;
+  channel: SosNotificationChannel;
+  delivery_status: SosNotificationDeliveryStatus;
+  provider_name?: string | null;
+  provider_message_id?: string | null;
+  attempt_count?: number;
+  error_code?: string | null;
+  confirmed_at?: string | null;
   sent_at: string;
   contact_name?: string;
   relationship?: string;
@@ -78,13 +135,144 @@ export interface SosNotificationRecord {
 export interface SosEventRecord {
   id: string;
   user_id: string;
-  is_demo_mode: true;
+  is_demo_mode: boolean;
+  safety_mode?: SosSafetyMode;
+  consent_granted?: boolean;
   coarse_area_label: CoarseAreaLabel;
   status: SosEventStatus;
   triggered_at: string;
   resolved_at: string | null;
   updated_at: string;
   notifications: SosNotificationRecord[];
+}
+
+export interface LocationTrackingSessionRecord {
+  id: string;
+  user_id: string;
+  sos_event_id: string | null;
+  consent_granted: boolean;
+  consent_timestamp: string;
+  status: 'active' | 'resolved' | 'cancelled' | 'expired';
+  started_at: string;
+  expires_at: string;
+  ended_at: string | null;
+  retention_until: string | null;
+}
+
+export interface LocationUpdatePoint {
+  id: string;
+  tracking_session_id: string;
+  client_event_id: string;
+  latitude: number;
+  longitude: number;
+  accuracy_meters: number;
+  recorded_at: string;
+  received_at: string;
+}
+
+export interface LocationSharingTokenSummary {
+  id: string;
+  tracking_session_id: string;
+  emergency_contact_id: string;
+  status: 'pending' | 'active' | 'revoked' | 'expired';
+  accepted_at: string | null;
+  created_at: string;
+  expires_at: string;
+  revoked_at: string | null;
+  verification_status?: 'pending' | 'verified' | 'locked' | 'revoked' | 'expired' | null;
+  contact_name?: string;
+  relationship?: string;
+}
+
+export interface SharingReadinessStatus {
+  enabled: boolean;
+  publicHttpsConfigured: boolean;
+  serviceRoleConfigured: boolean;
+  emailProviderConfigured: boolean;
+  hmacSecretConfigured: boolean;
+  publicShareOrigin: string | null;
+  blockingReasons: string[];
+}
+
+export type SafetyServiceCategory =
+  | 'police'
+  | 'hospital'
+  | 'pharmacy'
+  | 'womens_support';
+
+export interface NearbySafetyServiceRecord {
+  id: string;
+  name: string;
+  category: SafetyServiceCategory;
+  sourceType: 'osm_overpass' | 'verified_safestride_directory';
+  sourceAttribution: string;
+  latitude: number | null;
+  longitude: number | null;
+  distanceKm: number | null;
+  addressLabel: string;
+  phoneNumber: string | null;
+  availability: string | null;
+  officialUrl: string | null;
+  addressConfidential: boolean;
+  directionsSupported: boolean;
+}
+
+export interface NearbySafetyServicesResponse {
+  origin: {
+    latitude: number;
+    longitude: number;
+    radiusKm: number;
+  };
+  osmStatus: 'ok' | 'unavailable' | 'skipped';
+  osmMessage: string | null;
+  distanceNote: string;
+  privacyNotice: string;
+  services: NearbySafetyServiceRecord[];
+  retrievedAt: string;
+}
+
+export interface SosCapabilitiesResponse {
+  notifications: {
+    emailConfigured: boolean;
+    emailProvider: string;
+    smsConfigured: boolean;
+    smsProvider: string;
+    contactVerificationImplemented: boolean;
+  };
+  sharing: SharingReadinessStatus;
+  emergencyNumbersGermany: Array<{
+    number: string;
+    label: string;
+    description: string;
+  }>;
+}
+
+export interface StreamingMonitorResponse {
+  available: boolean;
+  isSyntheticOnly: true;
+  operationalDatabaseIsolated: true;
+  outputDir: string;
+  generatedAt: string | null;
+  sourceBatchCount: number;
+  totalEventsProcessed: number;
+  validEventCount: number;
+  rejectedEventCount: number;
+  duplicateDroppedCount: number;
+  rejectionReasons: Record<string, number>;
+  windowedAggregates: Array<{
+    windowStart: string;
+    windowEnd: string;
+    eventType: string;
+    validEventCount: number;
+    avgAccuracyMeters: number | null;
+    maxAccuracyMeters: number | null;
+  }>;
+  rejectedSamples: Array<{
+    eventId: string | null;
+    reason: string;
+    recordedAt: string | null;
+  }>;
+  note: string;
 }
 
 export interface SourceReference {

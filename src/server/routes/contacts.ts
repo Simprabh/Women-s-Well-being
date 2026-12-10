@@ -1,21 +1,42 @@
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
 import {
   requireSupabaseAuth,
   type AuthenticatedRequest,
 } from '../middleware/requireAuth.js';
-
-const router = Router();
+import type { EmergencyContactOnboardingStatus } from '../../types/safestride.js';
 
 const MAX_EMERGENCY_CONTACTS = 5;
 const CONTACT_SELECT_COLUMNS =
   'id, user_id, contact_name, relationship, phone_number, email, priority_order, is_active, created_at, updated_at';
+const CONTACT_EXTENDED_COLUMNS =
+  'id, user_id, contact_name, relationship, phone_number, email, priority_order, is_active, recipient_consent_granted, recipient_verified_at, verified_channel, created_at, updated_at';
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PHONE_REGEX = /^[+0-9 ()-]{6,30}$/;
 const EMAIL_REGEX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
-const FORBIDDEN_FIELDS = ['id', 'user_id', 'created_at', 'updated_at'] as const;
+const FORBIDDEN_FIELDS = [
+  'id',
+  'user_id',
+  'created_at',
+  'updated_at',
+  'recipient_consent_granted',
+  'recipient_verified_at',
+  'verified_channel',
+] as const;
+
+function isMissingColumnError(
+  error: { code?: string; message?: string } | null | undefined
+): boolean {
+  if (!error) return false;
+  const msg = (error.message || '').toLowerCase();
+  return (
+    error.code === '42703' ||
+    error.code === 'PGRST204' ||
+    (msg.includes('column') && msg.includes('does not exist'))
+  );
+}
 
 function normalizeText(value: string): string {
   return value.trim().replace(/\s+/g, ' ');
@@ -75,33 +96,141 @@ function validatePriorityOrder(
   return { ok: true, value: num };
 }
 
-router.use(requireSupabaseAuth);
-
-/**
- * GET /api/contacts
- * Lists emergency contacts owned by the authenticated user under RLS.
- */
-router.get('/', async (req: AuthenticatedRequest, res) => {
-  const auth = req.auth;
-  if (!auth) {
-    res.status(401).json({ error: 'Authentication required.' });
-    return;
+function deriveOnboardingStatus(
+  contact: {
+    recipient_consent_granted?: boolean;
+    recipient_verified_at?: string | null;
+    verified_channel?: string | null;
+  },
+  latestInvite?: {
+    status?: string;
+    expires_at?: string;
+  } | null
+): EmergencyContactOnboardingStatus {
+  if (contact.recipient_consent_granted === true && Boolean(contact.recipient_verified_at)) {
+    return 'verified';
   }
-
-  const { data, error } = await auth.supabase
-    .from('emergency_contacts')
-    .select(CONTACT_SELECT_COLUMNS)
-    .eq('user_id', auth.user.id)
-    .order('priority_order', { ascending: true })
-    .order('created_at', { ascending: true });
-
-  if (error) {
-    res.status(500).json({ error: 'Unable to retrieve emergency contacts.' });
-    return;
+  if (!latestInvite?.status) {
+    return 'not_invited';
   }
+  if (
+    latestInvite.status === 'pending' &&
+    latestInvite.expires_at &&
+    new Date(latestInvite.expires_at).getTime() <= Date.now()
+  ) {
+    return 'expired';
+  }
+  switch (latestInvite.status) {
+    case 'pending':
+      return 'pending';
+    case 'declined':
+      return 'declined';
+    case 'cancelled':
+      return 'cancelled';
+    case 'expired':
+      return 'expired';
+    case 'superseded':
+      return 'superseded';
+    case 'withdrawn':
+      return 'withdrawn';
+    case 'locked':
+      return 'locked';
+    default:
+      return 'not_invited';
+  }
+}
 
-  res.json({ contacts: data ?? [] });
-});
+export function createContactsRouter(options: { authMiddleware?: RequestHandler } = {}): Router {
+  const router = Router();
+  const authMiddleware = options.authMiddleware ?? requireSupabaseAuth;
+
+  router.use(authMiddleware);
+
+  /**
+   * GET /api/contacts
+   * Lists emergency contacts owned by the authenticated user under RLS,
+   * enriched with non-secret onboarding invitation statuses.
+   */
+  router.get('/', async (req: AuthenticatedRequest, res) => {
+    const auth = req.auth;
+    if (!auth) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
+
+    const primaryRes = await auth.supabase
+      .from('emergency_contacts')
+      .select(CONTACT_EXTENDED_COLUMNS)
+      .eq('user_id', auth.user.id)
+      .order('priority_order', { ascending: true })
+      .order('created_at', { ascending: true });
+
+    let data = primaryRes.data as Array<Record<string, unknown>> | null;
+    let error = primaryRes.error;
+
+    if (error && isMissingColumnError(error)) {
+      const legacyRes = await auth.supabase
+        .from('emergency_contacts')
+        .select(CONTACT_SELECT_COLUMNS)
+        .eq('user_id', auth.user.id)
+        .order('priority_order', { ascending: true })
+        .order('created_at', { ascending: true });
+      data = legacyRes.data as Array<Record<string, unknown>> | null;
+      error = legacyRes.error;
+    }
+
+    if (error) {
+      res.status(500).json({ error: 'Unable to retrieve emergency contacts.' });
+      return;
+    }
+
+    const latestInviteByContact = new Map<
+      string,
+      {
+        id: string;
+        channel: string;
+        status: string;
+        expires_at: string;
+        created_at: string;
+      }
+    >();
+
+    if ((data ?? []).length > 0) {
+      const invRes = await auth.supabase
+        .from('emergency_contact_invitations')
+        .select('id, emergency_contact_id, channel, status, expires_at, created_at')
+        .eq('user_id', auth.user.id)
+        .order('created_at', { ascending: false });
+
+      if (!invRes.error && Array.isArray(invRes.data)) {
+        for (const inv of invRes.data as Array<{
+          id: string;
+          emergency_contact_id: string;
+          channel: string;
+          status: string;
+          expires_at: string;
+          created_at: string;
+        }>) {
+          if (!latestInviteByContact.has(inv.emergency_contact_id)) {
+            latestInviteByContact.set(inv.emergency_contact_id, inv);
+          }
+        }
+      }
+    }
+
+    const enriched = (data ?? []).map((contact) => {
+      const latestInvite = latestInviteByContact.get(String(contact.id));
+      return {
+        ...contact,
+        onboarding_status: deriveOnboardingStatus(contact, latestInvite),
+        latest_invitation_id: latestInvite?.id ?? null,
+        latest_invitation_expires_at: latestInvite?.expires_at ?? null,
+        latest_invitation_channel: latestInvite?.channel ?? null,
+      };
+    });
+
+    res.json({ contacts: enriched });
+  });
 
 /**
  * POST /api/contacts
@@ -427,4 +556,7 @@ router.delete('/:id', async (req: AuthenticatedRequest, res) => {
   res.json({ deletedId: deleted.id });
 });
 
-export default router;
+  return router;
+}
+
+export default createContactsRouter();
