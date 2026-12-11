@@ -97,7 +97,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               </div>
 
               <div className="pt-3 border-t border-white/15 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-[#DDD6FE]">
-                <span>No live GPS tracking</span>
+                <span>Consent-only safety sharing</span>
                 <span aria-hidden="true">·</span>
                 <span>WHO, NIH, NHS &amp; UN Women cited</span>
                 <span aria-hidden="true">·</span>
@@ -162,9 +162,9 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                   Emergency SOS practice and prioritized trusted contacts
                 </h2>
                 <p className="text-base text-[#475569] dark:text-[#D8CEEE] leading-relaxed">
-                  Prepare calmly inside a private workspace without exposing live location data.
-                  Practice alert workflows in Demonstration Mode and maintain a structured list
-                  of people you trust.
+                  Prepare calmly inside a private workspace. Practice alert workflows in
+                  Demonstration Mode, or opt into consent-based Personal Safety check-ins with
+                  your verified trusted contacts.
                 </p>
               </div>
 
@@ -178,9 +178,10 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                       Personal Safety &amp; Emergency SOS (Demonstration Mode)
                     </h3>
                     <p className="text-sm text-[#475569] dark:text-[#C4B5FD] leading-relaxed">
-                      Prominent circular alert simulation records private practice events and status
-                      transitions (Active, Resolved, Cancelled) with zero real emergency dispatch or
-                      device GPS tracking.
+                      Switch between risk-free Demonstration Mode (simulated events with zero GPS
+                      or real emails) and consent-based Personal Safety Mode (live GPS mapping,
+                      automatic alerts, and temporary share links for verified contacts—without
+                      dispatching official responders).
                     </p>
                   </div>
                 </div>
@@ -194,8 +195,8 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                       Up to 5 Prioritized Trusted Contacts
                     </h3>
                     <p className="text-sm text-[#475569] dark:text-[#C4B5FD] leading-relaxed">
-                      Organize contacts from Priority 1 to 5, mark a primary contact, and toggle
-                      active readiness at any time inside your signed-in workspace.
+                      Organize contacts from Priority 1 to 5, send email verification invitations
+                      for explicit recipient consent, and manage active readiness at any time.
                     </p>
                   </div>
                 </div>
@@ -459,9 +460,9 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               <Lock className="w-5 h-5 text-[#A78BFA]" aria-hidden="true" />
               <h3 className="text-base font-semibold text-white">Data Minimization Defaults</h3>
               <p className="text-sm text-[#C4B5FD] leading-relaxed">
-                AI assistant messages, survivor safety checklists, and precise device coordinates are
-                not saved on our servers. Discreet header mode softens identifying labels on shared
-                screens.
+                AI assistant conversations and survivor safety checklists are not saved on our
+                servers. Device coordinates are recorded only during explicit-consent Personal
+                Safety sessions with automatic expiration and instant revocation.
               </p>
             </div>
 
@@ -469,9 +470,9 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               <ShieldAlert className="w-5 h-5 text-[#E84C88]" aria-hidden="true" />
               <h3 className="text-base font-semibold text-white">Honest Safety Boundaries</h3>
               <p className="text-sm text-[#C4B5FD] leading-relaxed">
-                Emergency SOS runs clearly in Demonstration Mode—recording practice logs without
-                contacting responders. Quick Exit clears active app state immediately, while
-                reminding you it cannot erase browser history.
+                Emergency SOS separates Demonstration Mode from consent-based Personal Safety Mode,
+                and never dispatches official responders. Quick Exit clears active screen state
+                immediately, while reminding you it cannot erase browser history.
               </p>
             </div>
 

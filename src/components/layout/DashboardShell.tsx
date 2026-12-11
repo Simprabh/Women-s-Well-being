@@ -268,8 +268,8 @@ export function DashboardShell({
                   <span className="truncate">Technical Evaluation</span>
                 </button>
                 <p className="px-2 text-xs text-[#64748B] dark:text-[#A78BFA]/80 leading-relaxed">
-                  Safety SOS runs in Demonstration Mode. Personal trackers remain private to your
-                  account.
+                  SOS supports Demonstration and consent-based Personal Safety modes without
+                  dispatching responders.
                 </p>
               </div>
             </div>

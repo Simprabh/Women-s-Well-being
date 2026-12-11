@@ -474,6 +474,7 @@ export function GbvSupportPage() {
               <button
                 key={idx}
                 type="button"
+                aria-pressed={checked}
                 onClick={() => setPlanChecks((prev) => ({ ...prev, [idx]: !prev[idx] }))}
                 className="w-full min-h-[44px] text-left flex items-start gap-3 p-3.5 rounded-xl border border-[#EDE9FE] dark:border-[#3B2B5E] hover:bg-[#F5F3FF] dark:hover:bg-[#2D2047] transition-colors cursor-pointer"
               >

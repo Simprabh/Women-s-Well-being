@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { X } from 'lucide-react';
 import type { FooterDialogId } from '../../types/safestride';
 
@@ -13,23 +14,23 @@ const DIALOG_CONTENT: Record<
   privacy: {
     title: 'SafeStride Privacy & Data Minimization Policy',
     paragraphs: [
-      'SafeStride is built around strict data minimization. By default, AI assistant chats, precise GPS coordinates, and survivor safety checklists are not saved on our servers.',
-      'Your account profile, trusted emergency contacts, and personal tracker entries remain strictly private to your signed-in account.',
-      'The Quick Exit button immediately clears active in-memory application state and switches away from SafeStride, though it cannot erase browser history stored locally by your browser.',
+      'SafeStride is built around strict data minimization. AI assistant conversations and survivor safety checklists remain strictly in your current session and are not saved on our servers.',
+      'Device GPS coordinates are never collected in the background or in Demonstration Mode. Coordinates are only recorded during explicit-consent Personal Safety tracking sessions and are restricted to authorized links that expire automatically or on revocation.',
+      'Your account profile, trusted emergency contacts, and personal tracker entries remain private to your signed-in account. The Quick Exit button clears active in-memory application state immediately, though it cannot erase local browser history.',
     ],
   },
   terms: {
-    title: 'Terms of Use & Demonstration Notice',
+    title: 'Terms of Use & Safety Boundaries',
     paragraphs: [
-      'SafeStride is a women’s safety, health literacy, and wellbeing platform.',
+      'SafeStride is an academic prototype for women’s personal safety, health literacy, and wellbeing.',
       'Health content (including PCOS educational guides and charts) is for informational awareness only and does not replace professional medical advice, diagnosis, or treatment.',
-      'The Emergency SOS workspace operates strictly in Demonstration Mode and does not dispatch real emergency responders or send real SMS or email alerts.',
+      'Emergency SOS offers both Demonstration Mode (simulated events with no GPS or alerts) and consent-based Personal Safety Mode (live GPS mapping, temporary sharing links, and automatic emails to verified trusted contacts where email delivery is configured). SafeStride never dispatches police, medical, or emergency responders, and nearby public service listings depend on OpenStreetMap availability.',
     ],
   },
   about: {
     title: 'About SafeStride',
     paragraphs: [
-      'SafeStride brings together personal safety planning, self-defence literacy, verified women’s health information, and gender-based violence support in one calm, accessible place.',
+      'SafeStride is an academic safety and wellbeing prototype bringing together personal safety planning, verified trusted contact alerts, self-defence literacy, women’s health information, and support directories.',
       'All educational health and support materials reference recognized institutions such as WHO, NIH, NHS, ACOG, and UN Women.',
     ],
   },
@@ -37,12 +38,23 @@ const DIALOG_CONTENT: Record<
     title: 'Support & Contact Information',
     paragraphs: [
       'SafeStride Support & Academic Inquiries: safetystride.project@example.test',
-      'For immediate real-world safety emergencies, please contact your local emergency services directly rather than using this demonstration platform.',
+      'For immediate real-world safety emergencies, please contact your local emergency services directly rather than relying on this academic platform.',
     ],
   },
 };
 
 export function InfoModal({ dialogId, onClose }: InfoModalProps) {
+  useEffect(() => {
+    if (!dialogId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [dialogId, onClose]);
+
   if (!dialogId) return null;
   const content = DIALOG_CONTENT[dialogId];
 
@@ -51,9 +63,13 @@ export function InfoModal({ dialogId, onClose }: InfoModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="footer-modal-title"
+      onClick={onClose}
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#160F24]/75 backdrop-blur-xs p-4"
     >
-      <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 shadow-xl space-y-4">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 shadow-xl space-y-4"
+      >
         <div className="flex items-start justify-between gap-4">
           <h2 id="footer-modal-title" className="text-lg font-bold text-[#1E293B] dark:text-white">
             {content.title}

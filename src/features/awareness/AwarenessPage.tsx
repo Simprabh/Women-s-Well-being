@@ -368,6 +368,7 @@ export function AwarenessPage() {
               <button
                 key={option}
                 type="button"
+                aria-pressed={selected}
                 onClick={() => setQuizAnswer(idx)}
                 className={`min-h-[48px] text-left p-3.5 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
                   selected

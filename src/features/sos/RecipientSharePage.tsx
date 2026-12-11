@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   Clock,
   Lock,
@@ -32,13 +32,73 @@ function formatTime(iso: string | null): string {
   return d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 }
 
+export type RecipientStatusPhase =
+  | 'checking'
+  | 'disabled'
+  | 'verification_required'
+  | 'verified'
+  | 'unavailable';
+
+export function classifyRecipientLocationHttpError(
+  status: number,
+  code?: string
+): {
+  terminal: boolean;
+  nextPhase?: 'disabled' | 'unavailable';
+} {
+  if (code === 'REAL_SHARING_DISABLED') {
+    return { terminal: true, nextPhase: 'disabled' };
+  }
+  if (
+    status === 401 ||
+    status === 403 ||
+    status === 404 ||
+    status === 410 ||
+    status === 423 ||
+    code === 'SHARE_STOPPED_OR_UNAVAILABLE' ||
+    code === 'INVALID_RECIPIENT_SESSION' ||
+    code === 'RECIPIENT_VERIFICATION_REQUIRED'
+  ) {
+    return { terminal: true, nextPhase: 'unavailable' };
+  }
+  return { terminal: false };
+}
+
+export function canCommitLocationPollResult(params: {
+  aborted: boolean;
+  pollingActive: boolean;
+  requestEpoch: number;
+  currentEpoch: number;
+  statusPhase: RecipientStatusPhase;
+}): boolean {
+  return (
+    !params.aborted &&
+    params.pollingActive &&
+    params.requestEpoch === params.currentEpoch &&
+    params.statusPhase === 'verified'
+  );
+}
+
+export function appendUniqueTrailPoint<
+  T extends { latitude: number; longitude: number; recordedAt?: string },
+>(prev: readonly T[], nextPt: T, maxPoints = 25): T[] {
+  const last = prev[prev.length - 1];
+  if (
+    last &&
+    last.latitude === nextPt.latitude &&
+    last.longitude === nextPt.longitude &&
+    last.recordedAt === nextPt.recordedAt
+  ) {
+    return [...prev];
+  }
+  return [...prev.slice(-(maxPoints - 1)), nextPt];
+}
+
 export function RecipientSharePage({
   shareToken,
   onExitShareView,
 }: RecipientSharePageProps) {
-  const [statusPhase, setStatusPhase] = useState<
-    'checking' | 'disabled' | 'verification_required' | 'verified' | 'unavailable'
-  >('checking');
+  const [statusPhase, setStatusPhase] = useState<RecipientStatusPhase>('checking');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
 
@@ -127,10 +187,44 @@ export function RecipientSharePage({
     };
   }, [shareToken]);
 
+  const locationAbortRef = useRef<AbortController | null>(null);
+  const inFlightRef = useRef(false);
+  const isPollingActiveRef = useRef(false);
+  const pollEpochRef = useRef(0);
+  const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const statusPhaseRef = useRef<RecipientStatusPhase>(statusPhase);
+  statusPhaseRef.current = statusPhase;
+
+  const stopPolling = useCallback(() => {
+    isPollingActiveRef.current = false;
+    pollEpochRef.current += 1;
+    inFlightRef.current = false;
+    if (pollIntervalRef.current !== null) {
+      clearInterval(pollIntervalRef.current);
+      pollIntervalRef.current = null;
+    }
+    locationAbortRef.current?.abort();
+    locationAbortRef.current = null;
+  }, []);
+
   const fetchAuthorizedLocation = useCallback(async () => {
+    if (
+      inFlightRef.current ||
+      !isPollingActiveRef.current ||
+      statusPhaseRef.current !== 'verified'
+    ) {
+      return;
+    }
+
+    const requestEpoch = pollEpochRef.current;
+    inFlightRef.current = true;
+    const controller = new AbortController();
+    locationAbortRef.current = controller;
+
     try {
       const res = await fetch('/api/sharing/public/location', {
         credentials: 'include',
+        signal: controller.signal,
         headers: {
           'x-safestride-share-token': shareToken,
         },
@@ -139,56 +233,87 @@ export function RecipientSharePage({
         | { location?: RecipientLocationSnapshot; error?: string; code?: string }
         | null;
 
+      if (
+        !canCommitLocationPollResult({
+          aborted: controller.signal.aborted,
+          pollingActive: isPollingActiveRef.current,
+          requestEpoch,
+          currentEpoch: pollEpochRef.current,
+          statusPhase: statusPhaseRef.current,
+        })
+      ) {
+        return;
+      }
+
       if (!res.ok || !json?.location) {
-        setPollingError(
-          json?.error ||
-            'Location sharing has stopped, expired, or is no longer authorized.'
-        );
-        if (res.status === 404 || res.status === 401 || res.status === 503) {
-          setStatusPhase(res.status === 503 ? 'disabled' : 'unavailable');
+        const classified = classifyRecipientLocationHttpError(res.status, json?.code);
+        if (classified.terminal && classified.nextPhase) {
+          stopPolling();
+          statusPhaseRef.current = classified.nextPhase;
+          setPollingError(null);
+          setStatusPhase(classified.nextPhase);
           setStatusMessage(
             json?.error || 'Live location sharing has ended or been revoked.'
           );
+          return;
         }
+
+        setPollingError(
+          json?.error || 'Temporary connection issue while refreshing location update.'
+        );
         return;
       }
 
       setPollingError(null);
       setLocationSnapshot(json.location);
-      setTrail((prev) => {
-        const nextPt = {
+      setTrail((prev) =>
+        appendUniqueTrailPoint(prev, {
           latitude: json.location!.latitude,
           longitude: json.location!.longitude,
           recordedAt: json.location!.recordedAt,
-        };
-        const last = prev[prev.length - 1];
-        if (
-          last &&
-          last.latitude === nextPt.latitude &&
-          last.longitude === nextPt.longitude &&
-          last.recordedAt === nextPt.recordedAt
-        ) {
-          return prev;
+        })
+      );
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return;
+      }
+      if (
+        canCommitLocationPollResult({
+          aborted: controller.signal.aborted,
+          pollingActive: isPollingActiveRef.current,
+          requestEpoch,
+          currentEpoch: pollEpochRef.current,
+          statusPhase: statusPhaseRef.current,
+        })
+      ) {
+        setPollingError('Temporary connection issue while refreshing location update.');
+      }
+    } finally {
+      if (pollEpochRef.current === requestEpoch) {
+        inFlightRef.current = false;
+        if (locationAbortRef.current === controller) {
+          locationAbortRef.current = null;
         }
-        return [...prev.slice(-24), nextPt];
-      });
-    } catch {
-      setPollingError('Temporary connection issue while refreshing location update.');
+      }
     }
-  }, [shareToken]);
+  }, [shareToken, stopPolling]);
 
   useEffect(() => {
     if (statusPhase !== 'verified') {
+      stopPolling();
       return;
     }
 
+    isPollingActiveRef.current = true;
     void fetchAuthorizedLocation();
-    const interval = setInterval(() => {
+    pollIntervalRef.current = setInterval(() => {
       void fetchAuthorizedLocation();
     }, 10_000);
 
-    return () => clearInterval(interval);
-  }, [fetchAuthorizedLocation, statusPhase]);
+    return () => {
+      stopPolling();
+    };
+  }, [fetchAuthorizedLocation, statusPhase, stopPolling]);
 
   const handleVerifyOtp = async (e: FormEvent) => {
     e.preventDefault();

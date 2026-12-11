@@ -242,6 +242,7 @@ export function SelfDefencePage() {
                       <button
                         key={key}
                         type="button"
+                        aria-pressed={checked}
                         onClick={() => toggleStep(key)}
                         className="w-full min-h-[44px] text-left flex items-start gap-3 p-3.5 rounded-xl bg-[#F5F3FF]/70 dark:bg-[#160F24] border border-[#EDE9FE] dark:border-[#3B2B5E] hover:border-[#6D28D9] dark:hover:border-[#A78BFA] transition-colors cursor-pointer"
                       >
@@ -356,6 +357,7 @@ export function SelfDefencePage() {
                       <button
                         key={key}
                         type="button"
+                        aria-pressed={checked}
                         onClick={() => toggleStep(key)}
                         className="w-full min-h-[44px] text-left flex items-start gap-3 p-3.5 rounded-xl border border-[#EDE9FE] dark:border-[#3B2B5E] hover:bg-[#F5F3FF] dark:hover:bg-[#2D2047] transition-colors cursor-pointer"
                       >

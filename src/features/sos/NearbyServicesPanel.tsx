@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Compass,
   ExternalLink,
@@ -57,6 +57,102 @@ const CATEGORY_META: Array<{
   },
 ];
 
+const AUTO_REFETCH_DISTANCE_METERS = 250;
+
+export interface NearbyQueryKey {
+  latitude: number;
+  longitude: number;
+  radiusKm: number;
+  categoriesKey: string;
+}
+
+export function haversineMeters(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number
+): number {
+  const R = 6_371_000;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export function buildNearbyQueryKey(
+  latitude: number,
+  longitude: number,
+  radiusKm: number,
+  selectedCategories: readonly SafetyServiceCategory[]
+): NearbyQueryKey {
+  return {
+    latitude,
+    longitude,
+    radiusKm,
+    categoriesKey: [...selectedCategories].sort().join(','),
+  };
+}
+
+export function nearbyQuerySignature(key: NearbyQueryKey): string {
+  return `${key.latitude}:${key.longitude}:${key.radiusKm}:${key.categoriesKey}`;
+}
+
+export function shouldAutoFetchNearby(params: {
+  latitude: number | null;
+  longitude: number | null;
+  radiusKm: number;
+  selectedCategories: readonly SafetyServiceCategory[];
+  lastSuccessKey: NearbyQueryKey | null;
+  lastFailedSignature: string | null;
+  inFlightSignature: string | null;
+}): boolean {
+  const {
+    latitude,
+    longitude,
+    radiusKm,
+    selectedCategories,
+    lastSuccessKey,
+    lastFailedSignature,
+    inFlightSignature,
+  } = params;
+
+  if (latitude === null || longitude === null || selectedCategories.length === 0) {
+    return false;
+  }
+
+  const currentKey = buildNearbyQueryKey(
+    latitude,
+    longitude,
+    radiusKm,
+    selectedCategories
+  );
+  const sig = nearbyQuerySignature(currentKey);
+
+  if (inFlightSignature === sig || lastFailedSignature === sig) {
+    return false;
+  }
+
+  if (!lastSuccessKey) {
+    return true;
+  }
+
+  return (
+    lastSuccessKey.radiusKm !== currentKey.radiusKm ||
+    lastSuccessKey.categoriesKey !== currentKey.categoriesKey ||
+    haversineMeters(
+      lastSuccessKey.latitude,
+      lastSuccessKey.longitude,
+      currentKey.latitude,
+      currentKey.longitude
+    ) >= AUTO_REFETCH_DISTANCE_METERS
+  );
+}
+
 function CategoryIcon({ category }: { category: SafetyServiceCategory }) {
   switch (category) {
     case 'police':
@@ -88,6 +184,13 @@ export function NearbyServicesPanel({
   const [error, setError] = useState<string | null>(null);
   const [pendingDirectionsService, setPendingDirectionsService] =
     useState<NearbySafetyServiceRecord | null>(null);
+  const fetchSeqRef = useRef(0);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const lastSuccessKeyRef = useRef<NearbyQueryKey | null>(null);
+  const lastFailedSignatureRef = useRef<string | null>(null);
+  const inFlightSignatureRef = useRef<string | null>(null);
+  const onServicesLoadedRef = useRef(onServicesLoaded);
+  onServicesLoadedRef.current = onServicesLoaded;
 
   const toggleCategory = (cat: SafetyServiceCategory) => {
     setSelectedCategories((prev) => {
@@ -98,67 +201,139 @@ export function NearbyServicesPanel({
     });
   };
 
-  const fetchNearby = useCallback(async () => {
-    if (
-      latitude === null ||
-      longitude === null ||
-      !session?.access_token ||
-      selectedCategories.length === 0
-    ) {
+  const fetchNearby = useCallback(
+    async (options?: { manual?: boolean }) => {
+      if (
+        latitude === null ||
+        longitude === null ||
+        !session?.access_token ||
+        selectedCategories.length === 0
+      ) {
+        return;
+      }
+
+      const queryKey = buildNearbyQueryKey(
+        latitude,
+        longitude,
+        radiusKm,
+        selectedCategories
+      );
+      const querySig = nearbyQuerySignature(queryKey);
+
+      if (!options?.manual && inFlightSignatureRef.current === querySig) {
+        return;
+      }
+
+      lastFailedSignatureRef.current = null;
+      abortControllerRef.current?.abort();
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+      inFlightSignatureRef.current = querySig;
+      const seq = ++fetchSeqRef.current;
+
+      setLoading(true);
+      setError(null);
+
+      try {
+        const params = new URLSearchParams({
+          lat: String(latitude),
+          lng: String(longitude),
+          radiusKm: String(radiusKm),
+          categories: selectedCategories.join(','),
+        });
+
+        const res = await fetch(`/api/safety-services/nearby?${params.toString()}`, {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+          signal: controller.signal,
+        });
+
+        if (seq !== fetchSeqRef.current || controller.signal.aborted) return;
+
+        if (res.status === 401) {
+          lastFailedSignatureRef.current = querySig;
+          await handleSessionExpired();
+          return;
+        }
+
+        const json = (await res.json().catch(() => null)) as
+          | (NearbySafetyServicesResponse & { error?: string })
+          | null;
+
+        if (seq !== fetchSeqRef.current || controller.signal.aborted) return;
+
+        if (!res.ok || !json || !Array.isArray(json.services)) {
+          lastFailedSignatureRef.current = querySig;
+          setError(json?.error || 'Unable to load nearby assistance services right now.');
+          return;
+        }
+
+        lastSuccessKeyRef.current = queryKey;
+        lastFailedSignatureRef.current = null;
+        setData(json);
+        onServicesLoadedRef.current?.(json.services);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
+        if (seq === fetchSeqRef.current) {
+          lastFailedSignatureRef.current = querySig;
+          setError('Connection issue while querying nearby safety services.');
+        }
+      } finally {
+        if (seq === fetchSeqRef.current) {
+          inFlightSignatureRef.current = null;
+          setLoading(false);
+        }
+      }
+    },
+    [
+      handleSessionExpired,
+      latitude,
+      longitude,
+      radiusKm,
+      selectedCategories,
+      session?.access_token,
+    ]
+  );
+
+  useEffect(() => {
+    if (!session?.access_token) {
       return;
     }
 
-    setLoading(true);
-    setError(null);
-
-    try {
-      const params = new URLSearchParams({
-        lat: String(latitude),
-        lng: String(longitude),
-        radiusKm: String(radiusKm),
-        categories: selectedCategories.join(','),
-      });
-
-      const res = await fetch(`/api/safety-services/nearby?${params.toString()}`, {
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      });
-
-      if (res.status === 401) {
-        await handleSessionExpired();
-        return;
-      }
-
-      const json = (await res.json().catch(() => null)) as
-        | (NearbySafetyServicesResponse & { error?: string })
-        | null;
-
-      if (!res.ok || !json || !Array.isArray(json.services)) {
-        setError(json?.error || 'Unable to load nearby assistance services right now.');
-        return;
-      }
-
-      setData(json);
-      onServicesLoaded?.(json.services);
-    } catch {
-      setError('Connection issue while querying nearby safety services.');
-    } finally {
-      setLoading(false);
-    }
-  }, [
-    handleSessionExpired,
-    latitude,
-    longitude,
-    onServicesLoaded,
-    radiusKm,
-    selectedCategories,
-    session?.access_token,
-  ]);
-
-  useEffect(() => {
-    if (latitude !== null && longitude !== null) {
+    if (
+      shouldAutoFetchNearby({
+        latitude,
+        longitude,
+        radiusKm,
+        selectedCategories,
+        lastSuccessKey: lastSuccessKeyRef.current,
+        lastFailedSignature: lastFailedSignatureRef.current,
+        inFlightSignature: inFlightSignatureRef.current,
+      })
+    ) {
       void fetchNearby();
     }
-  }, [fetchNearby, latitude, longitude]);
+  }, [fetchNearby, latitude, longitude, radiusKm, selectedCategories, session?.access_token]);
+
+  useEffect(() => {
+    return () => {
+      inFlightSignatureRef.current = null;
+      fetchSeqRef.current += 1;
+      abortControllerRef.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!pendingDirectionsService) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setPendingDirectionsService(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [pendingDirectionsService]);
 
   const buildExternalDirectionsUrl = (svc: NearbySafetyServiceRecord): string | null => {
     if (
@@ -191,7 +366,7 @@ export function NearbyServicesPanel({
         <button
           type="button"
           disabled={loading || latitude === null || longitude === null}
-          onClick={() => void fetchNearby()}
+          onClick={() => void fetchNearby({ manual: true })}
           className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#F5F3FF] dark:bg-[#160F24] text-xs font-semibold text-[#1E293B] dark:text-white disabled:opacity-50 cursor-pointer shrink-0"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -209,6 +384,7 @@ export function NearbyServicesPanel({
             <button
               key={r}
               type="button"
+              aria-pressed={radiusKm === r}
               onClick={() => setRadiusKm(r)}
               className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-mono font-semibold transition-colors cursor-pointer ${
                 radiusKm === r

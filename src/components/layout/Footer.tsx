@@ -95,7 +95,8 @@ export function Footer({ onOpenDialog, onNavigate }: FooterProps) {
               </button>
             </nav>
             <p className="text-xs text-[#64748B] dark:text-[#A78BFA]/85 leading-relaxed pt-1">
-              Emergency SOS runs strictly in Demonstration Mode and does not dispatch live responders.
+              Emergency SOS supports Demonstration and consent-based Personal Safety modes, and
+              never dispatches live emergency responders.
             </p>
           </div>
         </div>

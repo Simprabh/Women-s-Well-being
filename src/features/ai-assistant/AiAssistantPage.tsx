@@ -411,10 +411,11 @@ export function AiAssistantPage({ initialTab = 'chat' }: AiAssistantPageProps) {
 
             <NoticeBanner variant="synthetic" title="Emergency &amp; Medical Safety Disclaimer">
               In immediate physical danger, contact your local emergency services directly
-              (e.g., 110/112 in Germany, 999 in the UK, 911 in the US). SafeStride SOS is{' '}
-              <strong>demonstration-only</strong> and never contacts responders. This
-              assistant does not diagnose conditions, prescribe medications, or replace a
-              clinician.
+              (e.g., 110/112 in Germany, 999 in the UK, 911 in the US). SafeStride SOS
+              Demonstration Mode is <strong>demonstration-only</strong>, Personal Safety Mode
+              alerts only verified trusted contacts with consent, and SafeStride never contacts
+              official responders. This assistant does not diagnose conditions, prescribe
+              medications, or replace a clinician.
             </NoticeBanner>
           </div>
 
@@ -436,6 +437,7 @@ export function AiAssistantPage({ initialTab = 'chat' }: AiAssistantPageProps) {
                     <button
                       key={t}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => setTopic(t)}
                       className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                         active

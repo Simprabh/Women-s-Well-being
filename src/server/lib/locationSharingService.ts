@@ -346,6 +346,13 @@ export function checkSlidingRateLimit(
   windowMs: number
 ): { allowed: boolean; retryAfterSeconds: number } {
   const now = Date.now();
+  if (rateBucket.size > 1000) {
+    for (const [key, entry] of rateBucket.entries()) {
+      if (now >= entry.resetAt) {
+        rateBucket.delete(key);
+      }
+    }
+  }
   const existing = rateBucket.get(bucketKey);
 
   if (!existing || now >= existing.resetAt) {

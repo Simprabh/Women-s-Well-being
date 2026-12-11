@@ -132,12 +132,17 @@ export function LiveSafetyMap({
         iconAnchor: [9, 9],
       });
 
+      const userPopup = document.createElement('div');
+      const userTitle = document.createElement('strong');
+      userTitle.textContent = 'Current Position';
+      userPopup.appendChild(userTitle);
+      userPopup.appendChild(document.createElement('br'));
+      userPopup.appendChild(
+        document.createTextNode(`Accuracy: ~${Math.round(center.accuracyMeters ?? 0)} m`)
+      );
+
       L.marker([center.latitude, center.longitude], { icon: userIcon })
-        .bindPopup(
-          `<strong>Current Position</strong><br/>Accuracy: ~${Math.round(
-            center.accuracyMeters ?? 0
-          )} m`
-        )
+        .bindPopup(userPopup)
         .addTo(group);
 
       map.setView([center.latitude, center.longitude], Math.max(map.getZoom(), 14), {
@@ -172,10 +177,21 @@ export function LiveSafetyMap({
         iconAnchor: [7, 7],
       });
 
-      const distLabel =
-        svc.distanceKm !== null ? `<br/>Approx. ${svc.distanceKm} km straight-line` : '';
+      const svcPopup = document.createElement('div');
+      const svcTitle = document.createElement('strong');
+      svcTitle.textContent = svc.name;
+      svcPopup.appendChild(svcTitle);
+      if (svc.distanceKm !== null) {
+        svcPopup.appendChild(document.createElement('br'));
+        svcPopup.appendChild(
+          document.createTextNode(`Approx. ${svc.distanceKm} km straight-line`)
+        );
+      }
+      svcPopup.appendChild(document.createElement('br'));
+      svcPopup.appendChild(document.createTextNode(svc.addressLabel));
+
       L.marker([svc.latitude, svc.longitude], { icon: svcIcon })
-        .bindPopup(`<strong>${svc.name}</strong>${distLabel}<br/>${svc.addressLabel}`)
+        .bindPopup(svcPopup)
         .addTo(group);
     }
   }, [center, mapReady, services, trail]);

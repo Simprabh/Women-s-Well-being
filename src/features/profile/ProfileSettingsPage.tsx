@@ -330,8 +330,8 @@ export function ProfileSettingsPage() {
               <strong className="block text-[#1E293B] dark:text-white">
                 No Background GPS Tracking
               </strong>
-              Emergency SOS operates strictly in Demonstration Mode without accessing your
-              device location.
+              SafeStride never collects GPS in the background or in Demonstration Mode. Coordinates
+              are captured only during explicit-consent Personal Safety sessions.
             </li>
             <li className="pb-3 border-b border-[#EDE9FE] dark:border-[#3B2B5E]">
               <strong className="block text-[#1E293B] dark:text-white">

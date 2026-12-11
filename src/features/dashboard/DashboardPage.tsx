@@ -105,8 +105,8 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
               {greetingName ? `Welcome, ${greetingName}` : 'SafeStride Workspace'}
             </h1>
             <p className="text-sm sm:text-base text-[#E2D9F3] leading-relaxed max-w-xl">
-              Your calm workspace for simulated emergency readiness, trusted circle management,
-              health literacy, and verified support guidance.
+              Your calm workspace for simulated and consent-based emergency readiness, verified
+              trusted circle management, health literacy, and support guidance.
             </p>
           </div>
 
@@ -129,7 +129,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 <ShieldAlert className="w-3.5 h-3.5 text-red-400" aria-hidden="true" />
                 <span>SOS Alert Mode</span>
               </div>
-              <p className="text-sm font-semibold text-white">Demonstration Only</p>
+              <p className="text-sm font-semibold text-white">Demo &amp; Personal Modes</p>
             </div>
 
             <div className="space-y-1">
@@ -148,7 +148,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
         <div className="xl:col-span-5 rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 flex flex-col items-center justify-between text-center gap-4 shadow-xs">
           <div className="space-y-1">
             <p className="text-xs font-semibold text-[#DC2626] dark:text-red-400">
-              Demonstration Mode · No GPS Tracking
+              Demo &amp; Consent-Based Personal Safety
             </p>
             <h2 className="text-lg font-bold text-[#1E293B] dark:text-white">
               Emergency SOS &amp; Trusted Circle
@@ -171,8 +171,8 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
           </div>
 
           <p className="text-xs text-[#475569] dark:text-[#C4B5FD] leading-relaxed max-w-xs">
-            Trigger practice alerts or manage up to 5 emergency contacts. Does not contact live
-            responders.
+            Run practice SOS simulations or activate consent-based alerts for verified trusted
+            contacts. Never contacts live emergency responders.
           </p>
         </div>
       </section>
