@@ -4998,3 +4998,615 @@ Avoid unnecessary architectural changes, repeated installations, fragmented trou
 The objective is a stable, secure and fully integrated SafeStride application suitable for academic demonstration, with verified functionality and transparent documentation of any remaining limitations.
 Do not automatically execute database migrations, deploy to production or push to GitHub without human approval.
 Proceed with the comprehensive audit, implementation and verification now.
+## Prompt 36: Final Application Refinement, Security, Performance and User Experience
+1. Project Context
+SafeStride is an existing women's safety, health and well-being web application approaching its final academic submission.
+The application has already undergone extensive development, database integration, functional testing and documentation.
+The existing technology stack consists of:
+•	React and TypeScript
+•	Node.js and Express
+•	PostgreSQL through Supabase
+•	Supabase Authentication
+•	Firebase Firestore
+•	Google Gemini API
+•	Python and Pandas
+•	PySpark Structured Streaming
+•	Leaflet and OpenStreetMap
+•	Resend transactional email
+•	GitHub version control
+Previous independent testing achieved 85 passing TypeScript tests, 28 passing PostgreSQL tests and 5 passing Python tests.
+The objective of this prompt is to refine the existing application, not rebuild it.
+2. Mandatory Development Restrictions
+These restrictions take priority over all other instructions in this prompt.
+1.	Do not rebuild, replace or regenerate the application from scratch.
+2.	Preserve all existing working functionality.
+3.	Do not delete existing pages, components, API routes, database tables, tests or documentation.
+4.	Do not introduce new major features.
+5.	Do not change the existing technology stack.
+6.	Do not create a new database or provision Google Cloud SQL.
+7.	Do not modify existing database migrations, schemas, relationships or Row-Level Security policies.
+8.	Do not replace Supabase, Firebase, Resend, Leaflet or Gemini.
+9.	Do not rename existing environment variables.
+10.	Do not expose, hardcode or log private credentials.
+11.	Do not install unnecessary dependencies or upgrade existing dependencies unnecessarily.
+12.	Do not overwrite or restructure existing project documentation.
+13.	Do not modify SPECIFICATIONS (PROMPT_HISTORY).md, DEVELOPMENT_LOG.md or AI_EVALUATION.md. These will be updated separately.
+14.	Do not synchronize or push changes to GitHub automatically.
+15.	Do not modify package manager lockfiles unless strictly necessary.
+16.	Do not weaken existing security controls to make the application preview work.
+If an improvement requires a major architectural change, report it as a recommendation instead of implementing it.
+3. Known Google AI Studio Environment Limitation
+The imported Google AI Studio application currently experiences a Secrets persistence problem.
+Some environment variables disappear after saving and refreshing the application.
+Consequently, authenticated functionality and external service integrations may not operate inside the Google AI Studio preview.
+The application has previously operated successfully in local VS Code and GitHub Codespaces with correctly configured environment variables.
+Therefore:
+•	Do not attempt to rebuild authentication.
+•	Do not replace the database.
+•	Do not create alternative authentication mechanisms.
+•	Do not hardcode credentials.
+•	Do not treat unavailable credentials as evidence of defective application functionality.
+•	Do not spend execution time troubleshooting the Google AI Studio Secrets panel.
+The final functional application will be tested independently in VS Code and GitHub Codespaces.
+4. User Interface and User Experience Refinement
+Review all existing application pages and components, including:
+•	Landing page
+•	Registration
+•	Login
+•	Dashboard
+•	Emergency SOS and personal safety
+•	Trusted emergency contacts
+•	Trusted contact verification
+•	Recipient live location sharing
+•	Self-defence
+•	Education and awareness
+•	PCOS health
+•	Gender-based violence support
+•	AI assistant
+•	AI monitoring dashboard
+•	Profile and settings
+Preserve the existing SafeStride branding, visual identity, colour scheme and overall layout.
+Implement only necessary improvements concerning:
+•	Consistent typography and spacing.
+•	Button alignment and consistency.
+•	Responsive desktop, tablet and mobile layouts.
+•	Readable text and accessible colour contrast.
+•	Clear navigation.
+•	Consistent icons.
+•	Loading indicators.
+•	Empty states.
+•	Error and success messages.
+•	Form validation feedback.
+•	Keyboard accessibility.
+•	Prevention of horizontal overflow.
+•	Clear and professional presentation of dashboard information.
+Avoid unnecessary cosmetic changes to pages that already work correctly.
+Do not introduce excessive animations or decorative elements that reduce usability or performance.
+5. Content Accuracy and Consistency
+Review existing user-facing text for outdated, contradictory or misleading information.
+In particular, inspect the landing page, dashboard, SOS pages, trusted contact pages, privacy information and application descriptions.
+Ensure that the application accurately communicates its current capabilities.
+SafeStride currently supports:
+•	Demonstration SOS events.
+•	Personal Safety SOS events.
+•	Consent-based live GPS tracking.
+•	Verified trusted emergency contacts.
+•	Email-based trusted contact verification.
+•	Automatic SOS email notifications to eligible verified contacts.
+•	Temporary live location sharing links.
+•	Nearby safety service information.
+•	Resolution and cancellation of SOS events.
+•	Revocation of associated live location access.
+Remove or correct outdated statements claiming that live GPS tracking is entirely unavailable.
+However, preserve accurate statements explaining that demonstration mode does not send real emergency notifications.
+Clearly communicate that:
+•	SafeStride is an academic prototype.
+•	SafeStride does not directly dispatch police, ambulances or emergency responders.
+•	Nearby safety service information does not guarantee service availability.
+•	Emergency notification delivery depends on the configured email provider.
+•	The application does not replace official emergency services.
+•	PCOS information and AI-generated health information do not replace professional medical advice.
+Do not introduce unsupported claims, fabricated statistics or invented functionality.
+6. Preserve the Functional Safety System
+The Day 10 functional safety system is a protected component.
+Preserve the following existing behaviour:
+6.1 Demonstration Mode
+•	Simulated SOS events.
+•	Simulated notification previews.
+•	No real emergency notification delivery.
+•	No unauthorized personal location sharing.
+6.2 Trusted Contact Verification
+•	Invitation through Resend email.
+•	Initial single-use verification code.
+•	Explicit recipient consent.
+•	Verified email status.
+•	Consent withdrawal.
+•	Existing invitation expiration and security controls.
+6.3 Personal Safety SOS
+When the user activates Personal Safety SOS with the required location consent:
+•	Preserve automatic initiation or continuation of authorized live location tracking.
+•	Preserve automatic notification of eligible verified trusted contacts.
+•	Preserve automatic generation and email delivery of temporary live location links.
+•	Preserve the existing safeguards against unauthorized notification and location sharing.
+Do not introduce additional manual steps into the existing automatic SOS workflow.
+6.4 Recipient Live Location Access
+Preserve the existing design where an initially verified trusted contact can open an authorized emergency location link without:
+•	Creating an account.
+•	Logging in.
+•	Entering another verification code.
+Preserve secure token generation, expiration, revocation and access validation.
+Do not reintroduce OTP verification for emergency location links.
+The initial trusted contact verification code must remain in place.
+6.5 SOS Resolution and Cancellation
+Preserve existing functionality for:
+•	Resolving SOS events.
+•	Cancelling SOS events.
+•	Stopping associated tracking.
+•	Revoking associated live location links.
+•	Preventing further unauthorized recipient access.
+6.6 Map Functionality
+Preserve the existing Leaflet implementation, including:
+•	Correct stylesheet loading.
+•	Complete map rendering.
+•	Location markers.
+•	Tracking trails.
+•	Location accuracy information.
+•	Nearby safety service markers.
+•	Existing OpenStreetMap tile URL.
+•	Existing referrer policy.
+•	Required map attribution.
+Do not replace the map provider or introduce a paid mapping service.
+6.7 Email Notifications
+Preserve Resend as the existing notification provider.
+Do not introduce Twilio, SMS, Firebase push notifications or another notification provider.
+Preserve the corrected invitation email formatting so that verification instructions do not become part of the invitation URL.
+7. Security and Privacy Review
+Review the existing application for identifiable security and privacy weaknesses.
+Focus on:
+•	Authentication and authorization.
+•	Protection of server-side credentials.
+•	Input validation.
+•	Sensitive information in logs.
+•	Error message information disclosure.
+•	Consent management.
+•	Location data protection.
+•	Trusted contact authorization.
+•	Secure link handling.
+•	Expiration and revocation.
+•	Personal health information protection.
+•	Separation between demonstration and personal safety modes.
+•	Safe rendering of user-generated content.
+Review the imported Vite configuration and the use of allowedHosts: true.
+Do not blindly remove settings required for the Google AI Studio preview. Report any security concerns and recommend an environment-specific configuration where appropriate.
+Implement only clearly justified, low-risk security corrections that do not alter established functionality.
+Report major security recommendations separately for future production development.
+Do not claim that the application is production-certified, penetration-tested or legally compliant unless supported by actual evidence.
+8. Application Performance Review
+Review existing frontend and backend performance.
+Focus on:
+•	Unnecessary React component re-rendering.
+•	Duplicate API requests.
+•	Unnecessary data loading.
+•	Loading and error handling.
+•	Proper cleanup of event listeners and timers.
+•	Proper cleanup of location tracking subscriptions.
+•	Existing dependency code splitting.
+•	Existing AI token optimization mechanisms.
+•	Unnecessary console logging.
+•	Efficient rendering of dashboard information.
+Implement only targeted improvements supported by the existing code.
+Do not rewrite the AI assistant, database queries, ETL pipeline or streaming architecture merely for optimization.
+Preserve all existing AI evaluation and token monitoring functionality.
+Do not claim measurable performance improvements without actual measurements.
+9. Regression Testing
+After implementing the approved refinements, execute the following commands where supported:
+•	npx tsc --noEmit
+•	npm run build
+•	npx tsx --test tests/*.test.ts
+Preserve all existing test files and assertions.
+Do not remove, weaken or bypass tests to achieve passing results.
+If a test fails:
+1.	Identify the specific failing test.
+2.	Determine whether the failure was introduced by the current changes.
+3.	Apply a targeted correction where appropriate.
+4.	Report the actual result.
+If testing cannot be performed because of Google AI Studio environment restrictions, clearly mark the test as NOT EXECUTED.
+Do not execute real emergency notifications, contact real emergency services or modify live user data during automated testing.
+PostgreSQL and PySpark integration tests will be independently verified in their appropriate environments.
+Do not fabricate test results.
+10. Mandatory Final Execution Report
+At the end of execution, provide a structured report containing:
+A. Execution Summary
+•	Objectives completed.
+•	Objectives partially completed.
+•	Objectives not completed.
+•	Reasons for incomplete objectives.
+B. File Change Register
+For every changed file, provide:
+•	Exact file path.
+•	Whether it was created, modified or deleted.
+•	Reason for the change.
+•	Expected benefit.
+•	Potential regression risk.
+C. UI/UX Improvements
+Describe the actual improvements implemented.
+D. Security and Privacy Review
+Distinguish between implemented corrections, identified concerns and future recommendations.
+E. Performance Review
+Distinguish between implemented optimizations and recommendations.
+F. Functional Safety Preservation
+Report whether each protected Day 10 functionality was preserved, modified or not verified.
+G. Testing Results
+For every executed test command, report:
+•	Command executed.
+•	Total tests.
+•	Passed tests.
+•	Failed tests.
+•	Skipped tests.
+•	Actual errors or warnings.
+•	Execution duration, if available.
+Clearly distinguish previous independent test results from results obtained during this prompt.
+H. Outstanding Issues
+List remaining issues, limitations and recommended manual verification steps.
+I. Execution Time
+Report the actual execution duration if available.
+11. Final Acceptance Criteria
+The task is successful when:
+•	The existing SafeStride application remains intact.
+•	Existing working functionality is preserved.
+•	Necessary interface inconsistencies are corrected.
+•	Outdated application descriptions are corrected.
+•	Security and privacy weaknesses are reviewed.
+•	Low-risk performance improvements are implemented where justified.
+•	No unnecessary architectural changes are introduced.
+•	No existing documentation is overwritten.
+•	All changed files are transparently reported.
+•	Testing results are accurately reported.
+•	The application is ready for independent regression testing and final assessment preparation.
+Prioritize stability, correctness and preservation of existing functionality over the number of changes implemented.
+Proceed with the review and targeted implementation now. Do not expand the project scope.
+## Prompt 37: Final Technical Verification, Integration and Academic Assessment Readiness
+1. Project Context and Objective
+SafeStride is approaching its final academic submission for IT505 — Fundamentals of Database Technologies.
+Prompt 36 completed targeted application refinements, security improvements, accessibility improvements and performance optimization.
+The objective of Prompt 37 is to complete the final technical review and prepare the existing application for academic assessment.
+This is a finalization task, not a new development phase.
+Prioritize stability, technical accuracy, database concepts, existing functionality and assessment readiness.
+2. Mandatory Development Restrictions
+1.	Do not rebuild or redesign the application.
+2.	Do not introduce new major features.
+3.	Preserve all existing application functionality.
+4.	Preserve all improvements implemented during Prompt 36.
+5.	Preserve the existing technology stack.
+6.	Do not create another database or provision Google Cloud SQL.
+7.	Do not execute database migrations or modify live database records.
+8.	Do not change existing database schemas, constraints or Row-Level Security policies.
+9.	Do not replace Supabase, Firebase, Gemini, Resend, Leaflet, Python or PySpark.
+10.	Do not rename environment variables.
+11.	Do not expose or hardcode credentials.
+12.	Do not install unnecessary dependencies.
+13.	Do not modify package manager lockfiles unnecessarily.
+14.	Do not remove, weaken or bypass existing tests.
+15.	Do not overwrite existing documentation.
+16.	Do not modify SPECIFICATIONS (PROMPT_HISTORY).md, DEVELOPMENT_LOG.md or AI_EVALUATION.md.
+17.	Do not synchronize or push changes to GitHub.
+18.	Do not troubleshoot the Google AI Studio Secrets persistence issue.
+Report major architectural concerns instead of implementing risky changes.
+3. Final Corrections Following Prompt 36
+3.1 Nearby Safety Services Request Reliability
+Review src/features/sos/NearbyServicesPanel.tsx.
+Prompt 36 introduced a 250-metre movement threshold to reduce unnecessary Overpass API requests.
+Verify that:
+•	The first valid location triggers a request.
+•	Movement of at least 250 metres triggers a new request.
+•	Radius and category changes trigger requests.
+•	Manual refresh remains available.
+•	Failed or aborted requests do not incorrectly prevent future automatic requests.
+•	The last successfully queried location is tracked appropriately.
+•	Stale responses cannot overwrite newer responses.
+•	Retries do not create uncontrolled request loops.
+Implement a targeted correction only where necessary.
+Preserve the existing movement threshold and request cancellation safeguards.
+3.2 Recipient Live Location Polling
+Review src/features/sos/RecipientSharePage.tsx.
+Ensure that:
+•	Slow network requests are not repeatedly cancelled before they can complete.
+•	Overlapping polling requests are prevented.
+•	Temporary network failures can recover.
+•	Polling stops when the component unmounts.
+•	Polling stops when access expires or is revoked.
+•	Stale responses cannot restore access after revocation.
+•	Existing recipient security controls remain intact.
+Implement a targeted correction where necessary.
+Do not change the emergency location link authentication design.
+3.3 Privacy and Content Consistency
+Verify the updated application descriptions introduced in Prompt 36.
+Ensure that the application does not make unsupported promises concerning:
+•	Emergency response times.
+•	Guaranteed notification delivery.
+•	Continuous background GPS tracking.
+•	Medical diagnoses.
+•	Guaranteed personal safety.
+•	Production-level security or regulatory compliance.
+Clearly distinguish academic prototype functionality from future production capabilities.
+4. Final Database Architecture Verification
+Review the existing SQL migration files, database documentation, application database queries and TypeScript data models.
+Verify the technical consistency of:
+•	PostgreSQL through Supabase.
+•	Supabase Authentication.
+•	Firebase Firestore.
+•	Relational and non-relational data storage.
+•	Primary keys.
+•	Foreign keys.
+•	Unique constraints.
+•	Check constraints.
+•	Referential integrity.
+•	Indexes.
+•	Row-Level Security.
+•	Database functions.
+•	Database triggers.
+•	Data types.
+•	Relationship cardinalities.
+Explain why PostgreSQL and Firestore serve different purposes within SafeStride.
+Identify any inconsistencies between the implemented database structure and existing documentation.
+The previous independent Supabase verification reported 17 application tables and 218 attributes.
+Treat this as a previously observed database result, not a new verification result.
+Reconcile the migration-derived schema against this baseline where possible.
+Distinguish between:
+•	Application-owned relational tables.
+•	Supabase-managed authentication tables.
+•	Firestore collections.
+•	Temporary or generated streaming data.
+If the migration-derived attribute count differs from the previously observed count, identify the specific discrepancy where possible.
+Do not invent tables or attributes to force the totals to match.
+Do not modify the database to resolve documentation inconsistencies.
+5. Final Entity Relationship Diagram Verification
+Review the existing Entity Relationship Diagram and database design documentation.
+Produce an accurate final Mermaid ER diagram based on the implemented SQL migrations.
+The diagram must identify:
+•	All application-owned relational tables.
+•	Primary keys.
+•	Foreign keys.
+•	Important attributes.
+•	One-to-one relationships.
+•	One-to-many relationships.
+•	Optional relationships where applicable.
+•	References to Supabase Authentication.
+Include the Day 10 functional safety system entities and their actual relationships.
+Do not invent relationships that are not supported by the implemented schema.
+If a relationship cannot be verified from the available source files, explicitly identify it as unverified.
+Provide the Mermaid diagram in the final execution report rather than overwriting the existing database documentation.
+6. Database Normalization Verification
+Review the implemented relational database structure against:
+•	First Normal Form (1NF).
+•	Second Normal Form (2NF).
+•	Third Normal Form (3NF).
+Explain the normalization status of the implemented tables.
+Identify any intentional denormalization, JSON-based storage or derived attributes.
+Explain the purpose and trade-offs of such design decisions.
+Do not automatically classify every table as being in Third Normal Form without supporting evidence.
+Provide a concise normalization assessment for the final academic documentation.
+7. Input and Output Data Verification
+Identify the application's actual input and output data.
+Include the following areas where implemented:
+•	User registration and authentication.
+•	User profiles.
+•	Emergency contacts.
+•	Trusted contact verification.
+•	SOS events.
+•	Location tracking.
+•	Temporary location sharing.
+•	PCOS health logs.
+•	Gender-based violence analytics.
+•	Educational and awareness resources.
+•	AI assistant interactions.
+•	AI evaluation and monitoring.
+•	Synthetic streaming events.
+For each area, identify:
+•	Input data.
+•	Processing performed.
+•	Storage destination.
+•	Output data.
+•	Relevant security and privacy controls.
+Clearly distinguish user-generated data, external datasets, synthetic data and derived analytical outputs.
+8. ETL and Data Pipeline Verification
+Review the existing Python and Pandas ETL implementation.
+Verify the actual:
+•	Data sources.
+•	Extraction methods.
+•	Data cleaning.
+•	Missing-value handling.
+•	Data validation.
+•	Transformation logic.
+•	Loading destinations.
+•	Generated outputs.
+•	Error handling.
+Review the existing PySpark Structured Streaming implementation.
+Verify:
+•	Synthetic event generation.
+•	Event schemas.
+•	Streaming ingestion.
+•	Data validation.
+•	Duplicate detection.
+•	Invalid-event rejection.
+•	Window-based aggregation.
+•	Metrics generation.
+•	Output storage.
+•	Backend monitoring integration.
+Preserve the existing snake_case metrics output and backend camelCase conversion.
+Do not reverse the previous PySpark integration test correction.
+Clearly distinguish batch ETL from structured streaming.
+Do not claim that synthetic streaming events represent actual emergency incidents.
+Produce a Mermaid data pipeline diagram showing the implemented data flows.
+Do not redesign or replace the existing pipelines.
+9. Final System Architecture Verification
+Review the existing application architecture and produce an accurate final Mermaid system architecture diagram.
+Show the actual relationships between:
+•	React and TypeScript frontend.
+•	Node.js and Express backend.
+•	Supabase Authentication.
+•	PostgreSQL.
+•	Firebase Firestore.
+•	Gemini API.
+•	Resend.
+•	Leaflet and OpenStreetMap.
+•	External nearby safety service queries.
+•	Python and Pandas ETL.
+•	PySpark Structured Streaming.
+•	AI evaluation and monitoring.
+Distinguish development environments from runtime application components.
+Google AI Studio is used for AI-assisted development.
+VS Code is used for integration and testing.
+GitHub is used for source control.
+GitHub Codespaces is used for functional verification and demonstration.
+Do not represent Google AI Studio as the production application server.
+10. AI Agentic Output Evaluation
+Review the existing AI evaluation framework and monitoring implementation.
+Verify the implemented mechanisms for evaluating:
+•	Response relevance.
+•	Response accuracy.
+•	Safety.
+•	Grounding.
+•	Unsupported claims.
+•	Harmful recommendations.
+•	Emergency response handling.
+•	Medical information boundaries.
+•	Privacy.
+•	Response latency.
+•	Token consumption.
+•	Estimated costs.
+Identify the actual evaluation methods, metrics, benchmarks and test cases implemented in the repository.
+Distinguish between:
+•	Automated evaluations.
+•	Rule-based evaluations.
+•	Human evaluations.
+•	Simulated benchmark results.
+•	Actual live API measurements.
+Do not invent evaluation scores or claim that simulated results are live production measurements.
+Explain how the implemented evaluation framework contributes to the reliability of SafeStride.
+11. Token Usage and Cost Optimization
+Review the existing token optimization implementation.
+Identify actual mechanisms implemented for:
+•	Prompt length management.
+•	Context selection.
+•	Output token limits.
+•	Conversation history management.
+•	Model selection.
+•	Request timeouts.
+•	Duplicate request prevention.
+•	Caching, if implemented.
+•	Token monitoring.
+•	Cost estimation.
+Explain how these mechanisms reduce unnecessary token expenditure.
+Identify measurable results only where supported by existing benchmark evidence.
+Do not fabricate token savings, API costs or percentage improvements.
+Distinguish estimated costs from actual billed costs.
+12. Final Functional Safety Preservation
+Verify that the following Day 10 functionality remains unchanged and operational at source-code level:
+•	Demonstration SOS without real emergency notifications.
+•	Trusted contact management.
+•	Initial email verification and consent.
+•	Consent withdrawal.
+•	Consent-based live GPS tracking.
+•	Automatic Personal Safety SOS email notifications.
+•	Automatic temporary location sharing.
+•	Immediate recipient access without an additional OTP.
+•	Location link expiration and revocation.
+•	SOS resolution and cancellation.
+•	Nearby safety services.
+•	Complete map rendering.
+Do not reintroduce OTP verification for emergency location links.
+Preserve initial trusted contact OTP verification.
+Do not introduce SMS, Twilio or Firebase push notifications.
+Do not claim live functional verification unless actually executed.
+13. Final Regression Testing
+Execute the following commands where supported:
+•	npx tsc --noEmit
+•	npm run build
+•	npx tsx --test tests/*.test.ts
+Preserve the existing 85 TypeScript tests.
+Add focused regression tests for the final request reliability corrections only where necessary and technically appropriate.
+Do not remove or weaken existing assertions.
+The previous independent baseline consisted of:
+•	85 passing TypeScript tests.
+•	28 passing PostgreSQL tests.
+•	5 passing PySpark and streaming pipeline tests.
+•	118 passing tests in total across these three test groups.
+These are historical results and must not be presented as newly executed tests.
+If PostgreSQL, Python or external integration tests cannot be executed in Google AI Studio, report them as NOT EXECUTED.
+Do not send real SOS notifications or modify live user data during automated testing.
+14. Academic Assessment Readiness
+Prepare concise, technically accurate explanations answering the following questions:
+1.	What problem does SafeStride solve?
+2.	What is its added value?
+3.	What is the system architecture?
+4.	Why does SafeStride use PostgreSQL?
+5.	Why does SafeStride use Firestore?
+6.	What is the difference between PostgreSQL and Firestore?
+7.	What are the main database entities and relationships?
+8.	How is database normalization implemented?
+9.	What are the application's input and output data?
+10.	What is the ETL workflow?
+11.	What is the data pipeline?
+12.	How does PySpark Structured Streaming work within SafeStride?
+13.	How are AI agentic outputs evaluated?
+14.	How is token usage minimized?
+15.	How are security and privacy maintained?
+16.	How were AI development tools used?
+17.	How was the application tested?
+18.	What are the application's limitations?
+Base every answer on actual implemented functionality.
+These explanations will support the final documentation and presentation.
+15. Mandatory Final Execution Report
+Provide a structured report containing:
+A. Execution Summary
+Completed, partially completed and incomplete objectives.
+B. File Change Register
+Exact file paths, reasons for changes and regression risks.
+C. Prompt 36 Follow-Up Corrections
+Actual corrections implemented and verification results.
+D. Database Verification
+Table inventory, attribute counts, relationships, constraints and identified discrepancies.
+E. Final Entity Relationship Diagram
+Complete Mermaid ER diagram based on the implemented schema.
+F. Database Normalization
+Evidence-based normalization assessment.
+G. Input and Output Data
+Structured summary of implemented data flows.
+H. ETL and Streaming Verification
+Actual pipeline stages, processing methods, outputs and Mermaid pipeline diagram.
+I. System Architecture
+Accurate Mermaid architecture diagram and explanation.
+J. AI Evaluation and Token Optimization
+Implemented mechanisms, actual evidence and limitations.
+K. Testing Results
+Commands, actual results, test counts, failures, warnings and execution durations.
+L. Academic Assessment Questions
+Concise answers to all 18 questions in Section 14.
+M. Outstanding Limitations
+Include relevant limitations such as:
+•	Google AI Studio Secrets persistence.
+•	Resend testing sender restrictions.
+•	Temporary Codespaces hosting.
+•	Production deployment requirements.
+•	External service dependencies.
+•	Academic prototype limitations.
+N. Execution Time
+Report the actual execution duration if available.
+16. Final Acceptance Criteria
+The task is successful when:
+•	The existing application remains stable.
+•	Prompt 36 improvements are preserved.
+•	Identified request reliability concerns are addressed.
+•	Database design and relationships are accurately verified.
+•	The final ERD reflects the implemented schema.
+•	ETL and streaming pipelines are accurately explained.
+•	AI evaluation and token optimization are accurately documented.
+•	Existing tests remain intact.
+•	Test results are reported truthfully.
+•	No unnecessary architectural changes are introduced.
+•	Existing documentation remains preserved.
+•	The application is ready for independent final testing and academic submission.
+Prioritize correctness, stability and assessment readiness.
+Do not expand the project scope.
+Proceed with the final technical review and targeted corrections now.
