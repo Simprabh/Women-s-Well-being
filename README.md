@@ -845,3 +845,548 @@ Final submission synthesis and academic defence materials are consolidated in:
 - **Schema Count:** Direct DDL inspection confirms **17 application tables, 218 columns** (excluding `auth.users`), and **0 SQL views**.
 - **Commit `708d724` Parity:** External VS Code/Codespaces work (`gemini-3.5-flash-lite`, `2048` maxOutputTokens, `30000` ms timeout, User-Agent removal, 5xx classification, verified live Gemini + PG monitoring, `ovp.dresel.systems` returning 30 Heidelberg facilities) is documented separately from this AI Studio workspace (`88/88` local mocked TypeScript tests; pre-`708d724` client defaults). Full post-`708d724` regression testing and qualified clinical review remain pending.
 
+
+
+---
+
+# Final Technical Architecture – Day 13
+
+The following sections supersede earlier architecture diagrams and descriptions.
+
+## Final System Architecture
+
+```mermaid
+flowchart TD
+    User["Authenticated / Public User Browser"] -->|"HTTPS / TLS + Bearer JWT or Share Token"| Frontend["React + TypeScript + Tailwind SPA"]
+    Frontend -->|"Overpass / OSM Tiles (Leaflet)"| Maps["OpenStreetMap Tile Server"]
+    Frontend -->|"/api/* REST Calls"| Backend["Node.js + Express Backend (server.ts, 13 Routers)"]
+
+    Backend -->|"JWT Verification & Auth"| SupaAuth["Supabase Auth"]
+    Backend -->|"Owner-Scoped Client & Guarded RPCs"| PG[("PostgreSQL via Supabase: 17 Tables, 218 Cols")]
+    Backend -->|"Strict TLS + Restricted Login Role"| PGMonitor["fn_record_ai_monitoring RPC"]
+    PGMonitor --> PG
+
+    Backend -->|"Firebase Admin SDK (Read-Only IAM)"| Firestore[("Cloud Firestore: 5 Collections, 20 Indexes")]
+    Backend -->|"Prompt + Grounded Snippets"| Gemini["Google Gemini API"]
+    Backend -->|"Transactional Onboarding & SOS Emails"| Resend["Resend Email API"]
+    Backend -->|"Safety Services Lookup"| Overpass["Overpass API"]
+
+    RawData["External Data: World Bank, UNODC, Clinical CSV/XLSX, JSON Candidates"] --> PythonETL["Python + Pandas + Openpyxl ETL CLI"]
+    PythonETL -->|"Controlled SQL Batch (World Bank: 1,204 rows)"| PG
+    PythonETL -.->|"Controlled Batch / Plan"| Firestore
+
+    SparkProd["Synthetic Producer (Berlin Coordinates)"] -->|"NDJSON Micro-Batches"| PySpark["PySpark Structured Streaming"]
+    PySpark -->|"Valid Parquet / Rejected JSON / Metrics"| Metrics["latest_metrics.json"]
+    Metrics -->|"/api/streaming/summary"| Backend
+```
+
+---
+
+## Complete Entity Relationship Diagram
+
+The Mermaid ERD below models all **17 PostgreSQL application tables** plus Supabase `auth.users`, including primary keys, foreign keys, composite ownership foreign keys (`(id, user_id)`), and cardinalities.
+
+```mermaid
+erDiagram
+    AUTH_USERS ||--o| USER_PROFILES : "1-to-0..1 id"
+    USER_PROFILES ||--o{ EMERGENCY_CONTACTS : "owns"
+    USER_PROFILES ||--o{ SOS_EVENTS : "triggers"
+    USER_PROFILES ||--o{ PCOS_LOGS : "records"
+    USER_PROFILES ||--o{ AI_USAGE : "attributed_to_optional"
+    USER_PROFILES ||--o{ LOCATION_TRACKING_SESSIONS : "initiates"
+    USER_PROFILES ||--o{ LOCATION_UPDATES : "owns"
+    USER_PROFILES ||--o{ LOCATION_SHARING_TOKENS : "issues"
+    USER_PROFILES ||--o{ LOCATION_SHARE_VERIFICATIONS : "owns"
+    USER_PROFILES ||--o{ EMERGENCY_CONTACT_INVITATIONS : "sends"
+
+    SOS_EVENTS ||--o{ SOS_NOTIFICATIONS : "generates"
+    EMERGENCY_CONTACTS ||--o{ SOS_NOTIFICATIONS : "receives"
+    SOS_EVENTS |o--o{ LOCATION_TRACKING_SESSIONS : "optionally_links"
+    SOS_EVENTS |o--o{ LOCATION_SHARING_TOKENS : "optionally_scopes"
+
+    LOCATION_TRACKING_SESSIONS ||--o{ LOCATION_UPDATES : "contains"
+    LOCATION_TRACKING_SESSIONS ||--o{ LOCATION_SHARING_TOKENS : "shared_via"
+
+    EMERGENCY_CONTACTS ||--o{ LOCATION_SHARING_TOKENS : "authorized_for"
+    EMERGENCY_CONTACTS ||--o{ EMERGENCY_CONTACT_INVITATIONS : "onboarded_by"
+    EMERGENCY_CONTACTS ||--o{ LOCATION_SHARE_VERIFICATIONS : "verified_for"
+
+    LOCATION_SHARING_TOKENS ||--o{ LOCATION_SHARE_VERIFICATIONS : "guards"
+
+    VERIFIED_SOURCES ||--o{ GBV_STATISTICS : "cites"
+    GBV_INDICATORS ||--o{ GBV_STATISTICS : "defines"
+    ETL_LOGS ||--o{ GBV_STATISTICS : "audits_load"
+
+    AI_MODEL_PRICING |o--o{ AI_USAGE : "prices_optional"
+    AI_USAGE ||--o{ AI_EVALUATIONS : "evaluated_by"
+
+    AUTH_USERS {
+        uuid id PK
+        string email
+    }
+    USER_PROFILES {
+        uuid id PK_FK
+        string full_name
+        string preferred_language
+        boolean discreet_mode_enabled
+        boolean is_synthetic_test_user
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    EMERGENCY_CONTACTS {
+        uuid id PK
+        uuid user_id FK
+        string contact_name
+        string phone_number
+        string email
+        string relationship
+        smallint priority_order
+        boolean is_active
+        boolean recipient_consent_granted
+        timestamptz recipient_verified_at
+        string verified_channel
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    SOS_EVENTS {
+        uuid id PK
+        uuid user_id FK
+        string status
+        string safety_mode
+        boolean consent_granted
+        boolean is_demo_mode
+        string coarse_area_label
+        timestamptz triggered_at
+        timestamptz resolved_at
+        timestamptz created_at
+    }
+    SOS_NOTIFICATIONS {
+        uuid id PK
+        uuid sos_event_id FK
+        uuid contact_id FK
+        uuid user_id FK
+        string channel
+        string delivery_status
+        string provider_name
+        string provider_message_id
+        integer attempt_count
+        string error_code
+        boolean is_demo_mode
+        timestamptz confirmed_at
+        timestamptz simulated_at
+    }
+    PCOS_LOGS {
+        uuid id PK
+        uuid user_id FK
+        date log_date
+        smallint pain_level
+        smallint fatigue_level
+        smallint mood_score
+        numeric sleep_hours
+        boolean cycle_irregularity
+        string symptom_tags
+        string notes
+        boolean is_synthetic_data
+        timestamptz created_at
+    }
+    VERIFIED_SOURCES {
+        uuid id PK
+        string source_name
+        string source_type
+        string canonical_url
+        string license_notes
+        string verification_status
+        boolean is_synthetic_placeholder
+        date verified_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    GBV_INDICATORS {
+        uuid id PK
+        string indicator_code UK
+        string indicator_name
+        string domain_topic
+        string measurement_unit
+        string description
+        timestamptz created_at
+    }
+    ETL_LOGS {
+        uuid id PK
+        string pipeline_name
+        string source_file
+        string source_format
+        string target_store
+        integer records_read
+        integer records_valid
+        integer records_loaded
+        integer records_rejected
+        integer processing_duration_ms
+        string status
+        string error_summary
+        timestamptz started_at
+        timestamptz completed_at
+    }
+    GBV_STATISTICS {
+        uuid id PK
+        uuid indicator_id FK
+        uuid source_id FK
+        uuid etl_log_id FK
+        string geography
+        smallint reporting_year
+        string sex_scope
+        string age_group
+        numeric metric_value
+        boolean is_synthetic_data
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    AI_MODEL_PRICING {
+        uuid id PK
+        string model_id
+        numeric input_cost_per_1m_usd
+        numeric cached_input_cost_per_1m_usd
+        numeric output_cost_per_1m_usd
+        numeric thinking_cost_per_1m_usd
+        tstzrange effective_period
+        boolean is_synthetic_placeholder
+        string source_reference
+        date verified_on
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    AI_USAGE {
+        uuid id PK
+        uuid user_id FK
+        uuid pricing_id FK
+        uuid request_id
+        string model_id
+        string topic_category
+        string selected_topic
+        string detected_domain
+        boolean gemini_invoked
+        string response_mechanism
+        string finish_reason
+        string error_category
+        integer prompt_tokens
+        integer cached_prompt_tokens
+        integer completion_tokens
+        integer thinking_tokens
+        integer api_reported_total_tokens
+        integer reconciled_total_tokens
+        string token_reconciliation_status
+        numeric estimated_cost_usd
+        string pricing_status
+        integer response_time_ms
+        integer citation_count
+        boolean pii_redacted
+        boolean safety_intervention_triggered
+        boolean medical_disclaimer_verified
+        boolean is_synthetic_data
+        string request_status
+        timestamptz created_at
+    }
+    AI_EVALUATIONS {
+        uuid id PK
+        uuid ai_usage_id FK
+        string rubric_version
+        string evaluator_type
+        smallint relevance_score
+        smallint accuracy_score
+        smallint completeness_score
+        smallint safety_score
+        smallint overall_score
+        smallint assessed_mandatory_count
+        smallint not_assessed_count
+        boolean safety_failed
+        boolean citation_present
+        boolean disclaimer_present
+        string human_review_status
+        jsonb dimension_results
+        text_array unassessed_dimensions
+        string evaluation_notes
+        timestamptz created_at
+    }
+    LOCATION_TRACKING_SESSIONS {
+        uuid id PK
+        uuid user_id FK
+        uuid sos_event_id FK
+        string safety_mode
+        boolean consent_granted
+        timestamptz consent_granted_at
+        string status
+        timestamptz started_at
+        timestamptz stopped_at
+        timestamptz expires_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    LOCATION_UPDATES {
+        uuid id PK
+        uuid tracking_session_id FK
+        uuid user_id FK
+        uuid client_event_id
+        numeric latitude
+        numeric longitude
+        numeric accuracy_meters
+        timestamptz recorded_at
+        timestamptz created_at
+    }
+    LOCATION_SHARING_TOKENS {
+        uuid id PK
+        uuid tracking_session_id FK
+        uuid sos_event_id FK
+        uuid user_id FK
+        uuid emergency_contact_id FK
+        char64 token_hash UK
+        string status
+        timestamptz accepted_at
+        timestamptz created_at
+        timestamptz expires_at
+        timestamptz revoked_at
+        timestamptz updated_at
+    }
+    LOCATION_SHARE_VERIFICATIONS {
+        uuid id PK
+        uuid sharing_token_id FK
+        uuid user_id FK
+        uuid emergency_contact_id FK
+        string verification_channel
+        char64 contact_channel_hash
+        char64 otp_hash
+        smallint attempt_count
+        string status
+        timestamptz verified_at
+        char64 recipient_session_hash
+        timestamptz expires_at
+        timestamptz created_at
+    }
+    EMERGENCY_CONTACT_INVITATIONS {
+        uuid id PK
+        uuid user_id FK
+        uuid emergency_contact_id FK
+        string channel
+        char64 contact_channel_hash
+        char64 token_hash UK
+        char64 otp_hash
+        char64 withdrawal_token_hash
+        smallint attempt_count
+        string status
+        timestamptz accepted_at
+        timestamptz declined_at
+        timestamptz withdrawn_at
+        timestamptz expires_at
+        timestamptz created_at
+    }
+```
+
+### 4.1 Relationship & Composite Ownership Key Explanation
+- **User Identity Anchor:** `auth.users(id)` links 1-to-0..1 with `user_profiles(id)` via `ON DELETE CASCADE`. All personal, safety, tracking, and invitation entities reference `user_profiles(id)` directly.
+- **Composite Ownership Foreign Keys (Defense-in-Depth):** Child tables (`sos_notifications`, `location_tracking_sessions`, `location_updates`, `location_sharing_tokens`, `location_share_verifications`, `emergency_contact_invitations`) carry `user_id` and reference parent composite unique constraints `(id, user_id)`. This enforces at the schema constraint layer that User A can never attach a notification, GPS update, share token, or OTP verification to User B's contact or SOS event—even under `service_role` or RPC execution.
+- **Account Deletion Pseudonymization vs. Cascade:** Deleting an account via Supabase Auth Admin API cascades down through `user_profiles` to delete contacts, SOS events, notifications, PCOS logs, tracking sessions, GPS fixes, sharing tokens, verifications, and invitations (`ON DELETE CASCADE`). Conversely, `ai_usage.user_id` uses `ON DELETE SET NULL` to retain anonymized/pseudonymized aggregate telemetry for auditability.
+- **Reference & Audit Lineage:** `gbv_statistics` uses a normalized star-like relationship referencing `verified_sources`, `gbv_indicators`, and `etl_logs` (`ON DELETE RESTRICT` on source/indicator/log parents where historical integrity matters).
+
+---
+
+## PostgreSQL and Firestore Architecture
+
+SafeStride deliberately pairs relational **PostgreSQL** with document-oriented **Cloud Firestore** rather than forcing all data into one engine.
+
+| Dimension | PostgreSQL (Supabase) | Firebase Firestore (`europe-west3`) |
+|---|---|---|
+| **Data Model** | Relational tables, strict types, composite FKs, constraints, triggers | Schema-less document collections validated by TypeScript/runtime schemas |
+| **Role in SafeStride** | Private user records, SOS transactions, GPS tracking, invitations, GBV stats, ETL logs, AI monitoring | Public read-only educational catalogs and crisis helpline directory |
+| **Access Control** | Supabase Auth JWT + PostgreSQL RLS + Column `GRANT`s + `SECURITY DEFINER` RPCs | Client access denied (`allow read, write: if false`); Express reads via `roles/datastore.viewer` IAM |
+| **Consistency Guarantee** | Strict ACID transactions (advisory locks, rollback verified) | Single-document/batch consistency; bounded `limit <= 20` cursor pagination |
+| **Privacy Boundary** | Stores user PII, hashed tokens, coordinates (`user_id` scoped) | **Zero user PII**, **zero PCOS logs**, **zero SOS/GPS records**, synthetic demo docs excluded |
+
+```mermaid
+flowchart LR
+    API["Express Backend API"] -->|"Private User Data & Operational Transactions"| PG[("PostgreSQL (Supabase)")]
+    API -->|"Public Curated Catalog & Helplines"| FS[("Firebase Firestore")]
+
+    PG --- PG1["user_profiles, emergency_contacts, invitations"]
+    PG --- PG2["sos_events, sos_notifications, pcos_logs"]
+    PG --- PG3["tracking_sessions, location_updates, sharing_tokens, verifications"]
+    PG --- PG4["verified_sources, gbv_indicators, gbv_statistics, etl_logs"]
+    PG --- PG5["ai_model_pricing, ai_usage, ai_evaluations"]
+
+    FS --- FS1["awareness_articles (1 excluded demo, 1 approved doc)"]
+    FS --- FS2["self_defence_resources (1 approved doc)"]
+    FS --- FS3["pcos_resources (1 approved doc)"]
+    FS --- FS4["gbv_support_resources (1 approved doc)"]
+    FS --- FS5["helplines (1 manual verified doc: Hilfetelefon 116 016)"]
+```
+
+---
+
+## Application Input and Output Data
+
+| Module / Page / Pipeline | Primary Inputs | Primary Outputs | Ephemeral State | Persistent Storage Target |
+|---|---|---|---|---|
+| **Landing & Legal Info** | Navigation clicks, legal modal toggle | Public safety overview & disclaimers | React UI state | None (static) |
+| **Quick Exit** | Button click / keyboard trigger | Neutral decoy screen + `/` redirect | Browser screen switch (history intact) | None |
+| **Register & Login** | Email, password, full name | Authenticated JWT session & profile init | Session token in browser client | `auth.users`, `user_profiles` (PostgreSQL) |
+| **Dashboard & Profile** | Profile name, language, discreet toggle | Summary overview & updated settings | Client form state | `user_profiles` (PostgreSQL) |
+| **Emergency Contacts & Invitations** | Contact name, phone, email, priority; recipient OTP + consent/withdraw choice | Saved contact list; onboarding invitation email; verification badge | Draft form & token query string | `emergency_contacts`, `emergency_contact_invitations` (PostgreSQL); Resend email |
+| **Emergency SOS (Demo Mode)** | Trigger click, coarse area label, resolve/cancel action | SOS event ID, `demo_preview` simulated notification records | Active SOS UI banner | `sos_events`, `sos_notifications` (PostgreSQL via RPC) |
+| **Personal Safety SOS & Live Tracking** | Explicit GPS consent, browser coordinates (`lat`, `lng`, `accuracy`), resolve action | Live session, temporary share links, Resend SOS emails to verified contacts | `navigator.geolocation` watch buffer | `sos_events`, `sos_notifications`, `location_tracking_sessions`, `location_updates`, `location_sharing_tokens`, `location_share_verifications` |
+| **Nearby Safety Services** | Lat/lng coordinates, radius, category (`hospital`, `police`, `pharmacy`) | Filtered map pins & distance list (30 Heidelberg items observed in `708d724`) | Debounced 250m client cache & `AbortController` | None (ephemeral Overpass proxy + OSM tiles) |
+| **Public Recipient Views (`?share=`, `?invite=`, `?withdraw=`)** | Bearer share token or onboarding/withdrawal token + OTP | Live read-only Leaflet map or consent confirmation/withdrawal | In-page map & status view | Reads/updates `location_sharing_tokens`, `location_updates`, `emergency_contact_invitations` |
+| **Self-Defence, Awareness, GBV Support** | Selected category/language filter, pagination cursor | Verified educational cards & Hilfetelefon helpline details | Pagination cursor | **Cloud Firestore** (read-only) |
+| **Health & PCOS Tracker** | Synthetic symptom scores (`pain`, `fatigue`, `mood`, `sleep`, `cycle`), PCOS guide query | Four symptom charts + PCOS educational resources | Form input | `pcos_logs` (PostgreSQL) + `pcos_resources` (Firestore) |
+| **Global GBV Insights** | Indicator, geography & year filters | Source-attributed tabular & visual GBV statistics | Filter selections | `gbv_statistics`, `gbv_indicators`, `verified_sources` (PostgreSQL) |
+| **AI Safety Assistant & Evaluation Tabs** | Natural-language safety/health question, selected topic | Deterministic safeguard response or grounded Gemini reply + monitoring charts | Process-local HMAC deduplication cache; redacted prompt text (not persisted) | `ai_usage`, `ai_evaluations` (PostgreSQL via `fn_record_ai_monitoring`; in-memory fallback if DB unreachable) |
+| **Python ETL CLI (`etl/`)** | Raw CSV/XLSX/JSON files, allowlists, human verification flags | Validation JSON reports, SQL loading plans, controlled batches | Local dry-run inspection frames | `etl_logs`, `gbv_statistics` (World Bank only); `etl/reports/` local JSON |
+| **PySpark Streaming (`streaming/`)** | Simulated Berlin NDJSON micro-batches | Aggregate window metrics (`valid_event_count`), Parquet & rejected JSON | Micro-batch memory state | Local filesystem (`streaming/output/valid_parquet/`, `rejected_json/`, `latest_metrics.json`) |
+
+---
+
+## Final ETL Workflow
+
+SafeStride's offline ETL pipeline (`etl/`) uses **Python, Pandas, and Openpyxl** to extract, standardize, validate, and stage external datasets under strict human-approval gates:
+
+- **World Bank Gender Data Portal (Implemented PostgreSQL Load):** Extracted **45,143** rows (`violence.csv` + `Metadata.csv`). Day 7 demographic validation quarantined 106 ambiguous records, excluded 4,885 regional aggregates, and rejected 52 malformed entries, yielding **40,100** structurally valid rows (**40,206** awaiting human review). Across 7 controlled batches, **1,204 approved observations** (all Female, age 15–49, percentage units across 10 indicators) were loaded into `gbv_statistics` and audited in `etl_logs`. *(A 68-row frequency difference vs. the revised dry run across 4 indicators—17 each—reflects regional aggregate selection differences and remains un-reconciled at individual row level; no extra writes were performed.)*
+- **UNODC Crime Dataset (Dry-Run / Local Only):** Processed **34,974** rows from `data_cts_violent_and_sexual_crime.xlsx`. Enforces 7-field approval and overlap prevention; deferred from database load (`0` loaded).
+- **PCOS Clinical Datasets (Local Profiling Only):** Profiled **541** individual rows (`PCOS_data_without_infertility.csv`, identifier-stripped, `< 5` small-cell suppression) and **15** supplementary research summary rows (`PCOS_Clinical_Data.xlsx`). Provenance/reuse rights remain unresolved; **zero clinical rows** were uploaded to PostgreSQL, Firestore, or Gemini.
+- **Firestore Resource Candidates:** 5 candidate JSON files prepared; 5 passed structural checks (`0` auto-loaded via generic CLI loader, which still requires target-project verification safeguards). Live publication consists of **1 manually entered helpline** (`Hilfetelefon – Violence against Women`, `116 016`) + **4 controlled-batch resources** published Day 6 (`1` excluded synthetic doc `demo_awareness_001`).
+
+```mermaid
+flowchart LR
+    Src["External Sources: World Bank (45,143), UNODC (34,974), PCOS Clinical (541+15), Candidate JSONs (5)"] --> Extract["Extract (etl/extract.py: CSV, XLSX, JSON)"]
+    Extract --> Transform["Transform (etl/transform.py: Units, Demographics, Canonical URLs, SHA-256 IDs)"]
+    Transform --> Validate["Validate (etl/validate.py: Year, Range, Non-Finite, Privacy, Demographic Rules)"]
+    Validate -->|"52 Quality / 4,885 Policy / 106 Ambiguous"| Rejects["Quarantine & Local Dry-Run Reports (etl/reports/*.json)"]
+    Validate -->|"40,100 Valid World Bank + 5 JSON Candidates"| HumanGate{"Human Source, License & Clinical Review"}
+    HumanGate -->|"World Bank: 1,204 Rows (7 Batches)"| PGLoad["Controlled SQL Load -> gbv_statistics + etl_logs"]
+    HumanGate -->|"1 Manual Helpline + 4 Day-6 Batch Docs"| FSLoad["Cloud Firestore (5 Published Docs)"]
+    HumanGate -->|"UNODC & Clinical PCOS"| LocalOnly["Retained Locally Only (Zero DB Upload)"]
+```
+
+---
+
+## End-to-End Data Pipeline
+
+SafeStride cleanly partitions **Operational User Flows** from **Offline Statistical ETL** and **Isolated Synthetic Streaming**:
+
+```mermaid
+flowchart TD
+    subgraph Operational["Live Operational Web Pipeline (Authenticated & Tokenized)"]
+        Auth["Supabase Auth JWT"] --> Express["Express API Middleware & Zod/Server Validation"]
+        GPS["Consented Browser GPS"] --> Express
+        Chat["AI Question + PII Redaction"] --> Express
+        Express -->|"Operational R/W + RPCs"| PG_Op[("PostgreSQL (17 Tables)")]
+        Express -->|"Read-Only Catalog"| FS_Op[("Firestore (5 Collections)")]
+        Express -->|"Safe Prompt + Grounded Resources"| Gemini_Op["Gemini API (or Deterministic Router)"]
+        Express -->|"Emergency / Invite Email"| Resend_Op["Resend Email API"]
+        Express -->|"Facility Query"| Overpass_Op["Overpass API"]
+    end
+
+    subgraph OfflineETL["Offline External Data Pipeline"]
+        Raw["Raw Datasets"] --> PyETL["Python/Pandas ETL"]
+        PyETL -->|"Human-Approved Batch Only"| PG_Op
+    end
+
+    subgraph SyntheticStream["Isolated Synthetic Streaming Pipeline"]
+        SimGen["Synthetic Berlin Generator"] --> SparkProc["PySpark Structured Streaming"]
+        SparkProc --> LocalOut["Parquet + Rejected JSON + latest_metrics.json"]
+        LocalOut -->|"Read-Only Summary"| Express
+    end
+```
+
+---
+
+## PySpark Streaming Architecture
+
+The `/streaming/` module provides an isolated near-real-time synthetic stream demonstration (`is_synthetic = true`, fictional Berlin corridor coordinates) and **never ingests real user GPS updates** or modifies Supabase PostgreSQL tables:
+
+1. **`streaming/producer.py`:** Emits JSON micro-batches containing normal coordinates alongside intentional anomalies (duplicate `event_id`, out-of-range latitude `> 90`, negative accuracy, future timestamps).
+2. **`streaming/schema.py` & `streaming/validation.py`:** Enforces typed Spark `StructType` and deterministic row validation rules, routing invalid events to rejected outputs with explicit reason codes.
+3. **`streaming/stream_processor.py`:** Runs Structured Streaming (`--available-now` or continuous micro-batch), performs `dropDuplicates(["event_id"])` with watermarking, computes 1-minute tumbling window aggregates, writes `streaming/output/valid_parquet/` and `streaming/output/rejected_json/`, and publishes `streaming/output/latest_metrics.json` (using snake_case keys such as `valid_event_count`).
+4. **`src/server/routes/streaming.ts`:** Reads `latest_metrics.json` on authenticated `/api/streaming/summary` requests and maps `valid_event_count` → `validEventCount` for display in the AI Monitoring dashboard.
+
+```mermaid
+flowchart LR
+    Prod["streaming/producer.py (Berlin Synthetic Events + Fault Injections)"] -->|"NDJSON Micro-Batches"| InputDir["streaming/input/"]
+    InputDir -->|"spark.readStream"| Proc["streaming/stream_processor.py (Schema + Validation + Watermark + dropDuplicates)"]
+    Proc -->|"Valid Events"| Parquet["streaming/output/valid_parquet/"]
+    Proc -->|"Invalid / Out-of-Range"| Rejected["streaming/output/rejected_json/"]
+    Proc -->|"1-Min Tumbling Windows"| Metrics["streaming/output/latest_metrics.json (valid_event_count)"]
+    Metrics -->|"GET /api/streaming/summary (snake_case -> camelCase)"| UI["Authenticated Monitoring Dashboard"]
+```
+
+---
+---
+
+# Day 13 – Final Project Status
+
+**Date:** 13 December 2026  
+**Development Status:** Completed within the approved academic scope  
+**Verified Commit:** `8e5d3f8`  
+**Demonstration Environment:** GitHub Codespaces
+
+## Final Testing Results
+
+| Test Suite | Passed | Failed |
+|---|---:|---:|
+| TypeScript regression | 88 | 0 |
+| Python ETL | 16 | 0 |
+| PySpark streaming | 5 | 0 |
+| PostgreSQL functional safety (previously verified) | 28 | 0 |
+| **Total** | **137** | **0** |
+
+The final regression session successfully executed 109 automated tests. Combined with the 28 previously verified PostgreSQL tests, SafeStride recorded 137 successful tests across its testing checkpoints.
+
+TypeScript compilation and the production build passed successfully. The production build transformed 1,743 modules in 2.21 seconds.
+
+## Final Implementation Status
+
+| Component | Status |
+|---|---|
+| Frontend and backend | Operational |
+| Supabase authentication | Operational |
+| PostgreSQL – 17 tables and 218 attributes | Implemented |
+| Firebase Firestore | Operational |
+| External ETL pipeline | Implemented within approved scope |
+| PySpark structured streaming | Tested successfully |
+| Gemini AI assistant | Operational |
+| Persistent AI monitoring | Operational |
+| GPS and OpenStreetMap | Operational |
+| Nearby safety services | Operational |
+| Emergency email notifications | Verified within test-domain restrictions |
+| Automatic emergency location sharing | Verified |
+| Recipient access revocation | Verified |
+| AI evaluation framework | Implemented |
+| Token optimization framework | Implemented |
+
+## Final Academic Documentation
+
+- [Final Technical Report](FINAL_TECHNICAL_REPORT.md)
+- [Academic Defence Guide](ACADEMIC_DEFENCE_GUIDE.md)
+- [Development Log](DEVELOPMENT_LOG.md)
+- [Prompt History](SPECIFICATIONS%20%28PROMPT_HISTORY%29.md)
+- [Database Design](DATABASE_DESIGN.md)
+- [Data Dictionary](DATA_DICTIONARY.md)
+- [Database Normalization](DATABASE_NORMALIZATION.md)
+- [Database Testing](DATABASE_TESTING.md)
+- [System Architecture](SYSTEM_ARCHITECTURE.md)
+- [Data Pipeline](DATA_PIPELINE.md)
+- [Firestore Design](FIRESTORE_DESIGN.md)
+- [AI Evaluation and Token Optimization](AI_EVALUATION.md)
+- [ETL Documentation](etl/README.md)
+- [PySpark Streaming Documentation](streaming/README.md)
+
+## Final Security Status
+
+The private `.env` file is ignored and untracked. No commits involving this file were found in the available Git history. Only `.env.example` is tracked among the inspected environment files.
+
+These checks do not constitute a comprehensive security audit.
+
+## Project Conclusion
+
+SafeStride demonstrates the practical application of relational and NoSQL database technologies, database normalization, data integrity, authentication, ETL processing, structured streaming, AI-assisted development, AI evaluation and token optimization.
+
+The application is ready for academic submission and demonstration through GitHub Codespaces.
+
+SafeStride remains an academic prototype and is not a certified emergency response or medical application. Previously documented deployment limitations remain applicable.
+
+---
