@@ -383,3 +383,10 @@ Migration 006 was applied and the live schema count confirmed as 17 application 
 These are checkpoint results before the last map and invitation changes, not a fresh full-suite run on the final commit. Type checking and manual verification were performed after the final corrections; no claim of exhaustive coverage is made.
 
 Manual verification confirmed login, demonstration SOS activation/resolution/cancellation, contact creation/editing/deactivation/deletion, one-time contact consent and email verification, automatic SOS email and location-link delivery, direct recipient access without OTP, map rendering after correction, and denial of access after SOS resolution. A fresh invitation opened normally after the email spacing correction. The final acceptance of that fresh invitation was not separately confirmed. Delivery was tested using the developer's own email, not arbitrary external recipients.
+
+---
+
+## Prompt 38 – Final Testing Matrix Reference
+
+For the complete Prompt 38 reconciliation separating current workspace mocked tests (`88/88` TS, local PySpark `4 passed / 1 skipped`), historical Day 7–10 SQL/ETL/app checkpoints (`118/118`), externally reported commit `708d724` live checks, and pending concurrency/crash-recovery/post-`708d724` regression tests, see `FINAL_TECHNICAL_REPORT.md` (§15).
+

@@ -762,3 +762,10 @@ Migration 006 was applied and the live schema count confirmed as 17 application 
 These are checkpoint results before the last map and invitation changes, not a fresh full-suite run on the final commit. Type checking and manual verification were performed after the final corrections; no claim of exhaustive coverage is made.
 
 Manual verification confirmed login, demonstration SOS activation/resolution/cancellation, contact creation/editing/deactivation/deletion, one-time contact consent and email verification, automatic SOS email and location-link delivery, direct recipient access without OTP, map rendering after correction, and denial of access after SOS resolution. A fresh invitation opened normally after the email spacing correction. The final acceptance of that fresh invitation was not separately confirmed. Delivery was tested using the developer's own email, not arbitrary external recipients.
+
+---
+
+## Prompt 38 – Consolidated Evidence Reconciliation
+
+The latest workspace TypeScript verification passes **88/88** mocked unit/integration tests (including Prompt 37 request reliability), while externally reported commit **`708d724`** verified live `gemini-3.5-flash-lite` inference, restricted PostgreSQL AI monitoring persistence, and `ovp.dresel.systems` Overpass facility lookup (HTTP 200, 30 Heidelberg items). A full post-`708d724` cross-environment regression suite, simultaneous SOS concurrency stress test, and PostgreSQL crash-recovery test remain pending. See `FINAL_TECHNICAL_REPORT.md` (§15) for the unified verification matrix.
+

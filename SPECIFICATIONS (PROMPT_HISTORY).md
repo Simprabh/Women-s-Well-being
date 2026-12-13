@@ -5610,3 +5610,402 @@ The task is successful when:
 Prioritize correctness, stability and assessment readiness.
 Do not expand the project scope.
 Proceed with the final technical review and targeted corrections now.
+## Prompt 38: Final Documentation, Database Architecture and Academic Submission Readiness
+1. Role and objective
+Act as a senior database architect, data engineer, software documentation specialist, AI evaluation specialist and academic technical reviewer.
+SafeStride is a women's safety and well-being application developed for the IT505 Fundamentals of Database Technologies module as part of an MSc Data Science programme at Schiller International University.
+The application has reached its final development stage. Your task is to complete the technical documentation, database diagrams, data engineering documentation, AI evaluation documentation and academic submission preparation.
+This is a documentation-only task.
+2. Strict restrictions
+•	Do not introduce new features.
+•	Do not redesign the application.
+•	Do not modify frontend or backend functionality.
+•	Do not modify database schemas, migrations or existing records.
+•	Do not modify authentication, emergency SOS, location sharing, email notifications or existing integrations.
+•	Do not modify server.ts, vite.config.ts, package.json, dependency lockfiles or environment configuration.
+•	Do not install new dependencies.
+•	Do not expose credentials, API keys, passwords, private keys or personal information.
+•	Do not provision additional cloud services.
+•	Do not rewrite or remove historical development documentation.
+•	Do not modify SPECIFICATIONS (PROMPT_HISTORY).md. The developer maintains this file manually.
+•	Do not fabricate test results, execution times, database statistics, AI evaluation results or cost savings.
+•	Preserve all working functionality.
+3. Latest external development corrections
+Following Prompts 36 and 37, the developer completed additional corrections in VS Code and GitHub Codespaces.
+The latest GitHub commit is 708d724.
+These corrections may not yet be reflected in the current Google AI Studio workspace. Treat them as externally reported development evidence, not as changes independently verified in this workspace.
+The corrections include:
+Gemini integration
+•	Working model: gemini-3.5-flash-lite.
+•	Maximum output tokens: 2048.
+•	Request timeout: 30000 milliseconds.
+•	Removed the custom Google AI Studio User-Agent from the Gemini SDK configuration.
+•	Corrected error classification so HTTP 5xx responses are treated as service failures rather than unsupported models.
+•	Successful live Gemini response verified through the SafeStride application.
+•	PostgreSQL persistent AI monitoring verified using a restricted database writer role and owner-scoped read RPC.
+Nearby Safety Services
+•	The original Overpass endpoint returned HTTP 502 for the application's facility lookup.
+•	An alternative Overpass endpoint was successfully tested using the actual SafeStride lookup function.
+•	New endpoint: https://ovp.dresel.systems/api/interpreter
+•	Overpass query timeout: 15 seconds.
+•	Client request timeout: 20 seconds.
+•	The alternative endpoint returned HTTP 200 and 30 mapped facilities using public Heidelberg test coordinates.
+•	Nearby facilities were subsequently confirmed to appear in the application interface.
+•	The national support directory fallback remains available during external service failures.
+GitHub integration
+The developer successfully synchronised commit 708d724 to:
+•	Group repository: Women-s-Well-being, Timothy branch.
+•	Personal repository: SafeStride, main branch.
+•	Local VS Code environment.
+•	GitHub Codespaces environment.
+Do not attempt to reproduce or overwrite these external corrections.
+4. Final database inventory
+Inspect the actual SQL migrations, database definitions, constraints, existing documentation and database-related application code.
+Produce an accurate inventory containing:
+•	Table names.
+•	Table purposes.
+•	Attributes and data types.
+•	Primary keys.
+•	Foreign keys.
+•	Unique constraints.
+•	Check constraints.
+•	Default values.
+•	Indexes.
+•	Relationships.
+•	Row-level security policies.
+•	Database functions and RPC operations.
+•	Database roles and access restrictions.
+The developer previously verified 17 application tables and 218 attributes in the live Supabase database.
+Treat these figures as the previously verified live baseline. Compare them against the repository migrations and explain any discrepancies.
+Do not invent additional tables or force the source inventory to match these figures.
+Distinguish application tables from managed Supabase authentication tables, views, database functions and Firestore collections.
+5. Final Entity Relationship Diagram
+Create a complete and valid Mermaid Entity Relationship Diagram based on the actual database schema.
+Include:
+•	All application entities.
+•	Relevant attributes.
+•	Primary keys.
+•	Foreign keys.
+•	Relationship names.
+•	Relationship cardinalities.
+•	Optional and mandatory relationships.
+•	Relevant external authentication relationships.
+Explain each relationship in simple academic English.
+Clearly distinguish:
+•	One-to-one relationships.
+•	One-to-many relationships.
+•	Many-to-many relationships implemented through junction tables, where applicable.
+Do not invent relationships that are not supported by the actual schema.
+Create the actual Mermaid diagram. Do not provide placeholders stating that a diagram should be inserted later.
+6. Database normalization
+Review the actual database structure and document:
+•	Unnormalized Form.
+•	First Normal Form.
+•	Second Normal Form.
+•	Third Normal Form.
+•	Functional dependencies.
+•	Partial dependencies.
+•	Transitive dependencies.
+•	Controlled denormalization, where applicable.
+•	Insertion anomalies.
+•	Update anomalies.
+•	Deletion anomalies.
+Use actual SafeStride tables as examples.
+Do not claim that every table satisfies Third Normal Form unless supported by the schema and functional dependencies.
+Explain why the selected database design supports data integrity, reduced redundancy and maintainability.
+7. System architecture
+Create a complete Mermaid system architecture diagram showing the actual implemented components and their connections.
+Where supported by the repository, include:
+•	React and TypeScript frontend.
+•	Node.js and Express backend.
+•	Supabase Authentication.
+•	PostgreSQL relational database.
+•	Firebase Firestore.
+•	Gemini API.
+•	Python and Pandas ETL.
+•	PySpark streaming processing.
+•	Leaflet.
+•	OpenStreetMap.
+•	Overpass API.
+•	Resend email delivery.
+•	AI monitoring and evaluation.
+•	Emergency location sharing.
+•	GitHub development workflow.
+Clearly distinguish:
+•	Client-side components.
+•	Server-side components.
+•	Database services.
+•	External APIs.
+•	Batch processing.
+•	Streaming processing.
+•	Authentication boundaries.
+•	External service dependencies.
+Explain how data moves between these components.
+Do not represent simulated features as production services.
+8. PostgreSQL and Firestore comparison
+Explain why SafeStride uses both relational and NoSQL database technologies.
+Provide a comparison covering:
+•	Data structure.
+•	Schema requirements.
+•	Relationships.
+•	Transactions.
+•	Data integrity.
+•	Querying.
+•	Security.
+•	Scalability.
+•	Appropriate use cases within SafeStride.
+Identify which actual application data is stored in PostgreSQL and which content is stored in Firestore.
+Explain why Firestore is not a replacement for PostgreSQL in this architecture.
+Include a valid Mermaid diagram illustrating the separation of database responsibilities.
+9. Input and output data
+Create a comprehensive input and output data matrix for the implemented application features.
+Include:
+•	Registration and authentication.
+•	User profiles.
+•	Emergency contacts.
+•	Contact invitations and consent.
+•	Emergency SOS.
+•	Live location tracking.
+•	Temporary location sharing.
+•	Email notifications.
+•	Nearby safety services.
+•	Self-defence education.
+•	Safety awareness.
+•	PCOS health information.
+•	Gender-based violence support.
+•	AI assistant.
+•	AI monitoring.
+•	ETL processing.
+•	Streaming processing.
+For each feature, identify:
+•	Input data.
+•	Data source.
+•	Data type.
+•	Processing method.
+•	Storage destination, where applicable.
+•	Output data.
+•	Privacy and security considerations.
+Clearly identify information that is processed temporarily rather than permanently stored.
+10. ETL workflow
+Inspect the actual ETL scripts, datasets, validation procedures, configuration and tests.
+Document the complete Extract, Transform and Load workflow.
+Explain:
+Extract
+•	Actual data sources.
+•	Input file formats.
+•	Dataset characteristics.
+•	Data ingestion procedures.
+Transform
+•	Data cleaning.
+•	Missing value handling.
+•	Duplicate handling.
+•	Data type conversion.
+•	Data validation.
+•	Standardization.
+•	Data mapping.
+•	Rejected records and error handling.
+Load
+•	Actual storage destinations.
+•	Output formats.
+•	Loading procedures.
+•	Validation after loading.
+•	Error handling.
+Create a complete Mermaid ETL workflow diagram.
+Do not claim that datasets were successfully loaded into external databases unless supported by actual execution evidence.
+Distinguish implemented processing from planned or optional processing.
+11. Complete data pipeline
+Create a separate end-to-end Mermaid data pipeline diagram covering:
+•	Data sources.
+•	User-generated data.
+•	External datasets.
+•	Data ingestion.
+•	Validation.
+•	Batch processing.
+•	Streaming processing.
+•	Data storage.
+•	Data retrieval.
+•	AI processing.
+•	Monitoring.
+•	User-facing outputs.
+Explain the difference between the ETL workflow and the complete data pipeline.
+Identify the actual technologies used at each stage.
+12. PySpark streaming architecture
+Inspect the streaming package and its tests.
+Document:
+•	Event producer.
+•	Event schema.
+•	Event validation.
+•	Streaming ingestion.
+•	PySpark processing.
+•	Invalid event handling.
+•	Output destinations.
+•	Monitoring.
+•	Checkpointing, where implemented.
+•	Error handling.
+•	Testing.
+Create a valid Mermaid streaming architecture diagram.
+Distinguish simulated event generation, local streaming execution and any actual connection to the application.
+Do not describe the streaming system as a production-scale distributed deployment unless supported by evidence.
+13. Evaluation of AI agentic outputs
+Complete the monitoring and evaluation framework using the actual implemented Gemini integration, deterministic response paths, evaluation scripts, benchmark results and monitoring functionality.
+Cover:
+•	Response accuracy.
+•	Relevance.
+•	Grounding.
+•	Citation quality.
+•	Completeness.
+•	Safety.
+•	Privacy protection.
+•	Prompt injection resistance.
+•	Hallucination risk.
+•	Response latency.
+•	Service reliability.
+•	Error handling.
+•	Human evaluation.
+•	Monitoring and feedback.
+Clearly distinguish deterministic application logic, LLM-generated responses and any genuine agentic behaviour.
+Do not claim that the system contains autonomous multi-agent functionality unless implemented.
+Separate:
+1.	Synthetic benchmark results.
+2.	Automated test results.
+3.	Live Gemini execution results.
+4.	Human evaluation results.
+5.	Clinical validation.
+Do not present synthetic benchmark success as evidence of clinical accuracy.
+Inspect the actual evaluation artifacts before reporting numerical results.
+14. Token minimization and cost savings
+Document the implemented token optimization techniques, including where supported:
+•	Deterministic response bypass.
+•	Prompt compression.
+•	Context reduction.
+•	Conversation history management.
+•	Retrieval context optimization.
+•	Output token limits.
+•	Duplicate request prevention.
+•	Model selection.
+•	Token usage monitoring.
+•	Cost estimation.
+Use actual benchmark artifacts to calculate and explain reductions.
+Include formulas for:
+•	Percentage reduction in prompt size.
+•	Percentage of avoided LLM calls.
+•	Estimated token reduction.
+•	Estimated cost savings when valid pricing information exists.
+The historical benchmark used a different model configuration and a 700-token output ceiling.
+The latest working application configuration uses gemini-3.5-flash-lite and a 2048-token output ceiling.
+Do not retroactively change historical benchmark settings or present historical results as measurements of the new configuration.
+Distinguish estimated tokens from actual API-reported tokens.
+Where model pricing is unavailable, report cost as unavailable or NULL rather than zero.
+15. Security, privacy and limitations
+Document the implemented protections and remaining limitations.
+Cover:
+•	Authentication.
+•	Authorization.
+•	Row-level security.
+•	Restricted database roles.
+•	Environment variables.
+•	Secret management.
+•	Input validation.
+•	Rate limiting.
+•	Contact consent.
+•	Temporary emergency location links.
+•	Link expiration and revocation.
+•	Sensitive location information.
+•	AI privacy.
+•	External API dependencies.
+•	Data retention.
+•	Emergency service limitations.
+The emergency contact invitation requires verification and consent. Subsequent emergency location-sharing links do not require a recipient account or OTP.
+Explain the security trade-off associated with temporary bearer links.
+Clearly explain that:
+•	SafeStride is an academic prototype.
+•	It does not directly dispatch police, ambulances or emergency responders.
+•	External services can experience outages.
+•	Public mapping information may be incomplete or outdated.
+•	Resend test sender restrictions may limit recipient delivery until a sending domain is verified.
+•	AI-generated health information does not replace professional medical advice.
+•	Successful testing does not establish production readiness or regulatory compliance.
+16. Testing and verification
+Create a consolidated testing evidence matrix.
+The developer has previously reported:
+•	88 TypeScript automated tests passed after integrating Prompts 36 and 37.
+•	TypeScript compilation passed.
+•	Production build passed.
+•	28 PostgreSQL functional safety tests passed.
+•	5 PySpark streaming tests passed in GitHub Codespaces.
+•	Successful registration and authentication testing.
+•	Successful emergency SOS testing.
+•	Successful emergency email delivery.
+•	Successful temporary location sharing without recipient OTP.
+•	Successful location link revocation.
+•	Successful map and GPS functionality.
+•	Successful live Gemini response.
+•	Successful PostgreSQL persistent AI monitoring.
+•	Successful nearby safety facilities lookup and interface verification.
+Treat these as historical developer-reported results, not tests independently executed during Prompt 38.
+Prompt 37 also reported 16 ETL tests passing in its workspace. Verify the corresponding test inventory from the repository.
+Final regression testing after commit 708d724 remains pending.
+Do not claim that all tests have been rerun against the latest commit.
+Separate passed, failed, skipped, pending and externally reported tests.
+Do not fabricate additional testing evidence.
+17. Academic presentation and defence
+Prepare concise academic questions and answers addressing:
+1.	What problem does SafeStride solve?
+2.	What is the added value of the application?
+3.	Why was PostgreSQL selected?
+4.	Why was Firestore selected?
+5.	What is the difference between PostgreSQL and Firestore?
+6.	What is the system architecture?
+7.	What are the database entities and relationships?
+8.	What are primary and foreign keys?
+9.	How was database normalization applied?
+10.	What input data does the application use?
+11.	What output data does it produce?
+12.	How does the ETL workflow operate?
+13.	What is the complete data pipeline?
+14.	How does PySpark streaming operate?
+15.	How are AI-generated outputs evaluated?
+16.	How is token usage minimized?
+17.	How are AI costs monitored?
+18.	How are privacy and security protected?
+19.	How does emergency location sharing operate?
+20.	What are the current limitations and future improvements?
+Use clear, simple English suitable for a university presentation.
+18. Documentation deliverables
+Inspect the existing documentation before making changes.
+Preserve all historical content and append relevant final documentation sections to the appropriate files, including where present:
+•	README.md
+•	DEVELOPMENT_LOG.md
+•	AI_EVALUATION.md
+•	DATABASE_DESIGN.md
+•	DATA_DICTIONARY.md
+•	DATABASE_NORMALIZATION.md
+•	DATABASE_TESTING.md
+•	SYSTEM_ARCHITECTURE.md
+•	DATA_PIPELINE.md
+•	FIRESTORE_DESIGN.md
+•	database/DATABASE_TESTING.md
+•	etl/README.md
+•	streaming/README.md
+Create the following new documents only if equivalent documents do not already exist:
+•	FINAL_TECHNICAL_REPORT.md
+•	ACADEMIC_DEFENCE_GUIDE.md
+Avoid unnecessary duplication across documentation files.
+Do not modify SPECIFICATIONS (PROMPT_HISTORY).md.
+Do not record an invented execution time for Prompt 38.
+Do not mark final regression testing as completed.
+19. Final response requirements
+At the end of execution, provide:
+1.	A summary of completed documentation.
+2.	A complete list of created files.
+3.	A complete list of modified files.
+4.	A list of generated Mermaid diagrams.
+5.	The verified repository database inventory.
+6.	Any discrepancies between repository definitions and the previously verified live database.
+7.	A summary of historical and pending testing evidence.
+8.	Any unresolved documentation issues.
+9.	Confirmation of whether application source files remained unchanged.
+10.	A concise academic submission readiness assessment.
+All diagrams must contain actual Mermaid syntax rather than placeholders.
+Prioritize accuracy, traceability, academic clarity and preservation of existing functionality.
+Begin the documentation review and implementation now.

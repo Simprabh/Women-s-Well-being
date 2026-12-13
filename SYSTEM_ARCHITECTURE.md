@@ -397,3 +397,28 @@ flowchart TD
 The diagram is a logical summary, not an exhaustive deployment topology. Existing Firebase Firestore and Gemini integrations remain separate. The recipient API checks authorization and lifecycle; the new direct SOS link does not require a second OTP. Nearby service lookup uses Overpass; map tiles are supplied by OpenStreetMap. External map requests may reveal the viewed area to the provider. The synthetic stream is isolated from operational location data.
 
 The Day 10 checkpoint is an academic functional safety prototype, not an emergency dispatch service. Demonstration Mode remains simulated. Personal Safety Mode uses explicit location consent, browser GPS and Resend email to eligible verified contacts. The recipient can open the temporary SOS link without a second OTP; initial contact onboarding still requires consent and a verification code. Anyone holding a valid direct link may access the shared location until expiry or revocation, so it must remain private. Resolution-based revocation was manually verified. Browser tracking is not guaranteed in the background. Resend's test sender is limited to the account email; a verified sending domain and independent delivery testing are required for wider use. Codespaces is temporary hosting, not a production deployment.
+
+---
+
+# Prompt 38 – Final Consolidated System Architecture
+
+```mermaid
+flowchart TD
+    User["Authenticated / Public Browser"] -->|"HTTPS + Bearer JWT or Share Token"| Frontend["React + TypeScript + Tailwind SPA"]
+    Frontend -->|"Leaflet Map Tiles"| OSM["OpenStreetMap Tile Server"]
+    Frontend -->|"/api/* (13 Express Routers)"| Backend["Node.js + Express (server.ts)"]
+    Backend -->|"JWT Validation"| Auth["Supabase Auth"]
+    Backend -->|"RLS + Guarded RPCs"| PG[("PostgreSQL: 17 Tables, 218 Cols")]
+    Backend -->|"Strict TLS + Restricted Login"| MonRPC["fn_record_ai_monitoring RPC"]
+    MonRPC --> PG
+    Backend -->|"Read-Only IAM (Admin SDK)"| FS[("Cloud Firestore: 5 Collections, 20 Indexes")]
+    Backend -->|"Grounded Educational Prompts"| Gemini["Google Gemini API"]
+    Backend -->|"Onboarding & SOS Emails"| Resend["Resend API"]
+    Backend -->|"Safety Facilities Proxy"| Overpass["Overpass API"]
+    Raw["World Bank, UNODC, PCOS, JSONs"] --> ETL["Python + Pandas + Openpyxl ETL"]
+    ETL -->|"Approved World Bank: 1,204 Rows"| PG
+    Spark["Synthetic Berlin Producer -> PySpark Streaming"] -->|"latest_metrics.json (/api/streaming/summary)"| Backend
+```
+
+**Prompt 38 Workspace vs. Commit `708d724` Note:** Local `geminiClient.ts` (`gemini-3.1-flash-lite`, `700` maxOutputTokens, `15000` ms) and `nearbySafetyServices.ts` (`overpass-api.de`, `8000` ms) reflect pre-`708d724` defaults, whereas externally reported VS Code/Codespaces commit `708d724` verified `gemini-3.5-flash-lite` (`2048` tokens, `30000` ms, no custom User-Agent) and `ovp.dresel.systems` (`15s`/`20s`, returning HTTP 200 and 30 Heidelberg POIs). Full architecture, polyglot boundary, and module I/O matrix are detailed in `FINAL_TECHNICAL_REPORT.md` (§6–§8).
+

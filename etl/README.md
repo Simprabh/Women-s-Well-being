@@ -102,3 +102,10 @@ Then execute the generated `public.etl_logs` audit SQL (`target_store = 'firesto
 ```powershell
 python -m unittest discover -s etl/tests -v
 ```
+
+---
+
+## 5. Prompt 38 – Final Academic Submission Reference
+
+For the consolidated ETL workflow diagram, verified dataset outcomes (World Bank: `45,143` extracted → `40,100` structurally valid → `1,204` loaded across 10 indicators and 7 batches; UNODC `34,974` local; PCOS clinical `541 + 15` local-only; `16/16` ETL unit tests), and generic Firestore loader caveats, see `FINAL_TECHNICAL_REPORT.md` (§9, §15) and `ACADEMIC_DEFENCE_GUIDE.md` (§Q12–Q13).
+

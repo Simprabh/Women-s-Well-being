@@ -1689,3 +1689,27 @@ SafeStride demonstrates distinct operational, statistical, educational and AI mo
 Operational path: consented browser GPS → authenticated tracking API → validated PostgreSQL location updates → authorized temporary recipient access. SOS activation triggers eligible-contact email delivery through Resend. The operational path is distinct from the synthetic streaming demonstration.
 
 Synthetic path: Python producer → NDJSON micro-batches → PySpark Structured Streaming validation/deduplication → valid Parquet and rejected JSON outputs → latest_metrics.json → backend streaming summary. The JSON file uses snake_case fields including valid_event_count; the backend converts them to camelCase for application consumption. No real user GPS data is fed into this synthetic test pipeline. Five Python tests passed on Linux, including the actual available-now processor. Windows Hadoop NativeIO failed; the Linux test initially exposed a field-name mismatch in the test, which was corrected. Two warnings remained. No continuous production streaming deployment or measured end-to-end latency is claimed.
+
+---
+
+# Prompt 38 – Final Consolidated Data Pipelines
+
+```mermaid
+flowchart LR
+    Sources["External Sources: World Bank (45,143), UNODC (34,974), PCOS Clinical (541+15), Candidate JSONs (5)"] --> ETL["Python ETL (Extract -> Transform -> Validate)"]
+    ETL -->|"1,204 Approved Rows (7 Batches)"| PG[("PostgreSQL: gbv_statistics + etl_logs")]
+    ETL -->|"1 Manual + 4 Day-6 Batch Docs"| FS[("Firestore: 5 Published Resources")]
+    ETL -->|"UNODC & Clinical PCOS"| LocalOnly["Retained Locally (Zero Cloud Upload)"]
+
+    LiveUser["Consented GPS / Auth / AI Prompts"] --> API["Express API (server.ts)"]
+    API --> PG
+    API --> FS
+    API -->|"Resend / Overpass / Gemini"| Ext["External Providers"]
+
+    SimStream["Synthetic Berlin Producer"] --> Spark["PySpark Structured Streaming"]
+    Spark -->|"valid_parquet / rejected_json / latest_metrics.json"| API
+```
+
+- **Overpass Correction Note (`708d724`):** External commit `708d724` updated nearby facility lookups from `overpass-api.de` to `https://ovp.dresel.systems/api/interpreter` (15s query / 20s client timeout, returning HTTP 200 and 30 Heidelberg POIs); workspace source retains pre-`708d724` defaults with env override support.
+- **Full Documentation:** Complete ETL, end-to-end operational vs. batch/streaming separation, and PySpark diagrams are consolidated in `FINAL_TECHNICAL_REPORT.md` (§9–§11).
+

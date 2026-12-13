@@ -1266,3 +1266,12 @@ Composite foreign keys enforce ownership consistency. Session, coordinate, expir
 The 28 SQL scenarios passed in the live database using controlled rollback tests. This is not exhaustive production security testing. The existing Firestore and statistical ETL design is not changed by this addendum. The attribute-level ERD and full relationship inventory still need reconciliation with the latest migrations; no unverified relationship total is asserted.
 
 The Day 10 checkpoint is an academic functional safety prototype, not an emergency dispatch service. Demonstration Mode remains simulated. Personal Safety Mode uses explicit location consent, browser GPS and Resend email to eligible verified contacts. The recipient can open the temporary SOS link without a second OTP; initial contact onboarding still requires consent and a verification code. Anyone holding a valid direct link may access the shared location until expiry or revocation, so it must remain private. Resolution-based revocation was manually verified. Browser tracking is not guaranteed in the background. Resend's test sender is limited to the account email; a verified sending domain and independent delivery testing are required for wider use. Codespaces is temporary hosting, not a production deployment.
+
+---
+
+## 26. Prompt 38 – Final Schema, ERD & View Verification Reconciliation
+
+- **Verified DDL Count:** Inspection of `database/schema.sql` and migrations `001`–`006` confirms **17 application tables, 218 columns** (excluding `auth.users`), and **0 SQL views** (`database/migrations/002_day6_ai_monitoring_and_rls.sql` was never deployed).
+- **Direct Link vs. Migration 006 Verification:** `/api/sharing/issue-link` invokes `fn_issue_verified_location_share` and immediately calls `fn_verify_location_share_otp` server-side with a keyed HMAC session hash (`recipient_session_hash`), preserving SQL verification enforcement while allowing direct bearer-link access without a second recipient OTP.
+- **Complete 17-Table Mermaid ERD & Relationship Inventory:** Documented in `FINAL_TECHNICAL_REPORT.md` (§3–§5) and summarized for oral examination in `ACADEMIC_DEFENCE_GUIDE.md` (§Q3–Q8).
+

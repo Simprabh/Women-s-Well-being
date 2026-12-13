@@ -60,3 +60,10 @@ python -m pytest streaming/tests/test_streaming_pipeline.py -v
 ```
 
 Result: 5 passed, 2 warnings in 19.72 seconds. The integration assertion now reads valid_event_count from latest_metrics.json; the backend exposes validEventCount. No production stream or real location ingestion was tested.
+
+---
+
+## Prompt 38 – Workspace Parity & Architecture Reference
+
+In the Google AI Studio workspace container (without PySpark/Java installed), local validation runs **4 passed, 1 skipped** (`streaming/tests/test_streaming_pipeline.py`), while full execution remains verified on Linux Codespaces (`5 passed, 2 warnings`). See `FINAL_TECHNICAL_REPORT.md` (§11, §15) for the PySpark Structured Streaming Mermaid diagram and `ACADEMIC_DEFENCE_GUIDE.md` (§Q15).
+

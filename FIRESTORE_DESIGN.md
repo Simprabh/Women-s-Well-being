@@ -770,3 +770,9 @@ The implementation demonstrates practical polyglot persistence by using relation
 The Firestore implementation is approved for continued development within the SafeStride demonstration environment.
 
 Unrestricted automated publication and production deployment remain outside the approved Day 5 scope.
+
+---
+
+# Prompt 38 – Final Polyglot Boundary Reconciliation
+
+In the final 17-table / 218-column PostgreSQL baseline (post-Migrations `005` and `006`), Cloud Firestore continues unchanged as the **read-only NoSQL catalog** across 5 collections and 20 composite indexes (`5` published public resources + `1` excluded `demo_awareness_001` synthetic record), strictly excluding user PII, PCOS logs, GPS tracking sessions, and SOS events. See `FINAL_TECHNICAL_REPORT.md` (§7) and `ACADEMIC_DEFENCE_GUIDE.md` (§Q2, §Q14).

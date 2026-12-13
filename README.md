@@ -831,3 +831,17 @@ Manual verification confirmed login, demonstration SOS activation/resolution/can
 The Day 10 checkpoint is an academic functional safety prototype, not an emergency dispatch service. Demonstration Mode remains simulated. Personal Safety Mode uses explicit location consent, browser GPS and Resend email to eligible verified contacts. The recipient can open the temporary SOS link without a second OTP; initial contact onboarding still requires consent and a verification code. Anyone holding a valid direct link may access the shared location until expiry or revocation, so it must remain private. Resolution-based revocation was manually verified. Browser tracking is not guaranteed in the background. Resend's test sender is limited to the account email; a verified sending domain and independent delivery testing are required for wider use. Codespaces is temporary hosting, not a production deployment.
 
 Development startup with configured local environment: `node --env-file=.env --import tsx server.ts`. Never commit `.env`. The latest code corrections were pushed to the Timothy branch; local Windows synchronization and AI Studio parity remain to be verified. See DEVELOPMENT_LOG.md for the integration record, DATABASE_DESIGN.md and DATA_DICTIONARY.md for schema updates, and AI_EVALUATION.md for the human evaluation and limitations.
+
+---
+
+# Prompt 38 – Final Submission & Architecture Reconciliation
+
+Final submission synthesis and academic defence materials are consolidated in:
+
+- **`FINAL_TECHNICAL_REPORT.md`** — Verified 17-table / 218-column PostgreSQL inventory, complete Mermaid ERD, 1NF–3NF normalization analysis, System Architecture and Polyglot Persistence diagrams, 17-module I/O matrix, ETL and PySpark streaming diagrams, AI evaluation & cost formulas, and consolidated test evidence.
+- **`ACADEMIC_DEFENCE_GUIDE.md`** — 20-question IT505 viva preparation guide.
+
+**Key Reconciliations:**
+- **Schema Count:** Direct DDL inspection confirms **17 application tables, 218 columns** (excluding `auth.users`), and **0 SQL views**.
+- **Commit `708d724` Parity:** External VS Code/Codespaces work (`gemini-3.5-flash-lite`, `2048` maxOutputTokens, `30000` ms timeout, User-Agent removal, 5xx classification, verified live Gemini + PG monitoring, `ovp.dresel.systems` returning 30 Heidelberg facilities) is documented separately from this AI Studio workspace (`88/88` local mocked TypeScript tests; pre-`708d724` client defaults). Full post-`708d724` regression testing and qualified clinical review remain pending.
+

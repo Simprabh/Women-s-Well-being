@@ -270,3 +270,10 @@ SafeStride applies normalization to separate user, safety, statistical, pricing 
 The functional safety schema separates session lifecycle, repeated location observations, sharing authorizations, verification attempts and contact invitations into distinct entities. Representative functional dependencies are session ID → session lifecycle attributes; update ID → observation attributes; (tracking_session_id, client_event_id) → location observation; sharing token ID → sharing authorization attributes; invitation ID → invitation lifecycle attributes. These dependencies follow the declared keys and unique constraints in migrations 005 and 006.
 
 Repeated user_id values on child tables are intentional ownership redundancy: composite foreign keys prevent a child from referencing another user's parent record. Recipient verification metadata on emergency_contacts provides current eligibility while invitation records preserve the invitation lifecycle. These design choices support access control and operational queries but require consistency enforcement. A fresh formal normal-form assessment of every new table has not been completed; the historical normalization classifications are not silently extended to the new schema. The reported live total is 17 tables and 218 attributes.
+
+---
+
+## 16. Prompt 38 – Final Submission Normalization Synthesis
+
+The complete 17-table, 218-attribute normalization assessment, anomaly analysis (insertion, update, deletion, and the `sos_notifications` `ON DELETE CASCADE` history trade-off), and controlled denormalization matrix (`sos_notifications`, `ai_usage`, `ai_evaluations`, `emergency_contacts`, and composite-FK `user_id` repetition) are consolidated in `FINAL_TECHNICAL_REPORT.md` (§5) and `ACADEMIC_DEFENCE_GUIDE.md` (§Q5–Q6).
+
