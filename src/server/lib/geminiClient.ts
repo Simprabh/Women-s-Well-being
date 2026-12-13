@@ -498,6 +498,10 @@ export function classifyGeminiError(err: unknown): GeminiFailureReason {
     return 'GEMINI_INVALID_CREDENTIALS';
   }
 
+  if (status !== null && status >= 500 && status <= 599) {
+    return 'GEMINI_SERVICE_FAILURE';
+  }
+
   if (
     status === 404 ||
     /\b404\b|not_found|model[^\n]*(?:not found|not supported|unsupported|deprecated|unavailable)|is not found for api version/i.test(
@@ -515,14 +519,7 @@ export function classifyGeminiError(err: unknown): GeminiFailureReason {
 }
 
 export function createDefaultGeminiGenerateFn(apiKey: string): GeminiGenerateFn {
-  const ai = new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  });
+  const ai = new GoogleGenAI({ apiKey });
 
   return async ({
     model,

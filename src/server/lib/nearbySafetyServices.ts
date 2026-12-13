@@ -208,7 +208,7 @@ export async function lookupNearbySafetyServices(params: {
   const overpassEndpoint =
     params.overpassUrl ??
     process.env.OVERPASS_API_URL?.trim() ??
-    'https://overpass-api.de/api/interpreter';
+    'https://ovp.dresel.systems/api/interpreter';
 
   const osmCategories = categories.filter(
     (c): c is 'police' | 'hospital' | 'pharmacy' =>
@@ -229,11 +229,11 @@ export async function lookupNearbySafetyServices(params: {
       )
       .join('');
 
-    const query = `[out:json][timeout:10];(${clauses});out center 40;`;
+    const query = `[out:json][timeout:15];(${clauses});out center 40;`;
 
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 8000);
+      const timer = setTimeout(() => controller.abort(), 20000);
       let response: Response;
       try {
         response = await fetchImpl(overpassEndpoint, {
