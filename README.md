@@ -925,7 +925,7 @@ erDiagram
         string email
     }
     USER_PROFILES {
-        uuid id PK_FK
+        uuid id PK, FK
         string full_name
         string preferred_language
         boolean discreet_mode_enabled
@@ -1388,5 +1388,111 @@ SafeStride demonstrates the practical application of relational and NoSQL databa
 The application is ready for academic submission and demonstration through GitHub Codespaces.
 
 SafeStride remains an academic prototype and is not a certified emergency response or medical application. Previously documented deployment limitations remain applicable.
+
+---
+---
+
+# UML System Modelling
+
+## UML Use Case Diagram
+
+```mermaid
+flowchart LR
+    U["Registered User"]
+    T["Trusted Emergency Contact"]
+    V["Public Visitor"]
+
+    subgraph SS["SafeStride System"]
+        UC1(["Register and Login"])
+        UC2(["Manage Profile"])
+        UC3(["Manage Emergency Contacts"])
+        UC4(["Activate SOS"])
+        UC5(["Share Live Location"])
+        UC6(["Resolve or Cancel SOS"])
+        UC7(["View Nearby Safety Services"])
+        UC8(["Access Educational Resources"])
+        UC9(["Track PCOS Symptoms"])
+        UC10(["Use AI Assistant"])
+        UC11(["View AI Monitoring"])
+        UC12(["Accept Contact Invitation"])
+        UC13(["View Shared Location"])
+        UC14(["Withdraw Consent"])
+        UC15(["View Landing Page"])
+    end
+
+    U --- UC1
+    U --- UC2
+    U --- UC3
+    U --- UC4
+    U --- UC5
+    U --- UC6
+    U --- UC7
+    U --- UC8
+    U --- UC9
+    U --- UC10
+    U --- UC11
+
+    T --- UC12
+    T --- UC13
+    T --- UC14
+
+    V --- UC15
+    V --- UC1
+```
+
+The use case diagram uses Mermaid-compatible notation to illustrate the actors, system boundary and interactions with SafeStride.
+
+## UML Sequence Diagram – Personal Safety SOS
+
+```mermaid
+sequenceDiagram
+    actor U as SafeStride User
+    participant F as React Frontend
+    participant G as Browser GPS
+    participant B as Express Backend
+    participant A as Supabase Auth
+    participant P as PostgreSQL
+    participant R as Resend Email
+    actor T as Trusted Contact
+
+    U->>F: Activate Personal Safety SOS
+    F->>U: Request location consent
+    U->>F: Grant consent
+    F->>G: Request location
+    G-->>F: Return coordinates
+    F->>B: Submit authenticated SOS request
+    B->>A: Validate user identity
+    A-->>B: Authentication confirmed
+    B->>P: Create SOS event and tracking session
+    P-->>B: Return identifiers
+    B-->>F: Confirm active SOS
+
+    F->>B: Request automatic location sharing
+    B->>P: Validate contacts and create share tokens
+    B->>R: Send temporary location links
+    R-->>T: Deliver emergency email
+
+    loop While tracking is active
+        G-->>F: Updated coordinates
+        F->>B: Submit location update
+        B->>P: Store validated location
+    end
+
+    T->>B: Open temporary share link
+    B->>P: Validate token and retrieve location
+    P-->>B: Return authorized location
+    B-->>T: Display shared location map
+
+    U->>F: Resolve SOS
+    F->>B: Request SOS resolution
+    B->>P: Resolve event and revoke sharing
+    B-->>F: Confirm resolution
+    T->>B: Request location again
+    B-->>T: Access no longer available
+```
+
+The sequence diagram illustrates the successful logical workflow between SafeStride components. Initial contact onboarding requires consent and verification. Subsequent emergency sharing links do not require another OTP.
+
+SafeStride remains an academic prototype and does not directly dispatch emergency services.
 
 ---
