@@ -99,8 +99,9 @@ function el(tag, text, className) {
 
 function helplineItem(line) {
   const item = el('li');
-  item.append(el('strong', line.name));
-  const call = el('a', `Call ${line.number}`, 'button');
+  item.className = `line cat-${line.category}`;
+  item.append(el('span', SUPPORT_CATEGORIES[line.category], 'chip'), el('strong', line.name));
+  const call = el('a', `Call ${line.number}`, 'button call');
   call.href = telLink(line.number);
   item.append(el('span', line.hours, 'note'), call);
   if (line.web) {
@@ -267,6 +268,8 @@ function renderLearn() {
   else if (learnState === 'loading') note.textContent = 'Loading your progress…';
   else if (learnState === 'ready') note.textContent = `You have finished ${doneCourses.size} of ${COURSES.length} courses.`;
   else note.textContent = '';
+  const bar = document.getElementById('learn-bar');
+  bar.style.width = learnState === 'ready' ? `${Math.round((doneCourses.size / COURSES.length) * 100)}%` : '0%';
 
   box.replaceChildren();
   for (const course of COURSES) {
@@ -371,6 +374,12 @@ function addChat(who, reply) {
 function setUpAsk() {
   const form = document.getElementById('chat-form');
   const input = document.getElementById('chat-input');
+  for (const chip of document.querySelectorAll('#chat-suggest button')) {
+    chip.addEventListener('click', () => {
+      input.value = chip.textContent;
+      form.requestSubmit();
+    });
+  }
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const question = input.value.trim();
