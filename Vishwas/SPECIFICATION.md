@@ -11,8 +11,8 @@ A mobile-friendly web app that helps women stay safe and look after their well-b
 
 ## 3. Technology
 - Front end: plain HTML, CSS and JavaScript with no build step (mobile first), kept in one folder.
-- Storage for the first prototype: emergency contacts are saved in the browser's local storage.
-- Back end (later, not part of the first prototype): Firebase Authentication, Firestore (EU region), Firebase Hosting.
+- Storage: emergency contacts are saved in Firestore at users/{uid}/contacts for the logged-in user. The SOS message text stays in the browser's local storage.
+- Back end: Firebase Authentication (email and password) and Firestore (EU region) are in use. Firebase Hosting comes later.
 - AI Assistant: Cloud Function that calls the Claude API. The API key is never stored in the front end or in this public repository.
 - Developer tool: Claude Code, started only in my own working folder.
 
@@ -31,13 +31,14 @@ A mobile-friendly web app that helps women stay safe and look after their well-b
 - Do not store more personal data than needed.
 
 ## 6. Data (Firestore collections)
-users, emergency_contacts, sos_alerts, courses, user_courses (junction), support_resources, ai_chats.
+users (each user has a contacts subcollection: users/{uid}/contacts), sos_alerts, courses, user_courses (junction), support_resources, ai_chats.
+Security rules (firestore.rules): a signed-in user can read and write only their own users/{uid} data; everything else is denied.
 Reference values: alert status, support category.
 
 ## 7. Non-functional requirements
 - Works on a phone screen first.
 - Privacy: minimal data, EU region, no secrets in the repository.
-- Login required for SOS contacts and AI chat. Login comes later: the first prototype has no login and keeps SOS contacts only in the browser's local storage.
+- Login required for SOS contacts and AI chat. The Call 112 button works without login.
 
 ## 8. Evaluation checklist (per module)
 - Correct: does it work as described?
@@ -55,6 +56,8 @@ Reference values: alert status, support category.
 | 4 | SOS step 2 | Build SOS button: 3-second countdown, Cancel, location, SMS link, Call 112 | about $0.40 12.2k output tokens (Sonnet 5.5) | Tested: location found, denied and timeout, copy, message edit after reload, no contacts: all passed |
 | 5 | SOS step 3 | Make SOS button large, round and red; show no-contacts message under it; quieter Call 112 | about $0.20 (Sonnet 5.5), about 6k output tokens | Evaluated by eye: old look appeared until a hard reload (browser cache), then button, cancel message and Call 112 all correct |
 | 6 | SOS step 4 | Add login with Firebase Authentication (sign up, log in, log out, clear error messages) | about $0.16 after restart (Sonnet 5.5), about 2.9k output tokens; cost before the restart not recorded | Tested in browser: before sign-up, login correctly said "Wrong email or password"; sign-up worked and showed the SOS screen with the user's email and Log out; user listed in Firebase Authentication |
+| 7 | SOS step 5 | Move contacts from local storage to Firestore (users/{uid}/contacts); clear message if saving fails; button to copy old browser contacts; security rules so each user sees only their own data | Not recorded (/cost not run before the session ended) | Plan reviewed before coding (switched to manual mode first). Tested: contacts added, still there after reload, shown in Firestore under users/{uid}/contacts; rules published in the console. Still to test: second account sees no contacts, offline message |
+| 8 | SOS wrap-up | Update this specification to match the app (sections 3, 6, 7) | Done in Claude chat with direct file access, not Claude Code | Spec now matches the code |
 
 Model changed from Opus to Sonnet to save usage. 96% of input tokens came from cache.
 

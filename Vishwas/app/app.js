@@ -1,10 +1,11 @@
 'use strict';
 
-// Step 1: emergency contacts, saved in the browser's local storage.
+// Step 1: emergency contacts. Step 5: they are saved in Firestore for the
+// logged-in user (auth.js connects the store, see contacts-store.js).
 // Step 2 (further down): SOS button, countdown, location, SMS link.
 let sosState = 'idle'; // idle | countdown | locating | ready
 
-const STORAGE_KEY = 'sos.contacts';
+const LOCAL_KEY = 'sos.contacts'; // where contacts were saved before step 5
 
 const form = document.getElementById('contact-form');
 const formTitle = document.getElementById('form-title');
@@ -15,33 +16,34 @@ const saveButton = document.getElementById('save');
 const cancelButton = document.getElementById('cancel');
 const list = document.getElementById('contact-list');
 const emptyText = document.getElementById('empty');
+const contactsStatus = document.getElementById('contacts-status');
+const listError = document.getElementById('list-error');
+const retryButton = document.getElementById('contacts-retry');
+const importBox = document.getElementById('import-box');
+const importButton = document.getElementById('import-contacts');
+const importNote = document.getElementById('import-note');
 
 let contacts = [];
 let editingId = null; // null means we are adding a new contact
-let storageReadable = true;
+let pendingId = null; // id of a new contact whose save has not been confirmed
+let store = null; // set while a user is logged in
+let session = 0; // changes on login and logout, so late answers are ignored
+let contactsState = 'signedout'; // signedout | loading | ready | failed
+let busy = false; // true while a change is being saved
 
-function loadContacts() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    if (!Array.isArray(saved)) throw new Error('Not a list');
-    return saved;
-  } catch {
-    // Keep the saved data untouched instead of overwriting it.
-    storageReadable = false;
-    return [];
+// Says why talking to the database failed.
+function failureMessage(error, action) {
+  if (navigator.onLine === false) return `Could not ${action}. There is no internet connection.`;
+  if (error && error.code === 'timeout') {
+    return `Could not confirm that the server could ${action}. Check your internet connection and try again.`;
   }
-}
-
-// Returns true if the new list was saved.
-function saveContacts(updated) {
-  if (!storageReadable) return false;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-  } catch {
-    return false;
+  if (error && error.code === 'unavailable') {
+    return `Could not ${action}. The server cannot be reached. Check your internet connection and try again.`;
   }
-  contacts = updated;
-  return true;
+  if (error && error.code === 'permission-denied') {
+    return `Could not ${action}. The database refused access.`;
+  }
+  return `Could not ${action}. Please try again.`;
 }
 
 // Removes spaces and punctuation, so "+49 170 123-4567" becomes "+491701234567".
@@ -70,6 +72,7 @@ function newId() {
 
 function resetForm() {
   editingId = null;
+  pendingId = null;
   form.reset();
   errorText.textContent = '';
   formTitle.textContent = 'Add contact';
@@ -78,6 +81,7 @@ function resetForm() {
 }
 
 function startEdit(contact) {
+  if (busy) return;
   editingId = contact.id;
   nameInput.value = contact.name;
   phoneInput.value = contact.phone;
@@ -88,19 +92,68 @@ function startEdit(contact) {
   nameInput.focus();
 }
 
-function deleteContact(contact) {
-  if (!confirm(`Delete ${contact.name}?`)) return;
-  if (!saveContacts(contacts.filter((c) => c.id !== contact.id))) {
-    alert('Could not delete. This browser is not allowing changes to saved data.');
-    return;
+// The form is usable only when the contacts are loaded and nothing is saving.
+function updateControls() {
+  const locked = busy || contactsState !== 'ready';
+  nameInput.disabled = locked;
+  phoneInput.disabled = locked;
+  saveButton.disabled = locked;
+  cancelButton.disabled = busy;
+  importButton.disabled = locked;
+}
+
+// Runs one change on the server. The screen changes only after it succeeded.
+async function change(action, request, apply, messageBox) {
+  if (busy || contactsState !== 'ready') return false;
+  // Do not even try without internet, so nothing is sent later by surprise.
+  if (navigator.onLine === false) {
+    messageBox.textContent = failureMessage(null, action);
+    return false;
   }
-  if (editingId === contact.id) resetForm();
+  const mySession = session;
+  busy = true;
+  messageBox.textContent = '';
+  contactsStatus.textContent = 'Saving…';
+  updateControls();
   render();
+  let failure = null;
+  try {
+    await request(store);
+  } catch (error) {
+    failure = error;
+  }
+  if (mySession !== session) return false; // logged out in the meantime
+  busy = false;
+  contactsStatus.textContent = '';
+  if (failure) {
+    messageBox.textContent = failureMessage(failure, action);
+  } else {
+    apply();
+  }
+  updateControls();
+  render();
+  return !failure;
+}
+
+async function deleteContact(contact) {
+  if (busy) return;
+  if (!confirm(`Delete ${contact.name}?`)) return;
+  listError.textContent = '';
+  await change(
+    `delete ${contact.name}`,
+    (s) => s.remove(contact.id),
+    () => {
+      contacts = contacts.filter((c) => c.id !== contact.id);
+      if (editingId === contact.id) resetForm();
+    },
+    listError,
+  );
 }
 
 function makeButton(text, label, onClick) {
   const button = document.createElement('button');
   button.type = 'button';
+  button.disabled = busy;
   button.textContent = text;
   button.setAttribute('aria-label', label);
   button.addEventListener('click', onClick);
@@ -109,7 +162,7 @@ function makeButton(text, label, onClick) {
 
 function render() {
   list.replaceChildren();
-  emptyText.hidden = contacts.length > 0;
+  emptyText.hidden = contactsState !== 'ready' || contacts.length > 0;
 
   for (const contact of contacts) {
     // textContent (not innerHTML) so typed text is never run as code.
@@ -133,8 +186,8 @@ function render() {
   if (typeof sosState !== 'undefined' && sosState === 'ready') showReady();
 }
 
-form.addEventListener('submit', (event) => {
-  event.preventDefault();
+async function submitContact() {
+  if (busy || contactsState !== 'ready') return;
   const name = nameInput.value.trim();
   const phone = phoneInput.value.trim();
 
@@ -144,26 +197,148 @@ form.addEventListener('submit', (event) => {
     return;
   }
 
-  const contact = { id: editingId || newId(), name, phone: cleanPhone(phone) };
-  const updated = editingId
-    ? contacts.map((c) => (c.id === editingId ? contact : c))
-    : [...contacts, contact];
+  // Keeping the same id on a retry means a slow first save cannot make a duplicate.
+  if (!editingId && !pendingId) pendingId = newId();
+  const existing = contacts.find((c) => c.id === editingId);
+  const contact = {
+    id: editingId || pendingId,
+    name,
+    phone: cleanPhone(phone),
+    createdAt: existing ? existing.createdAt : Date.now(),
+  };
 
-  if (!saveContacts(updated)) {
-    errorText.textContent = 'Could not save. This browser is not allowing changes to saved data.';
+  await change(
+    'save the contact',
+    (s) => s.save(contact),
+    () => {
+      contacts = existing
+        ? contacts.map((c) => (c.id === contact.id ? contact : c))
+        : [...contacts, contact];
+      resetForm();
+    },
+    errorText,
+  );
+}
+
+async function loadContacts() {
+  const mySession = session;
+  contactsState = 'loading';
+  contactsStatus.textContent = 'Loading contacts…';
+  listError.textContent = '';
+  retryButton.hidden = true;
+  updateControls();
+  render();
+  try {
+    const loaded = await store.load();
+    if (mySession !== session) return;
+    contacts = loaded;
+    contactsState = 'ready';
+    sosNote.textContent = '';
+  } catch (error) {
+    if (mySession !== session) return;
+    contactsState = 'failed';
+    listError.textContent = failureMessage(error, 'load your contacts');
+    retryButton.hidden = false;
+  }
+  contactsStatus.textContent = '';
+  updateControls();
+  render();
+  showImport();
+}
+
+// Called by auth.js: with a store after login, with null after logout.
+function setContactStore(newStore) {
+  session++;
+  store = newStore;
+  contacts = [];
+  busy = false;
+  contactsState = 'signedout';
+  resetForm();
+  contactsStatus.textContent = '';
+  listError.textContent = '';
+  importNote.textContent = '';
+  importBox.hidden = true;
+  retryButton.hidden = true;
+  sosNote.textContent = '';
+  sosTo.textContent = '';
+  sosPreview.textContent = '';
+  sosOpen.href = '#';
+  updateControls();
+  render();
+  if (store) return loadContacts();
+}
+
+// --- Contacts saved in this browser before step 5 ---------------------------
+
+// Returns the old list, or null if it is there but cannot be read.
+function readLocalContacts() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
+    const valid = Array.isArray(saved)
+      && saved.every((c) => c && typeof c.name === 'string' && typeof c.phone === 'string');
+    return valid ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function showImport() {
+  if (contactsState !== 'ready') return;
+  const local = readLocalContacts();
+  if (local === null) {
+    importNote.textContent = 'Contacts saved in this browser could not be read. Nothing has been changed.';
     return;
   }
-  resetForm();
+  importBox.hidden = local.length === 0;
+  importButton.textContent = local.length === 1
+    ? 'Copy 1 contact from this browser to my account'
+    : `Copy ${local.length} contacts from this browser to my account`;
+}
+
+async function importContacts() {
+  const local = readLocalContacts();
+  if (!local || local.length === 0) return;
+
+  const phones = new Set(contacts.map((c) => c.phone));
+  const ids = new Set(contacts.map((c) => c.id));
+  const start = Date.now();
+  const added = local
+    .filter((c) => !phones.has(c.phone))
+    .map((c, i) => ({
+      id: typeof c.id === 'string' && c.id && !ids.has(c.id) ? c.id : newId(),
+      name: c.name,
+      phone: c.phone,
+      createdAt: start + i,
+    }));
+
+  const finish = () => {
+    contacts = [...contacts, ...added];
+    try {
+      localStorage.removeItem(LOCAL_KEY);
+    } catch {
+      // The button stays, and pressing it again adds nothing twice.
+    }
+  };
+
+  importNote.textContent = '';
+  if (added.length === 0) {
+    finish(); // they are all in the account already
+  } else if (!(await change('copy the contacts', (s) => s.saveMany(added), finish, importNote))) {
+    return;
+  }
+  importNote.textContent = 'The contacts from this browser are now in your account.';
   render();
+  showImport();
+}
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  submitContact();
 });
 
 cancelButton.addEventListener('click', resetForm);
-
-contacts = loadContacts();
-render();
-if (!storageReadable) {
-  errorText.textContent = 'Saved contacts could not be read. Nothing has been changed.';
-}
+retryButton.addEventListener('click', loadContacts);
+importButton.addEventListener('click', importContacts);
 
 // ---------------------------------------------------------------------------
 // Step 2: SOS
@@ -245,6 +420,14 @@ function resetSos() {
 function startSos() {
   if (sosState !== 'idle') return;
   sosNote.textContent = '';
+  if (contactsState === 'loading') {
+    sosNote.textContent = 'Your contacts are still loading. Try again in a moment, or call 112 now.';
+    return;
+  }
+  if (contactsState === 'failed') {
+    sosNote.textContent = 'Your contacts could not be loaded. Call 112 now, or press Try again below.';
+    return;
+  }
   if (contacts.length === 0) {
     sosNote.textContent = 'Add at least one emergency contact below first. In an emergency, call 112 now.';
     return;
@@ -371,3 +554,6 @@ sosCancel.addEventListener('click', () => {
 });
 sosCopy.addEventListener('click', copyMessage);
 sosDone.addEventListener('click', resetSos);
+
+updateControls();
+render();

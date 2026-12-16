@@ -81,9 +81,16 @@
 
     <section aria-labelledby="list-title">
       <h2 id="list-title">Emergency contacts</h2>
-      <p id="empty">No contacts yet.</p>
+      <p id="contacts-status" role="status"></p>
+      <p id="list-error" class="error" role="alert"></p>
+      <button id="contacts-retry" type="button" hidden>Try again</button>
+      <p id="empty" hidden>No contacts yet.</p>
       <ul id="contact-list"></ul>
-      <p class="note">Contacts are saved only in this browser. Clearing browser data deletes them.</p>
+      <div id="import-box" hidden>
+        <button id="import-contacts" type="button">Copy contacts from this browser to my account</button>
+      </div>
+      <p id="import-note" role="status"></p>
+      <p class="note">Contacts are saved in your account. Loading and changing them needs internet.</p>
     </section>
     </div><!-- #app -->
   </main>

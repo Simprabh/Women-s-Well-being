@@ -1,5 +1,6 @@
 // Step 4: login with Firebase Authentication (email and password).
 import { firebaseConfig } from './firebase-config.js';
+import { createContactStore } from './contacts-store.js';
 
 const SDK = 'https://www.gstatic.com/firebasejs/12.12.0';
 
@@ -55,13 +56,19 @@ async function start() {
 
   let sdk;
   let auth;
+  let fs;
+  let db;
   try {
-    const [appSdk, authSdk] = await Promise.all([
+    const [appSdk, authSdk, firestoreSdk] = await Promise.all([
       import(`${SDK}/firebase-app.js`),
       import(`${SDK}/firebase-auth.js`),
+      import(`${SDK}/firebase-firestore-lite.js`),
     ]);
     sdk = authSdk;
-    auth = sdk.getAuth(appSdk.initializeApp(firebaseConfig));
+    fs = firestoreSdk;
+    const app = appSdk.initializeApp(firebaseConfig);
+    auth = sdk.getAuth(app);
+    db = fs.getFirestore(app);
   } catch {
     authNote.textContent = 'Login could not be loaded. Check your internet connection and reload the page. In an emergency, call 112.';
     return;
@@ -70,6 +77,7 @@ async function start() {
   sdk.onAuthStateChanged(auth, (user) => {
     // An SOS that is still running must not carry over to the next login.
     if (!user) window.resetSos();
+    window.setContactStore(user ? createContactStore(fs, db, user.uid) : null);
     authSection.hidden = Boolean(user);
     appArea.hidden = !user;
     userEmail.textContent = user ? user.email : '';
