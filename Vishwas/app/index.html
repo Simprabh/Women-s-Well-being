@@ -3,13 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Emergency SOS</title>
+  <title>Women's Safety and Well-Being</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <h1>Emergency SOS</h1>
+  <header class="top">
+    <div class="title-row">
+      <h1>Women's Safety</h1>
+      <button id="quick-exit" type="button" class="quick-exit" aria-label="Quick exit: leave this app now">Quick exit</button>
+    </div>
+    <nav id="nav" aria-label="Modules">
+      <button type="button" data-page="sos">SOS</button>
+      <button type="button" data-page="safety">Safety tips</button>
+      <button type="button" data-page="learn">Learn</button>
+      <button type="button" data-page="health">Health</button>
+      <button type="button" data-page="support">Help lines</button>
+      <button type="button" data-page="ask">Ask</button>
+    </nav>
+  </header>
 
+  <main>
+    <!-- Module 1: Emergency SOS (needs login) -->
+    <div id="page-sos" class="page">
     <section id="auth" aria-labelledby="auth-title">
       <h2 id="auth-title">Log in</h2>
       <form id="auth-form" novalidate>
@@ -36,6 +51,7 @@
 
     <section id="sos" aria-labelledby="sos-title">
       <h2 id="sos-title">Send SOS</h2>
+      <p class="note">The app prepares a message for your contacts; you press Send. It does not call 112 for you.</p>
       <button id="sos-button" type="button" class="sos">SOS</button>
 
       <div id="sos-progress" hidden>
@@ -93,6 +109,71 @@
       <p class="note">Contacts are saved in your account. Loading and changing them needs internet.</p>
     </section>
     </div><!-- #app -->
+    </div><!-- #page-sos -->
+
+    <!-- Module 2: Self-defence -->
+    <div id="page-safety" class="page" hidden>
+      <section aria-labelledby="safety-title">
+        <h2 id="safety-title">Safety tips</h2>
+        <p class="note">Tap a situation to see what you can do. If you are in danger now, call 112.</p>
+        <div id="safety-list"></div>
+      </section>
+    </div>
+
+    <!-- Module 3: Education (progress saved per user) -->
+    <div id="page-learn" class="page" hidden>
+      <section aria-labelledby="learn-title">
+        <h2 id="learn-title">Learn</h2>
+        <p id="learn-note" class="note" role="status"></p>
+        <p id="learn-error" class="error" role="alert"></p>
+        <button id="learn-retry" type="button" hidden>Try again</button>
+      </section>
+      <div id="course-list"></div>
+    </div>
+
+    <!-- Module 4: Women's health -->
+    <div id="page-health" class="page" hidden>
+      <section aria-labelledby="health-title">
+        <h2 id="health-title">Health</h2>
+        <p class="sos-note">General information only. This app cannot give a diagnosis. For symptoms or worries, see a doctor. In an emergency, call 112.</p>
+        <div id="health-list"></div>
+        <div id="health-sources"></div>
+      </section>
+    </div>
+
+    <!-- Module 5: Support (help lines) -->
+    <div id="page-support" class="page" hidden>
+      <section aria-labelledby="support-title">
+        <h2 id="support-title">Help lines</h2>
+        <p class="note">Free help, often anonymous. No login needed.</p>
+        <label for="support-country">Country</label>
+        <select id="support-country"></select>
+        <label for="support-category">Topic</label>
+        <select id="support-category"></select>
+        <ul id="helpline-list" class="lines"></ul>
+        <p id="helpline-empty" hidden>No help line for this topic yet. In an emergency, call 112.</p>
+      </section>
+      <section aria-labelledby="nearby-title">
+        <h2 id="nearby-title">Find help nearby</h2>
+        <p class="note">Opens your map app, which uses your phone's location. This app does not see where you are.</p>
+        <div id="nearby-list" class="stack"></div>
+        <div id="support-sources"></div>
+      </section>
+    </div>
+
+    <!-- Module 6: Assistant (simple helper, no AI yet) -->
+    <div id="page-ask" class="page" hidden>
+      <section aria-labelledby="ask-title">
+        <h2 id="ask-title">Ask</h2>
+        <p class="note">A simple helper that answers from this app's content. It is not a person or a professional, and your questions are not saved or sent anywhere.</p>
+        <div id="chat-log" aria-live="polite"></div>
+        <form id="chat-form">
+          <label for="chat-input">Your question</label>
+          <input id="chat-input" type="text" autocomplete="off" maxlength="300" placeholder="How do I stay safe on a night bus?">
+          <button type="submit" class="primary">Ask</button>
+        </form>
+      </section>
+    </div>
   </main>
 
   <!-- Always visible, on every screen state. -->
@@ -101,6 +182,8 @@
   </div>
 
   <script src="app.js"></script>
+  <script src="content.js"></script>
+  <script src="modules.js"></script>
   <script type="module" src="auth.js"></script>
 </body>
 </html>

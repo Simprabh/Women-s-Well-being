@@ -246,3 +246,16 @@ test('the store uses users/{uid}/contacts and gives up after the time limit', as
   assert.deepStrictEqual((await store.load()).map((c) => c.id), ['a', 'b']);
   await assert.rejects(store.remove('a'), { code: 'timeout' });
 });
+
+test('opening the SOS message records an alert, and a failing record does not break SOS', async () => {
+  const app = loadApp();
+  await app.login(fakeStore([anna]));
+  const logged = [];
+  app.context.window.logSosAlert = async (details) => { logged.push(details); throw new Error('offline'); };
+  app.element('sos-open').handlers.click();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(logged)), [{ contactCount: 1, hasLocation: false }]);
+
+  app.context.window.logSosAlert = null;
+  assert.doesNotThrow(() => app.element('sos-open').handlers.click());
+});

@@ -1,6 +1,8 @@
 // Step 4: login with Firebase Authentication (email and password).
+// After login it connects the contacts (SOS), course progress (Learn) and SOS history.
 import { firebaseConfig } from './firebase-config.js';
 import { createContactStore } from './contacts-store.js';
+import { createProgressStore, createAlertLog } from './account-store.js';
 
 const SDK = 'https://www.gstatic.com/firebasejs/12.12.0';
 
@@ -78,6 +80,9 @@ async function start() {
     // An SOS that is still running must not carry over to the next login.
     if (!user) window.resetSos();
     window.setContactStore(user ? createContactStore(fs, db, user.uid) : null);
+    window.setLearnStore(user ? createProgressStore(fs, db, user.uid) : null);
+    const alertLog = user ? createAlertLog(fs, db, user.uid) : null;
+    window.logSosAlert = alertLog ? (details) => alertLog.add(details) : null;
     authSection.hidden = Boolean(user);
     appArea.hidden = !user;
     userEmail.textContent = user ? user.email : '';

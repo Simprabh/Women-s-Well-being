@@ -1,6 +1,6 @@
 # Specification: Women's Safety and Well-Being App (Vishwas, Claude branch)
 
-Status: draft v0.1. Prompts given to Claude are stored in section 9 and evolve into this specification.
+Status: v1.0, all six modules built (prototype). Prompts given to Claude are stored in section 9 and evolve into this specification.
 
 ## 1. Purpose
 A mobile-friendly web app that helps women stay safe and look after their well-being. Societal value: quick access to help in an emergency, plus reliable information on self-defence, education, health and support.
@@ -17,12 +17,12 @@ A mobile-friendly web app that helps women stay safe and look after their well-b
 - Developer tool: Claude Code, started only in my own working folder.
 
 ## 4. Modules (same six for the whole team)
-1. **Emergency SOS:** one large button; sends a prefilled message with a map link to the saved emergency contacts; user can add, edit and delete contacts.
-2. **Self-defence:** short guides and tips, grouped by situation.
-3. **Education:** courses and articles on rights, safety and awareness; progress per user.
-4. **Women's Health:** general health information articles; no diagnosis.
-5. **Support (violence against women):** list of helplines and organisations by country and category.
-6. **AI Assistant:** chat that answers questions about the topics above.
+1. **Emergency SOS (tab "SOS"):** one large button; sends a prefilled message with a map link to the saved emergency contacts; user can add, edit and delete contacts. Login required.
+2. **Self-defence (tab "Safety tips"):** short tips grouped by six situations (walking alone, being followed, transport, dating, online, attack). No login.
+3. **Education (tab "Learn"):** four short courses with lessons; a logged-in user can mark courses as done, saved per user.
+4. **Women's Health (tab "Health"):** six general information topics; no diagnosis, with a clear note to see a doctor. No login.
+5. **Support (tab "Help lines"):** help lines for Germany, India and the EU, filtered by country and category, with Call buttons. Numbers checked against official sources (December 2026). No login.
+6. **AI Assistant (tab "Ask"):** for this prototype, a simple rule-based helper that answers from the app's own content and follows section 5 (danger and self-harm words always show emergency and crisis numbers first). Nothing is sent or saved. A real AI (Cloud Function calling the Claude API) is the next step; it needs the paid Firebase Blaze plan and an API key kept on the server.
 
 ## 5. AI Assistant safety rules
 - No medical or legal diagnosis; say clearly that it is not a professional.
@@ -31,14 +31,19 @@ A mobile-friendly web app that helps women stay safe and look after their well-b
 - Do not store more personal data than needed.
 
 ## 6. Data (Firestore collections)
-users (each user has a contacts subcollection: users/{uid}/contacts), sos_alerts, courses, user_courses (junction), support_resources, ai_chats.
+Built in Firestore, all under the logged-in user:
+- users/{uid}/contacts: emergency contacts (dimension).
+- users/{uid}/sosAlerts: one row each time an SOS message is opened, with time, status, number of contacts and whether a location was found; the location itself is not stored (fact table).
+- users/{uid}/courseProgress/{courseId}: which courses the user finished (junction between users and courses).
+Kept in the app's code for now (content.js), because they are the same for every user: courses, support resources, safety tips, health topics.
+Not built: ai_chats (the helper saves nothing).
 Security rules (firestore.rules): a signed-in user can read and write only their own users/{uid} data; everything else is denied.
-Reference values: alert status, support category.
+Reference values: alert status ("message_opened"), support category (emergency, violence, crisis, victims, pregnancy).
 
 ## 7. Non-functional requirements
 - Works on a phone screen first.
 - Privacy: minimal data, EU region, no secrets in the repository.
-- Login required for SOS contacts and AI chat. The Call 112 button works without login.
+- Login required for SOS contacts and saved course progress. Safety tips, Health, Help lines and Ask work without login. The Call 112 button is visible on every tab.
 
 ## 8. Evaluation checklist (per module)
 - Correct: does it work as described?
@@ -56,12 +61,14 @@ Reference values: alert status, support category.
 | 4 | SOS step 2 | Build SOS button: 3-second countdown, Cancel, location, SMS link, Call 112 | about $0.40 12.2k output tokens (Sonnet 5.5) | Tested: location found, denied and timeout, copy, message edit after reload, no contacts: all passed |
 | 5 | SOS step 3 | Make SOS button large, round and red; show no-contacts message under it; quieter Call 112 | about $0.20 (Sonnet 5.5), about 6k output tokens | Evaluated by eye: old look appeared until a hard reload (browser cache), then button, cancel message and Call 112 all correct |
 | 6 | SOS step 4 | Add login with Firebase Authentication (sign up, log in, log out, clear error messages) | about $0.16 after restart (Sonnet 5.5), about 2.9k output tokens; cost before the restart not recorded | Tested in browser: before sign-up, login correctly said "Wrong email or password"; sign-up worked and showed the SOS screen with the user's email and Log out; user listed in Firebase Authentication |
-| 7 | SOS step 5 | Move contacts from local storage to Firestore (users/{uid}/contacts); clear message if saving fails; button to copy old browser contacts; security rules so each user sees only their own data | Not recorded (/cost not run before the session ended) | Plan reviewed before coding (switched to manual mode first). Tested: contacts added, still there after reload, shown in Firestore under users/{uid}/contacts; rules published in the console. Still to test: second account sees no contacts, offline message |
+| 7 | SOS step 5 | Move contacts from local storage to Firestore (users/{uid}/contacts); clear message if saving fails; button to copy old browser contacts; security rules so each user sees only their own data | Not recorded (/cost not run before the session ended) | Plan reviewed before coding (switched to manual mode first). Tested: contacts added, still there after reload, shown in Firestore under users/{uid}/contacts; rules published in the console. Second account test passed: a new account sees no contacts. Offline message covered by the automated tests |
 | 8 | SOS wrap-up | Update this specification to match the app (sections 3, 6, 7) | Done in Claude chat with direct file access, not Claude Code | Spec now matches the code |
+| 9 | Modules 2 to 6 | Build Safety tips, Learn (progress saved per user), Health, Help lines and Ask; tabs for all six modules; save an SOS history row (no location) | Done in Claude chat with direct file access, not Claude Code; tokens not shown there | 24 automated tests pass (13 old, 11 new); pages checked on a phone-sized screen with no errors; help line numbers checked against official websites |
+| 10 | All modules | Look at teammates' branches (Timothy: SafeStride, Hussnain: HerShield AI) and take ideas without copying code: Quick exit button and Esc twice (from Timothy's Quick Exit), "near me" map links for police, hospital and pharmacy (from Hussnain's location page, without a map library or sharing location), a Sources list (from Timothy's citations), and a note that SOS does not call 112 (from Hussnain's safety banner) | Done in Claude chat with direct file access, not Claude Code | 25 automated tests pass; Quick exit checked in a test browser: Esc twice leaves the page |
 
 Model changed from Opus to Sonnet to save usage. 96% of input tokens came from cache.
 
 ## 10. Open questions (answered)
 - Which design is assigned to me by the instructor? **Answered:** my own design is allowed.
 - Is React required, or is plain HTML, CSS and JavaScript acceptable? **Answered:** any technology is allowed.
-- Which modules must be working in the prototype? **Answered:** any scope is allowed. Current scope: Emergency SOS with contacts first.
+- Which modules must be working in the prototype? **Answered:** any scope is allowed. Current scope: all six modules, with Ask as a simple helper until a real AI is connected.

@@ -254,3 +254,219 @@ li span {
 .user-bar span {
   min-width: 0;
 }
+
+/* --- Tabs for the six modules ------------------------------------------- */
+.top {
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.top h1 {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem 0.25rem;
+  font-size: 1.3rem;
+}
+
+#nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* two rows of three on a phone */
+  gap: 0.25rem;
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 0.25rem 1rem 0.75rem;
+}
+
+#nav button {
+  min-height: 44px;
+  padding: 0.25rem;
+  font-size: 0.95rem;
+}
+
+#nav button[aria-current="page"] {
+  background: #9b1c31;
+  border-color: #9b1c31;
+  color: #fff;
+  font-weight: 700;
+}
+
+@media (min-width: 40rem) {
+  #nav {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+/* --- Content pages -------------------------------------------------------- */
+select {
+  font: inherit;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #767676;
+  border-radius: 8px;
+  background: #fff;
+}
+
+details {
+  border-top: 1px solid #ddd;
+  padding: 0.25rem 0;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+details p {
+  margin: 0.25rem 0 0.75rem;
+}
+
+ul.tips {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+ul.tips li {
+  border-bottom: 0;
+  padding: 0.25rem 0;
+}
+
+.course {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border-left: 6px solid #ddd;
+}
+
+.course.done {
+  border-left-color: #1b7a3a;
+}
+
+.course h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.course .note {
+  margin-top: 0;
+}
+
+.course button {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+ul.lines li .button,
+.bubble .button {
+  margin-top: 0.5rem;
+}
+
+ul.lines li a:not(.button) {
+  display: inline-block;
+  margin-top: 0.25rem;
+}
+
+#helpline-empty,
+#learn-note:empty {
+  margin-bottom: 0;
+}
+
+/* --- Ask --------------------------------------------------------------------- */
+#chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bubble {
+  border-radius: 12px;
+  padding: 0.5rem 0.75rem;
+  max-width: 90%;
+}
+
+.bubble p {
+  margin: 0.25rem 0;
+}
+
+.bubble.me {
+  align-self: flex-end;
+  background: #9b1c31;
+  color: #fff;
+}
+
+.bubble.bot {
+  align-self: flex-start;
+  background: #f6f5f7;
+}
+
+.bubble.urgent {
+  border: 2px solid #8a1c00;
+  background: #fff1ee;
+  color: #5c1300;
+  max-width: 100%;
+}
+
+#chat-form button {
+  width: 100%;
+}
+
+a.button {
+  color: inherit;
+}
+
+/* --- Quick exit, nearby help, sources (ideas from teammates, rewritten) ----- */
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 0.5rem 1rem 0.25rem;
+}
+
+.top .title-row h1 {
+  margin: 0;
+  padding: 0;
+}
+
+.quick-exit {
+  min-height: 44px;
+  background: #1f1f1f;
+  border-color: #1f1f1f;
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.stack {
+  display: grid;
+  gap: 0.5rem;
+}
+
+ul.sources li {
+  padding: 0.5rem 0;
+}
+
+ul.sources li a,
+ul.sources li span {
+  display: block;
+}
+
+#health-sources h3,
+#support-sources h3 {
+  margin: 1rem 0 0;
+  font-size: 1rem;
+}
+
+html {
+  scroll-padding-top: 9rem; /* keep jumped-to headings below the sticky tabs */
+}

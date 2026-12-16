@@ -553,6 +553,14 @@ sosCancel.addEventListener('click', () => {
   sosNote.textContent = 'SOS cancelled. Nothing was sent.';
 });
 sosCopy.addEventListener('click', copyMessage);
+// Records that an SOS message was opened (no location is stored). This must
+// never delay or block the message, so errors are ignored.
+sosOpen.addEventListener('click', () => {
+  if (typeof window.logSosAlert !== 'function') return;
+  Promise.resolve()
+    .then(() => window.logSosAlert({ contactCount: contacts.length, hasLocation: Boolean(foundCoords) }))
+    .catch(() => {});
+});
 sosDone.addEventListener('click', resetSos);
 
 updateControls();

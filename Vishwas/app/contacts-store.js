@@ -5,7 +5,7 @@
 const TIMEOUT_MS = 10000;
 
 // Gives up waiting after timeoutMs. The request itself may still arrive later.
-function withTimeout(promise, timeoutMs) {
+export function withTimeout(promise, timeoutMs) {
   let timer;
   const timeout = new Promise((_, reject) => {
     timer = setTimeout(() => reject(Object.assign(new Error('Timed out'), { code: 'timeout' })), timeoutMs);
