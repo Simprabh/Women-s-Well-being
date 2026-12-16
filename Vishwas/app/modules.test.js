@@ -135,3 +135,40 @@ test('nearby links search "near me" and send no location from the app', () => {
   assert.ok(html.includes('id="quick-exit"'));
   assert.ok(html.includes('id="nearby-list"'));
 });
+
+test('the "I\'m safe" check-in goes to every contact with a fixed message', () => {
+  const link = run('checkinLink([{ phone: "+491701234567" }, { phone: "+491707654321" }])');
+  assert.match(link, /^sms:\+491701234567,\+491707654321&body=/);
+  assert.match(decodeURIComponent(link.split('body=')[1]), /I'm safe/);
+  for (const id of ['dash', 'stat-contacts', 'stat-courses', 'checkin']) assert.ok(html.includes(`id="${id}"`), id);
+});
+
+test('nearby places are parsed, filtered and sorted by distance', () => {
+  const data = { elements: [
+    { type: 'node', lat: 49.41, lon: 8.70, tags: { amenity: 'pharmacy', name: 'Far pharmacy' } },
+    { type: 'way', center: { lat: 49.4012, lon: 8.6801 }, tags: { amenity: 'hospital', name: 'Near hospital' } },
+    { type: 'node', lat: 49.402, lon: 8.681, tags: { amenity: 'police' } },
+    { type: 'node', lat: 49.4, lon: 8.68, tags: { amenity: 'cafe', name: 'Not help' } },
+    { type: 'node', tags: { amenity: 'police' } },
+  ] };
+  const places = JSON.parse(run(`JSON.stringify(parsePlaces(${JSON.stringify(data)}, 49.4, 8.68))`));
+  assert.deepStrictEqual(places.map((p) => p.name), ['Near hospital', 'Police', 'Far pharmacy']);
+  assert.ok(places[0].km < places[1].km && places[1].km < places[2].km);
+});
+
+test('distances and clock times are shown in a readable way', () => {
+  assert.ok(Math.abs(run('distanceKm(49.3988, 8.6724, 49.4875, 8.4660)') - 17.5) < 0.5); // Heidelberg to Mannheim
+  assert.strictEqual(run('formatDistance(0.43)'), '430 m');
+  assert.strictEqual(run('formatDistance(2.345)'), '2.3 km');
+  assert.strictEqual(run('formatClock(75)'), '1:15');
+  assert.strictEqual(run('formatClock(900)'), '15:00');
+  assert.strictEqual(run('formatClock(-3)'), '0:00');
+  assert.match(run('overpassQuery(49.4, 8.68)'), /around:3000,49\.40000,8\.68000/);
+});
+
+test('the Tools page has the safe walk timer and the fake call', () => {
+  for (const id of ['page-tools', 'walk-start', 'walk-done', 'walk-ok', 'walk-sos', 'fake-start', 'fake-screen', 'theme-toggle', 'map-button']) {
+    assert.ok(html.includes(`id="${id}"`), id);
+  }
+  assert.strictEqual(reply('Can you give me a fake call?').page, 'tools');
+});

@@ -1,37 +1,62 @@
 /* Mobile first: the base styles are for a phone screen.
    Colours: deep berry and ink, with a bright coral-red for SOS. Dark mode follows the phone's setting. */
+/* Mobile first: the base styles are for a phone screen.
+   Colours: a violet-to-rose "sunset". Light and dark follow the device,
+   unless the person picks one with the sun/moon button (saved in this browser). */
 :root {
-  color-scheme: light dark;
-  --bg: #fbf4f2;
+  color-scheme: light;
+  --bg: #fbf6fd;
   --card: #ffffff;
-  --soft: #f6e9e7;
-  --ink: #1e1220;
-  --muted: #6b5966;
-  --line: #ead9d6;
-  --berry: #4a0d2b;
-  --berry-2: #7a1747;
-  --accent: #e0344a;
+  --soft: #f4ecfb;
+  --ink: #1c1530;
+  --muted: #6c6283;
+  --line: #e8def3;
+  --berry: #2b1055;
+  --berry-2: #b4236d;
+  --accent: #d6295f;
+  --ok-ink: #ffffff;
   --accent-ink: #ffffff;
-  --ok: #1b7a4a;
-  --shadow: 0 10px 30px rgba(74, 13, 43, 0.10);
+  --ok: #12805c;
+  --shadow: 0 10px 30px rgba(43, 16, 85, 0.12);
+  --sunset: linear-gradient(120deg, #2b1055 0%, #6a1b6f 55%, #d63a6a 100%);
   --radius: 20px;
   --head: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #140b12;
-    --card: #21131d;
-    --soft: #2c1a27;
-    --ink: #f7ecf1;
-    --muted: #c4aebb;
-    --line: #3a2433;
-    --berry: #2a0718;
-    --berry-2: #5e1238;
-    --accent: #ff4d63;
-    --ok: #4cc38a;
-    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+  --bg: #0e0a1c;
+  --card: #1a1430;
+  --soft: #251d40;
+  --ink: #f3eefc;
+  --muted: #b8aed3;
+  --line: #342a55;
+  --berry: #1a0b3b;
+  --berry-2: #7c1850;
+  --accent: #d93a6c;
+  --ok-ink: #04261a;
+  --ok: #3fcf95;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --sunset: linear-gradient(120deg, #170833 0%, #4a1251 55%, #a3264f 100%);
   }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e0a1c;
+  --card: #1a1430;
+  --soft: #251d40;
+  --ink: #f3eefc;
+  --muted: #b8aed3;
+  --line: #342a55;
+  --berry: #1a0b3b;
+  --berry-2: #7c1850;
+  --accent: #d93a6c;
+  --ok-ink: #04261a;
+  --ok: #3fcf95;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --sunset: linear-gradient(120deg, #170833 0%, #4a1251 55%, #a3264f 100%);
 }
 
 * {
@@ -88,9 +113,9 @@ section {
   top: 0;
   z-index: 2;
   color: #fff;
-  background: linear-gradient(135deg, var(--berry), var(--berry-2));
+  background: var(--sunset);
   border-radius: 0 0 24px 24px;
-  box-shadow: 0 8px 24px rgba(74, 13, 43, 0.25);
+  box-shadow: 0 8px 24px rgba(43, 16, 85, 0.3);
 }
 
 .title-row {
@@ -147,8 +172,8 @@ section {
 
 #nav {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 0.25rem;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.15rem;
   max-width: 34rem;
   margin: 0 auto;
   padding: 0.25rem 0.75rem 0.75rem;
@@ -165,7 +190,7 @@ section {
   border-radius: 14px;
   background: transparent;
   color: rgba(255, 255, 255, 0.78);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 600;
 }
 
@@ -245,7 +270,7 @@ button.primary,
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
-  box-shadow: 0 6px 16px rgba(224, 52, 74, 0.3);
+  box-shadow: 0 6px 16px rgba(232, 51, 109, 0.3);
 }
 
 button:disabled {
@@ -781,5 +806,473 @@ ul.sources li span {
     gap: 0.4rem;
     min-height: 44px;
     font-size: 0.9rem;
+  }
+}
+
+/* --- Welcome hero, dashboard, explore cards (ideas from HerShield, rewritten) --- */
+.hero {
+  margin: 0 0 1rem;
+  padding: 1.5rem 1.25rem;
+  border-radius: var(--radius);
+  color: #fff;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(255, 77, 99, 0.45), transparent 55%),
+    linear-gradient(150deg, #1e1220, var(--berry-2));
+  box-shadow: var(--shadow);
+}
+
+/* The hero is for visitors; after login the dashboard takes its place. */
+#page-sos:has(#auth[hidden]) .hero {
+  display: none;
+}
+
+.hero h2 {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.hero p {
+  margin: 0;
+  opacity: 0.9;
+}
+
+.badge,
+.privacy {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.badge {
+  width: fit-content;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.hero .privacy {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.badge svg,
+.privacy svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dash h2 {
+  font-size: 1.4rem;
+}
+
+.pill {
+  display: inline-block;
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: #e0f4ea;
+  color: #1b6a43;
+}
+
+.pill.warn {
+  background: #fff1ee;
+  color: #8a1c00;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.stat {
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  background: var(--soft);
+}
+
+.stat b {
+  display: block;
+  font-family: var(--head);
+  font-size: 1.8rem;
+  line-height: 1.1;
+}
+
+.stat span {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.button.checkin {
+  margin-top: 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ok);
+  color: var(--ok-ink);
+}
+
+#checkin-note:empty {
+  display: none;
+}
+
+.pillars {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.pillar {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.pillar:hover {
+  border-color: var(--accent);
+}
+
+.pillar b {
+  display: block;
+  font-family: var(--head);
+}
+
+.pillar span span {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.pillar .icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--accent);
+}
+
+.pillar .icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pillar .go {
+  margin-left: auto;
+  font-size: 1.6rem;
+  color: var(--muted);
+}
+
+@media (min-width: 48rem) {
+  .pillars {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* --- Theme switch ------------------------------------------------------------ */
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: none;
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.icon-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Light mode shows the moon (switch to dark); dark mode shows the sun. */
+.icon-btn .sun { display: none; }
+:root[data-theme="dark"] .icon-btn .sun { display: inline; }
+:root[data-theme="dark"] .icon-btn .moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .icon-btn .sun { display: inline; }
+  :root:not([data-theme="light"]) .icon-btn .moon { display: none; }
+}
+
+/* --- Pictures ------------------------------------------------------------------ */
+.hero {
+  overflow: hidden;
+  padding-top: 0;
+}
+
+.hero-art {
+  display: block;
+  width: calc(100% + 2.5rem);
+  height: auto;
+  margin: 0 -1.25rem 1rem;
+}
+
+.banner {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 1rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* --- Map of nearby help ------------------------------------------------------ */
+#map-button {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+#map-status:empty {
+  display: none;
+}
+
+.map {
+  height: 320px;
+  margin-top: 0.75rem;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  z-index: 0;
+}
+
+.places li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.places li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.places strong,
+.places .note {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.places .note {
+  margin: 0;
+}
+
+.places .dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.places .button {
+  flex: none;
+  min-height: 40px;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+h3.sub {
+  margin: 1.25rem 0 0;
+  font-size: 1rem;
+}
+
+/* --- Safe walk timer ------------------------------------------------------------ */
+.walk {
+  text-align: center;
+}
+
+.ring {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 12rem;
+  height: 12rem;
+  margin: 1rem auto;
+  border-radius: 50%;
+  background: var(--sunset);
+  color: #fff;
+  box-shadow: 0 0 0 10px var(--soft), var(--shadow);
+}
+
+.ring-time {
+  margin: 0;
+  font-family: var(--head);
+  font-size: 2.8rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.ring-label {
+  margin: 0.25rem 0 0;
+  opacity: 0.85;
+}
+
+.walk button,
+.walk-alert button,
+#walk-start,
+#fake-start {
+  width: 100%;
+  margin-top: 0.6rem;
+}
+
+.ok-btn {
+  border: 0;
+  background: var(--ok);
+  color: var(--ok-ink);
+}
+
+.walk-alert {
+  margin-top: 0.75rem;
+  padding: 1rem;
+  border-radius: 16px;
+  border: 2px solid var(--accent);
+  text-align: center;
+  animation: shake 0.6s ease-in-out 2;
+}
+
+.walk-alert h3 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+#walk-note:empty,
+#fake-note:empty {
+  display: none;
+}
+
+/* --- Fake call screen ------------------------------------------------------------- */
+.fake-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4rem 1.5rem calc(3rem + env(safe-area-inset-bottom));
+  color: #fff;
+  text-align: center;
+  background: linear-gradient(180deg, #1b1430, #2b1055 60%, #0e0a1c);
+}
+
+body.calling {
+  overflow: hidden;
+}
+
+.fake-caller {
+  margin: 0.25rem 0;
+  font-family: var(--head);
+  font-size: 2.4rem;
+  font-weight: 700;
+}
+
+.fake-small {
+  margin: 0;
+  opacity: 0.8;
+}
+
+.fake-avatar {
+  width: 7rem;
+  height: 7rem;
+  margin: 2rem 0 auto;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 38%, #fff 0 18%, transparent 19%),
+    radial-gradient(circle at 50% 95%, #fff 0 38%, transparent 39%),
+    #6a1b6f;
+  opacity: 0.9;
+}
+
+.fake-buttons {
+  display: flex;
+  gap: 3rem;
+}
+
+.fake-buttons button {
+  width: 4.5rem;
+  height: 4.5rem;
+  min-height: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.fake-decline {
+  background: #e5383b;
+}
+
+.fake-accept {
+  background: #22b45a;
+  animation: pulse-green 1.4s ease-out infinite;
+}
+
+@keyframes pulse-green {
+  0% { box-shadow: 0 0 0 0 rgba(34, 180, 90, 0.6); }
+  100% { box-shadow: 0 0 0 22px rgba(34, 180, 90, 0); }
+}
+
+/* Leaflet's own controls in dark mode */
+:root[data-theme="dark"] .leaflet-container {
+  background: #1a1430;
+}
+
+/* Keep the app name on one line on small phones. */
+.top h1 {
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .tagline {
+    display: none;
   }
 }

@@ -3,7 +3,7 @@
 // Modules 2 to 6: Safety tips, Learn, Health, Help lines, Ask (simple helper),
 // plus the tabs that switch between all six modules. Content is in content.js.
 
-const PAGES = ['sos', 'safety', 'learn', 'health', 'support', 'ask'];
+const PAGES = ['sos', 'safety', 'learn', 'health', 'support', 'tools', 'ask'];
 
 // ---------------------------------------------------------------------------
 // Module 6: Ask. A simple rule-based helper that answers from this app's own
@@ -17,8 +17,13 @@ const DANGER_WORDS = ['danger', 'attack', 'hit me', 'hits me', 'hurting me', 'hu
 
 const TOPICS = [
   {
-    words: ['helpline', 'hotline', 'number', 'phone', 'call', 'shelter', 'support', 'police station', 'hospital', 'pharmacy', 'nearby', 'near me'],
-    answer: 'The Help lines tab has free help lines by country and topic, and buttons to find the nearest police station, hospital or pharmacy.',
+    words: ['fake call', 'timer', 'safe walk', 'walk home', 'walking home', 'uncomfortable', 'get away'],
+    answer: 'The Tools tab has a Safe walk timer, which checks on you when you walk home, and a Fake call to help you leave an uncomfortable situation.',
+    page: 'tools',
+  },
+  {
+    words: ['helpline', 'hotline', 'number', 'phone', 'call', 'shelter', 'support', 'police station', 'hospital', 'pharmacy', 'nearby', 'near me', 'map'],
+    answer: 'The Help lines tab has free help lines by country and topic, and a map of the nearest police stations, hospitals and pharmacies.',
     page: 'support',
   },
   {
@@ -84,6 +89,65 @@ function assistantReply(question, country = 'DE') {
     page: null,
     numbers: [],
   };
+}
+
+
+// ---------------------------------------------------------------------------
+// Pure helpers for the map and the timers (tested without a page).
+// ---------------------------------------------------------------------------
+
+const PLACE_TYPES = {
+  police: { label: 'Police', color: '#2b5fd9' },
+  hospital: { label: 'Hospital', color: '#e8336d' },
+  pharmacy: { label: 'Pharmacy', color: '#12805c' },
+};
+
+// Straight-line distance in kilometres between two points (haversine formula).
+function distanceKm(lat1, lon1, lat2, lon2) {
+  const rad = (d) => (d * Math.PI) / 180;
+  const a = Math.sin(rad(lat2 - lat1) / 2) ** 2
+    + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+// The OpenStreetMap (Overpass) question: police, hospitals and pharmacies near a point.
+function overpassQuery(lat, lon, radiusM = 3000) {
+  const around = `(around:${radiusM},${lat.toFixed(5)},${lon.toFixed(5)})`;
+  return `[out:json][timeout:20];(nwr["amenity"~"^(police|hospital|pharmacy)$"]${around};);out center 60;`;
+}
+
+// Turns the Overpass answer into a short list, nearest first.
+function parsePlaces(data, lat, lon, max = 12) {
+  const elements = data && Array.isArray(data.elements) ? data.elements : [];
+  return elements
+    .map((e) => {
+      const tags = e.tags || {};
+      const type = tags.amenity;
+      const pLat = e.lat ?? (e.center && e.center.lat);
+      const pLon = e.lon ?? (e.center && e.center.lon);
+      if (!PLACE_TYPES[type] || typeof pLat !== 'number' || typeof pLon !== 'number') return null;
+      return {
+        type,
+        name: String(tags.name || PLACE_TYPES[type].label),
+        lat: pLat,
+        lon: pLon,
+        km: distanceKm(lat, lon, pLat, pLon),
+        phone: typeof tags.phone === 'string' ? tags.phone : '',
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.km - b.km)
+    .slice(0, max);
+}
+
+function formatDistance(km) {
+  return km < 1 ? `${Math.round(km * 100) * 10} m` : `${km.toFixed(1)} km`;
+}
+
+// 75 seconds -> "1:15"; 3725 seconds -> "62:05".
+function formatClock(seconds) {
+  const s = Math.max(0, Math.ceil(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -270,6 +334,7 @@ function renderLearn() {
   else note.textContent = '';
   const bar = document.getElementById('learn-bar');
   bar.style.width = learnState === 'ready' ? `${Math.round((doneCourses.size / COURSES.length) * 100)}%` : '0%';
+  if (document.getElementById('dash')) updateDash();
 
   box.replaceChildren();
   for (const course of COURSES) {
@@ -349,9 +414,49 @@ function setLearnStore(store) {
   if (store) loadProgress();
 }
 
+// --- Dashboard and "I'm safe" check-in (SOS tab, after login) ---------------
+// Uses "contacts" and "contactsState" from app.js (shared page scripts).
+
+const CHECKIN_MESSAGE = "I'm safe. Just letting you know I'm OK.";
+
+// Same link format as the SOS message: sms:number1,number2&body=text
+function checkinLink(list) {
+  return `sms:${list.map((c) => c.phone).join(',')}&body=${encodeURIComponent(CHECKIN_MESSAGE)}`;
+}
+
+function updateDash() {
+  const ready = contactsState === 'ready';
+  const count = ready ? contacts.length : 0;
+  document.getElementById('stat-contacts').textContent = ready ? String(count) : '–';
+  document.getElementById('stat-courses').textContent = learnState === 'ready'
+    ? `${doneCourses.size}/${COURSES.length}`
+    : `–/${COURSES.length}`;
+  const status = document.getElementById('dash-status');
+  if (!ready) status.textContent = 'Loading your contacts…';
+  else if (count === 0) status.textContent = 'Add a trusted contact below to use SOS';
+  else status.textContent = `Ready: SOS goes to ${count} ${count === 1 ? 'contact' : 'contacts'}`;
+  status.classList.toggle('warn', ready && count === 0);
+  document.getElementById('checkin').href = ready && count > 0 ? checkinLink(contacts) : '#';
+}
+
+function setUpCheckin() {
+  const note = document.getElementById('checkin-note');
+  document.getElementById('checkin').addEventListener('click', (event) => {
+    note.textContent = '';
+    if (contactsState !== 'ready' || contacts.length === 0) {
+      event.preventDefault();
+      note.textContent = 'Add a trusted contact first.';
+      return;
+    }
+    note.textContent = 'Your messages app opens with the text ready. Press Send.';
+  });
+  window.onContactsChanged = updateDash;
+  updateDash();
+}
+
 // --- Module 6: Ask -----------------------------------------------------------
 
-const PAGE_NAMES = { sos: 'SOS', safety: 'Safety tips', learn: 'Learn', health: 'Health', support: 'Help lines' };
+const PAGE_NAMES = { sos: 'SOS', safety: 'Safety tips', learn: 'Learn', health: 'Health', support: 'Help lines', tools: 'Tools' };
 
 function addChat(who, reply) {
   const log = document.getElementById('chat-log');
@@ -390,6 +495,323 @@ function setUpAsk() {
   });
 }
 
+
+// --- Light and dark mode -------------------------------------------------------
+
+function currentTheme() {
+  const chosen = document.documentElement.dataset.theme;
+  if (chosen === 'light' || chosen === 'dark') return chosen;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function setUpTheme() {
+  const button = document.getElementById('theme-toggle');
+  const label = () => {
+    button.setAttribute('aria-label', currentTheme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+  };
+  button.addEventListener('click', () => {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      // Works for this visit even if it cannot be remembered.
+    }
+    label();
+  });
+  label();
+}
+
+// --- Map of nearby help (Leaflet + OpenStreetMap, loaded only when asked) -------
+
+const LEAFLET = 'https://unpkg.com/leaflet@1.9.4/dist';
+const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
+let leafletLoading = null;
+let map = null;
+let mapLayer = null;
+
+function loadLeaflet() {
+  if (window.L) return Promise.resolve();
+  if (!leafletLoading) {
+    leafletLoading = new Promise((resolve, reject) => {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = `${LEAFLET}/leaflet.css`;
+      document.head.append(css);
+      const script = document.createElement('script');
+      script.src = `${LEAFLET}/leaflet.js`;
+      script.onload = resolve;
+      script.onerror = () => { leafletLoading = null; reject(new Error('map library')); };
+      document.head.append(script);
+    });
+  }
+  return leafletLoading;
+}
+
+function myPosition() {
+  return new Promise((resolve, reject) => {
+    if (!('geolocation' in navigator)) {
+      reject(new Error('This browser cannot find your location.'));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve(p.coords),
+      (e) => reject(new Error(e.code === 1
+        ? 'Location is not allowed. Allow it in your browser settings, or use the map app buttons below.'
+        : 'Your location could not be found. Try again outside, or use the map app buttons below.')),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 },
+    );
+  });
+}
+
+async function findPlaces(lat, lon) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  try {
+    const response = await fetch(OVERPASS_URL, {
+      method: 'POST',
+      body: new URLSearchParams({ data: overpassQuery(lat, lon) }),
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(`status ${response.status}`);
+    return parsePlaces(await response.json(), lat, lon);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function directionsLink(place) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`;
+}
+
+function renderPlaces(places) {
+  const list = document.getElementById('place-list');
+  list.replaceChildren(...places.map((place) => {
+    const item = el('li', undefined, `place type-${place.type}`);
+    const dot = el('span', undefined, 'dot');
+    dot.style.background = PLACE_TYPES[place.type].color;
+    const text = el('div');
+    text.append(el('strong', place.name), el('span', `${PLACE_TYPES[place.type].label} · ${formatDistance(place.km)}`, 'note'));
+    const go = el('a', 'Directions', 'button');
+    go.href = directionsLink(place);
+    go.target = '_blank';
+    go.rel = 'noopener';
+    item.append(dot, text, go);
+    return item;
+  }));
+}
+
+async function showMap() {
+  const button = document.getElementById('map-button');
+  const status = document.getElementById('map-status');
+  const box = document.getElementById('map');
+  button.disabled = true;
+  status.textContent = 'Finding your location…';
+  try {
+    const coords = await myPosition();
+    status.textContent = 'Loading the map…';
+    await loadLeaflet();
+    box.hidden = false;
+    const here = [coords.latitude, coords.longitude];
+    if (!map) {
+      map = L.map(box, { zoomControl: true }).setView(here, 15);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors',
+      }).addTo(map);
+    } else {
+      map.setView(here, 15);
+    }
+    if (mapLayer) mapLayer.remove();
+    mapLayer = L.layerGroup().addTo(map);
+    L.circleMarker(here, { radius: 10, color: '#fff', weight: 3, fillColor: '#e8336d', fillOpacity: 1 })
+      .addTo(mapLayer).bindPopup('You are here');
+    status.textContent = 'Searching for police, hospitals and pharmacies nearby…';
+    const places = await findPlaces(coords.latitude, coords.longitude);
+    for (const place of places) {
+      L.circleMarker([place.lat, place.lon], { radius: 8, color: '#fff', weight: 2, fillColor: PLACE_TYPES[place.type].color, fillOpacity: 1 })
+        .addTo(mapLayer)
+        .bindPopup(`${PLACE_TYPES[place.type].label}: ${place.name.replace(/[<>&"]/g, '')} (${formatDistance(place.km)})`);
+    }
+    renderPlaces(places);
+    if (places.length) map.fitBounds(L.featureGroup(mapLayer.getLayers()).getBounds(), { padding: [30, 30], maxZoom: 16 });
+    status.textContent = places.length
+      ? `Found ${places.length} places within 3 km. In an emergency, call 112.`
+      : 'No police station, hospital or pharmacy found within 3 km. Use the map app buttons below, or call 112.';
+  } catch (error) {
+    status.textContent = error.message && !/status|map library|abort|fetch/i.test(error.message)
+      ? error.message
+      : 'The map could not be loaded. Check your internet connection, or use the map app buttons below.';
+  }
+  button.disabled = false;
+  button.textContent = 'Refresh the map';
+}
+
+// --- Module 7: Safe walk timer ---------------------------------------------------
+
+const ANSWER_SECONDS = 30;
+let walkEnd = 0;
+let walkTimer = null;
+let answerEnd = 0;
+
+function walkShow(which) {
+  document.getElementById('walk-setup').hidden = which !== 'setup';
+  document.getElementById('walk-running').hidden = which !== 'running';
+  document.getElementById('walk-alert').hidden = which !== 'alert';
+}
+
+function walkStop(message) {
+  clearInterval(walkTimer);
+  walkTimer = null;
+  walkShow('setup');
+  document.getElementById('walk-note').textContent = message || '';
+}
+
+function walkTick() {
+  const now = Date.now();
+  if (answerEnd) {
+    const left = (answerEnd - now) / 1000;
+    document.getElementById('walk-countdown').textContent = String(Math.max(0, Math.ceil(left)));
+    if (left <= 0) walkSos();
+    return;
+  }
+  const left = (walkEnd - now) / 1000;
+  document.getElementById('walk-time').textContent = formatClock(left);
+  if (left <= 0) {
+    answerEnd = now + ANSWER_SECONDS * 1000;
+    walkShow('alert');
+    document.getElementById('walk-ok').focus();
+    if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
+    beep();
+  }
+}
+
+function walkSos() {
+  answerEnd = 0;
+  walkStop('Safe walk ended without an answer, so SOS was started.');
+  location.hash = 'sos';
+  startSos();
+}
+
+function setUpWalk() {
+  document.getElementById('walk-start').addEventListener('click', () => {
+    unlockSound();
+    const minutes = Number(document.getElementById('walk-minutes').value);
+    walkEnd = Date.now() + minutes * 60 * 1000;
+    answerEnd = 0;
+    document.getElementById('walk-note').textContent = '';
+    walkShow('running');
+    walkTick();
+    walkTimer = setInterval(walkTick, 1000);
+  });
+  document.getElementById('walk-more').addEventListener('click', () => {
+    walkEnd += 5 * 60 * 1000;
+    walkTick();
+  });
+  document.getElementById('walk-done').addEventListener('click', () => walkStop('Great, you arrived safely. Timer stopped.'));
+  document.getElementById('walk-ok').addEventListener('click', () => {
+    answerEnd = 0;
+    walkStop('Glad you are safe. Timer stopped.');
+  });
+  document.getElementById('walk-sos').addEventListener('click', walkSos);
+}
+
+// --- Module 7: Fake call ------------------------------------------------------------
+// The sound is made with the Web Audio API, so no audio file is needed.
+
+let audio = null;
+let ringTimer = null;
+let ringing = null;
+let callTimer = null;
+
+// Browsers only allow sound after a tap, so the context is created on a tap.
+function unlockSound() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+  } catch {
+    audio = null;
+  }
+}
+
+function tone(freq, start, length) {
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(0.25, start + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(start);
+  osc.stop(start + length + 0.05);
+}
+
+function beep() {
+  if (!audio) return;
+  const t = audio.currentTime;
+  tone(880, t, 0.25);
+  tone(880, t + 0.4, 0.25);
+}
+
+function ringOnce() {
+  if (navigator.vibrate) navigator.vibrate([800, 400, 800]);
+  if (!audio) return;
+  const t = audio.currentTime;
+  for (let i = 0; i < 2; i++) {
+    tone(440, t + i * 0.5, 0.4);
+    tone(480, t + i * 0.5, 0.4);
+  }
+}
+
+function stopRinging() {
+  clearInterval(ringing);
+  ringing = null;
+  if (navigator.vibrate) navigator.vibrate(0);
+}
+
+function endFakeCall() {
+  stopRinging();
+  clearInterval(callTimer);
+  callTimer = null;
+  document.getElementById('fake-screen').hidden = true;
+  document.body.classList.remove('calling');
+}
+
+function startFakeCall() {
+  const screen = document.getElementById('fake-screen');
+  document.getElementById('fake-caller').textContent = document.getElementById('fake-name').value.trim() || 'Mum';
+  document.getElementById('fake-state').textContent = 'Incoming call';
+  document.getElementById('fake-accept').hidden = false;
+  document.getElementById('fake-decline').textContent = 'Decline';
+  document.getElementById('fake-note').textContent = '';
+  screen.hidden = false;
+  document.body.classList.add('calling');
+  ringOnce();
+  ringing = setInterval(ringOnce, 3000);
+}
+
+function setUpFakeCall() {
+  document.getElementById('fake-start').addEventListener('click', () => {
+    unlockSound();
+    clearTimeout(ringTimer);
+    const seconds = Number(document.getElementById('fake-delay').value);
+    document.getElementById('fake-note').textContent = `Your phone will ring in ${seconds} seconds. Keep this page open.`;
+    ringTimer = setTimeout(startFakeCall, seconds * 1000);
+  });
+  document.getElementById('fake-accept').addEventListener('click', () => {
+    stopRinging();
+    const started = Date.now();
+    document.getElementById('fake-accept').hidden = true;
+    document.getElementById('fake-decline').textContent = 'End call';
+    const show = () => {
+      document.getElementById('fake-state').textContent = formatClock((Date.now() - started) / 1000);
+    };
+    show();
+    callTimer = setInterval(show, 1000);
+  });
+  document.getElementById('fake-decline').addEventListener('click', endFakeCall);
+}
+
 if (typeof document !== 'undefined' && document.getElementById('nav')) {
   renderSafety();
   renderHealth();
@@ -398,6 +820,11 @@ if (typeof document !== 'undefined' && document.getElementById('nav')) {
   renderSources('health-sources');
   renderSources('support-sources');
   setUpQuickExit();
+  setUpCheckin();
+  setUpTheme();
+  setUpWalk();
+  setUpFakeCall();
+  document.getElementById('map-button').addEventListener('click', showMap);
   setUpAsk();
   setLearnStore(null);
   document.getElementById('learn-retry').addEventListener('click', loadProgress);
@@ -405,4 +832,4 @@ if (typeof document !== 'undefined' && document.getElementById('nav')) {
   window.setLearnStore = setLearnStore;
 }
 
-if (typeof module !== 'undefined') module.exports = { assistantReply, linesFor, nearbyLink, PAGES };
+if (typeof module !== 'undefined') module.exports = { assistantReply, linesFor, nearbyLink, checkinLink, distanceKm, overpassQuery, parsePlaces, formatDistance, formatClock, PAGES };

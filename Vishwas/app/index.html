@@ -6,7 +6,8 @@
   <title>Women's Safety and Well-Being</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
-  <meta name="theme-color" content="#4a0d2b">
+  <meta name="theme-color" content="#2b1055">
+  <script>/* Apply a saved light/dark choice before the page draws. */ try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}</script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,7 +17,10 @@
         <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3.5v6c0 5.5-3.8 9.3-8 10.5-4.2-1.2-8-5-8-10.5v-6z"/><path d="M12 8v5M12 16h.01"/></svg>
         <div><h1>Women's Safety</h1><p class="tagline">Safety and well-being, one tap away</p></div>
       </div>
-      <button id="quick-exit" type="button" class="quick-exit" aria-label="Quick exit: leave this app now">Quick exit</button>
+      <div class="head-actions">
+        <button id="theme-toggle" type="button" class="icon-btn" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button>
+        <button id="quick-exit" type="button" class="quick-exit" aria-label="Quick exit: leave this app now">Quick exit</button>
+      </div>
     </div>
     <nav id="nav" aria-label="Modules">
       <button type="button" data-page="sos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><span>SOS</span></button>
@@ -24,6 +28,7 @@
       <button type="button" data-page="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 8h6"/></svg><span>Learn</span></button>
       <button type="button" data-page="health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Health</span></button>
       <button type="button" data-page="support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Help</span></button>
+      <button type="button" data-page="tools"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M10 2h4M12 5V2"/></svg><span>Tools</span></button>
       <button type="button" data-page="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Ask</span></button>
     </nav>
   </header>
@@ -31,6 +36,13 @@
   <main>
     <!-- Module 1: Emergency SOS (needs login) -->
     <div id="page-sos" class="page">
+    <div class="hero">
+      <img class="hero-art" src="img/hero.svg" alt="A city at night under a bright moon, protected by a glowing shield" width="640" height="300">
+      <p class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Safety, knowledge and support</p>
+      <h2>Help in seconds. Knowledge for every day.</h2>
+      <p>Alert trusted people with your location, call for help, and learn how to stay safe, all in one place.</p>
+      <p class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Your contacts are saved only in your own account. Your location goes only into the message you send.</p>
+    </div>
     <section id="auth" aria-labelledby="auth-title">
       <h2 id="auth-title">Log in</h2>
       <form id="auth-form" novalidate>
@@ -54,6 +66,17 @@
       <button id="logout" type="button">Log out</button>
     </div>
     <p id="logout-error" class="error" role="alert"></p>
+
+    <section id="dash" class="dash" aria-labelledby="dash-title">
+      <h2 id="dash-title">Welcome back</h2>
+      <p id="dash-status" class="pill" role="status"></p>
+      <div class="stats">
+        <div class="stat"><b id="stat-contacts">0</b><span>trusted contacts</span></div>
+        <div class="stat"><b id="stat-courses">0/4</b><span>courses done</span></div>
+      </div>
+      <a id="checkin" class="button checkin" href="#">I'm safe: tell my contacts</a>
+      <p id="checkin-note" class="note" role="status"></p>
+    </section>
 
     <section id="sos" aria-labelledby="sos-title">
       <h2 id="sos-title">Send SOS</h2>
@@ -115,10 +138,21 @@
       <p class="note">Contacts are saved in your account. Loading and changing them needs internet.</p>
     </section>
     </div><!-- #app -->
+    <section class="explore" aria-labelledby="explore-title">
+      <h2 id="explore-title">Explore</h2>
+      <div class="pillars">
+        <a class="pillar" href="#safety" data-go="safety"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span><b>Safety tips</b><span>What to do when walking alone, on transport, on dates and online.</span></span><span class="go" aria-hidden="true">›</span></a>
+        <a class="pillar" href="#learn" data-go="learn"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 8h6"/></svg></span><span><b>Learn</b><span>Short courses on abuse, safety plans and helping a friend.</span></span><span class="go" aria-hidden="true">›</span></a>
+        <a class="pillar" href="#health" data-go="health"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span><span><b>Health</b><span>General information on periods, sleep, mood and check-ups.</span></span><span class="go" aria-hidden="true">›</span></a>
+        <a class="pillar" href="#support" data-go="support"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span><span><b>Help lines</b><span>Free help lines and the nearest police, hospital or pharmacy.</span></span><span class="go" aria-hidden="true">›</span></a>
+        <a class="pillar" href="#ask" data-go="ask"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span><b>Ask</b><span>Quick answers from this app, with help numbers when it matters.</span></span><span class="go" aria-hidden="true">›</span></a>
+      </div>
+    </section>
     </div><!-- #page-sos -->
 
     <!-- Module 2: Self-defence -->
     <div id="page-safety" class="page" hidden>
+      <img class="banner" src="img/safety.svg" alt="A safe, well-lit path at night" width="640" height="180">
       <section aria-labelledby="safety-title">
         <h2 id="safety-title">Safety tips</h2>
         <p class="note">Tap a situation to see what you can do. If you are in danger now, call 112.</p>
@@ -128,6 +162,7 @@
 
     <!-- Module 3: Education (progress saved per user) -->
     <div id="page-learn" class="page" hidden>
+      <img class="banner" src="img/learn.svg" alt="An open book with stars" width="640" height="180">
       <section aria-labelledby="learn-title">
         <h2 id="learn-title">Learn</h2>
         <p id="learn-note" class="note" role="status"></p>
@@ -140,6 +175,7 @@
 
     <!-- Module 4: Women's health -->
     <div id="page-health" class="page" hidden>
+      <img class="banner" src="img/health.svg" alt="A heart with a heartbeat line" width="640" height="180">
       <section aria-labelledby="health-title">
         <h2 id="health-title">Health</h2>
         <p class="sos-note">General information only. This app cannot give a diagnosis. For symptoms or worries, see a doctor. In an emergency, call 112.</p>
@@ -150,6 +186,7 @@
 
     <!-- Module 5: Support (help lines) -->
     <div id="page-support" class="page" hidden>
+      <img class="banner" src="img/support.svg" alt="A phone with a map pin" width="640" height="180">
       <section aria-labelledby="support-title">
         <h2 id="support-title">Help lines</h2>
         <p class="note">Free help, often anonymous. No login needed.</p>
@@ -162,14 +199,69 @@
       </section>
       <section aria-labelledby="nearby-title">
         <h2 id="nearby-title">Find help nearby</h2>
-        <p class="note">Opens your map app, which uses your phone's location. This app does not see where you are.</p>
+        <p class="note">See police stations, hospitals and pharmacies around you on a map. When you tap the button, your location is used to search OpenStreetMap; this app does not save it.</p>
+        <button id="map-button" type="button" class="primary">Show nearby help on a map</button>
+        <p id="map-status" class="note" role="status"></p>
+        <div id="map" class="map" hidden></div>
+        <ul id="place-list" class="places"></ul>
+        <h3 class="sub">Or search in your map app</h3>
         <div id="nearby-list" class="stack"></div>
         <div id="support-sources"></div>
       </section>
     </div>
 
+    <!-- Module 7: Safety tools -->
+    <div id="page-tools" class="page" hidden>
+      <img class="banner" src="img/tools.svg" alt="A stopwatch next to a ringing phone" width="640" height="180">
+      <section aria-labelledby="walk-title">
+        <h2 id="walk-title">Safe walk timer</h2>
+        <p class="note">Walking home alone? Start the timer. If you do not tap "I arrived safely" in time, the app asks if you are OK, and starts the SOS after 30 seconds with no answer.</p>
+        <div id="walk-setup">
+          <label for="walk-minutes">How long is your way?</label>
+          <select id="walk-minutes">
+            <option value="5">5 minutes</option>
+            <option value="10">10 minutes</option>
+            <option value="15" selected>15 minutes</option>
+            <option value="20">20 minutes</option>
+            <option value="30">30 minutes</option>
+            <option value="45">45 minutes</option>
+          </select>
+          <button id="walk-start" type="button" class="primary">Start safe walk</button>
+        </div>
+        <div id="walk-running" class="walk" hidden>
+          <div class="ring"><p id="walk-time" class="ring-time" role="timer">15:00</p><p class="ring-label">left</p></div>
+          <button id="walk-done" type="button" class="ok-btn">I arrived safely</button>
+          <button id="walk-more" type="button">Add 5 minutes</button>
+        </div>
+        <div id="walk-alert" class="walk-alert" role="alertdialog" aria-labelledby="walk-alert-title" hidden>
+          <h3 id="walk-alert-title">Are you OK?</h3>
+          <p>Your safe walk time is over. SOS starts in <b id="walk-countdown">30</b> seconds.</p>
+          <button id="walk-ok" type="button" class="ok-btn">Yes, I am safe</button>
+          <button id="walk-sos" type="button" class="primary">Send SOS now</button>
+        </div>
+        <p id="walk-note" class="note" role="status"></p>
+      </section>
+
+      <section aria-labelledby="fake-title">
+        <h2 id="fake-title">Fake call</h2>
+        <p class="note">Feel uncomfortable? Get a pretend incoming call, so you have a reason to leave. Turn your sound on.</p>
+        <label for="fake-name">Caller name</label>
+        <input id="fake-name" type="text" maxlength="30" value="Mum" autocomplete="off">
+        <label for="fake-delay">Ring in</label>
+        <select id="fake-delay">
+          <option value="5">5 seconds</option>
+          <option value="15" selected>15 seconds</option>
+          <option value="30">30 seconds</option>
+          <option value="60">1 minute</option>
+        </select>
+        <button id="fake-start" type="button" class="primary">Schedule fake call</button>
+        <p id="fake-note" class="note" role="status"></p>
+      </section>
+    </div>
+
     <!-- Module 6: Assistant (simple helper, no AI yet) -->
     <div id="page-ask" class="page" hidden>
+      <img class="banner" src="img/ask.svg" alt="Two chat bubbles" width="640" height="180">
       <section aria-labelledby="ask-title">
         <h2 id="ask-title">Ask</h2>
         <p class="note">A simple helper that answers from this app's content. It is not a person or a professional, and your questions are not saved or sent anywhere.</p>
@@ -188,6 +280,18 @@
       </section>
     </div>
   </main>
+
+  <!-- Full-screen pretend incoming call (Tools tab). -->
+  <div id="fake-screen" class="fake-screen" role="dialog" aria-labelledby="fake-caller" hidden>
+    <p class="fake-small" id="fake-state">Incoming call</p>
+    <p id="fake-caller" class="fake-caller">Mum</p>
+    <p class="fake-small">Mobile</p>
+    <div class="fake-avatar" aria-hidden="true"></div>
+    <div class="fake-buttons">
+      <button id="fake-decline" type="button" class="fake-decline" aria-label="Decline">Decline</button>
+      <button id="fake-accept" type="button" class="fake-accept" aria-label="Accept">Accept</button>
+    </div>
+  </div>
 
   <!-- Always visible, on every screen state. -->
   <div class="call-bar">

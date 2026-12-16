@@ -16,13 +16,14 @@ A mobile-friendly web app that helps women stay safe and look after their well-b
 - AI Assistant: Cloud Function that calls the Claude API. The API key is never stored in the front end or in this public repository.
 - Developer tool: Claude Code, started only in my own working folder.
 
-## 4. Modules (same six for the whole team)
+## 4. Modules (the team's six, plus one extra)
 1. **Emergency SOS (tab "SOS"):** one large button; sends a prefilled message with a map link to the saved emergency contacts; user can add, edit and delete contacts. Login required.
 2. **Self-defence (tab "Safety tips"):** short tips grouped by six situations (walking alone, being followed, transport, dating, online, attack). No login.
 3. **Education (tab "Learn"):** four short courses with lessons; a logged-in user can mark courses as done, saved per user.
 4. **Women's Health (tab "Health"):** six general information topics; no diagnosis, with a clear note to see a doctor. No login.
-5. **Support (tab "Help lines"):** help lines for Germany, India and the EU, filtered by country and category, with Call buttons. Numbers checked against official sources (December 2026). No login.
+5. **Support (tab "Help"):** help lines for Germany, India and the EU, filtered by country and category, with Call buttons. Numbers checked against official sources (December 2026). A map (Leaflet with OpenStreetMap) shows the user's location and the nearest police stations, hospitals and pharmacies with distance and directions; the location is sent only to the OpenStreetMap search and is not saved. No login.
 6. **AI Assistant (tab "Ask"):** for this prototype, a simple rule-based helper that answers from the app's own content and follows section 5 (danger and self-harm words always show emergency and crisis numbers first). Nothing is sent or saved. A real AI (Cloud Function calling the Claude API) is the next step; it needs the paid Firebase Blaze plan and an API key kept on the server.
+7. **Safety tools (tab "Tools", extra module):** a Safe walk timer (if the user does not check in when it ends, the app asks "Are you OK?" and starts the SOS after 30 seconds with no answer) and a Fake call (a pretend incoming call screen with ringtone and vibration, to leave an uncomfortable situation). No login; nothing is saved.
 
 ## 5. AI Assistant safety rules
 - No medical or legal diagnosis; say clearly that it is not a professional.
@@ -66,6 +67,8 @@ Reference values: alert status ("message_opened"), support category (emergency, 
 | 9 | Modules 2 to 6 | Build Safety tips, Learn (progress saved per user), Health, Help lines and Ask; tabs for all six modules; save an SOS history row (no location) | Done in Claude chat with direct file access, not Claude Code; tokens not shown there | 24 automated tests pass (13 old, 11 new); pages checked on a phone-sized screen with no errors; help line numbers checked against official websites |
 | 10 | All modules | Look at teammates' branches (Timothy: SafeStride, Hussnain: HerShield AI) and take ideas without copying code: Quick exit button and Esc twice (from Timothy's Quick Exit), "near me" map links for police, hospital and pharmacy (from Hussnain's location page, without a map library or sharing location), a Sources list (from Timothy's citations), and a note that SOS does not call 112 (from Hussnain's safety banner) | Done in Claude chat with direct file access, not Claude Code | 25 automated tests pass; Quick exit checked in a test browser: Esc twice leaves the page |
 | 11 | Design | Redesign the look: berry header with icon tabs, dark SOS card with a pulsing button, numbered tip cards, course progress bar, coloured topic chips on help lines, example questions in Ask, automatic dark mode | Done in Claude chat with direct file access, not Claude Code | 25 tests still pass; every tab checked on a phone-sized screen in light and dark mode with no errors |
+| 12 | SOS tab | Take ideas from HerShield AI without copying code: welcome hero with privacy promise before login; after login a dashboard with contact and course counts and a status pill; a real "I'm safe" check-in that prepares a text for all contacts (HerShield only simulates it); Explore cards linking to the other modules | Done in Claude chat with direct file access, not Claude Code | 26 automated tests pass; logged-out and logged-in views checked on a phone-sized screen with no errors |
+| 13 | All modules | Add a map of nearby help (Leaflet and OpenStreetMap), a new module 7 Tools (Safe walk timer, Fake call), a violet-to-rose colour scheme, a light/dark switch saved in the browser, and original illustrations (SVG) for the start page and every tab | Done in Claude chat with direct file access, not Claude Code | 29 automated tests pass; map, timer, fake call and theme switch tested in a browser with a simulated location (map tiles could not load in the test sandbox) |
 
 Model changed from Opus to Sonnet to save usage. 96% of input tokens came from cache.
 

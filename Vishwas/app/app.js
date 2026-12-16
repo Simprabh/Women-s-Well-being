@@ -184,6 +184,8 @@ function render() {
   }
   // Keep a message that is ready to send in step with the contact list.
   if (typeof sosState !== 'undefined' && sosState === 'ready') showReady();
+  // Let the dashboard (modules.js) show the new number of contacts.
+  if (typeof window.onContactsChanged === 'function') window.onContactsChanged();
 }
 
 async function submitContact() {

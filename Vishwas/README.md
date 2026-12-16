@@ -1,19 +1,20 @@
 # Women's Safety and Well-Being App (Vishwas, Claude branch)
 
-A mobile-first web app with six modules, built in plain HTML, CSS and JavaScript (no build step), with Firebase Authentication and Firestore (EU region). Built step by step with Claude; every prompt, its cost and how it was checked are logged in section 9 of [SPECIFICATION.md](SPECIFICATION.md).
+A mobile-first web app with seven modules, built in plain HTML, CSS and JavaScript (no build step), with Firebase Authentication and Firestore (EU region). Built step by step with Claude; every prompt, its cost and how it was checked are logged in section 9 of [SPECIFICATION.md](SPECIFICATION.md).
 
-## The six modules
+## The seven modules
 
 | Tab | Module | What it does | Login |
 |-----|--------|--------------|-------|
-| SOS | 1. Emergency SOS | Big SOS button with a 3-second countdown and Cancel, finds the location (up to 5 seconds), prepares a text message with a map link for the saved contacts. Add, edit and delete trusted contacts. | Yes |
+| SOS | 1. Emergency SOS | Dashboard with contact and course counts and an "I'm safe" check-in message. Big SOS button with a 3-second countdown and Cancel, finds the location (up to 5 seconds), prepares a text message with a map link for the saved contacts. Add, edit and delete trusted contacts. | Yes |
 | Safety tips | 2. Self-defence | Tips for six situations: walking alone, being followed, transport, dating, online, being attacked. | No |
 | Learn | 3. Education | Four short courses; "Mark as done" saves progress for the user. | To save progress |
 | Health | 4. Women's health | Six general topics, with sources. No diagnosis. | No |
-| Help lines | 5. Support | Free help lines for Germany, India and the EU, filtered by topic, with Call buttons; "near me" buttons for police, hospital and pharmacy; sources. | No |
+| Help | 5. Support | Free help lines for Germany, India and the EU, filtered by topic, with Call buttons; a map of the nearest police stations, hospitals and pharmacies with directions (Leaflet and OpenStreetMap); "near me" buttons; sources. | No |
+| Tools | 7. Safety tools (extra) | Safe walk timer that asks "Are you OK?" and starts the SOS if there is no answer; Fake call with ringtone and vibration. | No |
 | Ask | 6. Assistant | Simple rule-based helper that answers from the app's content. Danger and self-harm words always get emergency and crisis numbers first. Not a real AI yet. | No |
 
-On every tab: a **Call 112** bar at the bottom and a **Quick exit** button at the top (or press Esc twice), which leaves the app for a neutral page.
+On every tab: a **Call 112** bar at the bottom, a **Quick exit** button at the top (or press Esc twice), which leaves the app for a neutral page, and a light/dark switch (it follows the device until you choose). All pictures are original SVG illustrations in `app/img`.
 
 ## How to run it
 
@@ -47,13 +48,14 @@ Courses, help lines, safety tips and health topics are the same for every user, 
 | `app/account-store.js` | Course progress and SOS history in Firestore |
 | `app/content.js` | Text and help line data for modules 2 to 5 |
 | `app/modules.js` | Tabs, modules 2 to 6, Quick exit |
+| `app/img/*.svg` | Original illustrations |
 | `app/*.test.js` | Automated tests |
 | `firestore.rules` | Database security rules |
 | `SPECIFICATION.md` | Specification and prompt and token log |
 
 ## Tests
 
-In the `app` folder run `node --test`. All 25 tests pass: contact checks, saving and failures, offline behaviour, SOS history, help line data, the helper's answers, and the Firestore paths.
+In the `app` folder run `node --test`. All 29 tests pass: contact checks, saving and failures, offline behaviour, SOS history, help line data, the helper's answers, nearby places and distances, the timers, and the Firestore paths.
 
 ## Limits and next steps
 
@@ -63,4 +65,4 @@ In the `app` folder run `node --test`. All 25 tests pass: contact checks, saving
 
 ## Ideas from teammates
 
-Quick exit and the sources list were inspired by Timothy's SafeStride branch; the "near me" help buttons and the SOS notice by Hussnain's HerShield AI branch. The code here is written separately in this app's own style.
+Quick exit and the sources list were inspired by Timothy's SafeStride branch. The "near me" help buttons, the SOS notice, the welcome hero, the dashboard and the safety check-in were inspired by Hussnain's HerShield AI (there the check-in is simulated; here it prepares a real message). The code here is written separately in this app's own style.
