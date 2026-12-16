@@ -183,6 +183,7 @@ function helplineItem(line) {
 function showPage(name) {
   const page = PAGES.includes(name) ? name : 'sos';
   for (const p of PAGES) document.getElementById(`page-${p}`).hidden = p !== page;
+  if (page === 'support') ensureMap();
   for (const button of document.querySelectorAll('#nav button')) {
     if (button.dataset.page === page) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
@@ -306,7 +307,11 @@ function setUpSupport() {
   const categories = document.getElementById('support-category');
   categories.append(new Option('All topics', 'all'));
   for (const [code, name] of Object.entries(SUPPORT_CATEGORIES)) categories.append(new Option(name, code));
-  countries.addEventListener('change', renderSupport);
+  countries.addEventListener('change', () => {
+    renderSupport();
+    const start = MAP_START[countries.value];
+    if (map && start && !located) map.setView(start.center, start.zoom);
+  });
   categories.addEventListener('change', renderSupport);
   renderSupport();
 }
@@ -529,6 +534,7 @@ const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
 let leafletLoading = null;
 let map = null;
 let mapLayer = null;
+let located = false; // true once the map shows the user's own location
 
 function loadLeaflet() {
   if (window.L) return Promise.resolve();
@@ -546,6 +552,44 @@ function loadLeaflet() {
     });
   }
   return leafletLoading;
+}
+
+// Where the map starts before the user shares a location, by the chosen country.
+const MAP_START = {
+  DE: { center: [51.16, 10.45], zoom: 6 },
+  IN: { center: [20.59, 78.96], zoom: 5 },
+  EU: { center: [50.1, 9.6], zoom: 4 },
+};
+
+// Shows the map as soon as the Help tab opens, so it is always visible.
+async function ensureMap() {
+  const box = document.getElementById('map');
+  const status = document.getElementById('map-status');
+  box.hidden = false;
+  if (map) {
+    map.invalidateSize(); // the tab was hidden, so Leaflet must measure again
+    return;
+  }
+  try {
+    await loadLeaflet();
+  } catch {
+    box.hidden = true;
+    status.textContent = 'The map could not be loaded. Check your internet connection, or use the map app buttons below.';
+    return;
+  }
+  if (map) return;
+  const start = MAP_START[countrySelect().value] || MAP_START.DE;
+  map = L.map(box, { zoomControl: true }).setView(start.center, start.zoom);
+  let tileProblem = false;
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors',
+  }).on('tileerror', () => {
+    if (tileProblem) return;
+    tileProblem = true;
+    document.getElementById('map-tiles-note').hidden = false;
+  }).addTo(map);
+  mapLayer = L.layerGroup().addTo(map);
 }
 
 function myPosition() {
@@ -610,18 +654,12 @@ async function showMap() {
   try {
     const coords = await myPosition();
     status.textContent = 'Loading the map…';
-    await loadLeaflet();
+    await ensureMap();
+    if (!map) throw new Error('map library');
     box.hidden = false;
     const here = [coords.latitude, coords.longitude];
-    if (!map) {
-      map = L.map(box, { zoomControl: true }).setView(here, 15);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap contributors',
-      }).addTo(map);
-    } else {
-      map.setView(here, 15);
-    }
+    map.setView(here, 15);
+    located = true;
     if (mapLayer) mapLayer.remove();
     mapLayer = L.layerGroup().addTo(map);
     L.circleMarker(here, { radius: 10, color: '#fff', weight: 3, fillColor: '#e8336d', fillOpacity: 1 })
@@ -644,7 +682,7 @@ async function showMap() {
       : 'The map could not be loaded. Check your internet connection, or use the map app buttons below.';
   }
   button.disabled = false;
-  button.textContent = 'Refresh the map';
+  button.textContent = located ? 'Search again from here' : 'Find help near me';
 }
 
 // --- Module 7: Safe walk timer ---------------------------------------------------

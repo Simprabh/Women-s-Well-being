@@ -199,10 +199,11 @@
       </section>
       <section aria-labelledby="nearby-title">
         <h2 id="nearby-title">Find help nearby</h2>
-        <p class="note">See police stations, hospitals and pharmacies around you on a map. When you tap the button, your location is used to search OpenStreetMap; this app does not save it.</p>
-        <button id="map-button" type="button" class="primary">Show nearby help on a map</button>
-        <p id="map-status" class="note" role="status"></p>
+        <p class="note">Tap the button to see police stations, hospitals and pharmacies around you. Your location is used only to search OpenStreetMap; this app does not save it.</p>
         <div id="map" class="map" hidden></div>
+        <p id="map-tiles-note" class="note" hidden>The map pictures could not load (no internet, or blocked by this browser). The list below still works.</p>
+        <button id="map-button" type="button" class="primary">Find help near me</button>
+        <p id="map-status" class="note" role="status"></p>
         <ul id="place-list" class="places"></ul>
         <h3 class="sub">Or search in your map app</h3>
         <div id="nearby-list" class="stack"></div>
