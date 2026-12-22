@@ -8,7 +8,7 @@ interface FooterProps {
 
 export function Footer({ onOpenDialog, onNavigate }: FooterProps) {
   return (
-    <footer className="border-t border-[#DDD6FE] dark:border-[#3B2B5E] bg-white dark:bg-[#160F24] pb-20 lg:pb-0 transition-colors">
+    <footer className="border-t border-[#C4B5FD] dark:border-[#4C3A75] bg-white dark:bg-[#1C1330] pb-20 lg:pb-0 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
           <div className="md:col-span-5 space-y-3">
@@ -95,13 +95,13 @@ export function Footer({ onOpenDialog, onNavigate }: FooterProps) {
               </button>
             </nav>
             <p className="text-xs text-[#64748B] dark:text-[#A78BFA]/85 leading-relaxed pt-1">
-              Emergency SOS supports Demonstration and consent-based Personal Safety modes, and
+              Emergency SOS requires explicit consent, and
               never dispatches live emergency responders.
             </p>
           </div>
         </div>
 
-        <div className="pt-6 border-t border-[#EDE9FE] dark:border-[#3B2B5E] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#64748B] dark:text-[#A78BFA]/80">
+        <div className="pt-6 border-t border-[#DDD6FE] dark:border-[#3B2B5E] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#64748B] dark:text-[#D8CCF5]/85">
           <span>SafeStride · Women’s Safety, Health &amp; Wellbeing Platform</span>
           <span>Cited Sources: WHO · NIH · NHS · ACOG · UN Women · World Bank</span>
         </div>

@@ -10,6 +10,7 @@ export type PageId =
   | 'gbv-support'
   | 'gbv-analytics'
   | 'ai-assistant'
+  | 'saferide'
   | 'profile';
 
 export type FooterDialogId = 'privacy' | 'terms' | 'about' | 'contact' | null;
@@ -613,7 +614,7 @@ export interface PcosLogRecord {
   acne_severity: number | null;
   sleep_hours: number | null;
   mood_category: PcosMoodCategory | null;
-  is_synthetic_data: true;
+  is_synthetic_data: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -687,7 +688,7 @@ export interface PcosAnalyticsResponse {
     isTruncated: boolean;
   };
   policy: {
-    isSyntheticOnly: true;
+    isSyntheticOnly: boolean;
     clinicalDatasetsExcluded: true;
     medicalDisclaimer: string;
   };
@@ -1324,6 +1325,315 @@ export interface TokenOptimizationBenchmarkReport {
   scenarioResults: TokenOptimizationScenarioResult[];
 }
 
+/* ============================================================================
+ * Prompt 39 — Task B: Saved AI Prompts
+ * ============================================================================ */
 
+export const SAVED_PROMPT_CATEGORIES = [
+  'Personal Safety',
+  "Women's Health",
+  'PCOS',
+  'Gender-Based Violence',
+  'Self-Defence',
+  'General Education',
+  'Other',
+] as const;
 
+export type SavedPromptCategory = (typeof SAVED_PROMPT_CATEGORIES)[number];
 
+export interface SavedPromptRecord {
+  id: string;
+  user_id: string;
+  title: string | null;
+  prompt_text: string;
+  category: SavedPromptCategory | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SavedPromptInput {
+  title?: string | null;
+  prompt_text: string;
+  category?: SavedPromptCategory | null;
+}
+
+export interface SavedPromptsListResponse {
+  items: SavedPromptRecord[];
+  filters: {
+    search: string | null;
+    category: SavedPromptCategory | null;
+  };
+  totalCount: number;
+  retrievedAt: string;
+}
+
+/* ============================================================================
+ * Prompt 39 — Task C: Educational Modules & Learning Progress
+ * ============================================================================ */
+
+export type LearningContentSource =
+  | 'firestore_live'
+  | 'bundled_preview'
+  | 'firestore_unavailable';
+
+export type LearningVerificationStatus = 'verified' | 'needs_review';
+
+export interface LearningSourceReference {
+  organization: string;
+  title: string;
+  url: string;
+}
+
+export interface LearningModule {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  category: string;
+  order_index: number;
+  estimated_minutes: number;
+  language: string;
+  disclaimer: string;
+  verification_status: LearningVerificationStatus;
+  human_verified: boolean;
+  is_published: boolean;
+  is_synthetic: false;
+  review_note: string | null;
+  lesson_count: number;
+  last_updated_at: string;
+}
+
+export interface LearningLesson {
+  id: string;
+  module_id: string;
+  slug: string;
+  title: string;
+  order_index: number;
+  estimated_reading_minutes: number;
+  learning_objectives: string[];
+  summary: string;
+  content_sections: Array<{
+    heading: string;
+    body: string;
+  }>;
+  practical_guidance: string[];
+  key_takeaways: string[];
+  references: LearningSourceReference[];
+  disclaimer: string;
+  verification_status: LearningVerificationStatus;
+  human_verified: boolean;
+  is_published: boolean;
+  is_synthetic: false;
+  review_note: string | null;
+  last_updated_at: string;
+}
+
+export interface LearningModuleSummary extends LearningModule {
+  lessons: Array<
+    Pick<
+      LearningLesson,
+      | 'id'
+      | 'module_id'
+      | 'slug'
+      | 'title'
+      | 'order_index'
+      | 'estimated_reading_minutes'
+      | 'summary'
+      | 'verification_status'
+      | 'human_verified'
+    >
+  >;
+}
+
+export interface LearningCatalogResponse {
+  source: LearningContentSource;
+  firestoreAvailable: boolean;
+  isPreviewContent: boolean;
+  notice: string;
+  modules: LearningModuleSummary[];
+  totalAvailableModules: number;
+  totalAvailableLessons: number;
+  retrievedAt: string;
+}
+
+export interface LearningModuleDetailResponse {
+  source: LearningContentSource;
+  firestoreAvailable: boolean;
+  isPreviewContent: boolean;
+  notice: string;
+  module: LearningModule;
+  lessons: LearningLesson[];
+  retrievedAt: string;
+}
+
+export interface LearningProgressRecord {
+  id: string;
+  user_id: string;
+  module_id: string;
+  lesson_id: string;
+  completed_at: string;
+}
+
+export interface LearningModuleProgressSummary {
+  moduleId: string;
+  completedLessonCount: number;
+  totalAvailableLessons: number;
+  progressPct: number;
+  status: 'not_started' | 'in_progress' | 'completed';
+  completedLessonIds: string[];
+}
+
+export interface LearningContinueTarget {
+  moduleId: string;
+  moduleTitle: string;
+  lessonId: string;
+  lessonTitle: string;
+  reason: 'next_incomplete' | 'first_lesson';
+}
+
+export interface LearningProgressResponse {
+  source: LearningContentSource;
+  records: LearningProgressRecord[];
+  moduleProgress: LearningModuleProgressSummary[];
+  overall: {
+    completedLessonCount: number;
+    totalAvailableLessons: number;
+    progressPct: number;
+    completedModuleCount: number;
+    totalAvailableModules: number;
+  };
+  continueLearning: LearningContinueTarget | null;
+  retrievedAt: string;
+}
+
+/* ============================================================================
+ * Prompt 40 — Task B: SafeRide Women-Focused Shared Mobility
+ * ============================================================================ */
+
+export type SafeRideStatus = 'available' | 'cancelled' | 'completed';
+
+export type SafeRideBookingStatus =
+  | 'requested'
+  | 'accepted'
+  | 'declined'
+  | 'cancelled'
+  | 'completed';
+
+export const SAFERIDE_REPORT_REASONS = [
+  'safety_concern',
+  'harassment_or_conduct',
+  'privacy_violation',
+  'no_show_or_cancellation',
+  'false_listing',
+  'other',
+] as const;
+
+export type SafeRideReportReason = (typeof SAFERIDE_REPORT_REASONS)[number];
+
+export interface SafeRideProfile {
+  user_id: string;
+  display_name: string;
+  community_opt_in: boolean;
+  eligibility_self_attested: boolean;
+  eligibility_attested_at: string | null;
+  guidelines_accepted_at: string | null;
+  vehicle_summary: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SafeRideProfileInput {
+  display_name: string;
+  community_opt_in: boolean;
+  eligibility_self_attested: boolean;
+  guidelines_accepted: boolean;
+  vehicle_summary?: string | null;
+}
+
+export interface SafeRideOffer {
+  id: string;
+  driver_user_id: string;
+  driver_display_name: string;
+  departure_area: string;
+  destination_area: string;
+  departure_date: string;
+  departure_time: string;
+  estimated_departure_at: string;
+  seats_total: number;
+  seats_available: number;
+  vehicle_info: string | null;
+  notes: string | null;
+  status: SafeRideStatus;
+  is_demo_data: boolean;
+  cancelled_at: string | null;
+  completed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SafeRideBooking {
+  id: string;
+  ride_id: string;
+  passenger_user_id: string;
+  passenger_display_name: string;
+  seats_requested: number;
+  status: SafeRideBookingStatus;
+  note: string | null;
+  decided_at: string | null;
+  cancelled_at: string | null;
+  completed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SafeRideOfferWithRequests extends SafeRideOffer {
+  requests: SafeRideBooking[];
+}
+
+export interface SafeRideBookingWithRide extends SafeRideBooking {
+  ride: Pick<
+    SafeRideOffer,
+    | 'id'
+    | 'driver_display_name'
+    | 'departure_area'
+    | 'destination_area'
+    | 'departure_date'
+    | 'departure_time'
+    | 'estimated_departure_at'
+    | 'seats_total'
+    | 'seats_available'
+    | 'vehicle_info'
+    | 'notes'
+    | 'status'
+  > | null;
+}
+
+export interface SafeRideReportRecord {
+  id: string;
+  reporter_user_id: string;
+  ride_id: string | null;
+  booking_id: string | null;
+  reason_category: SafeRideReportReason;
+  details: string;
+  status: 'submitted' | 'under_review' | 'closed';
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SavedConversationMessage {
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: string;
+  topic: string;
+  label: string;
+  citations: { title: string; source_name: string; source_url: string }[];
+  notice?: string;
+}
+export interface SavedConversationSummary {
+  id: string;
+  title: string;
+  created_at: string;
+}
+export interface SavedConversationRecord extends SavedConversationSummary {
+  messages: SavedConversationMessage[];
+}

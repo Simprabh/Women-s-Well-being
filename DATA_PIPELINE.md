@@ -1713,3 +1713,8 @@ flowchart LR
 - **Overpass Correction Note (`708d724`):** External commit `708d724` updated nearby facility lookups from `overpass-api.de` to `https://ovp.dresel.systems/api/interpreter` (15s query / 20s client timeout, returning HTTP 200 and 30 Heidelberg POIs); workspace source retains pre-`708d724` defaults with env override support.
 - **Full Documentation:** Complete ETL, end-to-end operational vs. batch/streaming separation, and PySpark diagrams are consolidated in `FINAL_TECHNICAL_REPORT.md` (§9–§11).
 
+---
+
+## Day 14 — Personal wellness and explicit chat storage
+
+Optional private UI input → authenticated Express validation → owner-scoped PostgreSQL insert → owner-only retrieval/deletion. Wellness chart computation uses the personal table only; the historic academic sample pipeline still selects synthetic-only records. No ETL, streaming, Firestore publication or Gemini processing occurs during chat storage or reading. No clinical patient datasets enter the personal journal.

@@ -689,7 +689,7 @@ test('Cursor validation rejects missing cursors, demo_awareness_001, cross-colle
   }
 });
 
-test('Proposed firestore.indexes.json defines 20 valid collection-scoped composite indexes', () => {
+test('Proposed firestore.indexes.json defines 20 valid collection-scoped composite indexes (plus 3 Prompt 39 learning indexes)', () => {
   const indexPath = path.resolve(process.cwd(), 'firestore.indexes.json');
   const raw = fs.readFileSync(indexPath, 'utf-8');
   const parsed = JSON.parse(raw) as {
@@ -701,10 +701,22 @@ test('Proposed firestore.indexes.json defines 20 valid collection-scoped composi
     fieldOverrides: unknown[];
   };
 
-  assert.equal(parsed.indexes.length, 20);
+  const day5Indexes = parsed.indexes.filter(
+    (idx) =>
+      idx.collectionGroup !== 'learning_modules' &&
+      idx.collectionGroup !== 'learning_lessons'
+  );
+  const learningIndexes = parsed.indexes.filter(
+    (idx) =>
+      idx.collectionGroup === 'learning_modules' ||
+      idx.collectionGroup === 'learning_lessons'
+  );
+
+  assert.equal(day5Indexes.length, 20);
+  assert.equal(learningIndexes.length, 3);
   assert.deepEqual(parsed.fieldOverrides, []);
 
-  for (const idx of parsed.indexes) {
+  for (const idx of day5Indexes) {
     assert.equal(idx.queryScope, 'COLLECTION');
     assert.equal(idx.fields[0].fieldPath, 'is_published');
     assert.equal(idx.fields[1].fieldPath, 'is_synthetic');

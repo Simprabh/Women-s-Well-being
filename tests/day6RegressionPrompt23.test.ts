@@ -194,7 +194,7 @@ async function startServer(router: express.Router) {
 }
 
 test('Prompt 23 §3: Truncated Gemini medical response (626 in / 20 out / 680 thinking = 1326 total) falls back deterministically without retrying, preserves token metrics, and applies medical disclaimer', async () => {
-  assert.equal(DEFAULT_GEMINI_MAX_OUTPUT_TOKENS, 700);
+  assert.equal(DEFAULT_GEMINI_MAX_OUTPUT_TOKENS, 2048);
   let geminiCalls = 0;
   const store = new AiMonitoringStore();
 

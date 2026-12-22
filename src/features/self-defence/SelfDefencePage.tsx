@@ -131,7 +131,7 @@ export function SelfDefencePage() {
       </div>
 
       {/* Verified Self-Defence Guides */}
-      <section className="space-y-4">
+      <section id="self-defence-guides" style={{ scrollMarginTop: "12rem" }} className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-[#DDD6FE] dark:border-[#3B2B5E]">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -309,7 +309,7 @@ export function SelfDefencePage() {
       </section>
 
       {/* Practice Basics & Interactive Drills */}
-      <section className="space-y-4">
+      <section id="self-defence-practice" style={{ scrollMarginTop: "12rem" }} className="space-y-4">
         <div className="space-y-1">
           <p className="text-xs font-semibold text-[#581845] dark:text-[#E84C88]">
             Interactive Checklists

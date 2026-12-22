@@ -86,7 +86,7 @@ export function QuickExitButton({ onQuickExit, compact = false }: QuickExitButto
                 <p>
                   Web applications cannot delete entries from your browser&apos;s history,
                   autofill cache, or router logs. If someone else checks this device, visits to
-                  SafeStride may still appear in your browser history.
+                  SafeStride may still appear in your browser history. Quick Exit does not delete saved conversations, wellness entries, or saved safety plans.
                 </p>
               </div>
               <p className="text-xs text-[#475569] dark:text-[#C4B5FD]">

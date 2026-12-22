@@ -4,6 +4,7 @@ import {
   ArrowRight,
   BarChart3,
   BookOpen,
+  Car,
   HeartHandshake,
   Lock,
   MessageSquareHeart,
@@ -34,8 +35,8 @@ const EXPLORE_SPACES: {
   },
   {
     id: 'awareness',
-    title: 'Women’s Awareness',
-    subtitle: 'Digital safety, campus and workplace rights, and bystander action.',
+    title: 'Women’s Awareness & My Learning',
+    subtitle: 'Self-paced safety & health modules, progress tracking, and verified guides.',
     icon: BookOpen,
   },
   {
@@ -49,6 +50,12 @@ const EXPLORE_SPACES: {
     title: 'Global GBV Insights',
     subtitle: 'Verified multi-country indicators from WHO, UN Women, and World Bank.',
     icon: BarChart3,
+  },
+  {
+    id: 'saferide',
+    title: 'SafeRide Shared Mobility',
+    subtitle: 'Opt-in women-focused community carpooling prototype with safety guidelines.',
+    icon: Car,
   },
   {
     id: 'profile',
@@ -94,7 +101,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
   return (
     <div className="space-y-6">
       {/* Command Center Split Hero: Safety Overview + Circular SOS Trigger */}
-      <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+      <section id="overview" style={{ scrollMarginTop: "12rem" }} className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
         {/* Left: Welcome & Personal Safety Overview */}
         <div className="xl:col-span-7 rounded-2xl bg-gradient-to-br from-[#160F24] via-[#2D1338] to-[#581845] text-white border border-[#3B2B5E] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-md">
           <div className="space-y-2.5">
@@ -129,7 +136,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 <ShieldAlert className="w-3.5 h-3.5 text-red-400" aria-hidden="true" />
                 <span>SOS Alert Mode</span>
               </div>
-              <p className="text-sm font-semibold text-white">Demo &amp; Personal Modes</p>
+              <p className="text-sm font-semibold text-white">Consent-Based Personal Safety</p>
             </div>
 
             <div className="space-y-1">
@@ -148,7 +155,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
         <div className="xl:col-span-5 rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 flex flex-col items-center justify-between text-center gap-4 shadow-xs">
           <div className="space-y-1">
             <p className="text-xs font-semibold text-[#DC2626] dark:text-red-400">
-              Demo &amp; Consent-Based Personal Safety
+              Consent-Based Personal Safety
             </p>
             <h2 className="text-lg font-bold text-[#1E293B] dark:text-white">
               Emergency SOS &amp; Trusted Circle
@@ -166,13 +173,12 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
               className="relative w-32 h-32 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] active:scale-[0.98] text-white shadow-lg flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer focus-visible:ring-4 focus-visible:ring-red-300"
             >
               <ShieldAlert className="w-8 h-8" aria-hidden="true" />
-              <span className="text-sm font-bold tracking-tight">Open SOS Demo</span>
+              <span className="text-sm font-bold tracking-tight">Open SOS</span>
             </button>
           </div>
 
           <p className="text-xs text-[#475569] dark:text-[#C4B5FD] leading-relaxed max-w-xs">
-            Run practice SOS simulations or activate consent-based alerts for verified trusted
-            contacts. Never contacts live emergency responders.
+            Activate consent-based alerts for verified trusted contacts. Never contacts live emergency responders.
           </p>
         </div>
       </section>
@@ -247,7 +253,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
       </section>
 
       {/* Supporting Knowledge & Account Spaces */}
-      <section className="space-y-3">
+      <section id="dashboard-features" style={{ scrollMarginTop: "12rem" }} className="space-y-3">
         <h2 className="text-sm font-semibold text-[#581845] dark:text-[#E84C88]">
           Education, Support &amp; Settings
         </h2>

@@ -471,3 +471,39 @@ Direct inspection of `database/schema.sql` and migrations `001`–`006` resolves
 
 See `FINAL_TECHNICAL_REPORT.md` (§3) for the full 17-table inventory.
 
+
+## Day 14 — Migration 009: Private Survivor Safety Plans (Pending Live Verification)
+
+One optional row per account in `public.survivor_safety_plans`; expected inventory after successful application: 24 application tables and 281 columns (previous live observation: 23 tables, 278 columns).
+
+| Column | Type | Constraints and purpose |
+| --- | --- | --- |
+| user_id | UUID | Primary key, foreign key to auth.users(id), cascade on account deletion; owner RLS |
+| completed_items | SMALLINT[] | Not null; limited to the four predefined checklist identifiers (0–3); no notes, addresses or GPS |
+| updated_at | TIMESTAMPTZ | Not null, defaults to now(); updated on explicit save |
+ 
+---
+
+## Migration 010 — Private conversation snapshots and wellness observations
+
+| Table | Column | Type | Constraints and meaning |
+| --- | --- | --- | --- |
+| saved_ai_conversations | id | UUID | PK; generated |
+| saved_ai_conversations | user_id | UUID | FK auth.users; cascade deletion; owner RLS |
+| saved_ai_conversations | title | VARCHAR(120) | Required, nonblank |
+| saved_ai_conversations | messages | JSONB | Ordered snapshot; 1–60 messages, bounded size; validated role and content; optional source references |
+| saved_ai_conversations | created_at | TIMESTAMPTZ | Required; defaults to now |
+| private_wellness_logs | id | UUID | PK; generated |
+| private_wellness_logs | user_id | UUID | FK auth.users; cascade deletion; owner RLS |
+| private_wellness_logs | log_date | DATE | Required; unique with user_id |
+| private_wellness_logs | cycle_day | SMALLINT | Nullable; 1–180 |
+| private_wellness_logs | pain_level | SMALLINT | Nullable; 0–10 |
+| private_wellness_logs | fatigue_level | SMALLINT | Nullable; 0–10 |
+| private_wellness_logs | acne_severity | SMALLINT | Nullable; 0–5 |
+| private_wellness_logs | sleep_hours | NUMERIC(3,1) | Nullable; 0–24 |
+| private_wellness_logs | mood_category | VARCHAR(30) | Nullable; six predefined categories |
+| private_wellness_logs | is_synthetic_data | BOOLEAN | Required; fixed false |
+| private_wellness_logs | created_at | TIMESTAMPTZ | Required; defaults to now |
+| private_wellness_logs | updated_at | TIMESTAMPTZ | Required; defaults to now; no direct client updates |
+
+At least one wellness metric must be present. Both tables allow authenticated owner-only SELECT/INSERT/DELETE, not UPDATE. Expected inventory after migration 010: 26 application tables/298 columns; pending live catalog verification. The existing synthetic PCOS records are not converted or migrated.

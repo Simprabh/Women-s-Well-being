@@ -58,6 +58,11 @@ const RecipientInvitePage = lazy(() =>
     default: m.RecipientInvitePage,
   }))
 );
+const SafeRidePage = lazy(() =>
+  import('./features/saferide/SafeRidePage').then((m) => ({
+    default: m.SafeRidePage,
+  }))
+);
 
 function RouteLoadingFallback() {
   return (
@@ -77,6 +82,7 @@ const PROTECTED_PAGES: Set<PageId> = new Set([
   'health',
   'gbv-analytics',
   'ai-assistant',
+  'saferide',
   'profile',
 ]);
 
@@ -99,6 +105,7 @@ const PAGE_TITLES: Record<PageId, string> = {
   'gbv-support': 'GBV Support',
   'gbv-analytics': 'Global GBV Insights',
   'ai-assistant': 'AI Safety Assistant',
+  saferide: 'SafeRide Shared Mobility',
   profile: 'Profile & Settings',
 };
 
@@ -122,7 +129,9 @@ function SafestrideAppContent() {
   );
   const [currentPage, setCurrentPage] = useState<PageId>('landing');
   const [intendedPage, setIntendedPage] = useState<PageId>('dashboard');
-  const [assistantTab, setAssistantTab] = useState<'chat' | 'monitoring' | 'benchmarks'>('chat');
+  const [assistantTab, setAssistantTab] = useState<
+    'chat' | 'saved' | 'monitoring' | 'benchmarks'
+  >('chat');
   const [authRouteNotice, setAuthRouteNotice] = useState<string | null>(null);
   const [footerDialog, setFooterDialog] = useState<FooterDialogId>(null);
   const [quickExited, setQuickExited] = useState(false);
@@ -157,7 +166,7 @@ function SafestrideAppContent() {
 
   const handleNavigate = (
     page: PageId,
-    options?: { assistantTab?: 'chat' | 'monitoring' | 'benchmarks' }
+    options?: { assistantTab?: 'chat' | 'saved' | 'monitoring' | 'benchmarks' }
   ) => {
     if (options?.assistantTab) {
       setAssistantTab(options.assistantTab);
@@ -255,6 +264,8 @@ function SafestrideAppContent() {
             initialTab={assistantTab}
           />
         );
+      case 'saferide':
+        return <SafeRidePage />;
       case 'profile':
         return <ProfileSettingsPage />;
       default:

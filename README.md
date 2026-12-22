@@ -1496,3 +1496,20 @@ The sequence diagram illustrates the successful logical workflow between SafeStr
 SafeStride remains an academic prototype and does not directly dispatch emergency services.
 
 ---
+## Day 14 — Professor Feedback Revision (Prompt 41)
+
+The signed-in workspace uses a top module navigation and contextual left navigation. Education displays account-backed lesson progress; the AI Assistant lists saved prompts in its sidebar for explicit reuse. Survivor safety checklist steps may be saved or deleted privately when the user explicitly chooses. SOS now opens directly into consent-based Personal Safety, with no simulation activation control in the ordinary interface. The old simulation backend and historical records remain for academic regression and audit purposes. Apply Migration 009 before testing new checklist persistence. Previous test counts describe their historical checkpoints; the new live verification remains pending.
+
+---
+
+## Day 14 — Private conversations, personal wellness and learning presentation (22 December 2026)
+
+This follow-up supersedes earlier statements that all AI chats are ephemeral and that the user-facing PCOS tracker only uses fictional data. Unsaved chat is still session-only. Users may explicitly save a full conversation (all displayed questions, replies and references), reopen it from the AI module's left sidebar, and permanently delete the saved snapshot. Reusable saved prompts remain separate. Saving or reading a transcript invokes no Gemini calls. Saved records persist after Quick Exit or sign-out; users must knowingly opt in.
+
+Personal wellness tracking now records only explicitly submitted self-reported observations in a separate owner-restricted PostgreSQL table, `private_wellness_logs`. The legacy `pcos_logs` sample-only table, its constraints and academic endpoint remain unchanged in purpose. Personal records begin empty, are never mixed with synthetic or public analytics, and are not submitted to Gemini or Firestore. This journal does not diagnose, predict or recommend treatment. No patient dataset is imported.
+
+Learning modules retain their actual review status: bundled introductory lessons are available, with an unobtrusive informational notice and institutional sources; they are not described as independently reviewed or published verified resources until the review and publication steps are completed. Existing learning progress and consent controls remain intact.
+
+Migration `010_saved_conversations_and_private_wellness.sql` adds two RLS-protected tables, without modifying applied migrations. Based on the previous observed 23 tables/278 columns plus migration 009 (1 table/3 columns), the expected post-010 DDL inventory is **26 tables and 298 columns** (24/281 + 2/17). Confirm this against the live database rather than treating it as live evidence.
+
+Validation: 7/7 targeted Node tests passed (5 new checks, 2 earlier save-question checks). The full TypeScript compilation, production build, live migration, rollback SQL verification and authenticated browser tests remain to be executed in the user's VS Code/Supabase environment. No credentials, packages or provider configuration changed.

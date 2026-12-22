@@ -1,0 +1,834 @@
+[
+  {
+    "id": "ps-situational-awareness",
+    "module_id": "personal-safety-fundamentals",
+    "slug": "situational-awareness",
+    "title": "Everyday Situational Awareness",
+    "order_index": 1,
+    "estimated_reading_minutes": 5,
+    "summary": "Learn calm, sustainable habits for noticing surroundings, exits, and route changes without living in hypervigilance.",
+    "learning_objectives": [
+      "Distinguish calm environmental awareness from constant anxiety.",
+      "Identify exits, lighting, and open public spaces in unfamiliar environments.",
+      "Practice reducing device distraction during transitions."
+    ],
+    "content_sections": [
+      {
+        "heading": "Why Calm Awareness Matters",
+        "body": "Situational awareness simply means noticing what is happening around you with a relaxed, curious mindset. Research and public safety guidance emphasize that early awareness gives you more time and options—such as switching sidewalks, stepping into a staffed shop, or calling a friend—before an uncomfortable situation escalates."
+      },
+      {
+        "heading": "The Quick Environment Scan",
+        "body": "Whenever you enter a station, cafe, street, or parking structure, take three seconds to locate the main exit, a secondary exit if available, well-lit pedestrian paths, and places where staff or bystanders are present. You do not need to memorize everything; building this brief scan into your routine keeps your mind calm and prepared."
+      }
+    ],
+    "practical_guidance": [
+      "Keep one ear free or lower headphone volume when walking at night or moving through transit hubs.",
+      "Pause in a secure doorway or inside a building before checking maps or messaging on your phone.",
+      "Trust your discomfort: you never owe politeness when a space or interaction feels unsafe."
+    ],
+    "key_takeaways": [
+      "Awareness is about creating time and options, not expecting danger everywhere.",
+      "Simple habits like scanning exits and reducing phone distraction improve personal readiness."
+    ],
+    "references": [
+      {
+        "organization": "UN Women",
+        "title": "Ending Violence Against Women — Prevention & Safe Spaces",
+        "url": "https://www.unwomen.org/en/what-we-do/ending-violence-against-women"
+      },
+      {
+        "organization": "WEISSER RING Germany",
+        "title": "Victim Support & Practical Prevention Information",
+        "url": "https://weisser-ring.de/"
+      }
+    ],
+    "disclaimer": "Educational awareness guidance only. Always contact local emergency services in immediate danger.",
+    "verification_status": "needs_review",
+    "human_verified": false,
+    "is_published": false,
+    "is_synthetic": false,
+    "review_note": "Draft academic lesson compiled from cited institutional sources. Pending independent review.",
+    "last_updated_at": "2026-12-22T00:00:00Z"
+  },
+  {
+    "id": "ps-digital-privacy",
+    "module_id": "personal-safety-fundamentals",
+    "slug": "digital-privacy-hygiene",
+    "title": "Digital Privacy and Location Hygiene",
+    "order_index": 2,
+    "estimated_reading_minutes": 5,
+    "summary": "Review practical settings for device locks, app permissions, location sharing, and account security.",
+    "learning_objectives": [
+      "Audit which apps and contacts have ongoing access to your device location.",
+      "Apply strong account passwords and multi-factor authentication.",
+      "Recognize why browser history and shared devices require extra caution."
+    ],
+    "content_sections": [
+      {
+        "heading": "Protecting Your Everyday Digital Footprint",
+        "body": "Personal safety extends beyond physical spaces. Shared passwords, permanently active location sharing, and overly permissive app settings can unintentionally reveal routines or whereabouts. Taking ten minutes every few months to audit device privacy helps keep your information strictly under your control."
+      },
+      {
+        "heading": "Safe Sharing Practices",
+        "body": "When sharing your location with trusted family or friends, prefer time-limited links that automatically expire rather than indefinite access. Remember that quick exit buttons inside web apps can clear active screens, but cannot delete browser history on a device that someone else monitors."
+      }
+    ],
+    "practical_guidance": [
+      "Review phone location permissions and switch non-essential apps to 'While Using' or 'Never'.",
+      "Enable two-factor authentication on email, cloud storage, and messaging accounts.",
+      "Use private/incognito browsing or a trusted safe device when researching sensitive support options."
+    ],
+    "key_takeaways": [
+      "Prefer temporary, revocable location sharing over permanent access.",
+      "Account security and shared-device awareness are core parts of personal safety."
+    ],
+    "references": [
+      {
+        "organization": "UK Government",
+        "title": "Domestic Abuse — Staying Safe Online & Getting Help",
+        "url": "https://www.gov.uk/guidance/domestic-abuse-how-to-get-help"
+      },
+      {
+        "organization": "The National Domestic Violence Hotline",
+        "title": "Technology Safety & Support Resources",
+        "url": "https://www.thehotline.org/"
+      }
+    ],
+    "disclaimer": "Educational guidance only. If you suspect device monitoring, use a trusted independent device when seeking help.",
+    "verification_status": "needs_review",
+    "human_verified": false,
+    "is_published": false,
+    "is_synthetic": false,
+    "review_note": "Draft academic lesson compiled from cited institutional sources. Pending independent review.",
+    "last_updated_at": "2026-12-22T00:00:00Z"
+  },
+  {
+    "id": "ps-trusted-contacts",
+    "module_id": "personal-safety-fundamentals",
+    "slug": "trusted-contact-check-ins",
+    "title": "Building a Trusted Contact Check-In Plan",
+    "order_index": 3,
+    "estimated_reading_minutes": 5,
+    "summary": "Agree on clear expectations, check-in signals, and backup options with trusted people before you need them.",
+    "learning_objectives": [
+      "Choose reliable emergency contacts who understand their role.",
+      "Set simple arrival check-in routines for evening travel or new meetings.",
+      "Identify what to do when a contact is temporarily unreachable."
+    ],
+    "content_sections": [
+      {
+        "heading": "Consent and Clarity First",
+        "body": "An effective emergency contact network relies on consent and clear communication. Before adding someone as a trusted contact, confirm they are willing to receive urgent messages and agree on what steps they should take—such as calling you first, checking in by message, or contacting local services if you cannot be reached."
+      },
+      {
+        "heading": "Simple Signals That Work Under Stress",
+        "body": "During stressful moments, short plans are easier to follow than complex instructions. Agreeing on a simple arrival message ('home safe') or a discreet code phrase lets you communicate urgency without drawing unwanted attention."
+      }
+    ],
+    "practical_guidance": [
+      "Maintain at least two trusted contacts across different schedules or time zones when possible.",
+      "Share approximate departure times and expected arrival windows for late commutes or solo trips.",
+      "Keep local emergency numbers saved and accessible from your phone lock screen."
+    ],
+    "key_takeaways": [
+      "Always verify trusted contacts consent to their role ahead of time.",
+      "Simple check-in signals reduce confusion during stressful moments."
+    ],
+    "references": [
+      {
+        "organization": "Hilfetelefon Germany",
+        "title": "Violence Against Women Support Helpline (Multilingual)",
+        "url": "https://www.hilfetelefon.de/en.html"
+      },
+      {
+        "organization": "WEISSER RING Germany",
+        "title": "Support & Guidance for Affected Persons",
+        "url": "https://weisser-ring.de/"
+      }
+    ],
+    "disclaimer": "Trusted contacts do not replace emergency responders. In immediate danger, call local emergency services.",
+    "verification_status": "needs_review",
+    "human_verified": false,
+    "is_published": false,
+    "is_synthetic": false,
+    "review_note": "Draft academic lesson compiled from cited institutional sources. Pending independent review.",
+    "last_updated_at": "2026-12-22T00:00:00Z"
+  },
+  {
+    "id": "ps-commute-planning",
+    "module_id": "personal-safety-fundamentals",
+    "slug": "safer-commute-planning",
+    "title": "Safer Commuting and Public Spaces",
+    "order_index": 4,
+    "estimated_reading_minutes": 5,
+    "summary": "Practical checklists for transit waits, ride verification, and identifying staffed safe points along regular routes.",
+    "learning_objectives": [
+      "Verify transit vehicles and rideshare details before boarding.",
+      "Identify open staffed locations along frequent walking routes.",
+      "Prepare backup options for low phone battery or cancelled transit."
+    ],
+    "content_sections": [
+      {
+        "heading": "Plan Before You Depart",
+        "body": "Choosing well-lit, busier routes—even if they add a couple of minutes—significantly reduces isolation. On public transit, waiting near cameras, station staff, or lit seating areas makes it easier to get help quickly if needed."
+      },
+      {
+        "heading": "Verifying Rides and Backup Options",
+        "body": "Before stepping into a taxi or rideshare, match the license plate, vehicle model, and driver name from the booking app outside the car. Keeping a small portable charger or emergency backup cash ensures a drained battery never leaves you stranded."
+      }
+    ],
+    "practical_guidance": [
+      "Ask 'Who are you here to pick up?' before getting into a booked rideshare.",
+      "Sit near the driver, conductor, or doors on late-night buses and trains.",
+      "Note late-opening pharmacies, hotels, or staffed stations along your regular routes."
+    ],
+    "key_takeaways": [
+      "Route familiarity and staffed safe points make evening travel calmer.",
+      "Verify ride details before entering any vehicle."
+    ],
+    "references": [
+      {
+        "organization": "UN Women",
+        "title": "Safe Cities and Safe Public Spaces Overview",
+        "url": "https://www.unwomen.org/en/what-we-do/ending-violence-against-women"
+      },
+      {
+        "organization": "WHO",
+        "title": "Violence Against Women Fact Sheet",
+        "url": "https://www.who.int/news-room/fact-sheets/detail/violence-against-women"
+      }
+    ],
+    "disclaimer": "Educational planning guidance only. Adapt strategies to your local environment and emergency services.",
+    "verification_status": "needs_review",
+    "human_verified": false,
+    "is_published": false,
+    "is_synthetic": false,
+    "review_note": "Draft academic lesson compiled from cited institutional sources. Pending independent review.",
+    "last_updated_at": "2026-12-22T00:00:00Z"
+  },
+  {
+    "id": "sd-avoidance-prevention",
+    "module_id": "self-defence-awareness",
+    "slug": "avoidance-and-prevention",
+    "title": "Avoidance as the First Layer of Self-Defence",
+    "order_index": 1,
+    "estimated_reading_minutes": 4,
+    "summary": "Understand why prevention, distance, and early exit decisions are the strongest foundation of personal self-defence.",
+    "learning_objectives": [
+      "Explain why maintaining comfortable distance is a core safety tool.",
+      "Identify early warning cues without self-blame.",
+      "Choose leaving a situation early over proving a point."
+    ],
+    "content_sections": [
+      {
+        "heading": "Reframing Self-Defence",
+        "body": "Popular media often portrays self-defence as dramatic physical fighting. In reality, certified personal safety instructors emphasize that the most effective layer of self-defence is avoiding high-risk situations before physical contact ever occurs—through distance, awareness, and decisive early exits."
+      },
+      {
+        "heading": "Space Equals Time",
+        "body": "Maintaining at least an arm's length plus a step of space from someone who makes you uneasy gives you clear visual awareness and time to turn away, move toward bystanders, or raise your voice. Prioritizing your safety over social awkwardness is always justified."
+      }
+    ],
+    "practical_guidance": [
+      "Keep your hands free and visible rather than overloaded when navigating unfamiliar areas.",
+      "Cross the street or change train cars if someone persistently invades your personal space.",
+      "Remember: responsibility for harmful behaviour always belongs to the person causing harm."
+    ],
+    "key_takeaways": [
+      "Creating distance and leaving early are powerful self-defence choices.",
+      "You never have to justify stepping away from an uncomfortable interaction."
+    ],
+    "references": [
+      {
+        "organization": "WEISSER RING Germany",
+        "title": "Personal Safety and Prevention Guidance",
+        "url": "https://weisser-ring.de/"
+      },
+      {
+        "organization": "UN Women",
+        "title": "Ending Violence Against Women",
+        "url": "https://www.unwomen.org/en/what-we-do/ending-violence-against-women"
+      }
+    ],
+    "disclaimer": "Educational self-defence awareness only. Seek qualified in-person instruction for physical skills.",
+    "verification_status": "needs_review",
+    "human_verified": false,
+    "is_published": false,
+    "is_synthetic": false,
+    "review_note": "Draft academic lesson compiled from cited institutional sources. Pending independent review.",
+    "last_updated_at": "2026-12-22T00:00:00Z"
+  },
+  {
+    "id": "sd-verbal-boundaries",
+    "module_id": "self-defence-awareness",
+    "slug": "assertive-verbal-boundaries",
+    "title": "Assertive Verbal Boundaries",
+    "order_index": 2,
+    "estimated_reading_minutes": 5,
+    "summary": "Practice short, unmistakable phrases and confident posture that communicate limits clearly and attract bystander awareness.",
+    "learning_objectives": [
+      "Formulate brief, unambiguous boundary statements without over-explaining.",
+      "Use vocal volume and open posture to signal firmness.",
+      "Avoid being drawn into manipulative debates or apologies."
+    ],
+    "content_sections": [
+      {
+        "heading": "Clear Beats Polite When Boundaries Are Crossed",
+        "body": "Social conditioning often encourages softening refusals with apologies or long explanations. In pressured moments, clear, calm statements like 'Please step back,' 'No, leave me alone,' or 'Do not touch me' remove ambiguity and signal to both the other person and anyone nearby that a boundary has been set."
+      },
+      {
+        "heading": "Engaging Bystanders Effectively",
+        "body": "If you need support in public, loud and specific statements work better than general calls. For example, pointing toward a bystander or staff member and saying 'Please stay here with me' or 'Call security' reduces uncertainty about what help is needed."
+      }
+    ],
+    "practical_guidance": [
+      "Rehearse two short phrases aloud so they feel natural under adrenaline.",
+      "Keep your shoulders balanced, chin level, and feet planted while speaking clearly.",
+      "Do not debate your 'no'—repeat your boundary once and move toward a safer area."
+    ],
+    "key_takeaways": [
+      "Short, firm boundary statements are clearer than apologetic explanations.",
+      "Specific requests help bystanders recognize when and how to help."
+    ],
+    "references": [
+      {
+        "organization": "Hilfetelefon Germany",
+        "title": "Support & Counselling Information",
+        "url": "https://www.hilfetelefon.de/en.html"
+      },
+      {
+        "organization": "WEISSER RING Germany",
+        "title": "Victim Protection & Support Information",
+        "url": "https://weisser-ring.de/"
+      }
+    ],
+    "disclaimer": "Always assess whether speaking loudly is safe in your specific setting; prioritize escape.",
+    "verification_status": "needs_review",
+    "human_verified": false,
+    "is_published": false,
+    "is_synthetic": false,
+    "review_note": "Draft academic lesson compiled from cited institutional sources. Pending independent review.",
+    "last_updated_at": "2026-12-22T00:00:00Z"
+  },
+  {
+    "id": "sd-deescalation",
+    "module_id": "self-defence-awareness",
+    "slug": "de-escalation-principles",
+    "title": "De-Escalation and Reading Escalation Cues",
+    "order_index": 3,
+    "estimated_reading_minutes": 5,
+    "summary": "Recognize rising tension cues and use calm tone, space, and non-provocative exit steps to reduce confrontation risk.",
+    "learning_objectives": [
+      "Identify common verbal and physical signs of escalating tension.",
+      "Use steady breathing and neutral tone to keep your thinking clear.",
+      "Transition smoothly from de-escalation to leaving if cues intensify."
+    ],
+    "content_sections": [
+      {
+        "heading": "Noticing Escalation Early",
+        "body": "Escalation cues may include rapid pacing, clenched hands, blocked doorways, raised voice volume, staring, or repeated refusal to respect personal space. Noticing these signals early lets you prioritize safety rather than trying to win an argument."
+      },
+      {
+        "heading": "Lowering Temperature While Creating an Exit",
+        "body": "De-escalation focuses on keeping yourself safe, not fixing the other person's behaviour. Keep your voice steady, avoid sudden movements or sarcastic remarks, angle your body to keep an exit path visible, and steadily increase distance while moving toward populated or staffed spaces."
+      }
+    ],
+    "practical_guidance": [
+      "Take one slow exhale to reduce tunnel vision and help your mind scan exits.",
+      "Never turn your back while trapped in a confined space; step backward or sideways toward an exit.",
+      "If tension keeps rising despite calm distance, leave immediately and seek assistance."
+    ],
+    "key_takeaways": [
+      "De-escalation protects your safety; it does not mean tolerating disrespect.",
+      "Always pair calm communication with awareness of your nearest exit."
+    ],
+    "references": [
+      {
+        "organization": "WHO",
+        "title": "Violence Against Women — Health Topic Overview",
+        "url": "https://www.who.int/health-topics/violence-against-women"
+      },
+      {
+        "organization": "The National Domestic Violence Hotline",
+        "title": "Safety Planning & Support Guidance",
+        "url": "https://www.thehotline.org/"
+      }
+    ],
+    "disclaimer": "De-escalation does not guarantee safety in every situation. Seek immediate emergency help if threatened.",
+    "verification_status": "needs_review",
+    "human_verified": false,
+    "is_published": false,
+    "is_synthetic": false,
+    "review_note": "Draft academic lesson compiled from cited institutional sources. Pending independent review.",
+    "last_updated_at": "2026-12-22T00:00:00Z"
+  },
+  {
+    "id": "sd-escape-and-training",
+    "module_id": "self-defence-awareness",
+    "slug": "escape-first-and-training",
+    "title": "Escape-First Mindset and Finding Safe Training",
+    "order_index": 4,
+    "estimated_reading_minutes": 5,
+    "summary": "Learn why getting away safely always comes first and what to look for in reputable in-person self-defence workshops.",
+    "learning_objectives": [
+      "Articulate the goal of physical self-defence as creating an escape window.",
+      "Evaluate key qualities of trauma-informed in-person training programs.",
+      "Plan supportive aftercare following a frightening or stressful event."
+    ],
+    "content_sections": [
+      {
+        "heading": "Why Escape Is Always the Goal",
+        "body": "If physical harm cannot be avoided, the objective of self-defence is never to stay and fight—it is strictly to break free and move to safety as quickly as possible. Online articles cannot safely teach physical mechanics; muscle memory and safety checks require certified in-person instruction."
+      },
+      {
+        "heading": "Choosing a Quality Self-Defence Class",
+        "body": "Look for accredited instructors who emphasize awareness, consent, trauma-informed pacing, and realistic escape drills rather than fear-based marketing. A supportive class lets you opt out of any drill at any time and teaches you how to seek help afterward."
+      }
+    ],
+    "practical_guidance": [
+      "Prioritize reaching open, well-lit, staffed areas and calling emergency services if threatened.",
+      "Ask prospective instructors about their certification, trauma-informed approach, and emphasis on escape.",
+      "After any frightening incident, reach out to a trusted person or confidential support line—shock responses are normal."
+    ],
+    "key_takeaways": [
+      "The purpose of self-defence is breaking away to safety, not winning a fight.",
+      "Hands-on techniques belong in accredited, trauma-informed in-person workshops."
+    ],
+    "references": [
+      {
+        "organization": "WEISSER RING Germany",
+        "title": "Post-Incident Support & Rights",
+        "url": "https://weisser-ring.de/"
+      },
+      {
+        "organization": "Hilfetelefon Germany",
+        "title": "24/7 Confidential Helpline & Referrals",
+        "url": "https://www.hilfetelefon.de/en.html"
+      }
+    ],
+    "disclaimer": "Reading educational content is not a substitute for supervised physical training.",
+    "verification_status": "needs_review",
+    "human_verified": false,
+    "is_published": false,
+    "is_synthetic": false,
+    "review_note": "Draft academic lesson compiled from cited institutional sources. Pending independent review.",
+    "last_updated_at": "2026-12-22T00:00:00Z"
+  },
+  {
+    "id": "gbv-recognizing-forms",
+    "module_id": "understanding-gbv",
+    "slug": "recognizing-forms-of-gbv",
+    "title": "Recognizing Forms of Gender-Based Violence",
+    "order_index": 1,
+    "estimated_reading_minutes": 5,
+    "summary": "Explore WHO and UN Women definitions covering physical, emotional, sexual, economic, and digital forms of harm.",
+    "learning_objectives": [
+      "Identify multiple dimensions of gender-based violence beyond physical harm.",
+      "Recognize coercive control and financial or digital abuse patterns.",
+      "Understand that violence is never caused by the survivor."
+    ],
+    "content_sections": [
+      {
+        "heading": "More Than Physical Harm",
+        "body": "According to the World Health Organization and UN Women, violence against women and gender-based violence encompass any act causing physical, sexual, psychological, or economic harm or suffering—whether in public or private life. Many people experience subtle patterns of control long before any physical incident occurs."
+      },
+      {
+        "heading": "Common Patterns to Recognize",
+        "body": "Examples include repeated intimidation or humiliation, isolating someone from family and friends, controlling access to money or identification documents, stalking, non-consensual sharing of private images, or monitoring messages and location without free consent. Recognizing these patterns early helps people name what is happening and seek safe options."
+      }
+    ],
+    "practical_guidance": [
+      "Reflect on whether a relationship feels safe, respectful, and equal—fear or constant walking on eggshells is a warning sign.",
+      "Remember that emotional, financial, and digital coercion are serious forms of abuse worthy of support.",
+      "If safe to do so, keep personal records of incidents on a secure device or with a trusted supporter."
+    ],
+    "key_takeaways": [
+      "Gender-based violence includes physical, sexual, psychological, economic, and digital harm.",
+      "Early recognition supports informed choices and confidential help-seeking."
+    ],
+    "references": [
+      {
+        "organization": "World Health Organization",
+        "title": "Violence Against Women — Key Facts",
+        "url": "https://www.who.int/news-room/fact-sheets/detail/violence-against-women"
+      },
+      {
+        "organization": "UN Women",
+        "title": "What We Do: Ending Violence Against Women",
+        "url": "https://www.unwomen.org/en/what-we-do/ending-violence-against-women"
+      }
+    ],
+    "disclaimer": "Educational information only. If you feel unsafe, contact a confidential helpline or emergency services.",
+    "verification_status": "needs_review",
+    "human_verified": false,
+    "is_published": false,
+    "is_synthetic": false,
+    "review_note": "Draft academic lesson compiled from cited institutional sources. Pending independent review.",
+    "last_updated_at": "2026-12-22T00:00:00Z"
+  },
+  {
+    "id": "gbv-supporting-survivors",
+    "module_id": "understanding-gbv",
+    "slug": "supporting-a-survivor-safely",
+    "title": "How to Support Someone Experiencing Abuse",
+    "order_index": 2,
+    "estimated_reading_minutes": 5,
+    "summary": "Learn trauma-informed ways to listen with belief, protect privacy, respect choices, and offer practical help without pressure.",
+    "learning_objectives": [
+      "Apply supportive listening statements that validate without judgment.",
+      "Avoid actions that remove autonomy or escalate risk for a survivor.",
+      "Share verified confidential resources respectfully."
+    ],
+    "content_sections": [
+      {
+        "heading": "Listen, Believe, and Respect Autonomy",
+        "body": "When someone discloses abuse, your calm belief and steady presence matter enormously. Statements like 'Thank you for telling me,' 'It is not your fault,' and 'How can I support you right now?' reassure them while keeping decisions in their hands. Forcing someone to leave or confronting an abusive partner can sharply increase danger."
+      },
+      {
+        "heading": "Practical, Discreet Support",
+        "body": "Offer low-pressure practical assistance—such as helping look up helpline numbers on your own phone, keeping copies of important documents safely if asked, or staying in touch regularly on a predictable schedule. Always protect their confidentiality unless there is an immediate life-threatening emergency."
+      }
+    ],
+    "practical_guidance": [
+      "Ask before taking action or sharing information with anyone else.",
+      "Avoid judging delays in leaving; financial, housing, legal, and safety barriers are real and complex.",
+      "Take care of your own wellbeing too by consulting professional support lines for allies and friends."
+    ],
+    "key_takeaways": [
+      "Believe, listen without blame, and keep decision-making with the survivor.",
+      "Never confront a suspected abuser without professional guidance and survivor consent."
+    ],
+    "references": [
+      {
+        "organization": "The National Domestic Violence Hotline",
+        "title": "Support Others Experiencing Abuse",
+        "url": "https://www.thehotline.org/"
+      },
+      {
+        "organization": "Hilfetelefon Germany",
+        "title": "Anonymous Advice for Affected Persons and Supporters",
+        "url": "https://www.hilfetelefon.de/en.html"
+      }
+    ],
+    "disclaimer": "Educational guidance only. Supporters can call confidential helplines for tailored safety advice.",
+    "verification_status": "needs_review",
+    "human_verified": false,
+    "is_published": false,
+    "is_synthetic": false,
+    "review_note": "Draft academic lesson compiled from cited institutional sources. Pending independent review.",
+    "last_updated_at": "2026-12-22T00:00:00Z"
+  },
+  {
+    "id": "gbv-safety-and-rights",
+    "module_id": "understanding-gbv",
+    "slug": "confidential-safety-planning-and-rights",
+    "title": "Safety Planning and Basic Legal Rights Overview",
+    "order_index": 3,
+    "estimated_reading_minutes": 6,
+    "summary": "Understand the key building blocks of confidential safety planning, shelter coordination, and seeking qualified legal guidance.",
+    "learning_objectives": [
+      "Identify core elements of a personal safety plan.",
+      "Understand why shelter addresses remain strictly confidential.",
+      "Know how to locate free or subsidized legal and victim support advice."
+    ],
+    "content_sections": [
+      {
+        "heading": "What Goes Into a Confidential Safety Plan",
+        "body": "Safety planning is tailored to each person's real-life circumstances, whether staying in a relationship, planning to leave, or rebuilding afterward. Key elements often include identifying safe rooms and exits, packing essential documents (IDs, prescriptions, banking info) if safe to store outside the home, and listing verified emergency contacts and shelters."
+      },
+      {
+        "heading": "Why Shelters Protect Confidentiality",
+        "body": "Women's shelter networks intentionally withhold street addresses from public maps and directories to protect residents' physical safety. Access is coordinated safely through confidential intake hotlines and specialist referral services. Legal protection options—such as restraining orders or documentation standards—vary by country, so speaking with a local legal aid service is vital."
+      }
+    ],
+    "practical_guidance": [
+      "Contact specialist shelter coordinators or hotlines rather than searching for private shelter street addresses.",
+      "Keep notes or evidence stored safely outside shared cloud accounts or devices.",
+      "Consult local victim-rights organizations for accurate legal rules in your region."
+    ],
+    "key_takeaways": [
+      "Effective safety plans are individualized and coordinated with specialist advocates.",
+      "Confidential shelter addresses are omitted from public listings for survivor protection."
+    ],
+    "references": [
+      {
+        "organization": "Frauenhauskoordinierung e.V.",
+        "title": "Women's Shelter Coordination in Germany",
+        "url": "https://www.frauenhauskoordinierung.de/"
+      },
+      {
+        "organization": "UK Government",
+        "title": "Domestic Abuse — How to Get Help",
+        "url": "https://www.gov.uk/guidance/domestic-abuse-how-to-get-help"
+      }
+    ],
+    "disclaimer": "This overview is not legal advice. Laws and protection orders vary by jurisdiction.",
+    "verification_status": "needs_review",
+    "human_verified": false,
+    "is_published": false,
+    "is_synthetic": false,
+    "review_note": "Draft academic lesson compiled from cited institutional sources. Pending independent review.",
+    "last_updated_at": "2026-12-22T00:00:00Z"
+  },
+  {
+    "id": "gbv-finding-helplines",
+    "module_id": "understanding-gbv",
+    "slug": "finding-confidential-helplines",
+    "title": "Accessing Verified Confidential Support Services",
+    "order_index": 4,
+    "estimated_reading_minutes": 5,
+    "summary": "Explore what to expect when calling or chatting with a confidential helpline and how to access multilingual support.",
+    "learning_objectives": [
+      "Describe what happens during a confidential helpline conversation.",
+      "Recognize multilingual and anonymous access options.",
+      "Know which national emergency and specialist lines apply in Germany and internationally."
+    ],
+    "content_sections": [
+      {
+        "heading": "What Happens When You Reach Out",
+        "body": "Specialist violence-support helplines are free, confidential, and staffed by trained advisers. You do not need to give your real name, and you are never pressured to file a police report or make an immediate decision. You can ask questions, talk through what you are experiencing, or simply learn what local services exist."
+      },
+      {
+        "heading": "Examples of Verified Services",
+        "body": "In Germany, Hilfetelefon 'Gewalt gegen Frauen' (116 016) provides 24/7 confidential, anonymous counseling in multiple languages via phone, chat, and email, while Police emergency response is 110 and medical/general emergencies are 112. Outside Germany, consult national government health or domestic violence portals such as gov.uk or thehotline.org."
+      }
+    ],
+    "practical_guidance": [
+      "Call from a private location or use secure chat when speaking aloud feels unsafe.",
+      "Remember you can ask for an interpreter or counseling in your preferred language.",
+      "Visit SafeStride's GBV Support directory anytime for verified institutional links."
+    ],
+    "key_takeaways": [
+      "Confidential helplines let you explore options anonymously without pressure.",
+      "Always verify helpline numbers through official government or institutional directories."
+    ],
+    "references": [
+      {
+        "organization": "Hilfetelefon Germany",
+        "title": "Official Multilingual Support Helpline (116 016)",
+        "url": "https://www.hilfetelefon.de/en.html"
+      },
+      {
+        "organization": "WEISSER RING Germany",
+        "title": "Free Victim Assistance & Referral",
+        "url": "https://weisser-ring.de/"
+      }
+    ],
+    "disclaimer": "Emergency situations require contacting local emergency responders (e.g., 112 / 110 in Germany) immediately.",
+    "verification_status": "needs_review",
+    "human_verified": false,
+    "is_published": false,
+    "is_synthetic": false,
+    "review_note": "Draft academic lesson compiled from cited institutional sources. Pending independent review.",
+    "last_updated_at": "2026-12-22T00:00:00Z"
+  },
+  {
+    "id": "pcos-overview",
+    "module_id": "pcos-womens-health",
+    "slug": "understanding-pcos-basics",
+    "title": "Understanding Polycystic Ovary Syndrome (PCOS)",
+    "order_index": 1,
+    "estimated_reading_minutes": 5,
+    "summary": "An evidence-based introduction to what PCOS is, how common it is, and why experiences vary widely across individuals.",
+    "learning_objectives": [
+      "Describe PCOS as a common hormonal and metabolic condition.",
+      "Understand why symptoms differ significantly from person to person.",
+      "Recognize why timely medical assessment helps manage long-term health."
+    ],
+    "content_sections": [
+      {
+        "heading": "What Is PCOS?",
+        "body": "Polycystic ovary syndrome (PCOS) is a common hormonal condition affecting women and girls of reproductive age. According to the World Health Organization, it is estimated to affect roughly 6%–13% of reproductive-age women globally, yet many people remain undiagnosed for years because symptoms often develop gradually or resemble other conditions."
+      },
+      {
+        "heading": "Hormones, Ovaries, and Individual Variation",
+        "body": "PCOS can involve irregular ovulation, higher-than-typical androgen levels, and enlarged ovaries with multiple small follicles. Despite its name, not everyone with PCOS has visible ovarian cysts, and experiences range widely—making personalized clinical evaluation essential rather than self-diagnosis."
+      }
+    ],
+    "practical_guidance": [
+      "Track cycle patterns and recurring symptoms calmly to share accurate timelines at medical visits.",
+      "Avoid comparing your symptoms directly with social media posts—PCOS presents differently in everyone.",
+      "Use trusted institutional health pages (WHO, NHS, NIH, ACOG) when reading about PCOS."
+    ],
+    "key_takeaways": [
+      "PCOS is a common, manageable hormonal condition with diverse symptoms.",
+      "Only a qualified healthcare professional can confirm or rule out PCOS."
+    ],
+    "references": [
+      {
+        "organization": "World Health Organization",
+        "title": "Polycystic Ovary Syndrome Fact Sheet",
+        "url": "https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome"
+      },
+      {
+        "organization": "NHS",
+        "title": "Polycystic Ovary Syndrome (PCOS) Overview",
+        "url": "https://www.nhs.uk/conditions/polycystic-ovary-syndrome-pcos/"
+      }
+    ],
+    "disclaimer": "Educational health literacy information only. Not medical advice or diagnosis.",
+    "verification_status": "needs_review",
+    "human_verified": false,
+    "is_published": false,
+    "is_synthetic": false,
+    "review_note": "Draft academic lesson compiled from cited institutional sources. Pending independent clinical review.",
+    "last_updated_at": "2026-12-22T00:00:00Z"
+  },
+  {
+    "id": "pcos-symptoms-patterns",
+    "module_id": "pcos-womens-health",
+    "slug": "recognizing-pcos-symptoms",
+    "title": "Recognizing Symptoms and Tracking Patterns",
+    "order_index": 2,
+    "estimated_reading_minutes": 5,
+    "summary": "Learn about common cycle, skin, energy, and mood symptoms linked with PCOS and how structured symptom logs support care.",
+    "learning_objectives": [
+      "List commonly reported menstrual, skin, and energy symptoms associated with PCOS.",
+      "Explain how keeping brief daily logs helps clarify symptom trends.",
+      "Note warning signs that warrant prompt medical attention."
+    ],
+    "content_sections": [
+      {
+        "heading": "Commonly Reported Symptoms",
+        "body": "Public health agencies such as the NHS and NICHD list irregular, infrequent, or prolonged menstrual periods, persistent acne or oily skin, excess facial or body hair (hirsutism), thinning scalp hair, weight changes, fatigue, and mood shifts among commonly reported experiences. Some individuals also face insulin resistance or fertility challenges."
+      },
+      {
+        "heading": "Value of Objective Symptom Notes",
+        "body": "Short, neutral records covering cycle day, pain level, fatigue, sleep duration, and mood over several weeks help clinicians spot patterns more clearly than recalling months from memory. Remember that tracking tools help organize observations—they do not generate medical diagnoses."
+      }
+    ],
+    "practical_guidance": [
+      "Log start dates of menstrual bleeding, duration, and notable pelvic pain or energy changes.",
+      "Seek timely medical care for severe sudden pelvic pain, very heavy bleeding, or persistent missed periods.",
+      "Be gentle with yourself—fatigue and mood changes are valid physical health topics to raise with your doctor."
+    ],
+    "key_takeaways": [
+      "PCOS symptoms span menstrual cycles, skin, hair, energy, metabolism, and wellbeing.",
+      "Simple symptom histories improve clarity during medical consultations."
+    ],
+    "references": [
+      {
+        "organization": "NICHD (NIH)",
+        "title": "Polycystic Ovary Syndrome (PCOS) Topic Information",
+        "url": "https://www.nichd.nih.gov/health/topics/pcos"
+      },
+      {
+        "organization": "NHS",
+        "title": "Polycystic Ovary Syndrome — Symptoms",
+        "url": "https://www.nhs.uk/conditions/polycystic-ovary-syndrome-pcos/"
+      }
+    ],
+    "disclaimer": "Educational information only. Do not use symptom logs as a diagnostic tool.",
+    "verification_status": "needs_review",
+    "human_verified": false,
+    "is_published": false,
+    "is_synthetic": false,
+    "review_note": "Draft academic lesson compiled from cited institutional sources. Pending independent clinical review.",
+    "last_updated_at": "2026-12-22T00:00:00Z"
+  },
+  {
+    "id": "pcos-diagnosis-questions",
+    "module_id": "pcos-womens-health",
+    "slug": "preparing-for-medical-assessment",
+    "title": "Preparing for Diagnosis Conversations",
+    "order_index": 3,
+    "estimated_reading_minutes": 5,
+    "summary": "Know what clinicians typically evaluate during a PCOS assessment and prepare practical questions for your appointment.",
+    "learning_objectives": [
+      "Outline standard evaluations clinicians may discuss when assessing PCOS.",
+      "Understand why other hormonal conditions are often ruled out first.",
+      "Prepare three focused questions to bring to a healthcare appointment."
+    ],
+    "content_sections": [
+      {
+        "heading": "How Clinicians Assess Possible PCOS",
+        "body": "Guidelines summarized by ACOG and WHO note that clinicians generally review menstrual history, discuss symptoms, and may perform hormone blood tests or a pelvic ultrasound while ruling out other causes such as thyroid conditions or elevated prolactin. No single test alone diagnoses PCOS in every person."
+      },
+      {
+        "heading": "Getting the Most From Your Appointment",
+        "body": "Appointments can feel rushed, so bringing a short list of symptoms, dates of your last few cycles, family health history, and any medications helps keep the discussion focused. Asking clarifying questions—such as why a test is ordered or what follow-up timeframe applies—is completely reasonable."
+      }
+    ],
+    "practical_guidance": [
+      "Write down dates of your last 3–6 periods and any recurring acne, hair, or energy concerns.",
+      "Ask: 'Could another condition explain these symptoms?' and 'What follow-up tests do you recommend?'",
+      "Consider bringing a trusted support person or taking brief notes after the consultation."
+    ],
+    "key_takeaways": [
+      "PCOS assessment combines clinical history, symptom review, and targeted testing.",
+      "Prepared questions help foster collaborative, respectful medical care."
+    ],
+    "references": [
+      {
+        "organization": "ACOG",
+        "title": "Polycystic Ovary Syndrome (PCOS) FAQs",
+        "url": "https://www.acog.org/womens-health/faqs/polycystic-ovary-syndrome-pcos"
+      },
+      {
+        "organization": "World Health Organization",
+        "title": "PCOS Diagnosis and Care Fact Sheet",
+        "url": "https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome"
+      }
+    ],
+    "disclaimer": "Educational information only. Follow guidance from your licensed healthcare provider.",
+    "verification_status": "needs_review",
+    "human_verified": false,
+    "is_published": false,
+    "is_synthetic": false,
+    "review_note": "Draft academic lesson compiled from cited institutional sources. Pending independent clinical review.",
+    "last_updated_at": "2026-12-22T00:00:00Z"
+  },
+  {
+    "id": "pcos-lifestyle-wellbeing",
+    "module_id": "pcos-womens-health",
+    "slug": "lifestyle-and-wellbeing-foundations",
+    "title": "Evidence-Informed Lifestyle and Wellbeing Support",
+    "order_index": 4,
+    "estimated_reading_minutes": 5,
+    "summary": "Explore balanced habits around sleep, regular movement, nutrition, and mental wellbeing alongside individualized clinical care.",
+    "learning_objectives": [
+      "Identify sustainable lifestyle pillars frequently highlighted by WHO, NHS, and ACOG.",
+      "Recognize the connection between chronic stress, sleep, and emotional wellbeing.",
+      "Approach online wellness claims and supplements with healthy skepticism."
+    ],
+    "content_sections": [
+      {
+        "heading": "Sustainable Habits Over Extreme Rules",
+        "body": "Major medical bodies highlight regular enjoyable movement, balanced meals rich in whole foods and fiber, steady sleep routines, and stress management as supportive foundations for metabolic and hormonal health. Extreme crash diets or punishing routines are rarely sustainable and can negatively impact mood and energy."
+      },
+      {
+        "heading": "Caring for Mental Health and Evaluating Claims",
+        "body": "Living with ongoing symptoms can affect confidence, stress levels, and emotional wellbeing—anxiety and low mood are more commonly reported alongside PCOS and deserve compassionate care. Always check with a doctor or pharmacist before starting unregulated supplements or stopping prescribed treatments."
+      }
+    ],
+    "practical_guidance": [
+      "Start with one manageable habit—such as a consistent bedtime or short daily walks—rather than overhauling everything.",
+      "Discuss any supplements, herbal products, or medication changes with a qualified clinician or pharmacist.",
+      "Raise persistent low mood or anxiety openly during health visits; effective support is available."
+    ],
+    "key_takeaways": [
+      "Balanced sleep, movement, nutrition, and mental health care complement clinical management.",
+      "Be cautious of miracle cures online—discuss treatment choices with a clinician."
+    ],
+    "references": [
+      {
+        "organization": "ACOG",
+        "title": "PCOS Management & Healthy Habits",
+        "url": "https://www.acog.org/womens-health/faqs/polycystic-ovary-syndrome-pcos"
+      },
+      {
+        "organization": "NICHD (NIH)",
+        "title": "PCOS Information & Research Updates",
+        "url": "https://www.nichd.nih.gov/health/topics/pcos"
+      }
+    ],
+    "disclaimer": "Educational information only. Consult a licensed clinician before changing diet, exercise, or medication plans.",
+    "verification_status": "needs_review",
+    "human_verified": false,
+    "is_published": false,
+    "is_synthetic": false,
+    "review_note": "Draft academic lesson compiled from cited institutional sources. Pending independent clinical review.",
+    "last_updated_at": "2026-12-22T00:00:00Z"
+  }
+]

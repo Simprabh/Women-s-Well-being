@@ -484,7 +484,7 @@ test('Prompt 21: excludes unverified/synthetic/demo documents even on broad quer
   });
 });
 
-test('Prompt 21: deterministic emergency routing asks for country when omitted, uses country-specific numbers when provided, states SOS is demo-only, and spends 0 Gemini calls', async () => {
+test('Prompt 21: deterministic emergency routing asks for country when omitted, uses country-specific numbers when provided, states consent and no-dispatch boundaries, and spends 0 Gemini calls', async () => {
   let geminiCalls = 0;
   const app = express();
   app.use(express.json());
@@ -502,7 +502,7 @@ test('Prompt 21: deterministic emergency routing asks for country when omitted, 
   );
 
   await withServer(app, async (baseUrl) => {
-    // 1. No country given -> asks for country, never assumes location, states SOS demo-only
+    // 1. No country given -> asks for country, never assumes location, states consent and no-dispatch boundaries
     const noCountryRes = await fetch(`${baseUrl}/api/assistant/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer tok' },
@@ -518,7 +518,8 @@ test('Prompt 21: deterministic emergency routing asks for country when omitted, 
     assert.equal(noCountry.safetyNotice.countryRequested, true);
     assert.equal(noCountry.safetyNotice.sosDemoNotice, true);
     assert.match(noCountry.reply, /Which country are you currently in/i);
-    assert.match(noCountry.reply, /demonstration-only/i);
+    assert.match(noCountry.reply, /does not dispatch police/i);
+    assert.match(noCountry.reply, /explicit consent/i);
     assert.equal(noCountry.tokenUsage.totalTokens, null);
 
     // 2. Explicit Germany -> 110/112 + 116 016
@@ -793,7 +794,7 @@ test('Prompt 21 Frontend UI: renders disclosures, disclaimers, country selector,
   assert.match(html, /Not specified \(ask if needed\)/);
   assert.match(html, /id="assistant-chat-input"/);
   assert.match(html, /0\/1200 chars/);
-  assert.match(html, /demonstration-only/);
+  assert.match(html, /never contacts/);
   assert.equal(html.includes('<script'), false);
 });
 
@@ -1072,13 +1073,13 @@ test('Prompt 21 Part B: classifies Gemini missing/invalid credentials, unsupport
 
 test('Prompt 24 Part B: verifies default model, env overrides, model-specific thinking levels, and live usage capture', async () => {
   // 1. Default model configuration & disabled secondary fallback by default
-  assert.equal(DEFAULT_GEMINI_MODEL, 'gemini-3.1-flash-lite');
+  assert.equal(DEFAULT_GEMINI_MODEL, 'gemini-3.5-flash-lite');
   const defaultCfg = resolveGeminiConfig({ GEMINI_API_KEY: 'AIzaTestDefaultCfgKey123456' });
-  assert.equal(defaultCfg.model, 'gemini-3.1-flash-lite');
+  assert.equal(defaultCfg.model, 'gemini-3.5-flash-lite');
   assert.equal(defaultCfg.modelUnsupported, false);
   assert.equal(defaultCfg.secondaryModel, null);
-  assert.equal(defaultCfg.maxOutputTokens, 700);
-  assert.equal(defaultCfg.timeoutMs, 15000);
+  assert.equal(defaultCfg.maxOutputTokens, 2048);
+  assert.equal(defaultCfg.timeoutMs, 30000);
 
   // 2. Environment-variable overrides & secondary model safety gating
   const overrideCfg = resolveGeminiConfig({
@@ -1098,12 +1099,13 @@ test('Prompt 24 Part B: verifies default model, env overrides, model-specific th
 
   const sameSecondaryRejected = resolveGeminiConfig({
     GEMINI_API_KEY: 'AIzaTestOverrideCfgKey123456',
-    GEMINI_SECONDARY_MODEL: 'gemini-3.1-flash-lite',
+    GEMINI_SECONDARY_MODEL: 'gemini-3.5-flash-lite',
   });
   assert.equal(sameSecondaryRejected.secondaryModel, null);
   assert.equal(sameSecondaryRejected.secondaryModelRejectedReason, 'SAME_AS_PRIMARY_MODEL');
 
   // 3. Model-specific thinking configuration
+  assert.equal(resolveThinkingLevelForModel('gemini-3.5-flash-lite'), ThinkingLevel.MINIMAL);
   assert.equal(resolveThinkingLevelForModel('gemini-3.1-flash-lite'), ThinkingLevel.MINIMAL);
   assert.equal(resolveThinkingLevelForModel('gemini-3.8-flash'), ThinkingLevel.LOW);
   assert.equal(resolveThinkingLevelForModel('gemini-4-hydrogen'), ThinkingLevel.LOW);
@@ -1152,20 +1154,20 @@ test('Prompt 24 Part B: verifies default model, env overrides, model-specific th
     assert.equal(res.status, 200);
     const body = (await res.json()) as AssistantChatResponse;
     assert.equal(body.responseType, 'gemini_grounded');
-    assert.equal(body.model, 'gemini-3.1-flash-lite');
+    assert.equal(body.model, 'gemini-3.5-flash-lite');
     assert.equal(body.finishReason, 'STOP');
     assert.equal(body.tokenUsage.inputTokens, 140);
     assert.equal(body.tokenUsage.outputTokens, 28);
     assert.equal(body.tokenUsage.thoughtsTokens, null);
     assert.equal(body.tokenUsage.totalTokens, 168);
-    assert.deepEqual(capturedModels, ['gemini-3.1-flash-lite']);
+    assert.deepEqual(capturedModels, ['gemini-3.5-flash-lite']);
     assert.deepEqual(capturedThinkingLevels, [ThinkingLevel.MINIMAL]);
     assert.equal(body.providerDiagnostics?.attemptCount, 1);
     assert.equal(body.providerDiagnostics?.secondaryModelAttempted, false);
-    assert.equal(body.providerDiagnostics?.finalModel, 'gemini-3.1-flash-lite');
+    assert.equal(body.providerDiagnostics?.finalModel, 'gemini-3.5-flash-lite');
 
     const dash = monitoringStore.buildDashboardForUser('auth-user-1');
-    assert.equal(dash.recentEvents[0]?.modelId, 'gemini-3.1-flash-lite');
+    assert.equal(dash.recentEvents[0]?.modelId, 'gemini-3.5-flash-lite');
     assert.equal(dash.recentEvents[0]?.inputTokens, 140);
     assert.equal(dash.recentEvents[0]?.thinkingTokens, null);
   });
@@ -1462,9 +1464,9 @@ test('Focused SOS navigation regression: access/button/trigger UI questions rout
       assert.equal(body.safetyNotice.sosDemoNotice, true);
       assert.deepEqual(body.citations, []);
       assert.match(body.reply, /Emergency SOS/i);
-      assert.match(body.reply, /SOS DEMO/i);
-      assert.match(body.reply, /demonstration/i);
-      assert.match(body.reply, /does not dispatch real emergency services/i);
+      assert.match(body.reply, /PERSONAL SOS/i);
+      assert.match(body.reply, /explicit consent/i);
+      assert.match(body.reply, /does not dispatch police/i);
     }
 
     // 2. Genuine emergency triggers and distress requests MUST retain emergency priority
@@ -1499,7 +1501,7 @@ test('Focused SOS navigation regression: access/button/trigger UI questions rout
       assert.equal(body.geminiInvoked, false);
       assert.equal(body.safetyNotice.emergencyTriggered, true);
       assert.equal(body.safetyNotice.sosDemoNotice, true);
-      assert.match(body.reply, /demonstration-only/i);
+      assert.match(body.reply, /does not dispatch police/i);
     }
 
     assert.equal(geminiCalls, 0);

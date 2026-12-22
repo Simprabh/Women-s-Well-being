@@ -14,8 +14,8 @@ const DIALOG_CONTENT: Record<
   privacy: {
     title: 'SafeStride Privacy & Data Minimization Policy',
     paragraphs: [
-      'SafeStride is built around strict data minimization. AI assistant conversations and survivor safety checklists remain strictly in your current session and are not saved on our servers.',
-      'Device GPS coordinates are never collected in the background or in Demonstration Mode. Coordinates are only recorded during explicit-consent Personal Safety tracking sessions and are restricted to authorized links that expire automatically or on revocation.',
+      'SafeStride is built around strict data minimization. Chats remain in the current session unless you save the conversation. Saved chats, prompts, personal wellness entries and survivor checklist steps are stored only if you explicitly choose to save them; you may delete them.',
+      'Device GPS coordinates are never collected in the background outside explicit tracking sessions. Coordinates are only recorded during explicit-consent Personal Safety tracking sessions and are restricted to authorized links that expire automatically or on revocation.',
       'Your account profile, trusted emergency contacts, and personal tracker entries remain private to your signed-in account. The Quick Exit button clears active in-memory application state immediately, though it cannot erase local browser history.',
     ],
   },
@@ -24,7 +24,7 @@ const DIALOG_CONTENT: Record<
     paragraphs: [
       'SafeStride is an academic prototype for women’s personal safety, health literacy, and wellbeing.',
       'Health content (including PCOS educational guides and charts) is for informational awareness only and does not replace professional medical advice, diagnosis, or treatment.',
-      'Emergency SOS offers both Demonstration Mode (simulated events with no GPS or alerts) and consent-based Personal Safety Mode (live GPS mapping, temporary sharing links, and automatic emails to verified trusted contacts where email delivery is configured). SafeStride never dispatches police, medical, or emergency responders, and nearby public service listings depend on OpenStreetMap availability.',
+      'Emergency SOS offers consent-based Personal Safety SOS (live GPS mapping, temporary sharing links, and automatic emails to verified trusted contacts where email delivery is configured). SafeStride never dispatches police, medical, or emergency responders, and nearby public service listings depend on OpenStreetMap availability.',
     ],
   },
   about: {
@@ -68,7 +68,7 @@ export function InfoModal({ dialogId, onClose }: InfoModalProps) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 shadow-xl space-y-4"
+        className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#23183A] border border-[#C4B5FD] dark:border-[#4C3A75] p-6 shadow-2xl space-y-4"
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id="footer-modal-title" className="text-lg font-bold text-[#1E293B] dark:text-white">

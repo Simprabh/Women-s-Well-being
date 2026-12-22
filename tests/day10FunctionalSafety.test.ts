@@ -1287,8 +1287,8 @@ test('22: SosPage and RecipientSharePage SSR output expose German emergency call
   assert.match(sosHtml, /href="tel:110"/);
   assert.match(sosHtml, /href="tel:112"/);
   assert.match(sosHtml, /href="tel:116016"/);
-  assert.match(sosHtml, /Personal Safety Mode/);
-  assert.match(sosHtml, /Demonstration Mode/);
+  assert.match(sosHtml, /Personal Safety SOS/);
+  assert.doesNotMatch(sosHtml, /Demonstration Mode/);
 
   const recipientHtml = renderToStaticMarkup(
     React.createElement(

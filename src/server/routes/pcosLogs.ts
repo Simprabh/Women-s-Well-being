@@ -16,13 +16,19 @@ const PCOS_LOG_SELECT_COLUMNS =
 
 export interface PcosLogsRouterOptions {
   authMiddleware?: RequestHandler;
+  personal?: boolean;
 }
 
 export function createPcosLogsRouter(options: PcosLogsRouterOptions = {}) {
   const router = Router();
   const authMiddleware = options.authMiddleware ?? requireSupabaseAuth;
 
+  const personal = options.personal === true;
+  const table = personal ? 'private_wellness_logs' : 'pcos_logs';
+  const synthetic = !personal;
+  const recordLabel = personal ? 'personal wellness' : 'synthetic PCOS';
   router.use(authMiddleware);
+  router.use((_req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
 
   /**
    * GET /api/pcos/logs
@@ -51,10 +57,10 @@ export function createPcosLogsRouter(options: PcosLogsRouterOptions = {}) {
       const MAX_PCOS_SCAN_ROWS = 5000;
 
       let countQuery = auth.supabase
-        .from('pcos_logs')
+        .from(table)
         .select('id', { count: 'exact', head: true })
         .eq('user_id', auth.user.id)
-        .eq('is_synthetic_data', true);
+        .eq('is_synthetic_data', synthetic);
 
       if (filters.startDate) {
         countQuery = countQuery.gte('log_date', filters.startDate);
@@ -77,10 +83,10 @@ export function createPcosLogsRouter(options: PcosLogsRouterOptions = {}) {
 
       while (allRows.length < MAX_PCOS_SCAN_ROWS) {
         let queryBuilder = auth.supabase
-          .from('pcos_logs')
+          .from(table)
           .select(PCOS_LOG_SELECT_COLUMNS)
           .eq('user_id', auth.user.id)
-          .eq('is_synthetic_data', true);
+          .eq('is_synthetic_data', synthetic);
 
         if (filters.startDate) {
           queryBuilder = queryBuilder.gte('log_date', filters.startDate);
@@ -113,6 +119,7 @@ export function createPcosLogsRouter(options: PcosLogsRouterOptions = {}) {
       const analytics = computePcosAnalytics(allRows, filters, {
         totalMatchingCount,
         isTruncated,
+        personal,
       });
       res.json({
         ...analytics,
@@ -137,6 +144,10 @@ export function createPcosLogsRouter(options: PcosLogsRouterOptions = {}) {
       return;
     }
 
+    if (personal && req.body?.consent !== true) {
+      res.status(400).json({ error: 'Confirm that you want to save these personal wellness observations.' });
+      return;
+    }
     const validation = validateCreatePcosLogBody(req.body);
     if (!validation.ok) {
       res.status(validation.status).json({
@@ -149,9 +160,9 @@ export function createPcosLogsRouter(options: PcosLogsRouterOptions = {}) {
     const payload = validation.value;
 
     try {
-      // Rely on PostgreSQL DEFAULT true and RLS WITH CHECK (is_synthetic_data = true)
+      // Rely on each table’s fixed source flag DEFAULT and owner RLS
       const { data, error } = await auth.supabase
-        .from('pcos_logs')
+        .from(table)
         .insert({
           user_id: auth.user.id,
           log_date: payload.log_date,
@@ -168,7 +179,7 @@ export function createPcosLogsRouter(options: PcosLogsRouterOptions = {}) {
       if (error) {
         if (error.code === '23505') {
           res.status(409).json({
-            error: `A synthetic PCOS log entry already exists for ${payload.log_date}. Choose another date or remove the existing entry first.`,
+            error: `A ${recordLabel} log entry already exists for ${payload.log_date}. Choose another date or remove the existing entry first.`,
             code: 'DUPLICATE_PCOS_LOG_DATE',
           });
           return;
@@ -182,7 +193,7 @@ export function createPcosLogsRouter(options: PcosLogsRouterOptions = {}) {
           return;
         }
         res.status(500).json({
-          error: 'Unable to save synthetic PCOS log to PostgreSQL.',
+          error: `Unable to save ${recordLabel} log to PostgreSQL.`,
           code: 'PCOS_LOG_INSERT_FAILED',
         });
         return;
@@ -219,17 +230,17 @@ export function createPcosLogsRouter(options: PcosLogsRouterOptions = {}) {
 
     try {
       const { data: deleted, error } = await auth.supabase
-        .from('pcos_logs')
+        .from(table)
         .delete()
         .eq('id', logId)
         .eq('user_id', auth.user.id)
-        .eq('is_synthetic_data', true)
+        .eq('is_synthetic_data', synthetic)
         .select('id')
         .maybeSingle();
 
       if (error) {
         res.status(500).json({
-          error: 'Unable to delete synthetic PCOS log entry.',
+          error: `Unable to delete ${recordLabel} log entry.`,
           code: 'PCOS_LOG_DELETE_FAILED',
         });
         return;
@@ -237,7 +248,7 @@ export function createPcosLogsRouter(options: PcosLogsRouterOptions = {}) {
 
       if (!deleted) {
         res.status(404).json({
-          error: 'Synthetic PCOS log not found or you do not have access to delete it.',
+          error: `The ${recordLabel} log was not found or you do not have access to delete it.`,
           code: 'PCOS_LOG_NOT_FOUND',
         });
         return;
@@ -246,7 +257,7 @@ export function createPcosLogsRouter(options: PcosLogsRouterOptions = {}) {
       res.json({ deletedId: deleted.id });
     } catch {
       res.status(500).json({
-        error: 'Unexpected error while deleting synthetic PCOS log.',
+        error: 'Unexpected error while deleting wellness log.',
         code: 'PCOS_LOG_DELETE_UNEXPECTED_ERROR',
       });
     }

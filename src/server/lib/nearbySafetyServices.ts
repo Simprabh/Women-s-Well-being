@@ -206,8 +206,8 @@ export async function lookupNearbySafetyServices(params: {
   const { latitude, longitude, radiusKm, categories } = params;
   const fetchImpl = params.fetchImpl ?? fetch;
   const overpassEndpoint =
-    params.overpassUrl ??
-    process.env.OVERPASS_API_URL?.trim() ??
+    params.overpassUrl?.trim() ||
+    process.env.OVERPASS_API_URL?.trim() ||
     'https://ovp.dresel.systems/api/interpreter';
 
   const osmCategories = categories.filter(

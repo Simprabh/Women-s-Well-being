@@ -603,10 +603,10 @@ test('4. Monitoring failure isolation: DB persistence failure never blocks HTTP 
   }
 });
 
-test('5. Token optimization restores maxOutputTokens=700 and bounds prompt history context', () => {
+test('5. Token optimization preserves aligned maxOutputTokens=2048 default and bounds prompt history context', () => {
   const cfg = resolveGeminiConfig({});
-  assert.equal(DEFAULT_GEMINI_MAX_OUTPUT_TOKENS, 700);
-  assert.equal(cfg.maxOutputTokens, 700);
+  assert.equal(DEFAULT_GEMINI_MAX_OUTPUT_TOKENS, 2048);
+  assert.equal(cfg.maxOutputTokens, 2048);
 
   const longHistory = Array.from({ length: 8 }, (_, idx) => ({
     role: (idx % 2 === 0 ? 'user' : 'assistant') as 'user' | 'assistant',

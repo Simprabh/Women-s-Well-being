@@ -11,7 +11,6 @@ import {
   Phone,
   PhoneCall,
   Plus,
-  Radio,
   RefreshCw,
   Send,
   ShieldAlert,
@@ -24,10 +23,10 @@ import {
 import { NoticeBanner } from '../../components/common/NoticeBanner';
 import { LiveSafetyMap } from '../../components/maps/LiveSafetyMap';
 import { NearbyServicesPanel } from './NearbyServicesPanel';
+import { EmergencyChannelsPanel } from './EmergencyChannelsPanel';
 import { useLiveLocationTracking } from '../../hooks/useLiveLocationTracking';
 import { useAuth } from '../../context/AuthContext';
 import type {
-  CoarseAreaLabel,
   EmergencyContact,
   LocationSharingTokenSummary,
   LocationTrackingSessionRecord,
@@ -37,20 +36,9 @@ import type {
   SosCapabilitiesResponse,
   SosEventRecord,
   SosEventStatus,
-  SosSafetyMode,
 } from '../../types/safestride';
 
 const MAX_CONTACTS = 5;
-
-const PERMITTED_AREA_LABELS: { value: CoarseAreaLabel; label: string }[] = [
-  { value: 'Demo Mode - Omitted', label: 'Omitted (Privacy Default)' },
-  { value: 'Demo Mode - Campus Sample Zone', label: 'Campus Sample Zone (Demo)' },
-  {
-    value: 'Demo Mode - Residential Sample Zone',
-    label: 'Residential Sample Zone (Demo)',
-  },
-  { value: 'Demo Mode - Transit Sample Zone', label: 'Transit Sample Zone (Demo)' },
-];
 
 const PHONE_REGEX = /^[+0-9 ()-]{6,30}$/;
 const EMAIL_REGEX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -74,10 +62,7 @@ function getNextAvailablePriority(contacts: EmergencyContact[]): number {
 }
 
 export function SosPage() {
-  const { session, handleSessionExpired } = useAuth();
-
-  // Mode selector defaults to Demonstration Mode to keep non-live testing prominent & SSR consistent
-  const [safetyMode, setSafetyMode] = useState<SosSafetyMode>('demo');
+  const { session, profile, handleSessionExpired } = useAuth();
 
   // Remote workspace state
   const [contacts, setContacts] = useState<EmergencyContact[]>([]);
@@ -87,8 +72,6 @@ export function SosPage() {
   const [pageError, setPageError] = useState<string | null>(null);
 
   // SOS Trigger & lifecycle state
-  const [selectedAreaLabel, setSelectedAreaLabel] =
-    useState<CoarseAreaLabel>('Demo Mode - Omitted');
   const [personalConsentGranted, setPersonalConsentGranted] = useState(false);
   const [triggeringSos, setTriggeringSos] = useState(false);
   const [updatingEventId, setUpdatingEventId] = useState<string | null>(null);
@@ -645,74 +628,6 @@ export function SosPage() {
     }
   };
 
-  const handleTriggerDemoSos = async () => {
-    if (!session?.access_token || triggeringSos || activeSosEvent) return;
-
-    setTriggeringSos(true);
-    setSosActionMessage(null);
-    setSosActionWarning(null);
-    setSosActionError(null);
-
-    try {
-      const response = await fetch('/api/sos/trigger', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
-          coarse_area_label: selectedAreaLabel,
-        }),
-      });
-
-      if (response.status === 401) {
-        await handleSessionExpired();
-        return;
-      }
-
-      const data = (await response.json().catch(() => null)) as
-        | {
-            event?: SosEventRecord;
-            activeContactCount?: number;
-            warning?: string | null;
-            error?: string;
-            code?: string;
-          }
-        | null;
-
-      if (!response.ok || !data?.event) {
-        if (response.status === 503 || data?.code === 'SOS_MIGRATION_NOT_INSTALLED') {
-          setSosActionWarning(
-            data?.error ||
-              'Demonstration SOS triggering is temporarily unavailable. Your trusted contacts and SOS history remain accessible.'
-          );
-          return;
-        }
-
-        setSosActionError(data?.error || 'Unable to record demonstration SOS event.');
-        if (response.status === 409) {
-          void fetchSosWorkspace();
-        }
-        return;
-      }
-
-      const createdEvent = data.event;
-      setEvents((prev) => [createdEvent, ...prev.filter((e) => e.id !== createdEvent.id)]);
-
-      if (data.warning) {
-        setSosActionWarning(data.warning);
-      } else {
-        setSosActionMessage(
-          `Demonstration SOS recorded with ${createdEvent.notifications.length} simulated alert preview(s). No real emergency alert or SMS/email was sent.`
-        );
-      }
-    } catch {
-      setSosActionError('Connection error while recording demonstration SOS event.');
-    } finally {
-      setTriggeringSos(false);
-    }
-  };
-
   const handleStartLiveTracking = async (sosEventId?: string | null, initialFix?: typeof currentFix) => {
     if (!session?.access_token || startingTracking) return;
     if (!personalConsentGranted) {
@@ -1097,66 +1012,14 @@ export function SosPage() {
 
   return (
     <div className="space-y-6">
-      {/* Mode Switcher: Demonstration Mode vs Personal Safety Mode */}
-      <div className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#6D28D9] dark:text-[#A78BFA]">
-            Safety Workspace Mode
-          </p>
-          <p className="text-sm text-[#475569] dark:text-[#C4B5FD]">
-            Choose <strong>Demonstration Mode</strong> for risk-free simulation or{' '}
-            <strong>Personal Safety Mode</strong> for consented live location mapping and
-            nearby emergency help.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => setSafetyMode('demo')}
-            className={`min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              safetyMode === 'demo'
-                ? 'bg-[#6D28D9] text-white'
-                : 'bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] text-[#475569] dark:text-[#C4B5FD]'
-            }`}
-          >
-            Demonstration Mode
-          </button>
-          <button
-            type="button"
-            onClick={() => setSafetyMode('personal_safety')}
-            className={`min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              safetyMode === 'personal_safety'
-                ? 'bg-[#581845] text-white'
-                : 'bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] text-[#475569] dark:text-[#C4B5FD]'
-            }`}
-          >
-            <Radio className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Personal Safety Mode</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Mode-Specific Safety Notice */}
-      {safetyMode === 'demo' ? (
-        <NoticeBanner variant="demo-sos" title="Demonstration Mode Only — No Real Alerts Sent">
-          This Emergency SOS workspace is currently in <strong>Demonstration Mode</strong>.
-          Triggering SOS Demo records simulated events for your account only—it does{' '}
-          <strong>not</strong> contact emergency responders, access your device GPS location,
-          or send real SMS/email messages. In a real emergency, call your local emergency
-          number directly.
-        </NoticeBanner>
-      ) : (
-        <NoticeBanner variant="demo-sos" title="Personal Safety Mode — User-Consent Required & Manual Dispatch Boundaries">
-          <strong>Personal Safety Mode</strong> enables explicit-consent GPS mapping,
-          nearby assistance lookup, and email notification delivery to active contacts when
-          configured. SafeStride <strong>never</strong> dials 110/112 automatically and
-          never dispatches emergency responders directly—always call emergency numbers
-          yourself if you are in immediate danger.
-        </NoticeBanner>
-      )}
+      <NoticeBanner variant="demo-sos" title="Personal Safety SOS — Consent Required">
+        Live GPS and automatic emails to eligible verified contacts require your explicit consent.
+        SafeStride never dispatches or contacts emergency responders or automatically calls emergency numbers.
+        If you are in immediate danger, call emergency services directly.
+      </NoticeBanner>
 
       {/* Direct German Emergency Call Links (Always Accessible, User-Initiated) */}
-      <section className="rounded-2xl bg-white dark:bg-[#201633] border border-red-200 dark:border-red-900/60 p-5 sm:p-6 space-y-4 shadow-xs">
+      <section id="emergency-calls" style={{ scrollMarginTop: "12rem" }} className="rounded-2xl bg-white dark:bg-[#201633] border border-red-200 dark:border-red-900/60 p-5 sm:p-6 space-y-4 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-base sm:text-lg font-bold text-[#1E293B] dark:text-white flex items-center gap-2">
@@ -1230,13 +1093,11 @@ export function SosPage() {
         </NoticeBanner>
       )}
 
-      {/* SOS Action Panel (Demonstration Mode vs Personal Safety Mode) */}
-      <section className="rounded-2xl bg-gradient-to-br from-[#160F24] via-[#261233] to-[#4A1238] text-white border border-[#3B2B5E] p-6 sm:p-8 flex flex-col items-center text-center space-y-6 shadow-md">
+      {/* Consent-based SOS action panel */}
+      <section id="activate-sos" style={{ scrollMarginTop: "12rem" }} className="rounded-2xl bg-gradient-to-br from-[#160F24] via-[#261233] to-[#4A1238] text-white border border-[#3B2B5E] p-6 sm:p-8 flex flex-col items-center text-center space-y-6 shadow-md">
         <div className="w-full flex items-center justify-between gap-3">
           <span className="text-xs font-semibold text-[#F9A8D4]">
-            {safetyMode === 'demo'
-              ? 'Demonstration Mode · Non-Live Dispatch'
-              : 'Personal Safety Mode · Explicit Consent & Live Mapping'}
+            Personal Safety · Explicit Consent &amp; Live Mapping
           </span>
           <button
             type="button"
@@ -1254,40 +1115,13 @@ export function SosPage() {
 
         <div className="space-y-2 max-w-xl">
           <h1 className="text-2xl sm:text-3xl font-bold text-white">
-            {safetyMode === 'demo'
-              ? 'Emergency SOS Trigger'
-              : 'Personal Safety SOS & Check-In'}
+            Personal Safety SOS &amp; Check-In
           </h1>
           <p className="text-sm text-[#E2D9F3] leading-relaxed">
-            {safetyMode === 'demo'
-              ? 'Record a simulated SOS event and preview alert readiness for your active trusted contacts without sharing real GPS coordinates.'
-              : 'Confirm explicit consent below to authorize your browser GPS location, activate Personal Safety SOS, and notify active emergency contacts where configured.'}
+            Confirm explicit consent below to authorize your browser GPS location, activate Personal Safety SOS, and notify active emergency contacts where configured.
           </p>
         </div>
 
-        {safetyMode === 'demo' ? (
-          <div className="w-full max-w-md text-left space-y-1.5">
-            <label
-              htmlFor="sos-area-label"
-              className="block text-xs font-semibold text-[#F5F3FF]"
-            >
-              Optional Sample Area Label (No GPS Used)
-            </label>
-            <select
-              id="sos-area-label"
-              disabled={triggeringSos || Boolean(activeSosEvent)}
-              value={selectedAreaLabel}
-              onChange={(e) => setSelectedAreaLabel(e.target.value as CoarseAreaLabel)}
-              className="w-full min-h-[44px] rounded-xl border border-[#A78BFA]/35 bg-[#160F24]/80 px-3.5 py-2.5 text-sm text-white focus:border-[#E84C88] focus:outline-none disabled:opacity-60"
-            >
-              {PERMITTED_AREA_LABELS.map((item) => (
-                <option key={item.value} value={item.value} className="bg-[#160F24] text-white">
-                  {item.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : (
           <div className="w-full max-w-xl rounded-xl border border-white/20 bg-white/10 p-4 text-left space-y-3">
             <label className="flex items-start gap-3 text-xs sm:text-sm text-[#F5F3FF] cursor-pointer">
               <input
@@ -1328,7 +1162,6 @@ export function SosPage() {
               </div>
             )}
           </div>
-        )}
 
         {!loadingData && activeContacts.length === 0 && (
           <div
@@ -1338,7 +1171,7 @@ export function SosPage() {
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             <span>
               You currently have <strong>0 active trusted contacts</strong>. Triggering{' '}
-              {safetyMode === 'demo' ? 'Demo SOS' : 'Personal Safety SOS'} will still
+              Personal Safety SOS will still
               record an event, but{' '}
               <strong>no contact alerts can be generated</strong> until you add or
               activate at least one contact below.
@@ -1360,12 +1193,10 @@ export function SosPage() {
               loadingData ||
               triggeringSos ||
               Boolean(activeSosEvent) ||
-              (safetyMode === 'personal_safety' && !personalConsentGranted)
+              !personalConsentGranted
             }
             onClick={() =>
-              void (safetyMode === 'demo'
-                ? handleTriggerDemoSos()
-                : handleTriggerPersonalSafetySos())
+              void handleTriggerPersonalSafetySos()
             }
             className="relative w-44 h-44 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] active:scale-[0.98] disabled:bg-red-400 dark:disabled:bg-red-900/60 disabled:cursor-not-allowed text-white shadow-xl flex flex-col items-center justify-center gap-2 transition-all cursor-pointer focus-visible:ring-4 focus-visible:ring-red-300"
           >
@@ -1377,16 +1208,12 @@ export function SosPage() {
             <span className="text-lg font-bold tracking-tight">
               {triggeringSos
                 ? 'ACTIVATING...'
-                : safetyMode === 'demo'
-                  ? 'SOS DEMO'
-                  : 'PERSONAL SOS'}
+                : 'PERSONAL SOS'}
             </span>
             <span className="text-xs text-red-100">
               {activeSosEvent
                 ? 'Active alert in progress'
-                : safetyMode === 'demo'
-                  ? 'Tap to simulate'
-                  : personalConsentGranted
+                : personalConsentGranted
                     ? 'Tap to activate'
                     : 'Confirm consent first'}
             </span>
@@ -1495,10 +1322,18 @@ export function SosPage() {
         )}
       </section>
 
+      {/* Multi-Channel Safety Communication (Email automatic, WhatsApp & SMS manual) */}
+      <div id="emergency-channels" style={{scrollMarginTop:"12rem"}}><EmergencyChannelsPanel
+        mode="personal_safety"
+        contacts={contacts}
+        senderName={profile?.discreet_mode_enabled ? null : profile?.full_name}
+        emailConfigured={Boolean(capabilities?.notifications.emailConfigured)}
+        sharingReadiness={sharingReadiness}
+      /></div>
+
       {/* Live Location Map, Tracking Controls & Verified Recipient Sharing */}
-      {safetyMode === 'personal_safety' && (
-        <>
-          <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 sm:p-8 space-y-5 shadow-xs">
+      <>
+          <section id="live-location" style={{ scrollMarginTop: "12rem" }} className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 sm:p-8 space-y-5 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 className="text-xl font-bold text-[#1E293B] dark:text-white">
@@ -1731,11 +1566,10 @@ export function SosPage() {
             longitude={latestMapCenter?.longitude ?? null}
             onServicesLoaded={setNearbyServices}
           />
-        </>
-      )}
+      </>
 
       {/* Trusted Emergency Contacts Section */}
-      <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 sm:p-8 space-y-6 shadow-xs">
+      <section id="trusted-contacts" style={{ scrollMarginTop: "12rem" }} className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 sm:p-8 space-y-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold text-[#1E293B] dark:text-white">
@@ -2214,13 +2048,13 @@ export function SosPage() {
       </section>
 
       {/* SOS Event History Section */}
-      <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 sm:p-8 space-y-5 shadow-xs">
+      <section id="sos-history" style={{ scrollMarginTop: "12rem" }} className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 sm:p-8 space-y-5 shadow-xs">
         <div>
           <h2 className="text-xl font-bold text-[#1E293B] dark:text-white">
             SOS Event &amp; Notification History
           </h2>
           <p className="text-sm text-[#475569] dark:text-[#C4B5FD]">
-            Saved demonstration simulations and consented Personal Safety SOS records for
+            Saved SOS records, including any historical simulated events, for
             your account.
           </p>
         </div>

@@ -10,7 +10,7 @@ import {
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
 
-const THEME_STORAGE_KEY = 'safestride_theme';
+export const THEME_STORAGE_KEY = 'safestride_theme';
 
 interface ThemeContextValue {
   preference: ThemePreference;
@@ -41,13 +41,15 @@ function getSystemTheme(): ResolvedTheme {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-function applyThemeClass(resolved: ResolvedTheme) {
+export function applyThemeClass(resolved: ResolvedTheme) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   if (resolved === 'dark') {
     root.classList.add('dark');
+    root.dataset.theme = 'dark';
   } else {
     root.classList.remove('dark');
+    root.dataset.theme = 'light';
   }
 }
 

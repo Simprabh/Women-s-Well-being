@@ -1736,3 +1736,8 @@ The Day 10 checkpoint is an academic functional safety prototype, not an emergen
 - **Workspace vs. Commit `708d724`:** Local `src/server/lib/geminiClient.ts` still specifies `gemini-3.1-flash-lite`, `700` maxOutputTokens, `15000` ms timeout, and `User-Agent: aistudio-build`. Externally reported commit `708d724` updated Gemini to **`gemini-3.5-flash-lite`**, **`2048`** maxOutputTokens, **`30000` ms** timeout, removed the custom User-Agent, fixed HTTP 5xx classification, and verified a live Gemini response alongside restricted PostgreSQL monitoring persistence.
 - **Cost Formula & Benchmark Boundary:** Historical counterfactual token optimization (`900 → 700` output cap, `-40.9%` LLM calls, `-79.4%` prompt chars across 22 synthetic scenarios) precedes `708d724`'s `2048` output limit. Verified provider pricing remains unavailable (`estimated_cost_usd = NULL`, `pricing_status = 'pricing_unavailable'`). Qualified human clinical accuracy review (`human_clinical_accuracy`) remains pending. See `FINAL_TECHNICAL_REPORT.md` (§12–13) and `ACADEMIC_DEFENCE_GUIDE.md` (§Q16–Q19).
 
+---
+
+## Day 14 — Saved conversation snapshot regression
+
+A full-chat save stores existing displayed questions/replies and references in PostgreSQL only after user confirmation. Reopening does not generate a new reply or incur Gemini token usage. Snapshot validation checks message order, permitted role/content, HTTPS citations and size; larger conversations are rejected without silent truncation. Five targeted checks passed including full transcript preservation, unsafe/oversize input rejection, separate wellness analytics and private table wiring. Prior AI evaluation metrics remain historical and are not replaced by these tests.

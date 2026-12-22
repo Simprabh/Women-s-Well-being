@@ -124,7 +124,7 @@ test('Prompt 32 & 32B Landing Page: preserves exact headline, subtitle, new edit
   assert.match(html, /safestride_support_haven_1796832334599\.jpg/);
   assert.match(html, /safestride_awareness_studio_1796832336180\.jpg/);
   assert.equal(html.includes('safestride_hero_banner_1795993019867.jpg'), false);
-  assert.match(html, /Personal Safety &amp; Emergency SOS \(Demonstration Mode\)/);
+  assert.match(html, /Personal Safety &amp; Emergency SOS/);
   assert.match(html, /Up to 5 Prioritized Trusted Contacts/);
   assert.match(html, /AI-Powered Educational Guidance/);
   assert.match(html, /Privacy &amp; Responsible Technology/);
@@ -259,10 +259,10 @@ test('Prompt 32 Ordinary User Screens: clean plain-language copy, preserved safe
 
   // Preserved critical domain and UX invariants
   const sosHtml = workspacePages.find((p) => p.name === 'SosPage')!.html;
-  assert.match(sosHtml, /SOS DEMO/);
-  assert.match(sosHtml, /Demonstration Mode/);
-  assert.match(sosHtml, /No Real Alerts Sent/);
-  assert.match(sosHtml, /contact emergency responders/);
+  assert.match(sosHtml, /PERSONAL SOS/);
+  assert.doesNotMatch(sosHtml, /Demonstration Mode/);
+  assert.match(sosHtml, /Consent Required/);
+  assert.match(sosHtml, /never dispatches or contacts emergency responders/);
 
   const profileHtml = workspacePages.find((p) => p.name === 'ProfileSettingsPage')!.html;
   assert.match(profileHtml, /Appearance Theme/);
@@ -271,7 +271,7 @@ test('Prompt 32 Ordinary User Screens: clean plain-language copy, preserved safe
   assert.match(profileHtml, /Dark Mode/);
 
   const pcosHtml = workspacePages.find((p) => p.name === 'HealthPcosPage')!.html;
-  assert.match(pcosHtml, /is_synthetic_data = true/);
+  assert.match(pcosHtml, /Your private wellness journal/);
 
   const shellHtml = workspacePages.find((p) => p.name === 'DashboardShell')!.html;
   assert.match(shellHtml, /Technical Evaluation/);
@@ -295,7 +295,7 @@ test('Prompt 32 Ordinary User Screens: clean plain-language copy, preserved safe
   const dashboardHtml = workspacePages.find((p) => p.name === 'DashboardPage')!.html;
   assert.match(dashboardHtml, /Welcome, Maya Patel/);
   assert.match(dashboardHtml, /sos-trigger-ring/);
-  assert.match(dashboardHtml, /Open SOS Demo/);
+  assert.match(dashboardHtml, /Open SOS/);
   assert.match(dashboardHtml, /Women’s Health &amp; PCOS/);
   assert.match(dashboardHtml, /Ask the AI Safety &amp; Wellbeing Guide/);
 });

@@ -92,7 +92,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                       : 'border-[#A78BFA]/40 bg-white/10 hover:bg-white/15 text-white'
                   }`}
                 >
-                  {session ? 'Emergency SOS (Demo)' : 'Explore Support Resources'}
+                  {session ? 'Emergency SOS' : 'Explore Support Resources'}
                 </button>
               </div>
 
@@ -159,11 +159,10 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                   className="text-2xl sm:text-4xl font-bold text-[#1E293B] dark:text-white leading-tight"
                   style={{ textWrap: 'balance' }}
                 >
-                  Emergency SOS practice and prioritized trusted contacts
+                  Emergency SOS and prioritized trusted contacts
                 </h2>
                 <p className="text-base text-[#475569] dark:text-[#D8CEEE] leading-relaxed">
-                  Prepare calmly inside a private workspace. Practice alert workflows in
-                  Demonstration Mode, or opt into consent-based Personal Safety check-ins with
+                  Prepare inside a private workspace and activate consent-based Personal Safety check-ins with
                   your verified trusted contacts.
                 </p>
               </div>
@@ -175,13 +174,10 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                   </div>
                   <div className="space-y-1">
                     <h3 className="text-base font-semibold text-[#1E293B] dark:text-white">
-                      Personal Safety &amp; Emergency SOS (Demonstration Mode)
+                      Personal Safety &amp; Emergency SOS
                     </h3>
                     <p className="text-sm text-[#475569] dark:text-[#C4B5FD] leading-relaxed">
-                      Switch between risk-free Demonstration Mode (simulated events with zero GPS
-                      or real emails) and consent-based Personal Safety Mode (live GPS mapping,
-                      automatic alerts, and temporary share links for verified contacts—without
-                      dispatching official responders).
+                      Activate consent-based live GPS mapping, automatic alerts and temporary share links for verified contacts without dispatching official responders.
                     </p>
                   </div>
                 </div>
@@ -208,7 +204,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                   onClick={() => onNavigate(session ? 'sos' : 'register')}
                   className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
                 >
-                  <span>{session ? 'Open Emergency SOS (Demo)' : 'Set Up Your Safety Workspace'}</span>
+                  <span>{session ? 'Open Emergency SOS' : 'Set Up Your Safety Workspace'}</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
@@ -247,7 +243,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                     <span>Women’s Health &amp; PCOS</span>
                   </div>
                   <h3 className="text-xl sm:text-2xl font-bold text-[#1E293B] dark:text-white">
-                    Verified PCOS guides &amp; sample symptom trends
+                    Verified PCOS guides &amp; private wellness tracking
                   </h3>
                   <p className="text-sm sm:text-base text-[#475569] dark:text-[#C4B5FD] leading-relaxed">
                     Read evidence-based information from WHO, NIH, NHS, and ACOG alongside
@@ -343,8 +339,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                     GBV Support &amp; Helplines
                   </h3>
                   <p className="text-xs sm:text-sm text-[#475569] dark:text-[#C4B5FD] leading-relaxed">
-                    Public hotline directories and session-only safety checklists never stored on
-                    servers.
+                    Public hotline directories and private survivor checklists with optional account saving.
                   </p>
                 </button>
 
@@ -460,8 +455,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               <Lock className="w-5 h-5 text-[#A78BFA]" aria-hidden="true" />
               <h3 className="text-base font-semibold text-white">Data Minimization Defaults</h3>
               <p className="text-sm text-[#C4B5FD] leading-relaxed">
-                AI assistant conversations and survivor safety checklists are not saved on our
-                servers. Device coordinates are recorded only during explicit-consent Personal
+                AI conversations, reusable prompts, wellness entries and survivor checklist steps are saved only when you explicitly choose to save them. Device coordinates are recorded only during explicit-consent Personal
                 Safety sessions with automatic expiration and instant revocation.
               </p>
             </div>
@@ -470,8 +464,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               <ShieldAlert className="w-5 h-5 text-[#E84C88]" aria-hidden="true" />
               <h3 className="text-base font-semibold text-white">Honest Safety Boundaries</h3>
               <p className="text-sm text-[#C4B5FD] leading-relaxed">
-                Emergency SOS separates Demonstration Mode from consent-based Personal Safety Mode,
-                and never dispatches official responders. Quick Exit clears active screen state
+                Emergency SOS requires explicit consent and never dispatches official responders. Quick Exit clears active screen state
                 immediately, while reminding you it cannot erase browser history.
               </p>
             </div>

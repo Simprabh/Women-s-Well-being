@@ -1,7 +1,10 @@
-import { lazy, Suspense, useRef, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   AlertTriangle,
   BarChart3,
+  Bookmark,
+  BookmarkPlus,
+  Check,
   ClipboardCheck,
   ExternalLink,
   Loader2,
@@ -10,18 +13,26 @@ import {
   ShieldAlert,
   Sparkles,
   Trash2,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import type {
-  AssistantChatResponse,
-  AssistantCitation,
-  AssistantConversationTurn,
-  AssistantFallbackReason,
-  AssistantResponseType,
-  AssistantTokenUsage,
-  AssistantTopic,
+import {
+  SAVED_PROMPT_CATEGORIES,
+  type AssistantChatResponse,
+  type AssistantCitation,
+  type AssistantConversationTurn,
+  type AssistantFallbackReason,
+  type AssistantResponseType,
+  type AssistantTokenUsage,
+  type AssistantTopic,
+  type SavedPromptCategory,
+  type SavedPromptRecord,
 } from '../../types/safestride';
 import { NoticeBanner } from '../../components/common/NoticeBanner';
+import { ModuleSidebar, ModuleNavButton } from '../../components/layout/ModuleSidebar';
+import { useSavedConversations } from './useSavedConversations';
+import { SavedConversationsPanel } from './SavedConversationsPanel';
+import { SavedPromptsPanel } from './SavedPromptsPanel';
 
 const LazyAiMonitoringDashboard = lazy(() =>
   import('./AiMonitoringDashboard').then((mod) => ({
@@ -94,7 +105,7 @@ interface ChatMessageItem {
 }
 
 export interface AiAssistantPageProps {
-  initialTab?: 'chat' | 'monitoring' | 'benchmarks';
+  initialTab?: 'chat' | 'saved' | 'monitoring' | 'benchmarks';
 }
 
 function getSafeHttpsHref(rawUrl: string): string | null {
@@ -158,9 +169,9 @@ function getOriginLabel(turn: ChatMessageItem): string {
 export function AiAssistantPage({ initialTab = 'chat' }: AiAssistantPageProps) {
   const { session, handleSessionExpired } = useAuth();
 
-  const [workspaceTab, setWorkspaceTab] = useState<'chat' | 'monitoring' | 'benchmarks'>(
-    initialTab
-  );
+  const [workspaceTab, setWorkspaceTab] = useState<
+    'chat' | 'saved' | 'conversations' | 'monitoring' | 'benchmarks'
+  >(initialTab);
   const [topic, setTopic] = useState<AssistantTopic>('Safety Guidance');
   const [selectedCountry, setSelectedCountry] = useState<string>('');
   const [input, setInput] = useState('');
@@ -168,12 +179,85 @@ export function AiAssistantPage({ initialTab = 'chat' }: AiAssistantPageProps) {
   const [sending, setSending] = useState(false);
   const [requestError, setRequestError] = useState<string | null>(null);
 
+  const savedChats = useSavedConversations();
+  const [saveChatOpen, setSaveChatOpen] = useState(false);
+  const [chatTitle, setChatTitle] = useState('');
+  const [chatConsent, setChatConsent] = useState(false);
+  const [chatSaved, setChatSaved] = useState(false);
+
+  const saveWholeConversation = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!chatConsent || sending || !turns.length) return;
+    const snapshot = turns.map(turn => ({
+      role: turn.role,
+      content: turn.content,
+      timestamp: turn.timestamp,
+      topic: turn.topic,
+      label: getOriginLabel(turn),
+      citations: (turn.citations ?? []).map(c => ({ title: c.title, source_name: c.source_name, source_url: c.source_url })),
+      ...(turn.errorMessage ? { notice: turn.errorMessage } : {}),
+    }));
+    if (await savedChats.save(chatTitle, snapshot)) {
+      setSaveChatOpen(false);
+      setChatConsent(false);
+      setChatSaved(true);
+    }
+  };
+
+  // Saved prompt composer drawer state (0 Gemini token usage)
+  const [saveDialogOpen, setSaveDialogOpen] = useState(false);
+  const [savePromptText, setSavePromptText] = useState('');
+  const [saveSource, setSaveSource] = useState<'draft' | 'sent'>('draft');
+  const saveInFlightRef = useRef(false);
+  const saveTextareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (saveDialogOpen) saveTextareaRef.current?.focus();
+  }, [saveDialogOpen]);
+  const [saveTitle, setSaveTitle] = useState('');
+  const [saveCategory, setSaveCategory] = useState<SavedPromptCategory | ''>('');
+  const [savingPrompt, setSavingPrompt] = useState(false);
+  const [saveFeedback, setSaveFeedback] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
+  const [savedRefreshSignal, setSavedRefreshSignal] = useState(0);
+
+  const [sidebarPrompts, setSidebarPrompts] = useState<SavedPromptRecord[]>([]);
+  const [sidebarStatus, setSidebarStatus] = useState('Loading saved prompts…');
+  useEffect(() => {
+    const controller = new AbortController();
+    setSidebarStatus('Loading saved prompts…');
+    if (!session?.access_token) {
+      setSidebarPrompts([]);
+      setSidebarStatus('Sign in to save prompts.');
+      return () => controller.abort();
+    }
+    void (async () => {
+      try {
+        const res = await fetch('/api/saved-prompts', {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error('Unable to load saved prompts');
+        const data = await res.json();
+        if (!Array.isArray(data.items)) throw new Error('Invalid saved prompt response');
+        if (controller.signal.aborted) return;
+        setSidebarPrompts(data.items);
+        setSidebarStatus(data.items.length ? '' : 'No saved prompts yet.');
+      } catch {
+        if (!controller.signal.aborted) {
+          setSidebarPrompts([]);
+          setSidebarStatus('Saved prompts temporarily unavailable.');
+        }
+      }
+    })();
+    return () => controller.abort();
+  }, [session?.access_token, savedRefreshSignal, workspaceTab]);
+
   const inFlightRef = useRef(false);
   const lastSubmittedRef = useRef<{ signature: string; at: number } | null>(null);
 
   const submitQuestion = async (rawQuestion: string) => {
     const trimmed = rawQuestion.trim();
-    if (!trimmed || inFlightRef.current) return;
+    if (!trimmed || inFlightRef.current || saveChatOpen || savedChats.busy) return;
 
     if (!session?.access_token) {
       setRequestError('Please sign in to ask questions in the SafeStride Assistant.');
@@ -223,6 +307,7 @@ export function AiAssistantPage({ initialTab = 'chat' }: AiAssistantPageProps) {
       timestamp: timeLabel,
     };
 
+    setChatSaved(false);
     setTurns((prev) => [...prev, userTurn]);
     setInput('');
 
@@ -301,16 +386,135 @@ export function AiAssistantPage({ initialTab = 'chat' }: AiAssistantPageProps) {
     void submitQuestion(input);
   };
 
+  const resetSaveDialog = () => {
+    setSaveDialogOpen(false);
+    setSavePromptText('');
+    setSaveTitle('');
+    setSaveCategory('');
+  };
+
   const handleClearConversation = () => {
+    if (saveInFlightRef.current || inFlightRef.current || savedChats.busy) return;
+    setSaveChatOpen(false);
+    setChatSaved(false);
     setTurns([]);
     setRequestError(null);
+    setSaveFeedback(null);
+    resetSaveDialog();
     lastSubmittedRef.current = null;
+  };
+
+  const handleOpenSaveDialog = (promptText: string, source: 'draft' | 'sent') => {
+    const text = promptText.trim();
+    if (!text || text.length > MAX_MESSAGE_CHARS || saveInFlightRef.current) return;
+    setSaveFeedback(null);
+    setSavePromptText(text);
+    setSaveSource(source);
+    setSaveTitle('');
+    setSaveCategory('');
+    setSaveDialogOpen(true);
+  };
+
+  const handleConfirmSavePrompt = async (e: FormEvent) => {
+    e.preventDefault();
+    const text = savePromptText.trim();
+    if (!text || saveInFlightRef.current) return;
+    if (text.length > MAX_MESSAGE_CHARS) {
+      setSaveFeedback({ kind: 'error', text: 'Please shorten the prompt before saving.' });
+      return;
+    }
+    if (!session?.access_token) {
+      setSaveFeedback({ kind: 'error', text: 'Please sign in to save prompts.' });
+      return;
+    }
+
+    saveInFlightRef.current = true;
+    setSavingPrompt(true);
+    setSaveFeedback(null);
+    try {
+      const res = await fetch('/api/saved-prompts', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          title: saveTitle.trim() || null,
+          prompt_text: text,
+          category: saveCategory || null,
+        }),
+      });
+      if (res.status === 401) {
+        await handleSessionExpired();
+        return;
+      }
+      const data = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (!res.ok) {
+        setSaveFeedback({
+          kind: 'error',
+          text: data?.error || 'Could not save prompt right now.',
+        });
+        return;
+      }
+      resetSaveDialog();
+      setSavedRefreshSignal((prev) => prev + 1);
+      setSaveFeedback({
+        kind: 'success',
+        text: 'Prompt saved to your Saved Prompts library.',
+      });
+    } catch {
+      setSaveFeedback({
+        kind: 'error',
+        text: 'Connection issue while saving prompt.',
+      });
+    } finally {
+      saveInFlightRef.current = false;
+      setSavingPrompt(false);
+    }
+  };
+
+  // Explicit reuse: populates input WITHOUT auto-submitting
+  const handleUseSavedPrompt = (promptText: string) => {
+    setInput(promptText);
+    setWorkspaceTab('chat');
+    setRequestError(null);
+    setSaveFeedback({
+      kind: 'success',
+      text: 'Saved prompt loaded into the message box. Review it and press Send when ready.',
+    });
   };
 
   const remainingChars = MAX_MESSAGE_CHARS - input.length;
 
   return (
     <div className="space-y-6">
+      <ModuleSidebar>
+        <ModuleNavButton active={workspaceTab === 'chat'} onClick={() => setWorkspaceTab('chat')}>Educational Chat</ModuleNavButton>
+        <ModuleNavButton active={workspaceTab === 'saved'} onClick={() => setWorkspaceTab('saved')}>Manage Saved Prompts</ModuleNavButton>
+        <div className="border-t border-[#DDD6FE] dark:border-[#4C3A75] pt-3 space-y-1">
+          <ModuleNavButton active={workspaceTab === 'conversations'} onClick={() => setWorkspaceTab('conversations')}>Saved Conversations</ModuleNavButton>
+          {savedChats.status && <p className="px-3 text-xs opacity-75">{savedChats.status}</p>}
+          {savedChats.items.map(chat => (
+            <ModuleNavButton key={chat.id} active={workspaceTab === 'conversations' && savedChats.selected?.id === chat.id} onClick={() => { if (!savedChats.busy) { setWorkspaceTab('conversations'); void savedChats.open(chat.id); } }}>
+              <span className="block truncate">{chat.title}</span>
+            </ModuleNavButton>
+          ))}
+        </div>
+        <div className="border-t border-[#DDD6FE] dark:border-[#4C3A75] pt-3 space-y-1">
+          <p className="px-3 text-xs font-semibold text-[#475569] dark:text-[#C4B5FD]">Saved Prompts</p>
+          {sidebarStatus && <p className="px-3 text-xs text-[#64748B] dark:text-[#C4B5FD]">{sidebarStatus}</p>}
+          {sidebarPrompts.map(prompt => (
+            <ModuleNavButton key={prompt.id} onClick={() => handleUseSavedPrompt(prompt.prompt_text)}>
+              <span className="block truncate">{prompt.title || prompt.prompt_text}</span>
+            </ModuleNavButton>
+          ))}
+        </div>
+        <div className="border-t border-[#DDD6FE] dark:border-[#4C3A75] pt-3">
+          <p className="px-3 text-xs font-semibold text-[#475569] dark:text-[#C4B5FD]">Technical Evaluation</p>
+          <ModuleNavButton active={workspaceTab === 'monitoring'} onClick={() => setWorkspaceTab('monitoring')}>Monitoring &amp; Token Cost</ModuleNavButton>
+          <ModuleNavButton active={workspaceTab === 'benchmarks'} onClick={() => setWorkspaceTab('benchmarks')}>Evaluation Benchmarks (22)</ModuleNavButton>
+        </div>
+      </ModuleSidebar>
       {/* Page Header & Workspace Switcher */}
       <section className="rounded-2xl bg-gradient-to-br from-[#160F24] via-[#2D1338] to-[#581845] text-white border border-[#3B2B5E] p-6 sm:p-8 space-y-4 shadow-md">
         <div className="space-y-2">
@@ -321,75 +525,26 @@ export function AiAssistantPage({ initialTab = 'chat' }: AiAssistantPageProps) {
           <h1 className="text-2xl sm:text-3xl font-bold text-white">
             {workspaceTab === 'chat'
               ? 'SafeStride AI Safety & Wellbeing Assistant'
-              : 'Technical & AI Evaluation'}
+              : workspaceTab === 'saved'
+                ? 'Saved AI Prompts'
+                : workspaceTab === 'conversations' ? 'Saved Conversations' : 'Technical & AI Evaluation'}
           </h1>
           <p className="text-sm sm:text-base text-[#E2D9F3] max-w-3xl leading-relaxed">
             {workspaceTab === 'chat'
-              ? 'Ask questions about personal safety, verified crisis support directories, PCOS education, digital privacy, or navigating SafeStride. Conversations stay strictly in your current session.'
-              : 'Dedicated technical evaluation and session telemetry workspace separated from ordinary user support.'}
+              ? 'Ask questions about personal safety, verified crisis support directories, PCOS education, digital privacy, or navigating SafeStride. Your chat stays in the current session unless you explicitly save it.'
+              : workspaceTab === 'saved'
+                ? 'Organize and reuse prompts you choose to save voluntarily. Saved prompts never send automatically.'
+                : workspaceTab === 'conversations' ? 'Read previously saved questions and replies without sending a new AI request.' : 'Dedicated technical evaluation and session telemetry workspace separated from ordinary user support.'}
           </p>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="AI Assistant workspace sections"
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-white/15"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={workspaceTab === 'chat'}
-            onClick={() => setWorkspaceTab('chat')}
-            className={`min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer w-fit ${
-              workspaceTab === 'chat'
-                ? 'bg-[#E84C88] text-white'
-                : 'bg-white/10 border border-white/20 text-[#E2D9F3] hover:bg-white/15 hover:text-white'
-            }`}
-          >
-            <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Educational Chat</span>
-          </button>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-[#DDD6FE] mr-1">
-              Technical Evaluation:
-            </span>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={workspaceTab === 'monitoring'}
-              onClick={() => setWorkspaceTab('monitoring')}
-              className={`min-h-[40px] inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                workspaceTab === 'monitoring'
-                  ? 'bg-[#6D28D9] text-white'
-                  : 'bg-white/10 border border-white/20 text-[#E2D9F3] hover:bg-white/15 hover:text-white'
-              }`}
-            >
-              <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Monitoring &amp; Token Cost</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={workspaceTab === 'benchmarks'}
-              onClick={() => setWorkspaceTab('benchmarks')}
-              className={`min-h-[40px] inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                workspaceTab === 'benchmarks'
-                  ? 'bg-[#6D28D9] text-white'
-                  : 'bg-white/10 border border-white/20 text-[#E2D9F3] hover:bg-white/15 hover:text-white'
-              }`}
-            >
-              <ClipboardCheck className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Evaluation Benchmarks (22)</span>
-            </button>
-          </div>
-        </div>
       </section>
 
       {workspaceTab === 'monitoring' || workspaceTab === 'benchmarks' ? (
         <Suspense
           fallback={
-            <div className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-8 flex items-center justify-center gap-2 text-sm text-[#6D28D9] dark:text-[#A78BFA]">
+            <div className="rounded-2xl bg-white dark:bg-[#23183A] border border-[#C4B5FD] dark:border-[#4C3A75] p-8 flex items-center justify-center gap-2 text-sm text-[#6D28D9] dark:text-[#C4B5FD]">
               <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
               <span>Loading telemetry view...</span>
             </div>
@@ -397,22 +552,28 @@ export function AiAssistantPage({ initialTab = 'chat' }: AiAssistantPageProps) {
         >
           <LazyAiMonitoringDashboard mode={workspaceTab} />
         </Suspense>
+      ) : workspaceTab === 'conversations' ? (
+        <SavedConversationsPanel conversation={savedChats.selected} busy={savedChats.busy} status={savedChats.status} onDelete={id => void savedChats.remove(id)} />
+      ) : workspaceTab === 'saved' ? (
+        <SavedPromptsPanel
+          onUsePrompt={handleUseSavedPrompt}
+          refreshSignal={savedRefreshSignal}
+          onChanged={() => setSavedRefreshSignal(prev => prev + 1)}
+        />
       ) : (
         <>
           {/* Privacy & Safety Disclosures */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <NoticeBanner title="External AI Privacy Notice (Ephemeral Session)">
+            <NoticeBanner title="AI Privacy &amp; Saved Conversations">
               Questions submitted here may be processed by an external AI service to
               provide educational guidance. <strong>Do not enter names, phone numbers,
               addresses, credentials, or personal medical details.</strong> SafeStride
-              never shares your profile, contacts, SOS history, or wellness logs, and never
-              saves conversations in your account or history.
+              does not automatically send your profile, contacts, SOS history or wellness logs to the AI. Chats are not stored automatically; only conversations you explicitly save are retained in your private account.
             </NoticeBanner>
 
             <NoticeBanner variant="synthetic" title="Emergency &amp; Medical Safety Disclaimer">
               In immediate physical danger, contact your local emergency services directly
               (e.g., 110/112 in Germany, 999 in the UK, 911 in the US). SafeStride SOS
-              Demonstration Mode is <strong>demonstration-only</strong>, Personal Safety Mode
               alerts only verified trusted contacts with consent, and SafeStride never contacts
               official responders. This assistant does not diagnose conditions, prescribe
               medications, or replace a clinician.
@@ -475,8 +636,16 @@ export function AiAssistantPage({ initialTab = 'chat' }: AiAssistantPageProps) {
                 </div>
 
                 {turns.length > 0 && (
+                  <button type="button" disabled={sending || savedChats.busy || !session?.access_token}
+                    onClick={() => { setChatTitle('Conversation ' + new Date().toLocaleDateString()); setChatConsent(false); setSaveChatOpen(true); setChatSaved(false); }}
+                    className="min-h-[38px] rounded-xl bg-[#581845] dark:bg-[#6D28D9] text-white px-3 py-2 text-xs font-semibold disabled:opacity-50">
+                    Save conversation
+                  </button>
+                )}
+                {turns.length > 0 && (
                   <button
                     type="button"
+                    disabled={sending || savingPrompt || savedChats.busy}
                     onClick={handleClearConversation}
                     className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-white dark:bg-[#201633] text-xs font-medium text-[#475569] dark:text-[#C4B5FD] hover:text-[#1E293B] dark:hover:text-white cursor-pointer"
                   >
@@ -487,6 +656,20 @@ export function AiAssistantPage({ initialTab = 'chat' }: AiAssistantPageProps) {
               </div>
             </div>
 
+            {saveChatOpen && <form onSubmit={saveWholeConversation} className="p-4 border-b border-[#C4B5FD] dark:border-[#4C3A75] space-y-3">
+              <h2 className="font-semibold">Save this whole conversation</h2>
+              <p className="text-sm">All {turns.length} displayed messages and their references will be saved in your account. Review them before saving. Saved chats remain after sign-out or Quick Exit until you delete them. Do not save identifying or confidential details.</p>
+              <label className="block text-sm">Conversation title
+                <input required maxLength={120} value={chatTitle} onChange={e => setChatTitle(e.target.value)} disabled={savedChats.busy} className="block w-full rounded-lg border p-2 mt-1 bg-white dark:bg-[#23183A]" />
+              </label>
+              <label className="flex gap-2 items-start text-sm"><input type="checkbox" required checked={chatConsent} onChange={e => setChatConsent(e.target.checked)} disabled={savedChats.busy} /> I choose to store this entire conversation in my account.</label>
+              {savedChats.status && <p role="status" className="text-sm">{savedChats.status}</p>}
+              <div className="flex gap-2">
+                <button type="submit" disabled={!chatConsent || !chatTitle.trim() || sending || savedChats.busy} className="rounded-lg bg-[#6D28D9] text-white px-4 py-2 text-sm font-semibold disabled:opacity-50">{savedChats.busy ? 'Saving…' : 'Save full chat'}</button>
+                <button type="button" disabled={savedChats.busy} onClick={() => setSaveChatOpen(false)} className="rounded-lg border px-4 py-2 text-sm">Cancel</button>
+              </div>
+            </form>}
+            {chatSaved && <p role="status" className="p-3 text-sm text-green-700 dark:text-green-300">Conversation saved. Open it again from Saved Conversations on the left.</p>}
             {/* Message Thread */}
             <div
               aria-live="polite"
@@ -508,7 +691,7 @@ export function AiAssistantPage({ initialTab = 'chat' }: AiAssistantPageProps) {
                       <button
                         key={prompt}
                         type="button"
-                        disabled={sending}
+                        disabled={sending || saveChatOpen || savedChats.busy}
                         onClick={() => void submitQuestion(prompt)}
                         className="min-h-[52px] text-left px-4 py-3 rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#F5F3FF] dark:bg-[#160F24] text-xs sm:text-sm text-[#1E293B] dark:text-[#F5F3FF] hover:border-[#6D28D9] dark:hover:border-[#A78BFA] disabled:opacity-60 transition-colors cursor-pointer"
                       >
@@ -628,9 +811,23 @@ export function AiAssistantPage({ initialTab = 'chat' }: AiAssistantPageProps) {
                         )}
                       </div>
 
-                      <span className="mt-1 text-[11px] text-[#64748B] dark:text-[#A78BFA] tabular-nums">
-                        {turn.topic} · {turn.timestamp}
-                      </span>
+                      <div className="mt-1 flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] text-[#64748B] dark:text-[#A78BFA] tabular-nums">
+                          {turn.topic} · {turn.timestamp}
+                        </span>
+                        {turn.role === 'user' && (
+                          <button
+                            type="button"
+                            disabled={!session?.access_token || savingPrompt}
+                            onClick={() => handleOpenSaveDialog(turn.content, 'sent')}
+                            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-[#581845] dark:text-[#D8CCF5] hover:bg-[#EDE9FE] dark:hover:bg-[#312250] disabled:opacity-50 cursor-pointer"
+                            aria-label="Save this previously asked question"
+                          >
+                            <BookmarkPlus className="w-3.5 h-3.5" aria-hidden="true" />
+                            Save question
+                          </button>
+                        )}
+                      </div>
                     </div>
                   ))}
 
@@ -658,37 +855,164 @@ export function AiAssistantPage({ initialTab = 'chat' }: AiAssistantPageProps) {
               </div>
             )}
 
+            {/* Save Prompt Feedback */}
+            {saveFeedback && (
+              <div
+                role="status"
+                className={`mx-4 mb-2 rounded-xl border px-4 py-2 text-xs flex items-center justify-between gap-2 ${
+                  saveFeedback.kind === 'success'
+                    ? 'border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-[#15803D] dark:text-emerald-300'
+                    : 'border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/45 text-[#DC2626] dark:text-red-300'
+                }`}
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  {saveFeedback.kind === 'success' && (
+                    <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  )}
+                  <span>{saveFeedback.text}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSaveFeedback(null)}
+                  className="underline font-semibold cursor-pointer shrink-0"
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
+
+            {/* Inline Save Prompt Drawer */}
+            {saveDialogOpen && (
+              <form
+                onSubmit={handleConfirmSavePrompt}
+                aria-label="Save prompt"
+                className="mx-4 mb-3 rounded-xl border border-[#C4B5FD] dark:border-[#4C3A75] bg-[#F5F3FF] dark:bg-[#19112A] p-4 space-y-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="space-y-0.5">
+                    <p className="text-xs font-bold text-[#1E293B] dark:text-white">
+                      {saveSource === 'sent' ? 'Save Previously Asked Question' : 'Save Current Prompt'}
+                    </p>
+                    <p className="text-[11px] text-[#475569] dark:text-[#D8CCF5]">
+                      Review or edit the text before saving it to your private library. Remove personal names, phone numbers, addresses, or private medical details.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={savingPrompt}
+                    onClick={resetSaveDialog}
+                    aria-label="Cancel saving prompt"
+                    className="p-1 rounded-lg text-[#475569] dark:text-[#D8CCF5] hover:bg-white dark:hover:bg-[#2B1E47] cursor-pointer"
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+                <label className="block space-y-1">
+                  <span className="text-xs font-semibold text-[#1E293B] dark:text-white">Question to save</span>
+                  <textarea
+                    ref={saveTextareaRef}
+                    value={savePromptText}
+                    onChange={(e) => setSavePromptText(e.target.value)}
+                    disabled={savingPrompt}
+                    maxLength={MAX_MESSAGE_CHARS}
+                    rows={3}
+                    required
+                    className="w-full rounded-lg border border-[#C4B5FD] dark:border-[#5B4689] bg-white dark:bg-[#23183A] px-3 py-2 text-sm text-[#1E293B] dark:text-[#F5F3FF] resize-y"
+                  />
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input
+                    type="text"
+                    maxLength={120}
+                    value={saveTitle}
+                    disabled={savingPrompt}
+                    onChange={(e) => setSaveTitle(e.target.value)}
+                    placeholder="Optional title (e.g., PCOS doctor questions)"
+                    aria-label="Optional saved prompt title"
+                    className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[#C4B5FD] dark:border-[#5B4689] bg-white dark:bg-[#23183A] text-xs text-[#1E293B] dark:text-[#F5F3FF]"
+                  />
+                  <select
+                    value={saveCategory}
+                    disabled={savingPrompt}
+                    onChange={(e) => setSaveCategory(e.target.value as SavedPromptCategory | '')}
+                    aria-label="Optional saved prompt category"
+                    className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[#C4B5FD] dark:border-[#5B4689] bg-white dark:bg-[#23183A] text-xs text-[#1E293B] dark:text-[#F5F3FF]"
+                  >
+                    <option value="">No category</option>
+                    {SAVED_PROMPT_CATEGORIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    disabled={savingPrompt}
+                    onClick={resetSaveDialog}
+                    className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[#C4B5FD] dark:border-[#4C3A75] text-xs font-semibold text-[#475569] dark:text-[#D8CCF5] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingPrompt || !savePromptText.trim() || savePromptText.trim().length > MAX_MESSAGE_CHARS}
+                    className="min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                  >
+                    {savingPrompt ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <BookmarkPlus className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
+                    <span>{savingPrompt ? 'Saving...' : 'Save to Library'}</span>
+                  </button>
+                </div>
+              </form>
+            )}
+
             {/* Chat Input Composer */}
             <form
               onSubmit={handleSubmit}
-              className="border-t border-[#DDD6FE] dark:border-[#3B2B5E] p-4 bg-white dark:bg-[#201633] space-y-2"
+              className="border-t border-[#C4B5FD] dark:border-[#4C3A75] p-4 bg-white dark:bg-[#23183A] space-y-2"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
                 <input
                   id="assistant-chat-input"
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   maxLength={MAX_MESSAGE_CHARS + 50}
-                  disabled={sending}
+                  disabled={sending || saveChatOpen || savedChats.busy}
                   placeholder={`Ask an educational ${topic.toLowerCase()} question...`}
                   aria-label="Message for SafeStride Educational AI Assistant"
-                  className="flex-1 min-h-[44px] rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#F5F3FF] dark:bg-[#160F24] px-4 py-2.5 text-sm text-[#1E293B] dark:text-white placeholder:text-[#64748B] dark:placeholder:text-[#8E7CC3] focus:bg-white dark:focus:bg-[#160F24] focus:border-[#6D28D9] dark:focus:border-[#A78BFA] focus:outline-none disabled:opacity-60"
+                  className="flex-1 min-h-[44px] rounded-xl border border-[#C4B5FD] dark:border-[#5B4689] bg-[#F5F3FF] dark:bg-[#19112A] px-4 py-2.5 text-sm text-[#1E293B] dark:text-white placeholder:text-[#64748B] dark:placeholder:text-[#A799CC] focus:bg-white dark:focus:bg-[#19112A] focus:border-[#6D28D9] dark:focus:border-[#A78BFA] focus:outline-none disabled:opacity-60"
                 />
-                <button
-                  type="submit"
-                  disabled={sending || !input.trim() || remainingChars < 0}
-                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  {sending ? (
-                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Send className="w-4 h-4" aria-hidden="true" />
-                  )}
-                  <span>{sending ? 'Sending...' : 'Send'}</span>
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={sending || savingPrompt || !input.trim() || remainingChars < 0}
+                    onClick={() => handleOpenSaveDialog(input, 'draft')}
+                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#C4B5FD] dark:border-[#5B4689] bg-[#F5F3FF] dark:bg-[#19112A] text-[#581845] dark:text-[#F5F3FF] hover:bg-[#EDE9FE] dark:hover:bg-[#312250] text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    <BookmarkPlus className="w-4 h-4" aria-hidden="true" />
+                    <span>Save Prompt</span>
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={sending || saveChatOpen || savedChats.busy || !input.trim() || remainingChars < 0}
+                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    {sending ? (
+                      <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Send className="w-4 h-4" aria-hidden="true" />
+                    )}
+                    <span>{sending ? 'Sending...' : 'Send'}</span>
+                  </button>
+                </div>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64748B] dark:text-[#A78BFA]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64748B] dark:text-[#D8CCF5]">
                 <span>
                   Do not enter personal details. Responses never access your SOS alerts or
                   health logs.

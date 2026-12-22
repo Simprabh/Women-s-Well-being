@@ -23,13 +23,13 @@ export const ALLOWED_ASSISTANT_TOPICS: readonly AssistantTopic[] = [
 ];
 
 export const EXTERNAL_AI_PRIVACY_DISCLOSURE =
-  'Submitted questions may be processed by an external AI provider (Google Gemini API) to generate educational answers. Do not include names, phone numbers, addresses, credentials, personal health records, or confidential details. Conversations stay ephemeral in your browser session and are not saved to PostgreSQL or Firestore.';
+  'Submitted questions may be processed by an external AI provider (Google Gemini API) to generate educational answers. Do not include names, phone numbers, addresses, credentials, personal health records, or confidential details. Chat requests do not automatically persist conversations. You may explicitly save a private conversation snapshot to PostgreSQL; delete it from Saved Conversations.';
 
 export const MEDICAL_SAFETY_DISCLAIMER =
   'Educational information only: SafeStride does not provide medical diagnosis, personalized treatment plans, prescriptions, dosages, or disease-risk scores. Consult a qualified healthcare professional for medical evaluation.';
 
 export const SOS_DEMO_SAFETY_NOTICE =
-  'SafeStride’s SOS feature is demonstration-only and does not contact police, ambulance services, or real contacts.';
+  'SafeStride SOS can notify eligible verified trusted contacts with explicit consent; it does not dispatch police, ambulance services, or emergency responders.';
 
 export function hasRequiredMedicalDisclaimer(reply: string): boolean {
   const clean = reply.trim();
@@ -790,27 +790,27 @@ export function buildDeterministicNavigationResponse(
   switch (navTarget) {
     case 'sos':
       return [
-        'To access the Emergency SOS feature in SafeStride, open "Emergency SOS" (or "Emergency SOS (Demo)") from the workspace sidebar or dashboard.',
-        'On that page under "Emergency SOS Trigger", you will find the circular red "SOS DEMO" button ("Tap to simulate") along with your "Emergency Contacts" section below it.',
-        `${SOS_DEMO_SAFETY_NOTICE} SafeStride SOS is strictly a demonstration feature and does not dispatch real emergency services, send SMS messages, or alert real contacts; triggering it records a demonstration event and simulated notification preview under your account only. In a real emergency, contact your local police or emergency services directly.`,
+        'To access the Emergency SOS feature in SafeStride, open "Emergency SOS" from the top navigation or dashboard.',
+        'On that page confirm the consent checkbox before pressing the red "PERSONAL SOS" button. Manage trusted contacts in the sidebar.',
+        `${SOS_DEMO_SAFETY_NOTICE} Email alerts are sent only to eligible verified contacts where configured; WhatsApp and SMS require you to send the message yourself. In a real emergency, contact your local police or emergency services directly.`,
       ].join('\n\n');
     case 'contacts':
-      return 'You can add, edit, prioritize, or deactivate trusted contacts on the "Emergency SOS (Demo)" page under "Emergency Contacts". Contact alerts in SafeStride remain strictly demonstration-only.';
+      return 'You can add, edit, prioritize, or deactivate trusted contacts on the "Emergency SOS" page under "Trusted Emergency Contacts". Automatic emails require verified contact consent.';
     case 'pcos':
-      return 'Open "Health & PCOS" from the sidebar to read verified PCOS educational guides (from Firestore) and inspect or add fictional synthetic symptom entries (is_synthetic_data = true) with date-range filtering and 4 interactive charts. Educational information only: SafeStride does not store clinical PCOS data or diagnose conditions; consult a qualified healthcare professional for medical evaluation.';
+      return 'Open "Health & PCOS" from the top navigation to read verified PCOS educational guides (from Firestore) and inspect or add fictional synthetic symptom entries (is_synthetic_data = true) with date-range filtering and 4 interactive charts. Educational information only: SafeStride does not store clinical PCOS data or diagnose conditions; consult a qualified healthcare professional for medical evaluation.';
     case 'gbv_analytics':
-      return 'Open "GBV Analytics" from the sidebar to select public indicators from PostgreSQL, filter by country and single year or year range, compare across countries, and inspect source attributions.';
+      return 'Open "GBV Analytics" from the top navigation to select public indicators from PostgreSQL, filter by country and single year or year range, compare across countries, and inspect source attributions.';
     case 'resources':
-      return 'Verified educational guides are organized across "Women’s Awareness", "Self-Defence", "Health & PCOS", and "GBV Support & Helplines" in the main navigation. Only human-reviewed, published, non-synthetic records are displayed.';
+      return 'Verified educational guides are organized across "Education", "Self-Defence", "Health & PCOS", and "GBV Support & Helplines" in the main navigation. Only human-reviewed, published, non-synthetic records are displayed.';
     case 'profile':
-      return 'Open "Profile & Settings" from the sidebar to update your display name, preferred language, or discreet mode. You can also use the "Quick Exit" button in the top navigation bar at any time to clear active screen state and sign out.';
+      return 'Open "Profile & Settings" from the top navigation to update your display name, preferred language, or discreet mode. You can also use the "Quick Exit" button in the top navigation bar at any time to clear active screen state and sign out.';
     case 'general':
     default:
       return [
         'SafeStride workspace pages available from the navigation bar include:',
         '- Dashboard: Account overview and quick links.',
-        '- Emergency SOS (Demo): Manage emergency contacts and demonstration-only SOS events.',
-        '- Women’s Awareness, Self-Defence, and GBV Support: Verified educational articles and support directories.',
+        '- Emergency SOS: Manage trusted contacts and consent-based alerts.',
+        '- Education: Learning modules and saved progress, awareness articles. Self-Defence and GBV Support: Educational resources and private safety planning.',
         '- Health & PCOS: Verified PCOS guides and synthetic-only symptom analytics.',
         '- GBV Analytics: Interactive multi-country statistical charts from PostgreSQL.',
         '- Profile & Settings: Language and discreet-mode preferences.',

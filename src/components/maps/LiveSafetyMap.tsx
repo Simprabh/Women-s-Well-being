@@ -211,20 +211,19 @@ export function LiveSafetyMap({
   return (
     <div className="space-y-2">
       <div
-        className={`relative w-full ${heightClassName} rounded-2xl overflow-hidden border border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#EDE9FE] dark:bg-[#160F24]`}
+        className={`relative w-full ${heightClassName} rounded-2xl overflow-hidden border border-[#C4B5FD] dark:border-[#4C3A75] bg-[#EDE9FE] dark:bg-[#160F24] shadow-xs`}
       >
         <div
           ref={containerRef}
-          className={`w-full h-full ${
-            resolvedTheme === 'dark' ? 'brightness-90 contrast-105' : ''
-          }`}
+          className="w-full h-full"
+          data-map-theme={resolvedTheme}
           aria-label="Interactive SafeStride location map"
         />
 
         {!center && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4 bg-[#160F24]/55 backdrop-blur-[1px]">
-            <div className="rounded-xl bg-white/95 dark:bg-[#201633]/95 border border-[#DDD6FE] dark:border-[#3B2B5E] px-4 py-3 text-center max-w-sm shadow-sm">
-              <MapPin className="w-5 h-5 mx-auto mb-1 text-[#6D28D9] dark:text-[#A78BFA]" />
+            <div className="rounded-xl bg-white/95 dark:bg-[#23183A]/95 border border-[#C4B5FD] dark:border-[#4C3A75] px-4 py-3 text-center max-w-sm shadow-sm">
+              <MapPin className="w-5 h-5 mx-auto mb-1 text-[#6D28D9] dark:text-[#C4B5FD]" />
               <p className="text-xs font-medium text-[#1E293B] dark:text-[#F5F3FF]">
                 {emptyLabel}
               </p>
@@ -238,7 +237,7 @@ export function LiveSafetyMap({
             type="button"
             onClick={() => handleZoom(1)}
             aria-label="Zoom in map"
-            className="w-9 h-9 rounded-lg bg-white/95 dark:bg-[#201633]/95 border border-[#DDD6FE] dark:border-[#3B2B5E] text-[#1E293B] dark:text-white flex items-center justify-center shadow-sm hover:border-[#6D28D9] cursor-pointer"
+            className="w-9 h-9 rounded-lg bg-white/95 dark:bg-[#23183A]/95 border border-[#C4B5FD] dark:border-[#5B4689] text-[#1E293B] dark:text-white flex items-center justify-center shadow-sm hover:border-[#6D28D9] dark:hover:border-[#A78BFA] cursor-pointer"
           >
             <Plus className="w-4 h-4" />
           </button>
@@ -246,7 +245,7 @@ export function LiveSafetyMap({
             type="button"
             onClick={() => handleZoom(-1)}
             aria-label="Zoom out map"
-            className="w-9 h-9 rounded-lg bg-white/95 dark:bg-[#201633]/95 border border-[#DDD6FE] dark:border-[#3B2B5E] text-[#1E293B] dark:text-white flex items-center justify-center shadow-sm hover:border-[#6D28D9] cursor-pointer"
+            className="w-9 h-9 rounded-lg bg-white/95 dark:bg-[#23183A]/95 border border-[#C4B5FD] dark:border-[#5B4689] text-[#1E293B] dark:text-white flex items-center justify-center shadow-sm hover:border-[#6D28D9] dark:hover:border-[#A78BFA] cursor-pointer"
           >
             <Minus className="w-4 h-4" />
           </button>
@@ -255,7 +254,7 @@ export function LiveSafetyMap({
               type="button"
               onClick={handleRecenter}
               aria-label="Re-center map on current location"
-              className="w-9 h-9 rounded-lg bg-white/95 dark:bg-[#201633]/95 border border-[#DDD6FE] dark:border-[#3B2B5E] text-[#6D28D9] dark:text-[#A78BFA] flex items-center justify-center shadow-sm hover:border-[#6D28D9] cursor-pointer"
+              className="w-9 h-9 rounded-lg bg-white/95 dark:bg-[#23183A]/95 border border-[#C4B5FD] dark:border-[#5B4689] text-[#6D28D9] dark:text-[#C4B5FD] flex items-center justify-center shadow-sm hover:border-[#6D28D9] dark:hover:border-[#A78BFA] cursor-pointer"
             >
               <LocateFixed className="w-4 h-4" />
             </button>

@@ -1275,3 +1275,29 @@ The Day 10 checkpoint is an academic functional safety prototype, not an emergen
 - **Direct Link vs. Migration 006 Verification:** `/api/sharing/issue-link` invokes `fn_issue_verified_location_share` and immediately calls `fn_verify_location_share_otp` server-side with a keyed HMAC session hash (`recipient_session_hash`), preserving SQL verification enforcement while allowing direct bearer-link access without a second recipient OTP.
 - **Complete 17-Table Mermaid ERD & Relationship Inventory:** Documented in `FINAL_TECHNICAL_REPORT.md` (§3–§5) and summarized for oral examination in `ACADEMIC_DEFENCE_GUIDE.md` (§Q3–Q8).
 
+---
+
+## Migration 010 — Private persistence boundaries
+
+Two new one-to-many account relations:
+
+```mermaid
+erDiagram
+  AUTH_USERS ||--o{ SAVED_AI_CONVERSATIONS : saves
+  AUTH_USERS ||--o{ PRIVATE_WELLNESS_LOGS : records
+  SAVED_AI_CONVERSATIONS {
+    uuid id PK
+    uuid user_id FK
+    varchar title
+    jsonb messages
+    timestamptz created_at
+  }
+  PRIVATE_WELLNESS_LOGS {
+    uuid id PK
+    uuid user_id FK
+    date log_date
+    boolean is_synthetic_data
+  }
+```
+
+This incremental ERD supplements the earlier schema inventory, adding 2 tables and 17 columns. A unique (user_id, log_date) key, metric range and nonempty checks, fixed false data-origin flag, owner RLS and account-deletion cascades safeguard private wellness rows. Saved conversations use bounded ordered JSONB snapshots and owner RLS. No sample log is converted to a personal record. Expected full inventory 26/298, awaiting live verification.

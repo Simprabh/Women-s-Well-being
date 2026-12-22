@@ -185,7 +185,7 @@ test('Prompt 30 (2): Input bounds, history truncation (4x320 vs 6x600), and doma
   const cfg = resolveGeminiConfig({});
   assert.equal(cfg.model, DEFAULT_GEMINI_MODEL);
   assert.equal(cfg.maxOutputTokens, DEFAULT_GEMINI_MAX_OUTPUT_TOKENS);
-  assert.equal(DEFAULT_GEMINI_MAX_OUTPUT_TOKENS, 700);
+  assert.equal(DEFAULT_GEMINI_MAX_OUTPUT_TOKENS, 2048);
   assert.equal(resolveThinkingLevelForModel(DEFAULT_GEMINI_MODEL), 'MINIMAL');
 
   // Reject oversized input > 1200 chars before any DB or Gemini work
@@ -501,7 +501,7 @@ test('Prompt 30 (5): Controlled baseline vs optimized benchmark reproduces reduc
   assert.ok((reportDefault.promptCharactersLlmSubset.reductionPct ?? 0) > 50);
   assert.equal(reportDefault.estimatedInputTokensAllRequests.isApproximate, true);
   assert.equal(reportDefault.outputAllowanceConfig.baseline, 900);
-  assert.equal(reportDefault.outputAllowanceConfig.optimized, 700);
+  assert.equal(reportDefault.outputAllowanceConfig.optimized, 2048);
   assert.equal(reportDefault.outputAllowanceConfig.evidenceStatus, 'configured_limit');
 
   // Truncated response preserves provider mock partial tokens cleanly

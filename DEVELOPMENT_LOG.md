@@ -3579,3 +3579,78 @@ SafeStride is ready for final academic submission and demonstration through GitH
 No additional development prompts, database migrations or feature implementations are planned before submission.
 
 ---
+
+# Day 14 – Prompt 39 Extension: Theme Enhancement, Saved AI Prompts, and Educational Learning System
+
+**Development date:** December 22, 2026
+
+Following professor review, Prompt 39 extended the existing SafeStride codebase without modifying historical migrations (`001`–`006`), `SPECIFICATIONS (PROMPT_HISTORY).md`, or existing authentication/database providers.
+
+### Summary of Extensions
+
+1. **Configuration Alignment (Section 6)**: Aligned source fallback defaults and `.env.example` non-secret values to `GEMINI_MODEL=gemini-3.5-flash-lite`, `GEMINI_MAX_OUTPUT_TOKENS=2048`, `GEMINI_TIMEOUT_MS=30000`, and `OVERPASS_API_URL=https://ovp.dresel.systems/api/interpreter`. Updated `resolveThinkingLevelForModel()` to use `ThinkingLevel.MINIMAL` for `gemini-3.5-flash-lite`, preserved HTTP 5xx `GEMINI_SERVICE_FAILURE` classification, and ensured empty `OVERPASS_API_URL` falls back cleanly.
+2. **Task A – Light & Dark Mode Enhancement**: Extended the existing `ThemeContext`, `ThemeToggleButton`, `index.html` pre-paint script, and `src/index.css` semantic tokens (adding `data-theme` synchronization, elevated surface contrast `#F5F3FF`/`#FFFFFF` vs `#160F24`/`#23183A`, accessible input/placeholder contrast, and dark-theme Leaflet tile/popup/attribution styles) while preserving all official SafeStride color tokens and `localStorage` persistence (`safestride_theme`).
+3. **Task B – Saved AI Prompts**: Added additive migration `database/migrations/007_saved_prompts_and_learning_progress.sql` defining `public.saved_prompts` with strict RLS (`authenticated`, `auth.uid() = user_id`), ownership immutability trigger, CHECK constraints, and indexes. Added `/api/saved-prompts` (strictly session-scoped, 0 Gemini calls, isolated from AI monitoring), `SavedPromptsPanel.tsx`, a **Save Prompt** action near the AI Assistant input, and a **Saved Prompts** tab. Reusing a prompt populates the input box without auto-sending.
+4. **Task C – Educational Modules & Learning Progress**: Added `public.learning_progress` (no fake FK to Firestore; backend cross-DB validation + unique constraint) in migration `007`, added `firestore.rules` (deny-all client access), and added 3 composite indexes for `learning_modules` and `learning_lessons` in `firestore.indexes.json`. Created 4 modules and 16 draft lessons (`etl/resources/learning_modules.json`, `etl/resources/learning_lessons.json`) using verified institutional HTTPS URLs already present in SafeStride, flagged honestly as `needs_review` / `human_verified: false` / `is_published: false`. Added Python ETL adapter `etl/adapters/learning_content.py` (dry-run by default; opt-in env gate `SAFESTRIDE_ALLOW_CONTROLLED_FIRESTORE_LOAD=true`), `/api/learning` (with honest `firestore_live` vs `bundled_preview` vs `firestore_unavailable` reporting), and `MyLearningSection.tsx` inside `AwarenessPage`.
+5. **Verification**: Added `tests/prompt39.test.ts`, `etl/tests/test_learning_etl.py`, and transactional SQL verification script `database/tests/day14_prompt39_verification.sql`. Live Supabase migration execution and live Firestore publication remain deferred pending project-owner review.
+
+### Prompt 40 Extension: Multi-Channel Safety Communication and SafeRide Shared Mobility
+
+**Development date:** December 22, 2026  
+**Execution time:** Approximately 4 minutes (13:54:50Z–13:59Z)
+
+Prompt 40 extended the existing SafeStride application while preserving migrations `001`–`007`, Prompt 39 deliverables, `SPECIFICATIONS (PROMPT_HISTORY).md`, existing authentication/database providers, and Gemini/Overpass defaults.
+
+1. **Task A – WhatsApp and SMS External Emergency Communication**: Added pure validation and URL-building utilities (`src/lib/emergencyMessaging.ts`) and `src/features/sos/EmergencyChannelsPanel.tsx` integrated into `SosPage.tsx`. Personal Safety Mode now clearly distinguishes **automatic Email** alerts (existing Resend + live location link workflow for verified contacts) from **manual WhatsApp** (`https://wa.me/...`) and **manual SMS** (`sms:+...` with iOS/Android separator handling and copy-message fallback). International E.164-style numbers are validated without assuming email verification confirms phone ownership; short emergency codes (`110`, `112`, `116 016`) remain routed to direct `tel:` links. Messages exclude GPS coordinates and private sharing tokens, require explicit contact selection and confirmation before enabling external links, never claim delivery upon app launch, and remain disabled in Demonstration Mode.
+2. **Task B – SafeRide Women-Focused Shared Mobility**: Added additive migration `database/migrations/008_saferide_shared_mobility.sql` defining four normalized tables (`saferide_profiles`, `saferide_rides`, `saferide_bookings`, `saferide_reports`), RLS policies, `anon`/`PUBLIC` privilege revocations, immutability and terminal-status triggers, partial unique index `uq_saferide_active_booking_per_passenger`, and six `SECURITY DEFINER` row-locked (`FOR UPDATE`) atomic functions (`fn_saferide_upsert_profile`, `fn_saferide_create_ride`, `fn_saferide_request_seat`, `fn_saferide_decide_booking`, `fn_saferide_cancel_booking`, `fn_saferide_update_ride_status`). Added `src/server/lib/saferideValidation.ts`, authenticated Express router `src/server/routes/saferide.ts` mounted at `/api/saferide`, and `src/features/saferide/SafeRidePage.tsx` wired into `App.tsx`, `DashboardShell.tsx`, and `DashboardPage.tsx`. Eligibility is explicitly labeled self-attested (not independently verified); no payments, commissions, commercial dispatch, private contact disclosures, or fake rides are included.
+3. **Verification & Deferred Live Checks**:
+   - TypeScript regression suite (`npx tsx --test tests/*.test.ts`): **99/99 passed, 0 failed** (11.03s), including 6 new Prompt 40 tests covering phone validation, safe URL encoding, demo isolation, concurrent 1-seat acceptance race handling (`200`/`409`), ownership/authorization guards, lifecycle transitions, migration `008` structure, and plain-language UI copy.
+   - TypeScript lint (`tsc --noEmit`): **passed (0 errors)**.
+   - Production build (`compile_applet`): **succeeded**.
+   - Added rollback-safe SQL verification script `database/tests/day14_prompt40_saferide_verification.sql`.
+   - **Deferred (no live Supabase credentials in container)**: Applying migration `008` and executing `day14_prompt40_saferide_verification.sql` against live Supabase PostgreSQL, plus live browser E2E testing on mobile/desktop against persisted auth sessions.
+   - Comprehensive architecture, ERD, UML, data dictionary, and README reconciliation remain deferred until final documentation verification.
+
+### Day 14 — Combined integration review (22 December 2026)
+
+- Recorded AI Studio wall times: Prompt 39 — 8m 26s; Prompt 40 — 4m 29s; combined — 12m 55s. The 99/99 TypeScript tests and builds are the AI Studio results before independent hardening, not a post-patch live test result.
+- Reviewed the two exported ZIPs against the committed personal-repository baseline. Preserved migrations 001–006, the original package lock, configuration documentation, prior reports and prompt-history document.
+- Corrected the not-yet-applied migrations 007 and 008 before deployment: explicit authenticated privilege revocation, learning progress insertion restricted to validated server-side writes, nonrecursive SafeRide RLS predicates, parent-before-child booking locks, stale ride rejection, opt-out active-obligation guard, and report linkage checks. Both migrations are transactional. SQL verification now exercises the authenticated role and cross-user visibility; a second user is necessary for full cross-user evidence.
+- Added no-store headers on new private API responses; distinguished available draft lessons from published material, preserved the historical 900-to-700 token ceiling evidence, and corrected the current 2048-token configuration comparison. SMS and WhatsApp remain manually sent and exclude automatically supplied location tokens. SafeRide reports are prototype records, not an actively monitored emergency service.
+- Independent workspace checks: 22/22 ETL tests passed; streaming 4 passed, 1 skipped (PySpark/Java unavailable); 10 messaging helper assertions passed using Node 24; syntax checks for changed non-TSX modules passed. npm packages were not available in the offline cache, so the complete TypeScript regression suite, type check and production build must be rerun in the existing local project.
+- Pending: apply corrected migrations 007 and 008 in Supabase; execute rollback-safe verification scripts; authenticated desktop/mobile integration, existing SOS email/link regression, and final documentation reconciliation. No live database changes, Firestore publication, or GitHub push were performed here. The learning curriculum remains a labelled draft preview pending independent review; SafeRide is an academic prototype with self-attested eligibility, not independently verified drivers or a deployed transport service.
+
+## Day 14 — Prompt 41: Professor Feedback Revision (22 December 2026)
+
+- Reorganized the authenticated workspace: top-level modules now appear in the top navigation; the sidebar contains features for the active module. The AI sidebar lists private saved prompts, permits explicit draft reuse and provides access to the full prompt manager and technical evaluation. SafeRide uses its own contextual navigation.
+- Education now opens on the learning modules and makes persistent lesson progress visible in the main panel and sidebar. The existing Migration 007, authenticated completion endpoint, and verified/draft preview boundary remain unchanged.
+- Added Migration 009 (private survivor safety plan checklist). Stored item identifiers are limited to the four predefined steps; no free text or GPS information is collected. Save and restore require explicit user actions. Owner-only Supabase RLS governs select, insert, update and delete. Quick Exit clears unsaved UI state, not deliberately saved records.
+- Removed new demonstration SOS activation from the normal UI, retaining historical event management and backend isolation tests. Live activation still requires explicit consent; Resend alerts, revocation, mapping and manually initiated WhatsApp/SMS workflows are preserved. Assistant guidance and automated interpretation criteria now describe live consent and non-dispatch accurately.
+- Runtime configuration restoration utility reuses existing private Codespaces server credentials for the same Supabase project without displaying values; local client credentials and deployment URLs are retained. The source and backup files must remain private and outside version control.
+- Verification: three new static source-level feedback checks passed using Node. The full TypeScript, Vite, existing regression and live two-account RLS tests remain pending in the configured development environment; the isolated workspace could not install dependencies from its offline npm cache. Migration 009 has not been applied to live Supabase by this workspace.
+
+---
+
+## Day 14 — Private conversations, personal wellness and learning presentation (22 December 2026)
+
+This follow-up supersedes earlier statements that all AI chats are ephemeral and that the user-facing PCOS tracker only uses fictional data. Unsaved chat is still session-only. Users may explicitly save a full conversation (all displayed questions, replies and references), reopen it from the AI module's left sidebar, and permanently delete the saved snapshot. Reusable saved prompts remain separate. Saving or reading a transcript invokes no Gemini calls. Saved records persist after Quick Exit or sign-out; users must knowingly opt in.
+
+Personal wellness tracking now records only explicitly submitted self-reported observations in a separate owner-restricted PostgreSQL table, `private_wellness_logs`. The legacy `pcos_logs` sample-only table, its constraints and academic endpoint remain unchanged in purpose. Personal records begin empty, are never mixed with synthetic or public analytics, and are not submitted to Gemini or Firestore. This journal does not diagnose, predict or recommend treatment. No patient dataset is imported.
+
+Learning modules retain their actual review status: bundled introductory lessons are available, with an unobtrusive informational notice and institutional sources; they are not described as independently reviewed or published verified resources until the review and publication steps are completed. Existing learning progress and consent controls remain intact.
+
+Migration `010_saved_conversations_and_private_wellness.sql` adds two RLS-protected tables, without modifying applied migrations. Based on the previous observed 23 tables/278 columns plus migration 009 (1 table/3 columns), the expected post-010 DDL inventory is **26 tables and 298 columns** (24/281 + 2/17). Confirm this against the live database rather than treating it as live evidence.
+
+Validation: 7/7 targeted Node tests passed (5 new checks, 2 earlier save-question checks). The full TypeScript compilation, production build, live migration, rollback SQL verification and authenticated browser tests remain to be executed in the user's VS Code/Supabase environment. No credentials, packages or provider configuration changed.
+
+### Day 14 – Final Live Verification
+
+- Migration 010 applied successfully.
+- Live PostgreSQL inventory: 26 tables and 298 columns.
+- Targeted automated tests: 7/7 passed.
+- Full AI conversation saving verified.
+- Private wellness record persistence verified.
+- Educational progress persistence verified.
+- Database verification script executed and inventory confirmed.
+
+- Final production build: PASSED.

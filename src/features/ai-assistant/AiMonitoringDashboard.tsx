@@ -757,7 +757,7 @@ export function AiMonitoringDashboard({
                   {optReport.outputAllowanceConfig.optimized}
                 </p>
                 <p className="text-xs font-mono tabular-nums text-[#475569] dark:text-[#A78BFA]">
-                  -{optReport.outputAllowanceConfig.reductionPct ?? 0}% config ceiling · ~
+                  {(optReport.outputAllowanceConfig.reductionPct ?? 0) < 0 ? '+' : '-'}{Math.abs(optReport.outputAllowanceConfig.reductionPct ?? 0)}% config ceiling · ~
                   {optReport.estimatedInputTokensAllRequests.reductionPct ?? 0}% approx input
                 </p>
               </div>

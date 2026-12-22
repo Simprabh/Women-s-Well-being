@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import { supabase } from '../../lib/supabaseClient';
 import {
   CheckCircle2,
   Circle,
@@ -58,7 +60,7 @@ const HELPLINE_CATEGORY_LABELS: Record<HelplineCategory, string> = {
   medical_emergency_referral: 'Medical Emergency Referral',
 };
 
-const EPHEMERAL_PLAN_ITEMS = [
+const PLAN_ITEMS = [
   'Identify a trusted friend, relative, or neighbour and agree on a brief check-in phrase.',
   'Keep essential identification, prescription details, and emergency phone numbers accessible.',
   'Verify device location sharing and cloud account passwords on a safe device.',
@@ -66,8 +68,58 @@ const EPHEMERAL_PLAN_ITEMS = [
 ];
 
 export function GbvSupportPage() {
+  const { session } = useAuth();
+  return <GbvSupportContent key={session?.user?.id ?? "guest"} />;
+}
+
+function GbvSupportContent() {
+  const { session } = useAuth();
   const [category, setCategory] = useState<ResourceCategory>('All');
   const [planChecks, setPlanChecks] = useState<Record<number, boolean>>({});
+
+  const [planBusy, setPlanBusy] = useState(false);
+  const [planFeedback, setPlanFeedback] = useState('');
+  const [saveConsent, setSaveConsent] = useState(false);
+  const completedCount = PLAN_ITEMS.filter((_, idx) => planChecks[idx]).length;
+
+  // Explicit actions only. No localStorage, private notes, or automatic rehydration.
+  // This uses the existing signed-in Supabase browser client with owner-only RLS.
+  async function changeSavedPlan(action: 'load' | 'save' | 'delete') {
+    if (!session?.user?.id || !supabase || planBusy || (action === 'save' && !saveConsent)) return;
+    if (action === 'delete' && !window.confirm('Delete your saved safety checklist from your account?')) return;
+    setPlanBusy(true);
+    setPlanFeedback('');
+    try {
+      const userId = session.user.id;
+      if (action === 'load') {
+        const { data, error } = await supabase.from('survivor_safety_plans')
+          .select('completed_items').eq('user_id', userId).maybeSingle();
+        if (error) throw error;
+        const checks: Record<number, boolean> = {};
+        for (const index of (Array.isArray(data?.completed_items) ? data.completed_items : [])) {
+          if (Number.isInteger(index) && index >= 0 && index < PLAN_ITEMS.length) checks[index] = true;
+        }
+        setPlanChecks(checks);
+        setPlanFeedback(data ? 'Your saved checklist has been restored.' : 'No saved checklist yet.');
+      } else if (action === 'save') {
+        const { error } = await supabase.from('survivor_safety_plans').upsert({
+          user_id: userId, completed_items: PLAN_ITEMS.flatMap((_, idx) => planChecks[idx] ? [idx] : []),
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'user_id' });
+        if (error) throw error;
+        setPlanFeedback('Checklist saved privately to your account.');
+        setSaveConsent(false);
+      } else {
+        const { error } = await supabase.from('survivor_safety_plans').delete().eq('user_id', userId);
+        if (error) throw error;
+        setPlanChecks({});
+        setSaveConsent(false);
+        setPlanFeedback('Saved checklist deleted.');
+      }
+    } catch {
+      setPlanFeedback('Unable to access the saved checklist. Your changes have not been confirmed. Please try again.');
+    } finally { setPlanBusy(false); }
+  }
 
   const gbvResourcesQuery = useVerifiedResources<VerifiedGbvSupportResource>({
     endpoint: '/api/resources/gbv-support',
@@ -129,10 +181,9 @@ export function GbvSupportPage() {
         </div>
       </section>
 
-      <NoticeBanner title="Not Saved on Your Account or Servers">
-        To protect people using shared or monitored devices, survivor safety plan
-        checklists stay <strong>strictly in your browser session</strong> and are{' '}
-        <strong>never saved to your account or our servers</strong>.
+      <NoticeBanner title="Private safety planning">
+        By default your checklist remains in this session. You may explicitly save only checked item IDs to your private account.
+        On a shared or monitored device, consider leaving it unsaved. Quick Exit does not delete information you have chosen to save.
       </NoticeBanner>
 
       {/* Filter */}
@@ -163,7 +214,7 @@ export function GbvSupportPage() {
       </div>
 
       {/* Verified Helplines & Support Directory */}
-      <section className="space-y-5">
+      <section id="gbv-directory" style={{ scrollMarginTop: "12rem" }} className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-[#DDD6FE] dark:border-[#3B2B5E]">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -395,7 +446,7 @@ export function GbvSupportPage() {
       </section>
 
       {/* Essential Reference Directory */}
-      <section className="space-y-4">
+      <section id="gbv-resources" style={{ scrollMarginTop: "12rem" }} className="space-y-4">
         <div className="space-y-1">
           <p className="text-xs font-semibold text-[#581845] dark:text-[#E84C88]">
             International &amp; National Support Contacts
@@ -448,33 +499,35 @@ export function GbvSupportPage() {
       </section>
 
       {/* Ephemeral In-Session Safety Plan */}
-      <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 space-y-4 shadow-xs">
+      <section id="survivor-checklist" style={{ scrollMarginTop: "12rem" }} className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 space-y-4 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-lg font-bold text-[#1E293B] dark:text-white">
-              Private Session Safety Checklist (Not Saved)
+              Survivor Safety Plan Checklist
             </h2>
             <p className="text-sm text-[#475569] dark:text-[#C4B5FD]">
-              Clears automatically when you close this tab or press Quick Exit.
+              {completedCount} of {PLAN_ITEMS.length} steps completed. Save explicitly if it is safe to do so.
             </p>
           </div>
           <button
             type="button"
-            onClick={() => setPlanChecks({})}
+            disabled={planBusy}
+            onClick={() => { setPlanChecks({}); setPlanFeedback("Current checklist cleared. Any saved copy is unchanged."); }}
             className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[#DDD6FE] dark:border-[#3B2B5E] bg-[#F5F3FF] dark:bg-[#160F24] text-xs font-medium text-[#1E293B] dark:text-white hover:border-[#6D28D9] dark:hover:border-[#A78BFA] self-start sm:self-center cursor-pointer"
           >
-            Clear Checklist
+            Clear Current Checklist
           </button>
         </div>
 
         <div className="space-y-2">
-          {EPHEMERAL_PLAN_ITEMS.map((item, idx) => {
+          {PLAN_ITEMS.map((item, idx) => {
             const checked = Boolean(planChecks[idx]);
             return (
               <button
                 key={idx}
                 type="button"
                 aria-pressed={checked}
+                disabled={planBusy}
                 onClick={() => setPlanChecks((prev) => ({ ...prev, [idx]: !prev[idx] }))}
                 className="w-full min-h-[44px] text-left flex items-start gap-3 p-3.5 rounded-xl border border-[#EDE9FE] dark:border-[#3B2B5E] hover:bg-[#F5F3FF] dark:hover:bg-[#2D2047] transition-colors cursor-pointer"
               >
@@ -496,6 +549,23 @@ export function GbvSupportPage() {
             );
           })}
         </div>
+        <div role="progressbar" aria-label="Safety checklist completion" aria-valuenow={completedCount} aria-valuemax={PLAN_ITEMS.length} aria-valuemin={0} className="h-2.5 rounded-full bg-[#EDE9FE] dark:bg-[#382650] overflow-hidden">
+          <div className="h-full bg-[#15803D] dark:bg-emerald-500" style={{width: `${100 * completedCount / PLAN_ITEMS.length}%`}} />
+        </div>
+        {session ? (
+          <div className="border-t border-[#DDD6FE] dark:border-[#4C3A75] pt-4 space-y-3">
+            <label className="flex items-start gap-2 text-sm text-[#334155] dark:text-[#E2D9F3]">
+              <input type="checkbox" checked={saveConsent} disabled={planBusy} onChange={e => setSaveConsent(e.target.checked)} className="mt-1 accent-violet-700" />
+              I choose to save my checked steps in my account. I understand the saved copy remains until I delete it.
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" disabled={!saveConsent || planBusy} onClick={() => void changeSavedPlan('save')} className="px-4 py-2.5 rounded-lg bg-[#6D28D9] text-white text-sm font-semibold disabled:opacity-50">Save checklist privately</button>
+              <button type="button" disabled={planBusy} onClick={() => void changeSavedPlan('load')} className="px-4 py-2.5 rounded-lg border border-[#C4B5FD] text-sm text-[#1E293B] dark:text-white">Load saved checklist</button>
+              <button type="button" disabled={planBusy} onClick={() => void changeSavedPlan('delete')} className="px-4 py-2.5 rounded-lg border border-red-300 text-red-700 dark:text-red-300 text-sm">Delete saved checklist</button>
+            </div>
+          </div>
+        ) : <p className="text-sm text-[#475569] dark:text-[#C4B5FD]">Sign in if you want to save your checklist privately.</p>}
+        {planFeedback && <p role="status" className="text-sm text-[#334155] dark:text-[#E2D9F3]">{planFeedback}</p>}
       </section>
 
       <CitationList heading="Verified Support & Clinical References" sources={GBV_SOURCES} />

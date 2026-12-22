@@ -1111,6 +1111,6 @@ test('Prompt 20 Part B Frontend UI: renders single-observation markers with halo
   assert.match(pcosPageHtml, /id="pcos-filter-start"/);
   assert.match(pcosPageHtml, /id="pcos-filter-end"/);
   assert.match(pcosPageHtml, /Reset Date Filter/);
-  assert.match(pcosPageHtml, /is_synthetic_data = true/);
+  assert.match(pcosPageHtml, /Your private wellness journal/);
 });
 

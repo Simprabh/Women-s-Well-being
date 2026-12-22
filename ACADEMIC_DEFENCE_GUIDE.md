@@ -92,3 +92,15 @@ Because verified Gemini pricing is absent from `ai_model_pricing`, real requests
 
 ### Q20. What are the remaining limitations and next steps before any real-world deployment?
 **Answer:** SafeStride requires: (1) post-`708d724` full cross-environment regression testing and Git branch reconciliation; (2) qualified domain/clinical review for `human_clinical_accuracy` and Firestore resources; (3) simultaneous SOS concurrency stress testing and PostgreSQL crash-recovery validation; (4) verified Resend custom sending domain (currently sandboxed to owner email) and verified Gemini model pricing rows; (5) resolving the generic Firestore Python ETL target-safety checks; and (6) confirmation that all historical development secrets remain rotated.
+
+---
+
+## Day 14 follow-up — user-approved data persistence
+
+**Why separate saved prompts and saved conversations?** Prompts are reusable question templates; a conversation is an ordered snapshot of questions, replies and citations. Saving or reopening requires no additional AI inference. Users opt in and delete snapshots.
+
+**Why introduce private_wellness_logs instead of relaxing pcos_logs?** The existing sample table intentionally rejects personal data. A separate owner-isolated table preserves provenance and prevents mixing self-reported observations with synthetic academic data. Results are descriptive, not diagnostic. Both new tables use account foreign keys and owner-only RLS.
+
+**Are the learning modules independently reviewed?** No. Bundled introductory lessons remain clearly identified as awaiting independent review. Reading and progress persistence work without making a false publication claim.
+
+**What is the latest schema count?** Expected 26 application tables/298 columns after migration 010; confirm live catalog output before presenting as measured.

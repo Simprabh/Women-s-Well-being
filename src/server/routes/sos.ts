@@ -569,7 +569,7 @@ export function createSosRouter(options: SosRouterOptions = {}) {
         if (isRpcMissingError(rpcError)) {
           res.status(503).json({
             error:
-              'Personal Safety SOS requires Migration 006 (fn_trigger_personal_safety_sos), which has not been installed yet. Demonstration Mode remains available.',
+              'Personal Safety SOS requires Migration 006 (fn_trigger_personal_safety_sos), which has not been installed yet.',
             code: 'PERSONAL_SAFETY_MIGRATION_NOT_INSTALLED',
           });
           return;

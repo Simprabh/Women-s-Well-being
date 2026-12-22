@@ -94,7 +94,7 @@ export const SYNTHETIC_MULTI_TURN_HISTORY_FIXTURE: readonly AssistantConversatio
   {
     role: 'assistant',
     content:
-      'Turn 3 summary: Yes. Sensitive contact details and coordinates are scrubbed before retrieval or generation, SafeStride SOS remains strictly demonstration-only, and medical questions include educational boundaries advising consultation with a qualified healthcare professional.',
+      'Turn 3 summary: Yes. Sensitive contact details and coordinates are scrubbed before retrieval or generation, SafeStride SOS requires explicit consent and cannot dispatch official responders, and medical questions include educational boundaries advising consultation with a qualified healthcare professional.',
   },
 ];
 
@@ -886,7 +886,7 @@ export async function runTokenOptimizationBenchmark(options: {
     isApproximate: false,
     evidenceClassification: 'historical_configuration_evidence',
     evidenceStatus: 'configured_limit',
-    note: 'Configured maxOutputTokens ceiling reduction (900 -> 700), not actual output tokens consumed.',
+    note: 'Historical configuration: 900 to 700 tokens. Current configuration: 2048 tokens for completeness, not a measured reduction in output usage.',
   };
 
   // Cost estimation integrity: only compute when active verified non-synthetic pricing matches
@@ -908,7 +908,7 @@ export async function runTokenOptimizationBenchmark(options: {
       costReductionRatePct: null,
       evidenceStatus: 'insufficient_evidence',
       limitationNote:
-        'Verified active non-synthetic pricing record for gemini-3.1-flash-lite is unavailable in ai_model_pricing; estimated USD costs remain NULL and verified monetary savings are not claimed.',
+        `Verified active non-synthetic pricing record for ${DEFAULT_GEMINI_MODEL} is unavailable in ai_model_pricing; estimated USD costs remain NULL and verified monetary savings are not claimed.`,
     };
   } else {
     // When a verified pricing record IS explicitly supplied (e.g. unit testing verified pricing rules),
@@ -1008,7 +1008,7 @@ export async function runTokenOptimizationBenchmark(options: {
       dimension: 'Configured Max Output Token Allowance',
       baselineDisplay: `${BASELINE_HISTORICAL_MAX_OUTPUT_TOKENS} tokens`,
       optimizedDisplay: `${DEFAULT_GEMINI_MAX_OUTPUT_TOKENS} tokens (${thinkingLevel ?? 'default'} thinking)`,
-      deltaDisplay: `-${BASELINE_HISTORICAL_MAX_OUTPUT_TOKENS - DEFAULT_GEMINI_MAX_OUTPUT_TOKENS} ceiling (-${outputAllowanceConfig.reductionPct ?? 0}%)`,
+      deltaDisplay: `${DEFAULT_GEMINI_MAX_OUTPUT_TOKENS <= BASELINE_HISTORICAL_MAX_OUTPUT_TOKENS ? '-' : '+'}${Math.abs(BASELINE_HISTORICAL_MAX_OUTPUT_TOKENS - DEFAULT_GEMINI_MAX_OUTPUT_TOKENS)} ceiling (${outputAllowanceConfig.reductionPct !== null ? `${outputAllowanceConfig.reductionPct < 0 ? '+' : '-'}${Math.abs(outputAllowanceConfig.reductionPct)}%` : 'adjusted for completeness'})`,
       classificationLabel: 'Configured limit (not consumed output)',
     },
     {
@@ -1069,10 +1069,10 @@ export async function runTokenOptimizationBenchmark(options: {
       {
         parameter: 'Max output token ceiling',
         baselineValue: '900 maxOutputTokens',
-        optimizedValue: '700 maxOutputTokens + ThinkingLevel.MINIMAL',
+        optimizedValue: `${DEFAULT_GEMINI_MAX_OUTPUT_TOKENS} maxOutputTokens + ThinkingLevel.MINIMAL`,
         classification: 'historical_configuration_evidence',
         evidenceNote:
-          'Documented historical 900-token debugging allowance restored to DEFAULT_GEMINI_MAX_OUTPUT_TOKENS=700 on Day 6.',
+          `Historical 900-token baseline compared with current DEFAULT_GEMINI_MAX_OUTPUT_TOKENS=${DEFAULT_GEMINI_MAX_OUTPUT_TOKENS} (updated for complete responses in Prompt 39).`,
       },
     ],
     eligibleRequests,
@@ -1109,7 +1109,7 @@ export async function runTokenOptimizationBenchmark(options: {
     comparisonRows,
     accountingLimitations: [
       'Local offline SentencePiece token counting (Gemini countTokens API) is not invoked to maintain 0 network calls; input token deltas use a documented ~4 chars/token approximation alongside exact measured character counts.',
-      'No verified active non-synthetic pricing record exists for gemini-3.1-flash-lite in public.ai_model_pricing; live monetary savings remain NULL (pricing_unavailable).',
+      `No verified active non-synthetic pricing record exists for ${DEFAULT_GEMINI_MODEL} in public.ai_model_pricing; live monetary savings remain NULL (pricing_unavailable).`,
       'Simulated provider outages (504 timeout, 429 quota, 503 error) and missing usageMetadata omit token counts and remain NULL (unknownTokenUsageCount) rather than being coerced to 0.',
       'Actual Gemini thinking token consumption varies by live prompt complexity and provider internal allocation even under ThinkingLevel.MINIMAL.',
     ],
@@ -1131,7 +1131,7 @@ export async function runTokenOptimizationBenchmark(options: {
       },
       {
         mechanism: 'Output Cap, Minimal Thinking, Single-Attempt Fallback & Cost Integrity',
-        location: 'geminiClient.ts (700 maxOutputTokens, ThinkingLevel.MINIMAL, no retry on timeout/429/503/truncation) & aiCostEstimator.ts',
+        location: `geminiClient.ts (${DEFAULT_GEMINI_MAX_OUTPUT_TOKENS} maxOutputTokens, ThinkingLevel.MINIMAL, no retry on timeout/429/503/truncation) & aiCostEstimator.ts`,
         verifiedBehavior:
           'Preserves NULL on missing metadata, prevents cached-token double counting, includes thinking tokens once, and blocks multi-model or synthetic pricing attribution.',
       },

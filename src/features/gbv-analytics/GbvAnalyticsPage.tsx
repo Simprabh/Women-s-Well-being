@@ -377,7 +377,7 @@ export function GbvAnalyticsPage() {
       )}
 
       {/* Summary Cards */}
-      <section aria-label="Dataset coverage summary" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <section id="analytics-overview" style={{ scrollMarginTop: "12rem" }} aria-label="Dataset coverage summary" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-5 space-y-1 shadow-xs">
           <p className="text-xs font-medium text-[#64748B] dark:text-[#A78BFA]">
             Reported Observations
@@ -446,7 +446,7 @@ export function GbvAnalyticsPage() {
       </section>
 
       {/* Indicator & Interactive Filters Panel */}
-      <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-5 sm:p-6 space-y-5 shadow-xs">
+      <section id="analytics-filters" style={{ scrollMarginTop: "12rem" }} className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-5 sm:p-6 space-y-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Filter className="w-4 h-4 text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
@@ -784,7 +784,7 @@ export function GbvAnalyticsPage() {
       )}
 
       {/* Charts */}
-      <section className="space-y-5">
+      <section id="analytics-results" style={{ scrollMarginTop: "12rem" }} className="space-y-5">
         {queryLoading && !queryData ? (
           <div className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-8 flex items-center justify-center gap-3 text-sm text-[#475569] dark:text-[#C4B5FD]">
             <Loader2 className="w-4 h-4 animate-spin text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
@@ -925,7 +925,7 @@ export function GbvAnalyticsPage() {
       )}
 
       {/* Filtered Data Table */}
-      <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-5 sm:p-6 space-y-4 shadow-xs">
+      <section id="analytics-sources" style={{ scrollMarginTop: "12rem" }} className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-5 sm:p-6 space-y-4 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Globe2 className="w-4 h-4 text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />

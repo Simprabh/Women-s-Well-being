@@ -45,7 +45,7 @@ export function CycleHistoryChart({ points }: CycleHistoryChartProps) {
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
         <div className="space-y-0.5">
           <h3 className="text-base font-bold text-[#1E293B] dark:text-white">
-            Menstrual Cycle Day History (Sample Wellness Logs)
+            Menstrual Cycle Day History
           </h3>
           <p className="text-xs text-[#475569] dark:text-[#C4B5FD]">
             Tracks recorded cycle day progressions over time. Unlogged cycle days remain blank
@@ -67,7 +67,7 @@ export function CycleHistoryChart({ points }: CycleHistoryChartProps) {
             <svg
               viewBox={`0 0 ${width} ${height}`}
               role="img"
-              aria-label="Menstrual cycle day history chart across sample PCOS wellness logs"
+              aria-label="Menstrual cycle day history chart across personal wellness logs"
               className="w-full min-w-[520px] h-auto block select-none"
             >
               <rect

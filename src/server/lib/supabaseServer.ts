@@ -80,7 +80,7 @@ export function getSupabaseServiceConfig(): { url: string; serviceRoleKey: strin
 
 /**
  * Server-side ONLY privileged client for hashed token / OTP recipient verification
- * and transactional notification recording RPCs. Never exposed to browser clients.
+ * and transactional notification recording RPCs, plus validated learning-progress insertion. Never exposed to browser clients.
  */
 export function createServiceRoleSupabaseClient(): SupabaseClient | null {
   const config = getSupabaseServiceConfig();

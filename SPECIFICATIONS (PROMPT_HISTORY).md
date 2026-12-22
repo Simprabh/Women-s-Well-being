@@ -6009,3 +6009,438 @@ At the end of execution, provide:
 All diagrams must contain actual Mermaid syntax rather than placeholders.
 Prioritize accuracy, traceability, academic clarity and preservation of existing functionality.
 Begin the documentation review and implementation now.
+## Prompt 39: Professor Feedback: Theme Enhancement, Saved Ai Prompts and Educational Learning System
+1. Project Context
+SafeStride is an existing, functional, database-driven women's safety and well-being application developed as an MSc Data Science academic project.
+The application currently uses:
+•	React and TypeScript for the frontend.
+•	Node.js and Express for the backend.
+•	PostgreSQL through Supabase for relational data.
+•	Supabase Authentication.
+•	Firebase Firestore for public educational resources.
+•	Google Gemini API for the AI assistant.
+•	Resend for emergency email notifications.
+•	Leaflet and OpenStreetMap for maps.
+•	Overpass API for nearby safety services.
+•	Python and Pandas for ETL.
+•	PySpark for streaming data processing.
+Development through Day 13 and Prompt 38 has been completed.
+The professor reviewed the application positively but requested additional improvements. This prompt implements the first three improvements.
+This is an extension of the existing application, not a redevelopment.
+2. Mandatory Preservation Rules
+Before implementation, inspect the existing source code, database migrations, architecture, authentication, theme management, resource endpoints, AI assistant and documentation.
+Preserve all existing functional features, including:
+•	Registration and authentication.
+•	User profiles.
+•	Emergency contacts and recipient consent.
+•	Demo and Personal Safety SOS modes.
+•	Automatic Resend email notifications.
+•	Temporary live location sharing without an additional OTP.
+•	Location sharing expiration and revocation.
+•	Nearby safety services.
+•	Self-defence education.
+•	Gender-based violence support.
+•	PCOS information and symptom tracking.
+•	Gemini AI assistant and safety mechanisms.
+•	AI monitoring and token optimization.
+•	Existing ETL and PySpark pipelines.
+Do not replace existing databases, authentication providers or integrations.
+Do not provision Cloud SQL.
+Do not introduce paid services.
+Do not hardcode credentials or expose secrets.
+Do not overwrite historical database migrations or documentation.
+Do not modify SPECIFICATIONS (PROMPT_HISTORY).md. The project owner maintains this file manually.
+Do not remove existing tests merely to obtain passing results.
+3. Task A – Comprehensive Light and Dark Mode Enhancement
+The professor requested a clearly visible distinction between light mode and dark mode.
+Inspect the existing ThemeContext, ThemeToggleButton, CSS variables, Tailwind configuration and theme consumers.
+Extend the existing theme system rather than creating a duplicate implementation.
+Light Mode
+Implement a clean, welcoming and professional appearance using:
+•	Light neutral backgrounds.
+•	White or softly coloured cards.
+•	Dark, readable text.
+•	Soft lavender and purple accents.
+•	Clearly visible borders and shadows.
+•	Accessible form controls.
+•	Consistent navigation styling.
+Dark Mode
+Implement a visually distinct dark appearance using:
+•	Deep charcoal, navy or dark purple backgrounds.
+•	Clearly distinguishable dark card surfaces.
+•	Light, readable text.
+•	Appropriate purple accent colours.
+•	Visible borders and interactive states.
+•	Accessible form controls and placeholders.
+•	Reduced visual glare.
+Application-Wide Requirements
+Apply consistent theme styling across:
+•	Landing page.
+•	Registration and login.
+•	Dashboard.
+•	Navigation and sidebar.
+•	SOS pages.
+•	Emergency contacts.
+•	Maps and map controls.
+•	Education and awareness.
+•	Self-defence.
+•	PCOS health.
+•	GBV support.
+•	AI assistant.
+•	AI monitoring.
+•	Profile and settings.
+•	Tables, dialogs, modals and notifications.
+•	Loading, empty and error states.
+Preserve the existing SafeStride branding.
+Maintain strong visibility for emergency buttons and safety warnings in both themes.
+Target WCAG AA contrast requirements and verify representative colour combinations.
+Preserve existing system, light and dark preferences and localStorage persistence.
+Ensure that the selected theme remains consistent after page refresh and navigation.
+Support desktop and mobile layouts.
+4. Task B – Saved AI Prompts
+Extend the existing AI assistant with a fully functional Saved Prompts feature.
+Users must be able to:
+1.	Save a prompt they have entered.
+2.	Assign an optional descriptive title.
+3.	View their saved prompts.
+4.	Search saved prompts.
+5.	Edit saved prompts and titles.
+6.	Reuse a saved prompt in the assistant input field.
+7.	Delete saved prompts after confirmation.
+8.	Organize prompts using optional categories.
+Suggested categories include:
+•	Personal Safety.
+•	Women's Health.
+•	PCOS.
+•	Gender-Based Violence.
+•	Self-Defence.
+•	General Education.
+•	Other.
+User Interface
+Add a clearly visible Save Prompt button near the assistant input.
+Create a Saved Prompts panel or accessible tab.
+Provide appropriate loading, empty, success and error states.
+Reusing a saved prompt must populate the assistant input field without automatically sending it to Gemini.
+The user must explicitly submit the prompt.
+Saving, editing, searching and deleting prompts must not consume Gemini API tokens.
+Database Design
+Inspect the existing PostgreSQL schema before creating new tables.
+If no equivalent table exists, introduce a normalized saved_prompts table containing appropriate fields such as:
+•	id.
+•	user_id.
+•	title.
+•	prompt_text.
+•	category.
+•	created_at.
+•	updated_at.
+Use appropriate UUID primary keys, foreign keys, constraints, indexes and timestamps.
+Use the existing authentication and ownership conventions.
+Create a new additive migration using the next available migration number.
+Do not modify migrations 001–006.
+Backend
+Implement authenticated endpoints supporting:
+•	Creating saved prompts.
+•	Listing and searching saved prompts.
+•	Retrieving individual saved prompts.
+•	Updating saved prompts.
+•	Deleting saved prompts.
+Derive user identity from the authenticated session, not from an untrusted request body.
+Validate input lengths and categories.
+Prevent unauthorized access and insecure direct object references.
+Privacy and Security
+Saved prompts may contain sensitive personal or health information.
+Therefore:
+•	Saving must be voluntary.
+•	Display a clear privacy notice.
+•	Users must only access their own saved prompts.
+•	Enable appropriate Row-Level Security policies.
+•	Do not automatically save conversations or AI responses.
+•	Do not include saved prompts in analytics or AI monitoring logs.
+•	Do not automatically add saved prompts to Gemini context.
+•	Do not expose saved prompts to other users.
+•	Preserve the existing ephemeral conversation behaviour.
+Ensure that users can permanently delete their saved prompts.
+5. Task C – Educational Modules and Learning Progress
+Transform the existing Education and Awareness functionality into a structured learning experience while preserving existing educational resources.
+Introduce a My Learning section containing educational modules and readable lessons.
+Initial Educational Modules
+Develop the following four initial modules:
+1.	Personal Safety Fundamentals.
+2.	Self-Defence Awareness.
+3.	Understanding Gender-Based Violence.
+4.	PCOS and Women's Health.
+Provide at least four meaningful lessons per module.
+Each lesson should contain:
+•	A descriptive title.
+•	Learning objectives.
+•	Readable educational content.
+•	Practical examples or guidance where appropriate.
+•	Key takeaways.
+•	Relevant source references.
+•	An estimated reading time.
+Avoid placeholder text and fabricated references.
+Reuse existing verified educational resources where appropriate.
+Clearly distinguish general educational information from professional medical, legal or emergency advice.
+Do not present unverified content as professionally reviewed.
+Learning Interface
+Implement:
+•	A module catalogue.
+•	Individual module pages.
+•	A lesson reader.
+•	Previous and next lesson navigation.
+•	A Mark as Complete button.
+•	Completed lesson indicators.
+•	Continue Learning functionality.
+•	Module completion percentages.
+•	Overall learning progress.
+•	Completed and in-progress module states.
+Provide responsive layouts and support both light and dark themes.
+Users must be able to read the actual lesson content within SafeStride.
+Do not merely display links to external websites.
+Progress Calculation
+Calculate module progress using:
+Completed lessons / Total published lessons × 100.
+Calculate overall progress using:
+Total completed lessons / Total published lessons across available modules × 100.
+Prevent duplicate completion records.
+Progress must persist after refreshing the application, signing out and signing in again.
+Allow users to revisit completed lessons without increasing the completion count.
+Handle modules with zero published lessons safely.
+Polyglot Database Architecture
+Preserve the existing distinction between PostgreSQL and Firestore.
+Use Firebase Firestore for public educational content, module metadata and lesson content.
+Use PostgreSQL for private, authenticated user learning progress.
+Inspect the existing Firestore collection structure and introduce new collections only where necessary.
+Use stable module and lesson identifiers.
+Provide appropriate Firestore content schemas, validation rules and indexes.
+Do not store private user learning progress in publicly readable Firestore collections.
+Introduce normalized PostgreSQL learning progress tables using appropriate:
+•	Primary keys.
+•	User foreign keys.
+•	Unique constraints.
+•	Completion timestamps.
+•	Indexes.
+•	Row-Level Security policies.
+Because Firestore and PostgreSQL are separate database systems, do not claim that a PostgreSQL foreign key directly references a Firestore document.
+Validate cross-database module and lesson identifiers through the backend.
+Clearly document how cross-database consistency is maintained.
+Educational Content and ETL
+Extend the existing Python/Pandas ETL workflow where appropriate to support educational module and lesson ingestion.
+Provide validated seed content and a repeatable, idempotent publishing process.
+Preserve existing Firestore resources and collection data.
+Do not automatically publish or overwrite live Firestore data without explicit authorization.
+Provide a dry-run mode or equivalent validation mechanism.
+If Firestore is unavailable, provide an honest error state. Any bundled educational preview must be clearly distinguished from live Firestore content.
+Do not fabricate successful external database operations.
+6. Configuration Consistency
+The latest verified SafeStride configuration uses:
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_MAX_OUTPUT_TOKENS=2048
+GEMINI_TIMEOUT_MS=30000
+OVERPASS_API_URL=https://ovp.dresel.systems/api/interpreter
+Inspect .env.example and source-level fallback defaults.
+Align inconsistent fallback defaults with these previously verified settings while preserving environment variable overrides.
+Preserve the existing Gemini 5xx service-failure classification correction and removal of the custom aistudio-build User-Agent header.
+Preserve the existing working Overpass timeout and endpoint corrections.
+Do not modify actual .env files or expose credentials.
+Do not change unrelated configuration.
+7. Testing Requirements
+Create meaningful automated tests for the new functionality.
+Theme Testing
+•	Light and dark theme switching.
+•	Theme persistence.
+•	System theme preference.
+•	Representative component styling.
+•	Accessible interactive states.
+Saved Prompt Testing
+•	Create, retrieve, update and delete.
+•	Authentication requirements.
+•	Cross-user access prevention.
+•	Input validation.
+•	Search and category filtering.
+•	Explicit user-controlled prompt reuse.
+•	No unnecessary Gemini API invocation.
+Education Testing
+•	Module and lesson retrieval.
+•	Lesson completion.
+•	Duplicate completion prevention.
+•	Correct module progress calculations.
+•	Correct overall progress calculations.
+•	Progress persistence.
+•	Cross-user access prevention.
+•	Invalid module and lesson identifiers.
+•	Firestore content validation.
+•	ETL dry-run and idempotency behaviour.
+Regression Testing
+Run the existing TypeScript tests, type checking and production build.
+Run relevant Python ETL tests where the environment supports them.
+Provide SQL verification scripts for the new PostgreSQL migration, including ownership, RLS, constraints and duplicate prevention.
+Do not execute migrations against the live Supabase database.
+Do not claim live database verification unless it actually occurred.
+Clearly distinguish automated tests, mocked tests, static inspections and deferred live integration tests.
+8. Documentation Requirements
+Append a concise Day 14 / Prompt 39 implementation entry to DEVELOPMENT_LOG.md.
+Document:
+•	Professor feedback addressed.
+•	Implemented functionality.
+•	New and modified files.
+•	Database changes.
+•	New API endpoints.
+•	Firestore collection changes.
+•	Security and privacy decisions.
+•	Actual test results.
+•	Known limitations.
+•	Manual deployment requirements.
+Preserve all historical documentation.
+Comprehensive updates to the README, ERD, UML, data dictionary, normalization, system architecture, data pipeline and final technical report will be performed during the final documentation prompt.
+Do not invent execution times, token usage, costs or evaluation scores.
+9. Final Implementation Report
+After completing the implementation, provide a structured report containing:
+1.	Executive summary.
+2.	Theme improvements.
+3.	Saved AI prompt functionality.
+4.	Educational modules and learning functionality.
+5.	PostgreSQL schema changes.
+6.	Firestore schema changes.
+7.	New API endpoints.
+8.	ETL changes.
+9.	Security and privacy implementation.
+10.	Complete list of created and modified files.
+11.	Actual automated test results.
+12.	TypeScript compilation and build results.
+13.	Manual Supabase migration instructions.
+14.	Manual Firestore publishing instructions.
+15.	Remaining limitations and deferred tests.
+16.	Actual execution time and token usage, if available.
+17.	Confirmation of existing functionality preserved, distinguishing verified behaviour from assumptions.
+Implement the functionality rather than merely proposing a design.
+Do not implement WhatsApp, SMS or SafeRide in this prompt. These will be implemented in Prompt 40.
+Stop after completing and reporting Prompt 39.
+## Prompt 40: Multi-Channel Safety Communication and Women-Focused Shared Mobility
+1. Objective
+Continue developing the existing SafeStride application following the professor's feedback. Implement two additional functional enhancements:
+•	WhatsApp and SMS emergency communication through external application redirection.
+•	SafeRide, a women-focused shared mobility and carpooling module.
+Preserve all previously implemented functionality, including Prompt 39.
+2. Mandatory Preservation Requirements
+•	Retain the existing React, TypeScript, Express, Supabase PostgreSQL, Firebase Firestore and Gemini architecture.
+•	Preserve migrations 001–007 and existing authentication and security controls.
+•	Preserve automatic Resend email notifications, live location tracking, recipient map access and link revocation.
+•	Do not reintroduce emergency recipient OTP verification for each live location link.
+•	Do not provision Cloud SQL or introduce another database provider.
+•	Do not install unnecessary dependencies or paid communication services.
+•	Preserve existing light and dark themes, saved prompts and educational learning progress.
+•	Preserve the current Gemini and Overpass reliability configurations.
+•	Do not modify SPECIFICATIONS (PROMPT_HISTORY).md.
+•	Never expose environment credentials.
+3. Task A — WhatsApp and SMS Emergency Communication
+Extend the Personal Safety SOS interface to offer three communication channels:
+Email
+•	Preserve the existing automatic Resend notification system.
+•	Preserve automatic temporary live location links for eligible verified trusted contacts.
+WhatsApp
+•	Provide a button allowing the user to select a trusted contact and open WhatsApp with a prefilled emergency check-in message.
+•	Use the contact's validated international telephone number and appropriate URL encoding.
+•	The user must confirm and send the message through WhatsApp.
+SMS
+•	Provide equivalent functionality using the device's native SMS application.
+•	Prefill the recipient and emergency message where supported.
+•	Provide a copy-message fallback for unsupported devices.
+Communication and security requirements
+•	Do not introduce Twilio, WhatsApp Business API, paid SMS gateways or automated messaging subscriptions.
+•	Clearly distinguish automatic email notifications from manually initiated WhatsApp and SMS messages.
+•	Never claim an external message was successfully delivered merely because its application was opened.
+•	Do not assume email verification establishes ownership of a contact's telephone number.
+•	Require explicit recipient selection and confirmation before opening external messaging applications.
+•	Keep automatic live location sharing through the existing verified email workflow. Do not expose private location tokens or GPS coordinates through the new messaging channels without an explicitly authorized, secure sharing mechanism.
+•	Demonstration Mode must not send real messages or generate real emergency sharing links.
+•	Preserve tracking consent, expiration and revocation.
+•	Ensure responsive mobile and desktop presentation.
+4. Task B — SafeRide: Women-Focused Shared Mobility
+Create a dedicated SafeRide module accessible through the main navigation and dashboard.
+Implement an original, women-focused carpooling experience within the existing SafeStride visual identity.
+Passenger functionality
+•	Browse available rides.
+•	Search by departure location, destination and travel date.
+•	View available seats and estimated departure time.
+•	Request a seat.
+•	View booking status.
+•	Cancel a ride request.
+Driver functionality
+•	Create a ride offer.
+•	Specify departure and destination areas.
+•	Specify departure date and time.
+•	Specify available seats.
+•	Provide optional vehicle information.
+•	Review, accept or decline passenger requests.
+•	Cancel or complete a ride.
+•	Manage personal ride offers.
+Ride lifecycle
+Support appropriate transitions between:
+•	Available
+•	Requested
+•	Accepted
+•	Declined
+•	Cancelled
+•	Completed
+Prevent duplicate bookings, invalid transitions, self-booking and bookings exceeding available capacity. Use atomic PostgreSQL operations where concurrency affects available seats.
+Safety and privacy
+•	Restrict participation to authenticated users who explicitly opt into the women-focused mobility community.
+•	Clearly identify eligibility declarations as self-attested, not independently verified.
+•	Never display private home addresses, contact details or exact GPS positions publicly.
+•	Include reporting and cancellation mechanisms.
+•	Provide clear community safety guidelines.
+•	Do not introduce payment processing, driver commissions, commercial dispatch or false driver verification claims.
+•	Present SafeRide as an academic community carpooling prototype rather than a licensed commercial transport service.
+5. Database Implementation
+Create the next additive PostgreSQL migration, numbered 008.
+Design normalized relational tables supporting:
+•	SafeRide participation profiles.
+•	Ride offers.
+•	Ride requests or bookings.
+•	Safety reports.
+Use appropriate primary keys, foreign keys, CHECK constraints, UNIQUE constraints, indexes, RLS policies and transactional functions.
+Enforce ownership and authorized access at database level, not solely through frontend checks.
+Implement authenticated Express routes using the existing Supabase authentication framework.
+Use genuine database persistence. Do not populate production tables with fabricated rides or passengers.
+If demonstration data is required, label it clearly and isolate it from real user records.
+6. User Interface
+Ensure the two new enhancements work consistently with:
+•	The updated light and dark themes.
+•	Mobile and desktop layouts.
+•	Existing navigation.
+•	Accessible forms and keyboard controls.
+•	Consistent SafeStride branding.
+•	Loading, empty, success and error states.
+Avoid exposing database or API implementation terminology unnecessarily to ordinary users.
+7. Testing
+Add regression tests covering:
+•	WhatsApp and SMS URL generation and validation.
+•	International telephone number handling.
+•	Consent and Demonstration Mode isolation.
+•	Existing email and live location functionality.
+•	Ride creation and retrieval.
+•	Booking and cancellation.
+•	Capacity enforcement and concurrent booking protection.
+•	Ownership, authorization and cross-user access.
+•	Invalid ride status transitions.
+•	Preservation of Prompt 39 functionality.
+Provide a rollback-safe SQL verification script for migration 008.
+Run all available TypeScript tests, TypeScript compilation and the production build.
+Do not claim live database verification when external credentials are unavailable.
+8. Documentation
+Append Prompt 40 to the existing Day 14 section of DEVELOPMENT_LOG.md.
+Document implementation details, tests, limitations and execution time without rewriting historical records.
+Defer comprehensive architecture, ERD, UML, data dictionary and README reconciliation until final documentation verification.
+9. Final Execution Report
+Report:
+1.	Features implemented.
+2.	Files created and modified.
+3.	New database tables, relationships and constraints.
+4.	Communication channel behavior.
+5.	SafeRide functionality.
+6.	Security controls.
+7.	Actual test results.
+8.	Outstanding issues.
+9.	Execution time.
+Implement the requested functionality rather than merely proposing a design. Do not automatically deploy migrations, publish Firestore content or push changes to GitHub.

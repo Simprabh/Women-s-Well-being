@@ -753,18 +753,19 @@ function avgOverNonNull(values: Array<number | null>): number | null {
 export function computePcosAnalytics(
   rawLogs: PcosLogRecord[],
   filters: ParsedPcosQuery,
-  options: { totalMatchingCount?: number; isTruncated?: boolean } = {}
+  options: { totalMatchingCount?: number; isTruncated?: boolean; personal?: boolean } = {}
 ): Omit<PcosAnalyticsResponse, 'retrievedAt'> {
-  // Enforce is_synthetic_data = true defense-in-depth at computation boundary
+  // Never mix historical synthetic records and personal self-reported records.
+  const syntheticOnly = !options.personal;
   const allMatchingLogs = rawLogs
-    .filter((row) => row.is_synthetic_data === true)
+    .filter((row) => row.is_synthetic_data === syntheticOnly)
     .map((row) => ({
       ...row,
       sleep_hours:
         row.sleep_hours === null || row.sleep_hours === undefined
           ? null
           : Number(row.sleep_hours),
-      is_synthetic_data: true as const,
+      is_synthetic_data: syntheticOnly,
     }))
     .sort((a, b) => b.log_date.localeCompare(a.log_date));
 
@@ -929,9 +930,9 @@ export function computePcosAnalytics(
       isTruncated: Boolean(options.isTruncated || totalMatching > allMatchingLogs.length),
     },
     policy: {
-      isSyntheticOnly: true,
+      isSyntheticOnly: syntheticOnly,
       clinicalDatasetsExcluded: true,
-      medicalDisclaimer: PCOS_MEDICAL_DISCLAIMER,
+      medicalDisclaimer: syntheticOnly ? PCOS_MEDICAL_DISCLAIMER : 'Private self-reported wellness observations only. Not a diagnosis, clinical assessment, prediction, or treatment recommendation.',
     },
   };
 }

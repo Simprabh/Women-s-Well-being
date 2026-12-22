@@ -277,3 +277,8 @@ Repeated user_id values on child tables are intentional ownership redundancy: co
 
 The complete 17-table, 218-attribute normalization assessment, anomaly analysis (insertion, update, deletion, and the `sos_notifications` `ON DELETE CASCADE` history trade-off), and controlled denormalization matrix (`sos_notifications`, `ai_usage`, `ai_evaluations`, `emergency_contacts`, and composite-FK `user_id` repetition) are consolidated in `FINAL_TECHNICAL_REPORT.md` (§5) and `ACADEMIC_DEFENCE_GUIDE.md` (§Q5–Q6).
 
+---
+
+## Migration 010 normalization
+
+Private wellness daily observations have a UUID primary key and alternate candidate key (user_id, log_date); metrics depend on the complete record key and have no cross-user dependencies. The chat transcript uses intentional bounded JSONB snapshot storage, preserving message order and source citations atomically rather than modelling reusable message entities. This is a controlled document-style design choice, not a claim that embedded messages form separate normalized relations. The personal table is separate from the pre-existing synthetic-only table to preserve data provenance and privacy.

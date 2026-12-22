@@ -43,7 +43,7 @@ export function TopNav({ currentPage, onNavigate, onQuickExit }: TopNavProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#160F24]/95 backdrop-blur-md border-b border-[#DDD6FE] dark:border-[#3B2B5E] transition-colors">
+    <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#1C1330]/95 backdrop-blur-md border-b border-[#C4B5FD] dark:border-[#4C3A75] shadow-xs transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 sm:gap-8">
         {/* Zone 1: Brand Wordmark */}
         <button
@@ -129,7 +129,7 @@ export function TopNav({ currentPage, onNavigate, onQuickExit }: TopNavProps) {
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="md:hidden border-t border-[#DDD6FE] dark:border-[#3B2B5E] bg-white dark:bg-[#201633] px-4 py-3 space-y-1.5"
+          className="md:hidden border-t border-[#C4B5FD] dark:border-[#4C3A75] bg-white dark:bg-[#23183A] px-4 py-3 space-y-1.5 shadow-md"
         >
           {navItems.map((item) => {
             const active = currentPage === item.id;

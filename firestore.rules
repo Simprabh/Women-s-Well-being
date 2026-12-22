@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// SafeStride Cloud Firestore Security Rules
+// Architecture: All public educational resources, learning modules, and lessons
+// are served exclusively through the Express backend using server-side
+// Firebase Admin SDK credentials after verification filtering.
+// Direct browser/client reads and writes are denied by default.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /awareness_articles/{docId} {
+      allow read, write: if false;
+    }
+
+    match /self_defence_resources/{docId} {
+      allow read, write: if false;
+    }
+
+    match /pcos_resources/{docId} {
+      allow read, write: if false;
+    }
+
+    match /gbv_support_resources/{docId} {
+      allow read, write: if false;
+    }
+
+    match /helplines/{docId} {
+      allow read, write: if false;
+    }
+
+    match /learning_modules/{moduleId} {
+      allow read, write: if false;
+    }
+
+    match /learning_lessons/{lessonId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

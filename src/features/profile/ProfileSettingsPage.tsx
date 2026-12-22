@@ -136,7 +136,7 @@ export function ProfileSettingsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 space-y-6">
           {/* Appearance / Theme Selection Card */}
-          <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 space-y-4 shadow-xs">
+          <section id="appearance" style={{ scrollMarginTop: "12rem" }} className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 space-y-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-lg font-bold text-[#1E293B] dark:text-white">
@@ -192,7 +192,7 @@ export function ProfileSettingsPage() {
           </section>
 
           {/* Account Details Form */}
-          <form
+          <form id="profile-details" style={{scrollMarginTop:"12rem"}}
             onSubmit={handleSaveProfile}
             className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 space-y-5 shadow-xs"
           >
@@ -307,7 +307,7 @@ export function ProfileSettingsPage() {
           </form>
         </div>
 
-        <aside className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 space-y-4 h-fit shadow-xs">
+        <aside id="privacy-settings" style={{scrollMarginTop:"12rem"}} className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 space-y-4 h-fit shadow-xs">
           <h2 className="text-lg font-bold text-[#1E293B] dark:text-white">
             Your Privacy Commitments
           </h2>
@@ -316,29 +316,26 @@ export function ProfileSettingsPage() {
               <strong className="block text-[#1E293B] dark:text-white">
                 Private Account Isolation
               </strong>
-              Your profile, trusted contacts, and sample wellness entries are visible only
-              to your authenticated account.
+              Your profile, trusted contacts, personal wellness entries and saved conversations are accessible through your authenticated account.
             </li>
             <li className="pb-3 border-b border-[#EDE9FE] dark:border-[#3B2B5E]">
               <strong className="block text-[#1E293B] dark:text-white">
-                No Saved AI Conversations
+                Private AI Conversations
               </strong>
-              Questions asked in the AI Safety Assistant remain only in your current
-              session and are cleared on exit or refresh.
+              Unsaved chat messages are cleared on exit or refresh. Saved conversations and reusable prompts are stored privately when you choose to save them; you can delete them.
             </li>
             <li className="pb-3 border-b border-[#EDE9FE] dark:border-[#3B2B5E]">
               <strong className="block text-[#1E293B] dark:text-white">
                 No Background GPS Tracking
               </strong>
-              SafeStride never collects GPS in the background or in Demonstration Mode. Coordinates
+              SafeStride never collects GPS in the background at any time outside an explicit tracking session. Coordinates
               are captured only during explicit-consent Personal Safety sessions.
             </li>
             <li className="pb-3 border-b border-[#EDE9FE] dark:border-[#3B2B5E]">
               <strong className="block text-[#1E293B] dark:text-white">
-                Ephemeral Safety Plans
+                Private Safety Plans
               </strong>
-              Survivor safety checklists stay only in memory and clear immediately when you
-              leave or click Quick Exit.
+              Survivor checklists stay in memory by default. You can explicitly save or delete checked steps in GBV Support. Quick Exit clears the screen, not saved records.
             </li>
             <li>
               <strong className="block text-[#1E293B] dark:text-white">

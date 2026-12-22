@@ -5,6 +5,7 @@ import { CitationList } from '../../components/common/CitationList';
 import { NoticeBanner } from '../../components/common/NoticeBanner';
 import { SafeImage } from '../../components/common/SafeImage';
 import { useVerifiedResources } from '../../hooks/useVerifiedResources';
+import { MyLearningSection } from './MyLearningSection';
 import type {
   AwarenessCategory,
   VerifiedAwarenessArticle,
@@ -70,6 +71,7 @@ export function AwarenessPage() {
 
   return (
     <div className="space-y-8">
+      <MyLearningSection />
       {/* Editorial Website Hero Banner */}
       <section className="rounded-2xl bg-gradient-to-br from-[#160F24] via-[#2D1338] to-[#581845] text-white border border-[#3B2B5E] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-md">
         <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-4">
@@ -98,6 +100,8 @@ export function AwarenessPage() {
         </div>
       </section>
 
+      {/* Structured Educational Modules & Learning Progress */}
+
       <div
         role="tablist"
         aria-label="Filter awareness topics"
@@ -125,7 +129,7 @@ export function AwarenessPage() {
       </div>
 
       {/* Verified Awareness Guides */}
-      <section className="space-y-4">
+      <section id="awareness-guides" style={{ scrollMarginTop: "12rem" }} className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-[#DDD6FE] dark:border-[#3B2B5E]">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -277,7 +281,7 @@ export function AwarenessPage() {
       </section>
 
       {/* Essential Reference Guides */}
-      <section className="space-y-4">
+      <section id="awareness-resources" style={{ scrollMarginTop: "12rem" }} className="space-y-4">
         <div className="space-y-1">
           <p className="text-xs font-semibold text-[#581845] dark:text-[#E84C88]">
             Essential Knowledge
@@ -346,7 +350,7 @@ export function AwarenessPage() {
       </section>
 
       {/* Quick Knowledge Check */}
-      <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 space-y-4 shadow-xs">
+      <section id="awareness-quiz" style={{ scrollMarginTop: "12rem" }} className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 space-y-4 shadow-xs">
         <div className="space-y-1">
           <h2 className="text-lg font-bold text-[#1E293B] dark:text-white">
             Quick Knowledge Check: Device Privacy

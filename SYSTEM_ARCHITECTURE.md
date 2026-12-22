@@ -422,3 +422,18 @@ flowchart TD
 
 **Prompt 38 Workspace vs. Commit `708d724` Note:** Local `geminiClient.ts` (`gemini-3.1-flash-lite`, `700` maxOutputTokens, `15000` ms) and `nearbySafetyServices.ts` (`overpass-api.de`, `8000` ms) reflect pre-`708d724` defaults, whereas externally reported VS Code/Codespaces commit `708d724` verified `gemini-3.5-flash-lite` (`2048` tokens, `30000` ms, no custom User-Agent) and `ovp.dresel.systems` (`15s`/`20s`, returning HTTP 200 and 30 Heidelberg POIs). Full architecture, polyglot boundary, and module I/O matrix are detailed in `FINAL_TECHNICAL_REPORT.md` (§6–§8).
 
+---
+
+## Day 14 — Private persistence extension
+
+```mermaid
+flowchart LR
+  A["Authenticated AI workspace"] -->|"Explicit full-chat save or reopen"| B["Express saved-conversations API"]
+  C["Private wellness journal"] -->|"Explicit submit, retrieve or delete"| D["Express private-wellness API"]
+  B --> E["PostgreSQL saved_ai_conversations"]
+  D --> F["PostgreSQL private_wellness_logs"]
+  G["Legacy academic synthetic API"] --> H["PostgreSQL pcos_logs"]
+  I["AI question submission"] --> J["Existing Gemini and verified Firestore RAG"]
+```
+
+Owner-scoped Supabase JWT and RLS guard each private operation. Saving/reopening snapshots is separate from AI generation and monitoring; personal wellness values never flow to Firestore, Gemini or public GBV analytics. Learning retains its actual bundled introductory review status.

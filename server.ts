@@ -13,8 +13,12 @@ import safetyServicesRouter from './src/server/routes/safetyServices.js';
 import streamingRouter from './src/server/routes/streaming.js';
 import resourcesRouter from './src/server/routes/resources.js';
 import gbvAnalyticsRouter from './src/server/routes/gbvAnalytics.js';
-import pcosLogsRouter from './src/server/routes/pcosLogs.js';
+import pcosLogsRouter, { createPcosLogsRouter } from './src/server/routes/pcosLogs.js';
 import assistantRouter from './src/server/routes/assistant.js';
+import savedConversationsRouter from './src/server/routes/savedConversations.js';
+import savedPromptsRouter from './src/server/routes/savedPrompts.js';
+import learningRouter from './src/server/routes/learning.js';
+import saferideRouter from './src/server/routes/saferide.js';
 
 dotenv.config();
 
@@ -28,6 +32,7 @@ async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
 
+  app.use('/api/saved-conversations', express.json({ limit: '220kb' }), savedConversationsRouter);
   app.use(express.json());
 
   // API routes
@@ -43,7 +48,11 @@ async function startServer() {
   app.use('/api/resources', resourcesRouter);
   app.use('/api/analytics/gbv', gbvAnalyticsRouter);
   app.use('/api/pcos/logs', pcosLogsRouter);
+  app.use('/api/pcos/private-wellness', createPcosLogsRouter({ personal: true }));
   app.use('/api/assistant', assistantRouter);
+  app.use('/api/saved-prompts', savedPromptsRouter);
+  app.use('/api/learning', learningRouter);
+  app.use('/api/saferide', saferideRouter);
 
   if (isProduction) {
     const distPath = path.resolve(__dirname, 'dist');

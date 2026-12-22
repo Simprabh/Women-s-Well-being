@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
-import { HEALTH_SOURCES, SYNTHETIC_PCOS_LOGS } from '../../data/day1Placeholders';
+import { HEALTH_SOURCES } from '../../data/day1Placeholders';
 import { useAuth } from '../../context/AuthContext';
 import type {
   PcosAnalyticsResponse,
@@ -64,35 +64,19 @@ export function HealthPcosPage() {
   const [refreshNonce, setRefreshNonce] = useState(0);
 
   const [logDate, setLogDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [cycleDay, setCycleDay] = useState('15');
-  const [painLevel, setPainLevel] = useState('2');
-  const [fatigueLevel, setFatigueLevel] = useState('4');
-  const [acneSeverity, setAcneSeverity] = useState('1');
-  const [sleepHours, setSleepHours] = useState('7.5');
-  const [moodCategory, setMoodCategory] = useState<PcosMoodCategory | ''>('steady');
+  const [cycleDay, setCycleDay] = useState('');
+  const [painLevel, setPainLevel] = useState('');
+  const [fatigueLevel, setFatigueLevel] = useState('');
+  const [acneSeverity, setAcneSeverity] = useState('');
+  const [sleepHours, setSleepHours] = useState('');
+  const [moodCategory, setMoodCategory] = useState<PcosMoodCategory | ''>('');
+  const [wellnessConsent, setWellnessConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [formFeedback, setFormFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
   } | null>(null);
-
-  const [previewLogs, setPreviewLogs] = useState<PcosLogRecord[]>(() =>
-    SYNTHETIC_PCOS_LOGS.map((item) => ({
-      id: item.id,
-      user_id: 'synthetic-preview-user',
-      log_date: item.logDate,
-      cycle_day: item.cycleDay,
-      pain_level: item.painLevel,
-      fatigue_level: item.fatigueLevel,
-      acne_severity: 1,
-      sleep_hours: item.sleepHours,
-      mood_category: (item.mood.toLowerCase() as PcosMoodCategory) || 'steady',
-      is_synthetic_data: true,
-      created_at: `${item.logDate}T09:00:00.000Z`,
-      updated_at: `${item.logDate}T09:00:00.000Z`,
-    }))
-  );
 
   const requestSeqRef = useRef(0);
 
@@ -135,7 +119,7 @@ export function HealthPcosPage() {
     const params = buildPcosQuerySearchParams(startDate, endDate, 120, 0);
 
     try {
-      const response = await fetch(`/api/pcos/logs?${params.toString()}`, {
+      const response = await fetch(`/api/pcos/private-wellness?${params.toString()}`, {
         method: 'GET',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -157,7 +141,7 @@ export function HealthPcosPage() {
       if (!response.ok || !payload || !('logs' in payload)) {
         setPcosError(
           (payload as { error?: string } | null)?.error ||
-            'Unable to load synthetic PCOS logs right now.'
+            'Unable to load private wellness entries right now.'
         );
         return;
       }
@@ -182,14 +166,15 @@ export function HealthPcosPage() {
 
   useEffect(() => {
     void loadPcosAnalytics();
+    return () => { requestSeqRef.current++; };
   }, [loadPcosAnalytics]);
 
-  const activeViewData = useMemo(() => {
-    if (session?.access_token) {
-      return pcosData ?? EMPTY_PCOS_VIEW_DATA;
-    }
-    return computePreviewPcosViewData(previewLogs, startDate, endDate);
-  }, [endDate, pcosData, previewLogs, session?.access_token, startDate]);
+  useEffect(() => {
+    setPcosData(null);
+    setWellnessConsent(false);
+  }, [session?.user.id]);
+
+  const activeViewData = useMemo(() => session?.access_token ? (pcosData ?? EMPTY_PCOS_VIEW_DATA) : EMPTY_PCOS_VIEW_DATA, [pcosData, session?.access_token]);
 
   const handleResetDateFilter = () => {
     setStartDate('');
@@ -198,7 +183,7 @@ export function HealthPcosPage() {
     setRefreshNonce((n) => n + 1);
   };
 
-  const handleAddSyntheticLog = async (e: FormEvent) => {
+  const handleAddWellnessLog = async (e: FormEvent) => {
     e.preventDefault();
     setFormFeedback(null);
 
@@ -212,38 +197,19 @@ export function HealthPcosPage() {
       mood_category: moodCategory === '' ? null : moodCategory,
     };
 
-    if (!session?.access_token) {
-      const entry: PcosLogRecord = {
-        id: `syn-preview-${Date.now()}`,
-        user_id: 'synthetic-preview-user',
-        log_date: payload.log_date,
-        cycle_day: payload.cycle_day,
-        pain_level: payload.pain_level,
-        fatigue_level: payload.fatigue_level,
-        acne_severity: payload.acne_severity,
-        sleep_hours: payload.sleep_hours,
-        mood_category: payload.mood_category,
-        is_synthetic_data: true,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      };
-      setPreviewLogs((prev) => [entry, ...prev]);
-      setFormFeedback({
-        type: 'success',
-        message: 'Added sample entry to your session preview.',
-      });
+    if (!session?.access_token || !wellnessConsent || submitting) {
+      setFormFeedback({ type: 'error', message: 'Sign in and confirm that you want to save this personal entry.' });
       return;
     }
-
     setSubmitting(true);
     try {
-      const response = await fetch('/api/pcos/logs', {
+      const response = await fetch('/api/pcos/private-wellness', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, consent: true }),
       });
 
       if (response.status === 401) {
@@ -258,20 +224,22 @@ export function HealthPcosPage() {
       if (!response.ok || !body?.log) {
         setFormFeedback({
           type: 'error',
-          message: body?.error || 'Unable to save sample PCOS entry.',
+          message: body?.error || 'Unable to save your wellness entry.',
         });
         return;
       }
 
       setFormFeedback({
         type: 'success',
-        message: `Saved sample demonstration entry for ${body.log.log_date}.`,
+        message: `Saved private wellness entry for ${body.log.log_date}.`,
       });
+      setWellnessConsent(false);
+      setCycleDay(''); setPainLevel(''); setFatigueLevel(''); setAcneSeverity(''); setSleepHours(''); setMoodCategory('');
       await loadPcosAnalytics();
     } catch {
       setFormFeedback({
         type: 'error',
-        message: 'Connection error while saving sample PCOS entry.',
+        message: 'Connection error while saving your wellness entry.',
       });
     } finally {
       setSubmitting(false);
@@ -279,15 +247,12 @@ export function HealthPcosPage() {
   };
 
   const handleDeleteLog = async (id: string) => {
-    if (!session?.access_token) {
-      setPreviewLogs((prev) => prev.filter((l) => l.id !== id));
-      return;
-    }
+    if (!session?.access_token || deletingId) return;
 
     setDeletingId(id);
     setFormFeedback(null);
     try {
-      const response = await fetch(`/api/pcos/logs/${encodeURIComponent(id)}`, {
+      const response = await fetch(`/api/pcos/private-wellness/${encodeURIComponent(id)}`, {
         method: 'DELETE',
         headers: {
           Authorization: `Bearer ${session.access_token}`,
@@ -301,11 +266,13 @@ export function HealthPcosPage() {
         const body = (await response.json().catch(() => null)) as { error?: string } | null;
         setFormFeedback({
           type: 'error',
-          message: body?.error || 'Unable to remove sample entry.',
+          message: body?.error || 'Unable to remove wellness entry.',
         });
         return;
       }
       await loadPcosAnalytics();
+    } catch {
+      setFormFeedback({type: 'error', message: 'Unable to remove the entry. Please retry.'});
     } finally {
       setDeletingId(null);
     }
@@ -345,8 +312,7 @@ export function HealthPcosPage() {
           <p className="text-sm sm:text-base text-[#E2D9F3] leading-relaxed">
             Polycystic Ovary Syndrome (PCOS) is a common hormonal condition affecting
             ovulation, metabolic health, energy, and skin. Explore clinically reviewed
-            guides and interactive symptom trends powered by clearly labelled sample test
-            records.
+            guides and track your own wellness observations privately over time.
           </p>
         </div>
         <div className="lg:col-span-5 min-h-[220px] bg-[#201633] relative">
@@ -360,17 +326,12 @@ export function HealthPcosPage() {
         </div>
       </section>
 
-      <NoticeBanner variant="synthetic" title="Synthetic Demonstration Data &amp; Medical Disclaimer">
-        All symptom records and wellness charts below use{' '}
-        <strong>fictional sample data only</strong> (
-        <code className="font-mono text-xs">is_synthetic_data = true</code>). Real patient
-        datasets are never used. SafeStride does <strong>not</strong> provide medical
-        diagnosis, disease prediction, or treatment advice. Consult a qualified clinician
-        for health evaluation.
+      <NoticeBanner title="Your private wellness journal">
+        Record only observations you choose to share with your account. Your entries are private to your account and are not included in public analytics or AI prompts. This tracker is educational and does not provide medical diagnosis, prediction, or treatment advice.
       </NoticeBanner>
 
       {/* Verified PCOS Educational Guides */}
-      <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 space-y-4 shadow-xs">
+      <section id="pcos-guides" style={{ scrollMarginTop: "12rem" }} className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 space-y-4 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -517,19 +478,19 @@ export function HealthPcosPage() {
       </section>
 
       {/* PCOS Interactive Analytics & Symptom Tracker */}
-      <section className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 sm:p-8 space-y-6 shadow-xs">
+      <section id="pcos-logs" style={{ scrollMarginTop: "12rem" }} className="rounded-2xl bg-white dark:bg-[#201633] border border-[#DDD6FE] dark:border-[#3B2B5E] p-6 sm:p-8 space-y-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <Activity className="w-4 h-4 text-[#E84C88]" aria-hidden="true" />
               <h2 className="text-xl font-bold text-[#1E293B] dark:text-white">
-                PCOS Symptom Tracker &amp; Wellness Insights (Sample Data)
+                PCOS Symptom Tracker &amp; Wellness Insights
               </h2>
             </div>
             <p className="text-sm text-[#475569] dark:text-[#C4B5FD]">
               {session?.access_token
-                ? 'Reviewing your saved demonstration wellness entries (fictional sample metrics only).'
-                : 'Showing local sample wellness entries.'}
+                ? 'Your own self-reported wellness observations, saved privately in your account.'
+                : 'Sign in to record and view your personal wellness entries.'}
             </p>
           </div>
           {session?.access_token && (
@@ -553,7 +514,7 @@ export function HealthPcosPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#1E293B] dark:text-white">
               <Filter className="w-4 h-4 text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
-              <span>Filter Sample Entries by Date Range</span>
+              <span>Filter Entries by Date Range</span>
               {pcosLoading && (
                 <Loader2 className="w-3.5 h-3.5 animate-spin text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
               )}
@@ -603,7 +564,7 @@ export function HealthPcosPage() {
               <p className="font-semibold text-[#1E293B] dark:text-white">
                 {hasActiveDateFilter
                   ? `Active filter: ${startDate || 'Earliest'} to ${endDate || 'Latest'}`
-                  : 'Showing all recorded sample dates'}
+                  : 'Showing all recorded dates'}
               </p>
               <p>
                 Summary cards and charts reflect{' '}
@@ -636,13 +597,13 @@ export function HealthPcosPage() {
         {/* Summary Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-3.5">
-            <p className="text-xs text-[#64748B] dark:text-[#A78BFA]">Sample Logs</p>
+            <p className="text-xs text-[#64748B] dark:text-[#A78BFA]">Personal Logs</p>
             <p className="text-lg font-bold font-mono text-[#1E293B] dark:text-white tabular-nums mt-0.5">
               {activeViewData.summary.totalRecords}
             </p>
           </div>
           <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-3.5">
-            <p className="text-xs text-[#64748B] dark:text-[#A78BFA]">Avg Pain (Sample)</p>
+            <p className="text-xs text-[#64748B] dark:text-[#A78BFA]">Avg Pain</p>
             <p className="text-lg font-bold font-mono text-[#1E293B] dark:text-white tabular-nums mt-0.5">
               {activeViewData.summary.avgPainLevel !== null
                 ? `${activeViewData.summary.avgPainLevel.toFixed(1)}/10`
@@ -650,7 +611,7 @@ export function HealthPcosPage() {
             </p>
           </div>
           <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-3.5">
-            <p className="text-xs text-[#64748B] dark:text-[#A78BFA]">Avg Fatigue (Sample)</p>
+            <p className="text-xs text-[#64748B] dark:text-[#A78BFA]">Avg Fatigue</p>
             <p className="text-lg font-bold font-mono text-[#1E293B] dark:text-white tabular-nums mt-0.5">
               {activeViewData.summary.avgFatigueLevel !== null
                 ? `${activeViewData.summary.avgFatigueLevel.toFixed(1)}/10`
@@ -658,7 +619,7 @@ export function HealthPcosPage() {
             </p>
           </div>
           <div className="rounded-xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-3.5">
-            <p className="text-xs text-[#64748B] dark:text-[#A78BFA]">Avg Sleep (Sample)</p>
+            <p className="text-xs text-[#64748B] dark:text-[#A78BFA]">Avg Sleep</p>
             <p className="text-lg font-bold font-mono text-[#1E293B] dark:text-white tabular-nums mt-0.5">
               {activeViewData.summary.avgSleepHours !== null
                 ? `${activeViewData.summary.avgSleepHours.toFixed(1)}h`
@@ -685,16 +646,16 @@ export function HealthPcosPage() {
           <div className="space-y-5">
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
               <HorizontalBarChart
-                title="Symptom Frequency (Sample Records)"
+                title="Symptom Frequency"
                 subtitle="Counts recorded symptom occurrences (pain, fatigue, acne) and logged cycle, sleep, and mood entries."
                 unitLabel="entries"
                 items={symptomFrequencyBars}
                 fixedMaxValue={Math.max(5, activeViewData.summary.totalRecords)}
-                emptyMessage="No sample symptom entries recorded within this date range."
+                emptyMessage="No personal symptom entries recorded within this date range."
               />
 
               <MultiLineTrendChart
-                title="Pain &amp; Fatigue Intensity Trend (Sample Records)"
+                title="Pain &amp; Fatigue Intensity Trend"
                 subtitle="Chronological 0–10 intensity series. Unlogged days remain blank rather than zero."
                 yAxisLabel="Severity (0–10)"
                 unitSuffix="/10"
@@ -720,7 +681,7 @@ export function HealthPcosPage() {
                     })),
                   },
                 ]}
-                ariaLabel="Pain and fatigue intensity trend across sample PCOS logs"
+                ariaLabel="Pain and fatigue intensity trend across personal wellness logs"
                 emptyMessage="No pain or fatigue measurements found in the selected date range."
               />
             </div>
@@ -731,7 +692,7 @@ export function HealthPcosPage() {
             <div className="rounded-2xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 sm:p-5 space-y-4">
               <div className="space-y-0.5">
                 <h3 className="text-base font-bold text-[#1E293B] dark:text-white">
-                  Symptom Severity Distribution (Sample Records)
+                  Symptom Severity Distribution
                 </h3>
                 <p className="text-xs text-[#475569] dark:text-[#C4B5FD]">
                   Distribution across None (0), Mild, Moderate, and Severe bands over recorded
@@ -788,14 +749,14 @@ export function HealthPcosPage() {
           </div>
         )}
 
-        {/* Synthetic Entry Creation Form */}
+        {/* Private wellness entry form */}
         <form
-          onSubmit={(e) => void handleAddSyntheticLog(e)}
+          onSubmit={(e) => void handleAddWellnessLog(e)}
           className="rounded-2xl bg-[#F5F3FF] dark:bg-[#160F24] border border-[#DDD6FE] dark:border-[#3B2B5E] p-4 sm:p-5 space-y-4"
         >
           <div className="space-y-0.5">
             <h3 className="text-sm font-bold text-[#1E293B] dark:text-white">
-              Add Sample PCOS Wellness Entry
+              Add Personal Wellness Entry
             </h3>
             <p className="text-xs text-[#475569] dark:text-[#C4B5FD]">
               Leave any optional rating blank if unrecorded. Free-text personal notes are
@@ -935,6 +896,7 @@ export function HealthPcosPage() {
             </div>
           </div>
 
+          <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={wellnessConsent} onChange={e => setWellnessConsent(e.target.checked)} disabled={submitting || !session?.access_token} required /> I choose to save these personal health observations in my private SafeStride account.</label>
           <div className="flex flex-wrap items-center justify-between gap-3">
             {formFeedback ? (
               <p
@@ -948,21 +910,21 @@ export function HealthPcosPage() {
               </p>
             ) : (
               <span className="text-xs text-[#64748B] dark:text-[#A78BFA]">
-                Strictly flagged as synthetic demonstration data (no medical records).
+                Your measurements are saved only after you confirm.
               </span>
             )}
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || !session?.access_token || !wellnessConsent}
               className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-sm font-semibold disabled:opacity-60 transition-colors whitespace-nowrap cursor-pointer"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
-              {submitting ? 'Saving Sample Entry...' : 'Add Sample Entry'}
+              {submitting ? 'Saving Entry...' : 'Save Private Entry'}
             </button>
           </div>
         </form>
 
-        {/* Tabular Sample Records */}
+        {/* Private wellness records */}
         <div className="overflow-x-auto border border-[#DDD6FE] dark:border-[#3B2B5E] rounded-xl">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
@@ -983,8 +945,8 @@ export function HealthPcosPage() {
                 <tr>
                   <td colSpan={9} className="py-6 px-4 text-center text-sm text-[#64748B] dark:text-[#A78BFA]">
                     {pcosLoading
-                      ? 'Loading sample PCOS logs...'
-                      : 'No sample entries match the selected date range. Add a test entry above or reset the date filter.'}
+                      ? 'Loading your private wellness logs...'
+                      : 'No entries match the selected date range. Add your first wellness entry above or reset the date filter.'}
                   </td>
                 </tr>
               ) : (
@@ -1015,14 +977,14 @@ export function HealthPcosPage() {
                       {row.mood_category ?? '—'}
                     </td>
                     <td className="py-3 px-4 font-mono text-xs text-[#6D28D9] dark:text-[#A78BFA]">
-                      sample
+                      Personal
                     </td>
                     <td className="py-3 px-4 text-right">
                       <button
                         type="button"
                         disabled={deletingId === row.id}
                         onClick={() => void handleDeleteLog(row.id)}
-                        aria-label={`Delete sample entry for ${row.log_date}`}
+                        aria-label={`Delete wellness entry for ${row.log_date}`}
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#DDD6FE] dark:border-[#3B2B5E] text-xs font-medium text-[#475569] dark:text-[#C4B5FD] hover:text-[#DC2626] dark:hover:text-red-300 hover:border-red-300 disabled:opacity-50 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1038,7 +1000,7 @@ export function HealthPcosPage() {
       </section>
 
       {/* PCOS Key Clinical Facts */}
-      <section className="space-y-3">
+      <section id="pcos-resources" style={{ scrollMarginTop: "12rem" }} className="space-y-3">
         <p className="text-xs font-semibold text-[#581845] dark:text-[#E84C88]">
           Quick Clinical Overview
         </p>
